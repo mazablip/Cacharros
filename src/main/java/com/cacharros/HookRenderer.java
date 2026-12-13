@@ -7,7 +7,9 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.core.BlockPos;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -42,6 +44,10 @@ public class HookRenderer extends EntityRenderer<HookEntity> {
                        MultiBufferSource buffers, int light) {
         if (hook.level().getEntity(hook.getOwnerId()) instanceof Player player) {
             Vec3 delta = handPosition(player, partialTick).subtract(hook.getPosition(partialTick));
+
+            // La punta queda pegada al bloque, donde no hay luz: se mide un poco hacia fuera.
+            light = LevelRenderer.getLightColor(hook.level(),
+                    BlockPos.containing(hook.position().add(delta.normalize().scale(0.6))));
 
             // La punta mira en la dirección en la que salió disparada; gira mientras vuela.
             pose.pushPose();
