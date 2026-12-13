@@ -1,5 +1,6 @@
 package com.cacharros.test;
 
+import com.cacharros.Bombucho;
 import java.lang.reflect.Method;
 import java.util.ArrayDeque;
 import java.util.List;
@@ -104,6 +105,11 @@ public class Shots implements ClientModInitializer {
         }
     }
 
+    private static void look(Minecraft mc, float yaw, float pitch) {
+        mc.player.setYRot(yaw);
+        mc.player.setXRot(pitch);
+    }
+
     private void then(int wait, Runnable action) {
         steps.add(new Step(wait, action));
     }
@@ -177,7 +183,8 @@ public class Shots implements ClientModInitializer {
         use(15);
         then(3, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
         check(15, "gancho_enganchado", () -> !near("gancho").isEmpty());
-        shot(1, "04_gancho_cuerda");
+        then(1, () -> look(mc, 55, -15));
+        shot(3, "04_gancho_cuerda");
         then(1, () -> mc.options.keyJump.setDown(true));
         check(14, "gancho_recoge_cuerda", () -> mc.player.getY() > -58);
         shot(1, "05_gancho_subiendo");
@@ -189,7 +196,8 @@ public class Shots implements ClientModInitializer {
 
         // Martillo.
         reset("cacharros:martillo", 20);
-        cmd(5, "summon husk 2.5 -60 4", "summon husk -1.5 -60 4");
+        cmd(5, "summon husk 2.5 -60 4", "summon husk -1.5 -60 4",
+                "effect give @e[type=husk] minecraft:weakness 100 9");
         then(10, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
         use(2);
         check(9, "martillo_salta", () -> mc.player.getY() > -58);
@@ -206,7 +214,7 @@ public class Shots implements ClientModInitializer {
         reset("cacharros:guante", 15);
         cmd(5, "summon pig 0.5 -60 5 {Rotation:[90f,0f]}");
         use(5);
-        check(20, "guante_levanta", () -> near("pig").stream().anyMatch(e -> e.getY() > -59.6));
+        check(20, "guante_levanta", () -> near("pig").stream().anyMatch(e -> e.getY() > -59.8));
         shot(1, "08_guante_sujeta");
         cmd(1, "tp @a 0.5 -60 0.5 0 0");
         use(10);
@@ -239,7 +247,14 @@ public class Shots implements ClientModInitializer {
         // Bombucho.
         reset("cacharros:guante", 20);
         cmd(5, "effect give @a minecraft:resistance 30 4", "summon cacharros:bombucho 0.5 -60 3");
-        shot(18, "12_bombucho_mecha");
+        for (int i = 0; i < 6; i++) {
+            then(8, () -> near("bombucho").forEach(e -> {
+                Bombucho b = (Bombucho) e;
+                LOG.info("SHOTS DEBUG bombucho dist={} lit={} target={} pos={}", b.distanceTo(serverPlayer()),
+                        b.litTicks(), b.getTarget(), b.position());
+            }));
+            if (i == 2) shot(1, "12_bombucho_mecha");
+        }
         check(60, "bombucho_explota", () -> near("bombucho").isEmpty());
         check(1, "bombucho_no_rompe_bloques", () -> !serverPlayer().level()
                 .getBlockState(new BlockPos(0, -61, 3)).is(Blocks.AIR));

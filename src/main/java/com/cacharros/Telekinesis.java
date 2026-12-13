@@ -61,6 +61,8 @@ final class Telekinesis {
             Entity target = grab(player);
             if (target == null) return;
             target.stopRiding();
+            // Sin este tirón, un bloque recién arrancado cae y se vuelve a colocar solo.
+            if (target instanceof FallingBlockEntity) move(target, new Vec3(0, 0.45, 0));
             Held next = new Held();
             next.entity = target;
             HELD.put(player.getUUID(), next);
