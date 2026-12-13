@@ -22,5 +22,6 @@
   "advancement.cacharros.bombucho.desc": "Acaba con un Bombucho antes de que explote",
   "advancement.cacharros.ladronzuelo": "Justicia",
   "advancement.cacharros.ladronzuelo.desc": "Atrapa a un Ladronzuelo",
-  "message.cacharros.robado": "¡Un Ladronzuelo te ha robado: %s!"
+  "message.cacharros.robado": "¡Un Ladronzuelo te ha robado: %s!",
+  "itemGroup.cacharros": "El Taller de Cacharros"
 }

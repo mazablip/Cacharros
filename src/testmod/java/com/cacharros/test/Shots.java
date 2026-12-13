@@ -1,5 +1,6 @@
 package com.cacharros.test;
 
+import java.lang.reflect.Method;
 import java.util.ArrayDeque;
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -9,7 +10,11 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,7 +37,7 @@ import org.slf4j.LoggerFactory;
 public class Shots implements ClientModInitializer {
     private static final Logger LOG = LoggerFactory.getLogger("shots");
 
-    private record Step(int wait, Runnable action) {
+    private record Step(int delay, Runnable action) {
     }
 
     private final ArrayDeque<Step> steps = new ArrayDeque<>();
@@ -60,7 +65,8 @@ public class Shots implements ClientModInitializer {
             }
             return;
         }
-        if (mc.player == null || mc.getSingleplayerServer() == null || mc.screen != null) return;
+        if (mc.player == null || mc.getSingleplayerServer() == null) return;
+        if (!scripted && mc.screen != null) return;
         if (!scripted) {
             if (++ticks < 120) return;
             scripted = true;
@@ -70,7 +76,7 @@ public class Shots implements ClientModInitializer {
         Step step = steps.peek();
         if (step == null) {
             mc.stop();
-        } else if (++ticks >= step.wait) {
+        } else if (++ticks >= step.delay) {
             ticks = 0;
             steps.poll();
             try {
@@ -78,6 +84,23 @@ public class Shots implements ClientModInitializer {
             } catch (Exception e) {
                 LOG.error("SHOTS FAIL excepcion", e);
             }
+        }
+    }
+
+    private static void openTab(CreativeModeInventoryScreen screen) {
+        CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.get(
+                ResourceLocation.fromNamespaceAndPath("cacharros", "taller"));
+        try {
+            // La API de Fabric pone las pestañas de mods en otra página.
+            for (Method m : screen.getClass().getMethods()) {
+                if (m.getName().equals("switchToPage")) m.invoke(screen, 1);
+            }
+            Method select = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", CreativeModeTab.class);
+            select.setAccessible(true);
+            select.invoke(screen, tab);
+            LOG.info("SHOTS PASS pestana_abierta");
+        } catch (ReflectiveOperationException e) {
+            LOG.error("SHOTS FAIL pestana", e);
         }
     }
 
@@ -220,6 +243,16 @@ public class Shots implements ClientModInitializer {
         check(60, "bombucho_explota", () -> near("bombucho").isEmpty());
         check(1, "bombucho_no_rompe_bloques", () -> !serverPlayer().level()
                 .getBlockState(new BlockPos(0, -61, 3)).is(Blocks.AIR));
+        // Pestaña propia del inventario creativo.
+        cmd(5, "gamemode creative @a", "clear @a");
+        then(30, () -> {
+            CreativeModeInventoryScreen screen = new CreativeModeInventoryScreen(mc.player,
+                    mc.player.connection.enabledFeatures(), false);
+            mc.setScreen(screen);
+            openTab(screen);
+        });
+        shot(20, "13_pestana");
+        then(5, () -> mc.setScreen(null));
         then(20, () -> LOG.info("SHOTS FIN"));
     }
 }

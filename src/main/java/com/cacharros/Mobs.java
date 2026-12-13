@@ -27,8 +27,8 @@ public final class Mobs {
             Cacharros.id("ladronzuelo"), EntityType.Builder.<Ladronzuelo>of(Ladronzuelo::new, MobCategory.MONSTER)
                     .sized(0.6f, 1.25f).clientTrackingRange(8).build("ladronzuelo"));
 
-    private static final Item BOMBUCHO_EGG = egg("huevo_bombucho", BOMBUCHO, 0x2b2b33, 0xff7a1a);
-    private static final Item LADRONZUELO_EGG = egg("huevo_ladronzuelo", LADRONZUELO, 0x5b8c3a, 0x6b4a2b);
+    static final Item BOMBUCHO_EGG = egg("huevo_bombucho", BOMBUCHO, 0x2b2b33, 0xff7a1a);
+    static final Item LADRONZUELO_EGG = egg("huevo_ladronzuelo", LADRONZUELO, 0x5b8c3a, 0x6b4a2b);
 
     private static Item egg(String name, EntityType<? extends Mob> type, int base, int spots) {
         return Registry.register(BuiltInRegistries.ITEM, Cacharros.id(name),

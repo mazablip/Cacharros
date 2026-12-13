@@ -22,5 +22,6 @@
   "advancement.cacharros.bombucho.desc": "Defeat a Bombling",
   "advancement.cacharros.ladronzuelo": "Justice",
   "advancement.cacharros.ladronzuelo.desc": "Catch a Little Thief",
-  "message.cacharros.robado": "A Little Thief stole your %s!"
+  "message.cacharros.robado": "A Little Thief stole your %s!",
+  "itemGroup.cacharros": "The Gadget Workshop"
 }
