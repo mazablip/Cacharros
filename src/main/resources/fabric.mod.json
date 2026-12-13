@@ -1,19 +1,24 @@
 {
   "schemaVersion": 1,
   "id": "cacharros",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "Tres Cacharros",
   "description": "Gancho, martillo sísmico y guante gravitatorio.",
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.cacharros.Cacharros"],
-    "client": ["com.cacharros.CacharrosClient"]
+    "main": [
+      "com.cacharros.Cacharros"
+    ],
+    "client": [
+      "com.cacharros.CacharrosClient"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.1",
     "java": ">=21",
     "fabric-api": "*"
-  }
+  },
+  "icon": "assets/cacharros/icon.png"
 }

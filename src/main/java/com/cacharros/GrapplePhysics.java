@@ -2,6 +2,7 @@ package com.cacharros;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
@@ -45,6 +46,7 @@ final class GrapplePhysics {
         if (mc.options.keyJump.isDown()) {
             ropeLength = Math.max(1.5, ropeLength - 0.9);
             if (distance > 1.8) velocity = velocity.add(dir.scale(0.16));
+            if (player.tickCount % 5 == 0 && ropeLength > 1.5) player.playSound(SoundEvents.CHAIN_STEP, 0.6f, 1.6f);
         }
         if (mc.options.keyShift.isDown()) ropeLength = Math.min(40, ropeLength + 0.45);
 

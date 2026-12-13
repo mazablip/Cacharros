@@ -1,6 +1,8 @@
 package com.cacharros;
 
 import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.item.Items;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -39,6 +41,16 @@ public class GrappleItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.translatable("item.cacharros.gancho.desc"));
+        lines.add(Component.translatable("item.cacharros.gancho.desc").withStyle(ChatFormatting.GRAY));
+    }
+
+    @Override
+    public boolean isValidRepairItem(ItemStack stack, ItemStack material) {
+        return material.is(Items.IRON_INGOT);
+    }
+
+    @Override
+    public int getEnchantmentValue() {
+        return 14;
     }
 }

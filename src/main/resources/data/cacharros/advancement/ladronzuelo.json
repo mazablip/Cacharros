@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "cacharros:huevo_ladronzuelo"
+    },
+    "title": {
+      "translate": "advancement.cacharros.ladronzuelo"
+    },
+    "description": {
+      "translate": "advancement.cacharros.ladronzuelo.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "c": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "cacharros:ladronzuelo"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "cacharros:gancho"
+}

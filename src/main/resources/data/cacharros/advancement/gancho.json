@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "cacharros:gancho"
+    },
+    "title": {
+      "translate": "advancement.cacharros.gancho"
+    },
+    "description": {
+      "translate": "advancement.cacharros.gancho.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "c": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "cacharros:gancho"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "cacharros:root"
+}

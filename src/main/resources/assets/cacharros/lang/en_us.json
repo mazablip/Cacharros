@@ -9,5 +9,18 @@
   "entity.cacharros.bombucho": "Bombling",
   "entity.cacharros.ladronzuelo": "Little Thief",
   "item.cacharros.huevo_bombucho": "Bombling Spawn Egg",
-  "item.cacharros.huevo_ladronzuelo": "Little Thief Spawn Egg"
+  "item.cacharros.huevo_ladronzuelo": "Little Thief Spawn Egg",
+  "advancement.cacharros.root": "Three Gadgets",
+  "advancement.cacharros.root.desc": "Get iron and start tinkering",
+  "advancement.cacharros.gancho": "Hang in there",
+  "advancement.cacharros.gancho.desc": "Craft the grappling hook",
+  "advancement.cacharros.martillo": "Pocket earthquake",
+  "advancement.cacharros.martillo.desc": "Craft the seismic hammer",
+  "advancement.cacharros.guante": "No touching",
+  "advancement.cacharros.guante.desc": "Craft the gravity glove",
+  "advancement.cacharros.bombucho": "Bomb squad",
+  "advancement.cacharros.bombucho.desc": "Defeat a Bombling",
+  "advancement.cacharros.ladronzuelo": "Justice",
+  "advancement.cacharros.ladronzuelo.desc": "Catch a Little Thief",
+  "message.cacharros.robado": "A Little Thief stole your %s!"
 }

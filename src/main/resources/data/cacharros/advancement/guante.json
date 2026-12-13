@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "cacharros:guante"
+    },
+    "title": {
+      "translate": "advancement.cacharros.guante"
+    },
+    "description": {
+      "translate": "advancement.cacharros.guante.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "c": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "cacharros:guante"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "cacharros:root"
+}

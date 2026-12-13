@@ -1,6 +1,9 @@
 package com.cacharros;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -111,6 +114,9 @@ public class HookEntity extends Entity {
             setPos(to);
             setDeltaMovement(Vec3.ZERO);
             clunk(1f);
+            ((ServerLevel) level()).sendParticles(
+                    new BlockParticleOption(ParticleTypes.BLOCK, level().getBlockState(pos)),
+                    to.x, to.y, to.z, 14, 0.1, 0.1, 0.1, 0.05);
         } else {
             setPos(to);
             if (tickCount > 13) discard();

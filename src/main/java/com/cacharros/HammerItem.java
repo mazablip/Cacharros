@@ -1,6 +1,8 @@
 package com.cacharros;
 
 import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.item.Items;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -26,6 +28,16 @@ public class HammerItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.translatable("item.cacharros.martillo.desc"));
+        lines.add(Component.translatable("item.cacharros.martillo.desc").withStyle(ChatFormatting.GRAY));
+    }
+
+    @Override
+    public boolean isValidRepairItem(ItemStack stack, ItemStack material) {
+        return material.is(Items.IRON_INGOT);
+    }
+
+    @Override
+    public int getEnchantmentValue() {
+        return 14;
     }
 }

@@ -13,6 +13,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
 
@@ -25,10 +26,10 @@ public class Cacharros implements ModInitializer {
                     .clientTrackingRange(6).updateInterval(1)
                     .build("gancho"));
 
-    public static final Item GANCHO = item("gancho", new GrappleItem(new Item.Properties().durability(600)));
-    public static final Item MARTILLO = item("martillo", new HammerItem(new Item.Properties().durability(500)
+    public static final Item GANCHO = item("gancho", new GrappleItem(new Item.Properties().durability(600).rarity(Rarity.UNCOMMON)));
+    public static final Item MARTILLO = item("martillo", new HammerItem(new Item.Properties().durability(500).rarity(Rarity.RARE)
             .attributes(SwordItem.createAttributes(Tiers.IRON, 6, -3.2f))));
-    public static final Item GUANTE = item("guante", new GloveItem(new Item.Properties().durability(400)));
+    public static final Item GUANTE = item("guante", new GloveItem(new Item.Properties().durability(400).rarity(Rarity.RARE)));
 
     public static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(ID, path);

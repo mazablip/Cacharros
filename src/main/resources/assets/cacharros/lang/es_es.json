@@ -9,5 +9,18 @@
   "entity.cacharros.bombucho": "Bombucho",
   "entity.cacharros.ladronzuelo": "Ladronzuelo",
   "item.cacharros.huevo_bombucho": "Generar Bombucho",
-  "item.cacharros.huevo_ladronzuelo": "Generar Ladronzuelo"
+  "item.cacharros.huevo_ladronzuelo": "Generar Ladronzuelo",
+  "advancement.cacharros.root": "Tres Cacharros",
+  "advancement.cacharros.root.desc": "Consigue hierro y empieza a inventar",
+  "advancement.cacharros.gancho": "Cuelga de ahí",
+  "advancement.cacharros.gancho.desc": "Fabrica el gancho de escalada",
+  "advancement.cacharros.martillo": "Terremoto portátil",
+  "advancement.cacharros.martillo.desc": "Fabrica el martillo sísmico",
+  "advancement.cacharros.guante": "Sin tocar",
+  "advancement.cacharros.guante.desc": "Fabrica el guante gravitatorio",
+  "advancement.cacharros.bombucho": "Artificiero",
+  "advancement.cacharros.bombucho.desc": "Acaba con un Bombucho antes de que explote",
+  "advancement.cacharros.ladronzuelo": "Justicia",
+  "advancement.cacharros.ladronzuelo.desc": "Atrapa a un Ladronzuelo",
+  "message.cacharros.robado": "¡Un Ladronzuelo te ha robado: %s!"
 }

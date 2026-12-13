@@ -68,9 +68,12 @@ public class Bombucho extends Monster {
     public void tick() {
         super.tick();
         if (level().isClientSide) {
-            if (litTicks() > 0) {
-                level().addParticle(ParticleTypes.SMOKE, getX(), getY() + 1, getZ(), 0, 0.03, 0);
+            // Chispas en la mecha; muchas más si está encendida.
+            if (litTicks() > 0 || random.nextInt(6) == 0) {
+                level().addParticle(ParticleTypes.SMALL_FLAME, getX(), getY() + 1.15, getZ(),
+                        random.nextGaussian() * 0.02, 0.02, random.nextGaussian() * 0.02);
             }
+            if (litTicks() > 0) level().addParticle(ParticleTypes.SMOKE, getX(), getY() + 1.2, getZ(), 0, 0.04, 0);
             return;
         }
         if (!isAlive()) return;

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:ender_pearl"
+          }
+        ]
+      }
+    },
+    "has_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "cacharros:guante"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has",
+      "has_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "cacharros:guante"
+    ]
+  }
+}

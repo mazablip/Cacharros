@@ -1,6 +1,6 @@
 plugins { id 'fabric-loom' version '1.10-SNAPSHOT' }
 
-version = '1.1.0'
+version = '1.2.0'
 group = 'com.cacharros'
 
 dependencies {
@@ -15,3 +15,24 @@ java {
     targetCompatibility = JavaVersion.VERSION_21
 }
 tasks.withType(JavaCompile).configureEach { options.release = 21 }
+
+// Prueba automática dentro del juego (solo para desarrollo, no entra en el .jar).
+sourceSets {
+    testmod {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+loom {
+    mods {
+        cacharros { sourceSet sourceSets.main }
+        'cacharros-test' { sourceSet sourceSets.testmod }
+    }
+    runs {
+        shots {
+            client()
+            source sourceSets.testmod
+            programArgs '--width', '854', '--height', '480'
+        }
+    }
+}

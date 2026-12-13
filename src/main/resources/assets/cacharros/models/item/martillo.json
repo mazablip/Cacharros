@@ -1,1 +1,6 @@
-{"parent": "minecraft:item/handheld", "textures": {"layer0": "cacharros:item/martillo"}}
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "cacharros:item/martillo"
+  }
+}

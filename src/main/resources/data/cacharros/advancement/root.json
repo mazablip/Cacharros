@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "id": "cacharros:gancho"
+    },
+    "title": {
+      "translate": "advancement.cacharros.root"
+    },
+    "description": {
+      "translate": "advancement.cacharros.root.desc"
+    },
+    "frame": "task",
+    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "c": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:iron_ingot"
+          }
+        ]
+      }
+    }
+  }
+}

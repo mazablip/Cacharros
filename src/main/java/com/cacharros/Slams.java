@@ -69,6 +69,12 @@ final class Slams {
                 return true;
             }
             slam.peak = Math.max(slam.peak, player.getY());
+            if (slam.diving) {
+                player.serverLevel().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 1,
+                        player.getZ(), 4, 0.2, 0.4, 0.2, 0.02);
+                player.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY(),
+                        player.getZ(), 3, 0.3, 0.3, 0.3, 0.1);
+            }
             if (slam.ticks <= 4 || !player.onGround()) return false;
             if (player.getItemInHand(slam.hand).is(Cacharros.MARTILLO)) impact(player, slam);
             return true;
@@ -107,6 +113,9 @@ final class Slams {
         }
         level.sendParticles(ParticleTypes.EXPLOSION, player.getX(), player.getY() + 0.3, player.getZ(),
                 3, 0.6, 0.1, 0.6, 0);
+        level.sendParticles(ParticleTypes.GUST_EMITTER_SMALL, player.getX(), player.getY() + 0.5, player.getZ(),
+                1, 0, 0, 0, 0);
+        sound(player, SoundEvents.MACE_SMASH_GROUND_HEAVY, 0.8f);
         sound(player, SoundEvents.ANVIL_LAND, 0.5f);
 
         ItemStack stack = player.getItemInHand(slam.hand);

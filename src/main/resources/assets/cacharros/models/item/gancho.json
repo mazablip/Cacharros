@@ -1,1 +1,14 @@
-{"parent": "minecraft:item/handheld", "textures": {"layer0": "cacharros:item/gancho"}}
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "cacharros:item/gancho"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "cacharros:lanzado": 1
+      },
+      "model": "cacharros:item/gancho_lanzado"
+    }
+  ]
+}

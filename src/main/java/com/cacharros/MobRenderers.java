@@ -3,7 +3,12 @@ package com.cacharros;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.EyesLayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
@@ -21,18 +26,36 @@ final class MobRenderers {
         EntityRendererRegistry.register(Mobs.LADRONZUELO, LadronzueloRenderer::new);
     }
 
+    /** Ojos que brillan en la oscuridad. */
+    private static final class Glow<T extends Entity, M extends EntityModel<T>> extends EyesLayer<T, M> {
+        private final RenderType type;
+
+        Glow(RenderLayerParent<T, M> parent, String texture) {
+            super(parent);
+            type = RenderType.eyes(Cacharros.id(texture));
+        }
+
+        @Override
+        public RenderType renderType() {
+            return type;
+        }
+    }
+
     private static final class BombuchoRenderer extends MobRenderer<Bombucho, BombuchoModel> {
         private static final ResourceLocation TEXTURE = Cacharros.id("textures/entity/bombucho.png");
 
         BombuchoRenderer(EntityRendererProvider.Context context) {
             super(context, new BombuchoModel(context.bakeLayer(BOMBUCHO)), 0.4f);
+            addLayer(new Glow<>(this, "textures/entity/bombucho_eyes.png"));
         }
 
         @Override
         protected void scale(Bombucho mob, PoseStack pose, float partialTick) {
             float lit = Math.min(1f, mob.litTicks() / (float) Bombucho.FUSE);
             float swell = 1 + lit * 0.4f;
-            pose.scale(swell, swell, swell);
+            // Se estira al saltar y se aplasta al caer.
+            float stretch = Mth.clamp((float) (mob.getY() - mob.yOld) * 0.8f, -0.2f, 0.25f);
+            pose.scale(swell * (1 - stretch * 0.5f), swell * (1 + stretch), swell * (1 - stretch * 0.5f));
         }
 
         @Override
@@ -53,6 +76,7 @@ final class MobRenderers {
         LadronzueloRenderer(EntityRendererProvider.Context context) {
             super(context, new LadronzueloModel(context.bakeLayer(LADRONZUELO)), 0.35f);
             addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
+            addLayer(new Glow<>(this, "textures/entity/ladronzuelo_eyes.png"));
         }
 
         @Override

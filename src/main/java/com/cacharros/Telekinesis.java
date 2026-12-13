@@ -51,6 +51,10 @@ final class Telekinesis {
         THROWN.clear();
     }
 
+    static boolean isHolding(UUID player) {
+        return HELD.containsKey(player);
+    }
+
     static void use(ServerPlayer player, InteractionHand hand) {
         Held held = HELD.remove(player.getUUID());
         if (held == null || held.entity.isRemoved() || held.entity.level() != player.level()) {
@@ -129,6 +133,12 @@ final class Telekinesis {
             move(entity, pull);
             player.serverLevel().sendParticles(ParticleTypes.PORTAL, entity.getX(),
                     entity.getY() + entity.getBbHeight() / 2, entity.getZ(), 3, 0.2, 0.2, 0.2, 0.1);
+            Vec3 hand = player.getEyePosition().add(player.getLookAngle().scale(0.8)).add(0, -0.3, 0);
+            Vec3 beam = entity.position().add(0, entity.getBbHeight() / 2, 0).subtract(hand);
+            for (int i = 1; i < 6; i++) {
+                Vec3 p = hand.add(beam.scale((i + (held.ticks % 4) / 4.0) / 6));
+                player.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+            }
             return false;
         });
 
@@ -142,6 +152,8 @@ final class Telekinesis {
                     entity.getBoundingBox().inflate(0.6),
                     v -> v != entity && v != owner && v.isAlive()
                             && !(v instanceof Player other && !owner.canHarmPlayer(other)));
+            level.sendParticles(ParticleTypes.CRIT, entity.getX(), entity.getY() + entity.getBbHeight() / 2,
+                    entity.getZ(), 2, 0.1, 0.1, 0.1, 0);
             boolean crashed = thrown.ticks > 1 && (entity.isRemoved() || entity.onGround()
                     || entity.horizontalCollision || entity.verticalCollision);
             if (entity instanceof Bombucho bomb) {

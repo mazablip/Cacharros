@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "cacharros:martillo"
+    },
+    "title": {
+      "translate": "advancement.cacharros.martillo"
+    },
+    "description": {
+      "translate": "advancement.cacharros.martillo.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "c": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "cacharros:martillo"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "cacharros:root"
+}

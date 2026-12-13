@@ -1,6 +1,9 @@
 package com.cacharros;
 
 import java.util.EnumSet;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
@@ -69,6 +72,26 @@ public class Ladronzuelo extends PathfinderMob {
         return super.hurt(source, amount);
     }
 
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.VINDICATOR_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return SoundEvents.VINDICATOR_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.VINDICATOR_DEATH;
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return 1.7f + random.nextFloat() * 0.2f;
+    }
+
     private void steal(Player player) {
         ItemStack loot = player.getMainHandItem().copy();
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -76,6 +99,9 @@ public class Ladronzuelo extends PathfinderMob {
         setGuaranteedDrop(EquipmentSlot.MAINHAND); // si muere, lo devuelve siempre
         setPersistenceRequired(); // no desaparece con tu objeto
         playSound(SoundEvents.ITEM_PICKUP, 1f, 0.6f);
+        playSound(SoundEvents.WITCH_CELEBRATE, 1f, 1.8f);
+        player.displayClientMessage(Component.translatable("message.cacharros.robado", loot.getHoverName())
+                .withStyle(ChatFormatting.GOLD), true);
     }
 
     private final class StealGoal extends Goal {
@@ -103,6 +129,11 @@ public class Ladronzuelo extends PathfinderMob {
         }
 
         @Override
+        public void start() {
+            setAggressive(true); // el cliente lo ve y anima el acecho
+        }
+
+        @Override
         public void tick() {
             getLookControl().setLookAt(victim, 30, 30);
             getNavigation().moveTo(victim, 1.1);
@@ -112,6 +143,7 @@ public class Ladronzuelo extends PathfinderMob {
         @Override
         public void stop() {
             getNavigation().stop();
+            setAggressive(false);
         }
     }
 }
