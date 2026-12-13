@@ -152,6 +152,7 @@ public class Shots implements ClientModInitializer {
         shot(8, "27_vuelo_detras");
         then(1, () -> look(mc, 90, 0));
         shot(10, "28_giro");
+        shot(4, "28_giro_b");
         then(20, () -> look(mc, 0, 45));
         check(12, "dragon_picado_acelera", () -> ridden().flightSpeed() > 1.1);
         shot(1, "29_picado");

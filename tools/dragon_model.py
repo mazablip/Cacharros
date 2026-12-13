@@ -167,13 +167,14 @@ def membrane(mat, x, y, w, d):
         for j in range(d):
             if j >= limit: continue
             u = j / max(1, d - 1)
-            c = mix((124, 30, 34), (236, 120, 44), u)
-            if mat == 'spade': c = mix((96, 20, 30), (190, 50, 40), u)
-            vein = any(abs(((i - j * k) % 11)) < 0.8 for k in (0.55,)) and j > 1
-            f = 0.74 if vein else 1.0
-            if j >= limit - 1: f = 0.6
-            if j <= 1: f = 0.68
-            img.putpixel((x + i, y + j), col(c, f, 6))
+            c = mix((150, 34, 34), (244, 132, 48), u ** 0.8)
+            if mat == 'spade': c = mix((96, 20, 30), (200, 56, 40), u)
+            # tres nervios que se abren desde el borde delantero
+            vein = any(abs(i - (w * k + j * 0.45 * (k + 0.4))) < 0.6 for k in (0.08, 0.38, 0.68)) and j > 1
+            f = 0.72 if vein else 1.0 + 0.08 * math.sin(i * 0.7) * u
+            if j >= limit - 1: f = 0.62
+            if j <= 1: f = 0.66
+            img.putpixel((x + i, y + j), col(c, f, 3))
 
 for (mat, dim), (u, v) in cache.items():
     w, h, d = (int(math.ceil(q)) for q in dim)

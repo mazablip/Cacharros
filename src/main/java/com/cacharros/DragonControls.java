@@ -54,10 +54,11 @@ final class DragonControls {
     private static void hud(GuiGraphics graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.player == null || !(mc.player.getVehicle() instanceof Dragon dragon)) return;
-        int x = graphics.guiWidth() / 2 - 91;
-        int y = graphics.guiHeight() - 58;
+        // A la derecha de la barra rápida: encima la tapan los corazones del dragón.
+        int x = graphics.guiWidth() / 2 + 96;
+        int y = graphics.guiHeight() - 18;
         bar(graphics, x, y, dragon.fuel(), 0xFFFF7A1A, 0xFFFFD27A);
-        bar(graphics, x + 93, y, dragon.stamina() / 100f, 0xFF2FBFD0, 0xFFA8F6FF);
+        bar(graphics, x, y + 8, dragon.stamina() / 100f, 0xFF2FBFD0, 0xFFA8F6FF);
     }
 
     private static void bar(GuiGraphics graphics, int x, int y, float value, int color, int shine) {
