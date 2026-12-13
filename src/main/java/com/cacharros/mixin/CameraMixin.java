@@ -21,7 +21,7 @@ public abstract class CameraMixin {
     private void cacharros$dragonHeight(CallbackInfo info) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mc.player.getVehicle() instanceof Dragon && !mc.options.getCameraType().isFirstPerson()) {
-            move(0, 1.5f, 0);
+            move(0, 0.7f, 0);
         }
     }
 

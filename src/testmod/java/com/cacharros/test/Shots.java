@@ -150,6 +150,9 @@ public class Shots implements ClientModInitializer {
         then(1, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
         then(1, () -> look(mc, 0, 8));
         shot(8, "27_vuelo_detras");
+        then(1, () -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        shot(5, "27b_primera_persona");
+        then(1, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
         then(1, () -> look(mc, 90, 0));
         shot(10, "28_giro");
         shot(4, "28_giro_b");
