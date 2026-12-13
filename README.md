@@ -1,6 +1,6 @@
 # Tres Cacharros (Fabric, Minecraft 1.21.1)
 
-Este código no se ha probado en el juego.
+Probado con una prueba automática dentro del juego (un jugador). No se ha probado en servidor.
 
 ## Objetos
 
