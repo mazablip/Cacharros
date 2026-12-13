@@ -1,0 +1,32 @@
+# Tres Cacharros (Fabric, Minecraft 1.21.1)
+
+Este código no se ha compilado ni probado en el juego.
+
+## Objetos
+
+| Objeto | Controles | Receta (mesa 3x3, filas separadas por /) |
+|---|---|---|
+| Gancho de escalada | Clic: lanzar o soltar. Saltar: recoger cuerda. Agacharse: dar cuerda. W: coger impulso. Enganchar un bicho lo arrastra hacia ti. | `_II / _CI / C__` (I lingote de hierro, C cadena) |
+| Martillo sísmico | Clic en el suelo: gran salto. Clic en el aire: picado. Cuanto más alto caes, mayor la onda. No rompe bloques. | `IBI / ISI / _S_` (I lingote, B bloque de hierro, S palo) |
+| Guante gravitatorio | Clic: agarrar bicho, bloque o TNT. Clic otra vez: lanzar. Agachado + clic: soltar. | `_E_ / LRL / _L_` (E perla de ender, R bloque de redstone, L cuero) |
+
+También están en la pestaña creativa "Herramientas".
+
+Combo: engánchate alto, cambia al martillo y cae en picado.
+
+## Compilar
+
+1. Instala el JDK 21 (por ejemplo, Temurin).
+2. Abre una terminal en esta carpeta.
+3. Windows: `gradlew.bat build`. Mac o Linux: `./gradlew build`.
+4. El mod queda en `build/libs/cacharros-1.0.0.jar` (no el que termina en `-sources`).
+
+Sin instalar nada: sube la carpeta completa (incluida `.github`) a un repositorio de GitHub.
+La pestaña Actions compila y deja el `.jar` como artefacto descargable.
+
+## Instalar
+
+1. Instala Fabric Loader para 1.21.1.
+2. Copia en la carpeta `mods` este `.jar` y Fabric API para 1.21.1.
+
+En servidor dedicado pon `allow-flight=true` en `server.properties`, o puede expulsarte al colgarte del gancho.

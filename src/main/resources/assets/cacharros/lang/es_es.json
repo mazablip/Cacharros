@@ -1,0 +1,9 @@
+{
+  "item.cacharros.gancho": "Gancho de escalada",
+  "item.cacharros.martillo": "Martillo sísmico",
+  "item.cacharros.guante": "Guante gravitatorio",
+  "item.cacharros.gancho.desc": "Clic: lanzar/soltar. Saltar: recoger. Agacharse: soltar cuerda.",
+  "item.cacharros.martillo.desc": "Clic: saltar. Clic en el aire: caer en picado.",
+  "item.cacharros.guante.desc": "Clic: agarrar/lanzar. Agachado + clic: soltar.",
+  "entity.cacharros.gancho": "Gancho"
+}
