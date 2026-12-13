@@ -98,6 +98,6 @@ public class Bombucho extends Monster {
     public void explode() {
         if (level().isClientSide || isRemoved()) return;
         discard();
-        level().explode(this, getX(), getY() + 0.4, getZ(), 2.5f, Level.ExplosionInteraction.NONE);
+        level().explode(this, getX(), getY() + 0.4, getZ(), 1.7f, Level.ExplosionInteraction.NONE);
     }
 }

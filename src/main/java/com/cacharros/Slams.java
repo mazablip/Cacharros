@@ -27,15 +27,20 @@ final class Slams {
         double peak;
         int ticks;
         boolean diving;
+        boolean airborne;
     }
 
     private static final Map<UUID, Slam> ACTIVE = new HashMap<>();
 
     static boolean isActive(UUID id) {
-        return ACTIVE.containsKey(id);
+        return ACTIVE.containsKey(id) || GRACE.containsKey(id);
     }
 
+    // Margen tras el aterrizaje, por si el daño de caída llega con retraso.
+    private static final Map<UUID, Integer> GRACE = new HashMap<>();
+
     static void clear() {
+        GRACE.clear();
         ACTIVE.clear();
     }
 
@@ -61,6 +66,10 @@ final class Slams {
     }
 
     static void tick(MinecraftServer server) {
+        GRACE.entrySet().removeIf(entry -> {
+            entry.setValue(entry.getValue() - 1);
+            return entry.getValue() <= 0;
+        });
         ACTIVE.entrySet().removeIf(entry -> {
             ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
             Slam slam = entry.getValue();
@@ -75,7 +84,13 @@ final class Slams {
                 player.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY(),
                         player.getZ(), 3, 0.3, 0.3, 0.3, 0.1);
             }
-            if (slam.ticks <= 4 || !player.onGround()) return false;
+            if (!player.onGround()) {
+                slam.airborne = true;
+                return false;
+            }
+            // Con lag el jugador tarda en despegar: no cuenta como aterrizaje hasta haber volado.
+            if (!slam.airborne) return slam.ticks > 40;
+            GRACE.put(entry.getKey(), 10);
             if (player.getItemInHand(slam.hand).is(Cacharros.MARTILLO)) impact(player, slam);
             return true;
         });
