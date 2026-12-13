@@ -6,6 +6,7 @@ import java.util.ArrayDeque;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -49,6 +50,12 @@ public class Shots implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+            if (entity instanceof ServerPlayer) {
+                LOG.info("SHOTS DEBUG dano {} {} caida={}", source.getMsgId(), amount, entity.fallDistance);
+            }
+            return true;
+        });
     }
 
     private void tick(Minecraft mc) {
@@ -207,6 +214,7 @@ public class Shots implements ClientModInitializer {
         shot(5, "07_martillo_impacto");
         check(20, "martillo_danya", () -> near("husk").stream()
                 .anyMatch(e -> ((LivingEntity) e).getHealth() < 20) || near("husk").size() < 2);
+        then(1, () -> LOG.info("SHOTS DEBUG vida={}", serverPlayer().getHealth()));
         check(1, "martillo_sin_danyo_caida", () -> serverPlayer().getHealth() >= 17);
         then(1, () -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 
