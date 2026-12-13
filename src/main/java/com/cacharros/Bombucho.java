@@ -90,7 +90,10 @@ public class Bombucho extends Monster {
         } else {
             if (litTicks() > 0) entityData.set(LIT, litTicks() - 1);
             // Persigue dando saltitos.
-            if (getTarget() != null && onGround() && tickCount % 12 == 0) getJumpControl().jump();
+            // Solo salta si ya va andando: saltar parado le impide calcular el camino.
+            if (getTarget() != null && onGround() && !getNavigation().isDone() && tickCount % 20 == 0) {
+                getJumpControl().jump();
+            }
         }
     }
 
