@@ -40,6 +40,7 @@ public class Cacharros implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        Mobs.init();
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> {
             entries.accept(GANCHO);
             entries.accept(MARTILLO);

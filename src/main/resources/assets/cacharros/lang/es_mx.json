@@ -5,5 +5,9 @@
   "item.cacharros.gancho.desc": "Clic: lanzar/soltar. Saltar: recoger. Agacharse: soltar cuerda.",
   "item.cacharros.martillo.desc": "Clic: saltar. Clic en el aire: caer en picado.",
   "item.cacharros.guante.desc": "Clic: agarrar/lanzar. Agachado + clic: soltar.",
-  "entity.cacharros.gancho": "Gancho"
+  "entity.cacharros.gancho": "Gancho",
+  "entity.cacharros.bombucho": "Bombucho",
+  "entity.cacharros.ladronzuelo": "Ladronzuelo",
+  "item.cacharros.huevo_bombucho": "Generar Bombucho",
+  "item.cacharros.huevo_ladronzuelo": "Generar Ladronzuelo"
 }

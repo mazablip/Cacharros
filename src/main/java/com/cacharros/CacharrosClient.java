@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 public class CacharrosClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        MobRenderers.register();
         EntityRendererRegistry.register(Cacharros.HOOK, HookRenderer::new);
         ClientTickEvents.END_CLIENT_TICK.register(GrapplePhysics::tick);
     }

@@ -125,6 +125,7 @@ final class Telekinesis {
             Vec3 pull = new Vec3(point.x, y - entity.getBbHeight() / 2, point.z)
                     .subtract(entity.position()).scale(0.5);
             if (pull.length() > 2) pull = pull.normalize().scale(2);
+            if (entity instanceof Bombucho bomb) bomb.disarm();
             move(entity, pull);
             player.serverLevel().sendParticles(ParticleTypes.PORTAL, entity.getX(),
                     entity.getY() + entity.getBbHeight() / 2, entity.getZ(), 3, 0.2, 0.2, 0.2, 0.1);
@@ -143,6 +144,13 @@ final class Telekinesis {
                             && !(v instanceof Player other && !owner.canHarmPlayer(other)));
             boolean crashed = thrown.ticks > 1 && (entity.isRemoved() || entity.onGround()
                     || entity.horizontalCollision || entity.verticalCollision);
+            if (entity instanceof Bombucho bomb) {
+                // Un Bombucho lanzado explota al chocar.
+                bomb.disarm();
+                if (victims.isEmpty() && !crashed) return false;
+                bomb.explode();
+                return true;
+            }
             if (victims.isEmpty() && !crashed) {
                 thrown.speed = entity.getDeltaMovement().length();
                 return false;

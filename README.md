@@ -1,6 +1,6 @@
 # Tres Cacharros (Fabric, Minecraft 1.21.1)
 
-Este código no se ha compilado ni probado en el juego.
+Este código no se ha probado en el juego.
 
 ## Objetos
 
@@ -14,12 +14,19 @@ También están en la pestaña creativa "Herramientas".
 
 Combo: engánchate alto, cambia al martillo y cae en picado.
 
+## Mobs
+
+- **Bombucho:** te persigue a saltos, enciende la mecha y explota. No rompe bloques. Si lo lanzas con el guante, explota al chocar. Suelta pólvora.
+- **Ladronzuelo:** te roba lo que llevas en la mano y huye. Un golpe le hace soltarlo. Suelta esmeraldas.
+
+Aparecen en el mundo normal (no en pacífico) y tienen huevo generador en la pestaña creativa.
+
 ## Compilar
 
 1. Instala el JDK 21 (por ejemplo, Temurin).
 2. Abre una terminal en esta carpeta.
 3. Windows: `gradlew.bat build`. Mac o Linux: `./gradlew build`.
-4. El mod queda en `build/libs/cacharros-1.0.0.jar` (no el que termina en `-sources`).
+4. El mod queda en `build/libs/cacharros-1.1.0.jar` (no el que termina en `-sources`).
 
 Sin instalar nada: sube la carpeta completa (incluida `.github`) a un repositorio de GitHub.
 La pestaña Actions compila y deja el `.jar` como artefacto descargable.

@@ -1,0 +1,57 @@
+package com.cacharros;
+
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+public final class Mobs {
+    public static final EntityType<Bombucho> BOMBUCHO = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            Cacharros.id("bombucho"), EntityType.Builder.<Bombucho>of(Bombucho::new, MobCategory.MONSTER)
+                    .sized(0.7f, 0.9f).clientTrackingRange(8).build("bombucho"));
+
+    public static final EntityType<Ladronzuelo> LADRONZUELO = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            Cacharros.id("ladronzuelo"), EntityType.Builder.<Ladronzuelo>of(Ladronzuelo::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.25f).clientTrackingRange(8).build("ladronzuelo"));
+
+    private static final Item BOMBUCHO_EGG = egg("huevo_bombucho", BOMBUCHO, 0x2b2b33, 0xff7a1a);
+    private static final Item LADRONZUELO_EGG = egg("huevo_ladronzuelo", LADRONZUELO, 0x5b8c3a, 0x6b4a2b);
+
+    private static Item egg(String name, EntityType<? extends Mob> type, int base, int spots) {
+        return Registry.register(BuiltInRegistries.ITEM, Cacharros.id(name),
+                new SpawnEggItem(type, base, spots, new Item.Properties()));
+    }
+
+    static void init() {
+        FabricDefaultAttributeRegistry.register(BOMBUCHO, Bombucho.attributes());
+        FabricDefaultAttributeRegistry.register(LADRONZUELO, Ladronzuelo.attributes());
+
+        SpawnPlacements.register(BOMBUCHO, SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules);
+        SpawnPlacements.register(LADRONZUELO, SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> level.getDifficulty() != Difficulty.PEACEFUL
+                        && level.canSeeSky(pos) && Mob.checkMobSpawnRules(type, level, reason, pos, random));
+
+        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.MONSTER, BOMBUCHO, 25, 1, 2);
+        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.MONSTER, LADRONZUELO, 8, 1, 1);
+
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SPAWN_EGGS).register(entries -> {
+            entries.accept(BOMBUCHO_EGG);
+            entries.accept(LADRONZUELO_EGG);
+        });
+    }
+}

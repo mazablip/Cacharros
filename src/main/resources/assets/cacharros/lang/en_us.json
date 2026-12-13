@@ -5,5 +5,9 @@
   "item.cacharros.gancho.desc": "Use: fire/release. Jump: reel in. Sneak: let out rope.",
   "item.cacharros.martillo.desc": "Use: leap. Use mid-air: slam down.",
   "item.cacharros.guante.desc": "Use: grab/throw. Sneak + use: drop.",
-  "entity.cacharros.gancho": "Hook"
+  "entity.cacharros.gancho": "Hook",
+  "entity.cacharros.bombucho": "Bombling",
+  "entity.cacharros.ladronzuelo": "Little Thief",
+  "item.cacharros.huevo_bombucho": "Bombling Spawn Egg",
+  "item.cacharros.huevo_ladronzuelo": "Little Thief Spawn Egg"
 }
