@@ -23,5 +23,12 @@
   "advancement.cacharros.ladronzuelo": "Justice",
   "advancement.cacharros.ladronzuelo.desc": "Catch a Little Thief",
   "message.cacharros.robado": "A Little Thief stole your %s!",
-  "itemGroup.cacharros": "The Gadget Workshop"
+  "itemGroup.cacharros": "The Gadget Workshop",
+  "entity.cacharros.dragon": "Ember Dragon",
+  "item.cacharros.huevo_dragon": "Ember Dragon Spawn Egg",
+  "key.cacharros.fuego": "Fire breath",
+  "key.categories.cacharros": "Three Gadgets",
+  "message.cacharros.controles": "Jump: fly · Look: steer · W/S: speed/brake · Sprint: boost · %s: fire · Sneak: dismount",
+  "advancement.cacharros.dragon": "Dragon rider",
+  "advancement.cacharros.dragon.desc": "Tame an Ember Dragon with meat"
 }

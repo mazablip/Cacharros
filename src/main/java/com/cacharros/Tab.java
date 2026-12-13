@@ -18,6 +18,7 @@ final class Tab {
                 output.accept(Cacharros.GANCHO);
                 output.accept(Cacharros.MARTILLO);
                 output.accept(Cacharros.GUANTE);
+                output.accept(Mobs.DRAGON_EGG);
                 output.accept(Mobs.BOMBUCHO_EGG);
                 output.accept(Mobs.LADRONZUELO_EGG);
             })

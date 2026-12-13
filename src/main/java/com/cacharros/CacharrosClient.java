@@ -20,6 +20,8 @@ public class CacharrosClient implements ClientModInitializer {
         ItemProperties.register(Cacharros.GUANTE, Cacharros.id("activo"), (stack, level, holder, seed) ->
                 stack.has(DataComponents.CUSTOM_MODEL_DATA) ? 1 : 0);
         ClientTickEvents.END_CLIENT_TICK.register(GrapplePhysics::tick);
+        DragonControls.register();
+        ClientTickEvents.END_CLIENT_TICK.register(DragonControls::tick);
     }
 
     private static boolean hasHook(ClientLevel level, int ownerId) {

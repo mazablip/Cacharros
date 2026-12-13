@@ -21,6 +21,23 @@ Combo: engánchate alto, cambia al martillo y cae en picado.
 
 Aparecen en el mundo normal (no en pacífico) y tienen huevo generador en la pestaña creativa.
 
+## Dragón de brasa
+
+Huevo: receta `_B_ / GEG / _B_` (B polvo de blaze, G bloque de oro, E huevo), o la pestaña creativa.
+Dale carne hasta que salgan corazones. Clic para montar; agachado + clic para que se siente.
+
+| Control | Acción |
+|---|---|
+| Saltar | Despegar y ganar altura |
+| Mirar | Dirigir; hacia abajo es picado y acelera |
+| W / S | Acelerar / frenar (hasta quedar suspendido) |
+| A / D | Desplazarse de lado |
+| Correr | Turbo (barra azul) |
+| R | Aliento de fuego (barra naranja) |
+| Agacharse | Desmontar (en el aire caes despacio) |
+
+El fuego prende bloques si la regla `mobGriefing` está activada.
+
 ## Pestaña del inventario
 
 En creativo hay una pestaña propia, "El Taller de Cacharros" (está en la segunda página, flecha `>`).
@@ -30,7 +47,7 @@ En creativo hay una pestaña propia, "El Taller de Cacharros" (está en la segun
 1. Instala el JDK 21 (por ejemplo, Temurin).
 2. Abre una terminal en esta carpeta.
 3. Windows: `gradlew.bat build`. Mac o Linux: `./gradlew build`.
-4. El mod queda en `build/libs/cacharros-1.2.0.jar` (no el que termina en `-sources`).
+4. El mod queda en `build/libs/cacharros-1.3.0.jar` (no el que termina en `-sources`).
 
 Sin instalar nada: sube la carpeta completa (incluida `.github`) a un repositorio de GitHub.
 La pestaña Actions compila y deja el `.jar` como artefacto descargable.

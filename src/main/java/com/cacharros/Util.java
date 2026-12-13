@@ -10,7 +10,7 @@ import net.minecraft.world.item.Item;
 
 final class Util {
     static boolean isBoss(Entity e) {
-        return e instanceof EnderDragon || e instanceof WitherBoss || e instanceof Warden;
+        return e instanceof EnderDragon || e instanceof WitherBoss || e instanceof Warden || e instanceof Dragon;
     }
 
     static boolean holds(Player player, Item item) {

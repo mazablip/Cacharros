@@ -1,0 +1,31 @@
+{
+  "parent": "cacharros:root",
+  "display": {
+    "icon": {
+      "id": "cacharros:huevo_dragon"
+    },
+    "title": {
+      "translate": "advancement.cacharros.dragon"
+    },
+    "description": {
+      "translate": "advancement.cacharros.dragon.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "c": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "cacharros:dragon"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,6 +1,9 @@
 package com.cacharros.test;
 
 import com.cacharros.Bombucho;
+import com.cacharros.Dragon;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.phys.Vec3;
 import java.lang.reflect.Method;
 import java.util.ArrayDeque;
 import java.util.List;
@@ -93,6 +96,114 @@ public class Shots implements ClientModInitializer {
                 LOG.error("SHOTS FAIL excepcion", e);
             }
         }
+    }
+
+    private static Dragon dragon() {
+        List<Entity> found = near("dragon");
+        return found.isEmpty() ? null : (Dragon) found.get(0);
+    }
+
+    /** El dragón tal como lo ve el cliente (es quien manda en el vuelo). */
+    private static Dragon ridden() {
+        return (Dragon) Minecraft.getInstance().player.getVehicle();
+    }
+
+    private void server(int wait, Runnable action) {
+        then(wait, () -> Minecraft.getInstance().getSingleplayerServer().execute(action));
+    }
+
+    private void dragonScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "clear @a", "effect clear @a", "time set noon",
+                "tp @a 0.5 -60 0.5 0 8", "summon cacharros:dragon 0.5 -60 8.5 {NoAI:1b,Rotation:[135f,0f]}");
+        server(10, () -> dragon().tame(serverPlayer()));
+        shot(20, "20_dragon_de_lado");
+        cmd(1, "kill @e[type=cacharros:dragon]");
+        cmd(5, "summon cacharros:dragon 0.5 -60 8.5 {NoAI:1b,Rotation:[180f,0f]}");
+        server(5, () -> dragon().tame(serverPlayer()));
+        shot(20, "21_dragon_de_frente");
+        cmd(1, "kill @e[type=cacharros:dragon]", "kill @e[type=item]");
+
+        cmd(10, "summon cacharros:dragon 0.5 -60 3.5 {Rotation:[0f,0f]}");
+        server(5, () -> {
+            dragon().tame(serverPlayer());
+            serverPlayer().startRiding(dragon());
+        });
+        check(10, "dragon_montado", () -> mc.player.getVehicle() instanceof Dragon);
+        then(1, () -> look(mc, 35, 12));
+        shot(30, "22_montado_en_suelo");
+        then(1, () -> {
+            look(mc, 0, -5);
+            mc.options.keyJump.setDown(true);
+        });
+        shot(8, "23_despegue");
+        shot(5, "24_despegue_b");
+        check(25, "dragon_despega", () -> ridden().getY() > -52);
+        then(1, () -> {
+            mc.options.keyJump.setDown(false);
+            mc.options.keyUp.setDown(true);
+            look(mc, 0, 0);
+        });
+        check(40, "dragon_crucero", () -> ridden().flightSpeed() > 0.7);
+        then(1, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        shot(4, "25_vuelo_frente");
+        shot(6, "26_vuelo_frente_b");
+        then(1, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        then(1, () -> look(mc, 0, 8));
+        shot(8, "27_vuelo_detras");
+        then(1, () -> look(mc, 90, 0));
+        shot(10, "28_giro");
+        then(20, () -> look(mc, 0, 45));
+        check(12, "dragon_picado_acelera", () -> ridden().flightSpeed() > 1.1);
+        shot(1, "29_picado");
+        then(1, () -> {
+            look(mc, 0, 0);
+            mc.options.keyUp.setDown(false);
+            mc.options.keyDown.setDown(true);
+        });
+        check(50, "dragon_frena", () -> ridden().flightSpeed() < 0.15);
+        then(1, () -> look(mc, 40, 5));
+        shot(10, "30_suspendido");
+
+        // Fuego contra un zombi.
+        then(1, () -> {
+            mc.options.keyDown.setDown(false);
+            look(mc, 0, 30);
+        });
+        server(20, () -> {
+            Vec3 at = dragon().mouthPosition().add(serverPlayer().getLookAngle().scale(7));
+            MinecraftServer server = serverPlayer().server;
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
+                    "summon husk " + at.x + " " + (at.y - 1) + " " + at.z + " {NoAI:1b,NoGravity:1b}");
+        });
+        then(10, () -> DragonTestKeys.fire(true));
+        shot(15, "31_fuego");
+        then(1, () -> look(mc, 50, 25));
+        shot(8, "32_fuego_lado");
+        check(10, "dragon_quema", () -> near("husk").stream()
+                .allMatch(e -> ((LivingEntity) e).getHealth() < 20));
+        check(1, "dragon_gasta_fuego", () -> ridden().fuel() < 0.95);
+        then(1, () -> DragonTestKeys.fire(false));
+
+        // Aterrizaje.
+        then(10, () -> {
+            look(mc, 0, 35);
+            mc.options.keyUp.setDown(true);
+        });
+        then(14, () -> {
+            look(mc, 30, 30);
+            mc.options.keyUp.setDown(false);
+        });
+        shot(14, "33_aterrizando");
+        check(120, "dragon_aterriza", () -> ridden().onGround());
+        shot(20, "34_en_tierra");
+
+        // Desmontar en el aire.
+        then(1, () -> mc.options.keyJump.setDown(true));
+        then(40, () -> mc.options.keyJump.setDown(false));
+        server(5, () -> serverPlayer().stopRiding());
+        check(10, "dragon_desmontar_caida_lenta",
+                () -> serverPlayer().hasEffect(MobEffects.SLOW_FALLING));
+        check(100, "dragon_baja_solo", () -> dragon() != null && dragon().onGround());
     }
 
     private static void openTab(CreativeModeInventoryScreen screen) {
@@ -266,6 +377,8 @@ public class Shots implements ClientModInitializer {
         check(60, "bombucho_explota", () -> near("bombucho").isEmpty());
         check(1, "bombucho_no_rompe_bloques", () -> !serverPlayer().level()
                 .getBlockState(new BlockPos(0, -61, 3)).is(Blocks.AIR));
+        dragonScript(mc);
+
         // Pestaña propia del inventario creativo.
         cmd(5, "gamemode creative @a", "clear @a");
         then(30, () -> {

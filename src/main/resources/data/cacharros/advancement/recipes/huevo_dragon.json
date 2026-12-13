@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:blaze_powder"
+          }
+        ]
+      }
+    },
+    "has_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "cacharros:huevo_dragon"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has",
+      "has_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "cacharros:huevo_dragon"
+    ]
+  }
+}

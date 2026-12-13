@@ -19,7 +19,11 @@ final class MobRenderers {
     private static final ModelLayerLocation BOMBUCHO = new ModelLayerLocation(Cacharros.id("bombucho"), "main");
     private static final ModelLayerLocation LADRONZUELO = new ModelLayerLocation(Cacharros.id("ladronzuelo"), "main");
 
+    static final ModelLayerLocation DRAGON = new ModelLayerLocation(Cacharros.id("dragon"), "main");
+
     static void register() {
+        EntityModelLayerRegistry.registerModelLayer(DRAGON, DragonModelData::create);
+        EntityRendererRegistry.register(Mobs.DRAGON, DragonRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(BOMBUCHO, BombuchoModel::create);
         EntityModelLayerRegistry.registerModelLayer(LADRONZUELO, LadronzueloModel::create);
         EntityRendererRegistry.register(Mobs.BOMBUCHO, BombuchoRenderer::new);

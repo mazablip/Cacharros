@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "cacharros",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "name": "Tres Cacharros",
   "description": "Gancho, martillo sísmico y guante gravitatorio.",
   "license": "MIT",
@@ -20,5 +20,11 @@
     "java": ">=21",
     "fabric-api": "*"
   },
-  "icon": "assets/cacharros/icon.png"
+  "icon": "assets/cacharros/icon.png",
+  "mixins": [
+    {
+      "config": "cacharros.mixins.json",
+      "environment": "client"
+    }
+  ]
 }

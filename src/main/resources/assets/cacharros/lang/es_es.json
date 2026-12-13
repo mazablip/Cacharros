@@ -23,5 +23,12 @@
   "advancement.cacharros.ladronzuelo": "Justicia",
   "advancement.cacharros.ladronzuelo.desc": "Atrapa a un Ladronzuelo",
   "message.cacharros.robado": "¡Un Ladronzuelo te ha robado: %s!",
-  "itemGroup.cacharros": "El Taller de Cacharros"
+  "itemGroup.cacharros": "El Taller de Cacharros",
+  "entity.cacharros.dragon": "Dragón de brasa",
+  "item.cacharros.huevo_dragon": "Huevo de Dragón de brasa",
+  "key.cacharros.fuego": "Aliento de fuego",
+  "key.categories.cacharros": "Tres Cacharros",
+  "message.cacharros.controles": "Saltar: volar · Mirar: dirigir · W/S: acelerar/frenar · Correr: turbo · %s: fuego · Agacharse: bajar",
+  "advancement.cacharros.dragon": "Jinete de dragón",
+  "advancement.cacharros.dragon.desc": "Doma un Dragón de brasa con carne"
 }

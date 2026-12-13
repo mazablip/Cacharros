@@ -3,6 +3,8 @@ package com.cacharros;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -27,6 +29,12 @@ public final class Mobs {
             Cacharros.id("ladronzuelo"), EntityType.Builder.<Ladronzuelo>of(Ladronzuelo::new, MobCategory.MONSTER)
                     .sized(0.6f, 1.25f).clientTrackingRange(8).build("ladronzuelo"));
 
+    public static final EntityType<Dragon> DRAGON = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            Cacharros.id("dragon"), EntityType.Builder.<Dragon>of(Dragon::new, MobCategory.CREATURE)
+                    .sized(2.4f, 2.2f).eyeHeight(2f).fireImmune().clientTrackingRange(10).updateInterval(2)
+                    .build("dragon"));
+
+    static final Item DRAGON_EGG = egg("huevo_dragon", DRAGON, 0x8c1f24, 0xf0a03c);
     static final Item BOMBUCHO_EGG = egg("huevo_bombucho", BOMBUCHO, 0x2b2b33, 0xff7a1a);
     static final Item LADRONZUELO_EGG = egg("huevo_ladronzuelo", LADRONZUELO, 0x5b8c3a, 0x6b4a2b);
 
@@ -37,6 +45,14 @@ public final class Mobs {
 
     static void init() {
         FabricDefaultAttributeRegistry.register(BOMBUCHO, Bombucho.attributes());
+        FabricDefaultAttributeRegistry.register(DRAGON, Dragon.attributes());
+        PayloadTypeRegistry.playC2S().register(FirePayload.TYPE, FirePayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(FirePayload.TYPE, (payload, context) -> {
+            if (context.player().getVehicle() instanceof Dragon dragon
+                    && dragon.getControllingPassenger() == context.player()) {
+                dragon.setWantsFire(payload.firing());
+            }
+        });
         FabricDefaultAttributeRegistry.register(LADRONZUELO, Ladronzuelo.attributes());
 
         SpawnPlacements.register(BOMBUCHO, SpawnPlacementTypes.ON_GROUND,
@@ -50,6 +66,7 @@ public final class Mobs {
         BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.MONSTER, LADRONZUELO, 8, 1, 1);
 
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SPAWN_EGGS).register(entries -> {
+            entries.accept(DRAGON_EGG);
             entries.accept(BOMBUCHO_EGG);
             entries.accept(LADRONZUELO_EGG);
         });
