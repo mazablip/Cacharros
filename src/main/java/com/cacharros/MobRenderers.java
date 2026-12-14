@@ -21,7 +21,11 @@ final class MobRenderers {
 
     static final ModelLayerLocation DRAGON = new ModelLayerLocation(Cacharros.id("dragon"), "main");
 
+    static final ModelLayerLocation FANTASMITA = new ModelLayerLocation(Cacharros.id("fantasmita"), "main");
+
     static void register() {
+        EntityModelLayerRegistry.registerModelLayer(FANTASMITA, FantasmitaModel::create);
+        EntityRendererRegistry.register(Mobs.FANTASMITA, FantasmitaRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(DRAGON, DragonModelData::create);
         EntityRendererRegistry.register(Mobs.DRAGON, DragonRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(BOMBUCHO, BombuchoModel::create);

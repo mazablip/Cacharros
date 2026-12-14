@@ -47,6 +47,23 @@ for side, s in (('left', 1), ('right', -1)):
     part(f'{side}_horn_tip', f'{side}_horn', (0, 0, 7.5), [box('horn', -1, -1, 0, 2, 2, 7)], (0.35, 0, 0))
     part(f'{side}_frill', 'head', (4.8 * s, 0, -1), [box('membrane', 0, -3, 0, 0, 7, 7)], (0, 0.55 * s, 0))
 
+# ---------- detalles ----------
+for i, z in enumerate((-12, -1, 10)):
+    part(f'side_scute{i}', 'body', (0, -5, z), [box('horn', -7.5, -1.5, 0, 2, 2, 3), box('horn', 5.5, -1.5, 0, 2, 2, 3)],
+         (-0.2, 0, 0))
+part('chest_plate', 'body', (0, 3, -13), [box('belly', -5, -5, -1, 10, 8, 1), box('gold', -1, -3, -1.5, 2, 2, 1)])
+for i, w in enumerate((8, 7, 6), 1):
+    h = w / 2
+    part(f'neck{i}_fin', f'neck{i}', (0, -h, -2), [box('membrane', 0, -5, -1, 0, 5, 6)], (-0.35, 0, 0))
+part('tongue', 'jaw', (0, -0.3, -4), [box('tongue', -1.5, -0.5, -7, 3, 1, 8), box('tongue', -1.5, -0.5, -9, 1, 1, 2),
+     box('tongue', 0.5, -0.5, -9, 1, 1, 2)])
+part('fangs', 'head', (0, 1.5, -16), [box('tooth', -3.6, 0, -0.6, 1, 3, 1), box('tooth', 2.6, 0, -0.6, 1, 3, 1)])
+part('crest', 'head', (0, -5, -5), [box('horn', -0.5, -3, 0, 1, 3, 2), box('horn', -0.5, -2, 3, 1, 2, 2)], (-0.3, 0, 0))
+for side, s in (('left', 1), ('right', -1)):
+    part(f'{side}_cheek', 'head', (4.5 * s, 1, -3), [box('horn', -0.5, -0.5, 0, 1, 1, 6)], (-0.1, 0.55 * s, 0))
+    part(f'{side}_chin', 'jaw', (3.2 * s, 2, -5), [box('horn', -0.5, -0.5, 0, 1, 1, 5)], (-0.35, 0.3 * s, 0))
+    part(f'{side}_small_horn', 'head', (4.2 * s, -3, -1), [box('horn', -1, -1, 0, 2, 2, 6)], (0.15, 0.6 * s, 0))
+
 # ---------- alas (tres tramos con membrana) ----------
 for side, s in (('left', 1), ('right', -1)):
     m = s < 0
@@ -61,6 +78,9 @@ for side, s in (('left', 1), ('right', -1)):
     part(f'{side}_finger1', f'{side}_hand', (0, 0, 0), [bx('bone', 0, -0.6, -0.5, 21, 1, 1)], (0, -0.42 * s, 0))
     part(f'{side}_finger2', f'{side}_hand', (0, 0, 0), [bx('bone', 0, -0.4, -0.5, 18, 1, 1)], (0, -0.85 * s, 0))
 
+for side, s in (('left', 1), ('right', -1)):
+    part(f'{side}_elbow', f'{side}_forearm', (0, -1, 0), [box('horn', -0.5, -1, 1, 1, 1, 5)], (0.35, -0.25 * s, 0))
+
 # ---------- patas ----------
 for name, px, pyz, tw, th, td in (('front', 7, (10, -8), 5, 6, 6), ('hind', 7.5, (9, 8), 6, 7, 8)):
     for side, s in (('left', 1), ('right', -1)):
@@ -70,6 +90,9 @@ for name, px, pyz, tw, th, td in (('front', 7, (10, -8), 5, 6, 6), ('hind', 7.5,
         part(f'{n}_foot', f'{n}_shin', (0, 6, 0), [box('dark', -2.5, 0, -5, 5, 2, 7),
              box('horn', -2.5, 0.5, -7, 1, 1, 2), box('horn', -0.5, 0.5, -7, 1, 1, 2), box('horn', 1.5, 0.5, -7, 1, 1, 2)])
 
+for name in ('left_front', 'right_front', 'left_hind', 'right_hind'):
+    part(f'{name}_spur', f'{name}_shin', (0, 0, 2), [box('horn', -0.5, -1, 0, 1, 1, 4)], (0.5, 0, 0))
+
 # ---------- cola ----------
 prev, pz = 'body', (0, -2, 11)
 for i, (w, h) in enumerate(((10, 9), (8, 7), (7, 6), (5, 5), (4, 4), (3, 3)), 1):
@@ -77,6 +100,9 @@ for i, (w, h) in enumerate(((10, 9), (8, 7), (7, 6), (5, 5), (4, 4), (3, 3)), 1)
          box('horn', -0.5, -h / 2 - 2.5, 3, 1, 3, 3)])
     prev, pz = f'tail{i}', (0, 0, 9)
 part('tail_tip', 'tail6', (0, 0, 9), [box('spade', -7, 0, -1, 14, 0, 14), box('horn', -0.5, -0.5, 0, 1, 1, 12)])
+
+for i in (4, 5):
+    part(f'tail{i}_fins', f'tail{i}', (0, 0, 2), [box('spade', -7, 0, 0, 5, 0, 7), box('spade', 2, 0, 0, 5, 0, 7)])
 
 # ---------- empaquetado de UV ----------
 def uv_size(dim):

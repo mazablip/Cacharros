@@ -34,6 +34,11 @@ public final class Mobs {
                     .sized(2.4f, 2.2f).eyeHeight(2f).fireImmune().clientTrackingRange(10).updateInterval(2)
                     .build("dragon"));
 
+    public static final EntityType<Fantasmita> FANTASMITA = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            Cacharros.id("fantasmita"), EntityType.Builder.<Fantasmita>of(Fantasmita::new, MobCategory.AMBIENT)
+                    .sized(0.5f, 0.75f).eyeHeight(0.5f).clientTrackingRange(8).build("fantasmita"));
+
+    static final Item FANTASMITA_EGG = egg("huevo_fantasmita", FANTASMITA, 0xdff0ff, 0x8a7ad0);
     static final Item DRAGON_EGG = egg("huevo_dragon", DRAGON, 0x8c1f24, 0xf0a03c);
     static final Item BOMBUCHO_EGG = egg("huevo_bombucho", BOMBUCHO, 0x2b2b33, 0xff7a1a);
     static final Item LADRONZUELO_EGG = egg("huevo_ladronzuelo", LADRONZUELO, 0x5b8c3a, 0x6b4a2b);
@@ -46,6 +51,13 @@ public final class Mobs {
     static void init() {
         FabricDefaultAttributeRegistry.register(BOMBUCHO, Bombucho.attributes());
         FabricDefaultAttributeRegistry.register(DRAGON, Dragon.attributes());
+        FabricDefaultAttributeRegistry.register(FANTASMITA, Fantasmita.attributes());
+        // Aparecen de noche (o en la oscuridad) en el mundo normal.
+        SpawnPlacements.register(FANTASMITA, SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (type, level, reason, pos, random) ->
+                        Monster.isDarkEnoughToSpawn(level, pos, random)
+                                && Mob.checkMobSpawnRules(type, level, reason, pos, random));
+        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.AMBIENT, FANTASMITA, 8, 1, 2);
         PayloadTypeRegistry.playC2S().register(FirePayload.TYPE, FirePayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(FirePayload.TYPE, (payload, context) -> {
             if (context.player().getVehicle() instanceof Dragon dragon
@@ -67,6 +79,7 @@ public final class Mobs {
 
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SPAWN_EGGS).register(entries -> {
             entries.accept(DRAGON_EGG);
+            entries.accept(FANTASMITA_EGG);
             entries.accept(BOMBUCHO_EGG);
             entries.accept(LADRONZUELO_EGG);
         });
