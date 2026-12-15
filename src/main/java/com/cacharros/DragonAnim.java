@@ -52,7 +52,7 @@ public final class DragonAnim {
         roar = ROAR_TICKS;
     }
 
-    void roll(int direction) {
+    void startRoll(int direction) {
         barrelTicks = ROLL_TICKS;
         rollDirection = direction;
     }

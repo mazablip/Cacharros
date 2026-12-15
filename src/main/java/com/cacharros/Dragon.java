@@ -231,7 +231,7 @@ public class Dragon extends TamableAnimal {
         } else if (id == ROLL_LEFT || id == ROLL_RIGHT) {
             rollSide = id == ROLL_LEFT ? 1 : -1;
             rollTicks = DragonAnim.ROLL_TICKS;
-            anim.roll(id == ROLL_LEFT ? -1 : 1);
+            anim.startRoll(id == ROLL_LEFT ? -1 : 1);
         } else {
             super.handleEntityEvent(id);
         }
