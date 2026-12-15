@@ -16,11 +16,19 @@ final class DragonControls {
     static final KeyMapping FIRE = new KeyMapping("key.cacharros.fuego", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_R, "key.categories.cacharros");
 
+    static final KeyMapping ROAR = new KeyMapping("key.cacharros.rugido", InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_G, "key.categories.cacharros");
+
     private static CameraType previous;
+    private static boolean leftHeld;
+    private static boolean rightHeld;
+    private static int leftTap = -100;
+    private static int rightTap = -100;
     private static boolean firing;
 
     static void register() {
         KeyBindingHelper.registerKeyBinding(FIRE);
+        KeyBindingHelper.registerKeyBinding(ROAR);
         HudRenderCallback.EVENT.register((graphics, delta) -> hud(graphics));
     }
 
@@ -35,10 +43,24 @@ final class DragonControls {
                 previous = mc.options.getCameraType();
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                 mc.player.displayClientMessage(Component.translatable("message.cacharros.controles",
-                        FIRE.getTranslatedKeyMessage()), true);
+                        FIRE.getTranslatedKeyMessage(), ROAR.getTranslatedKeyMessage()), true);
             }
             dragon.inputJump = mc.options.keyJump.isDown();
             dragon.inputBoost = mc.options.keySprint.isDown();
+            while (ROAR.consumeClick()) ClientPlayNetworking.send(new ActionPayload(Dragon.ROAR));
+            boolean left = mc.options.keyLeft.isDown();
+            boolean right = mc.options.keyRight.isDown();
+            int time = mc.player.tickCount;
+            if (left && !leftHeld) {
+                if (time - leftTap < 7) ClientPlayNetworking.send(new ActionPayload(Dragon.ROLL_LEFT));
+                leftTap = time;
+            }
+            if (right && !rightHeld) {
+                if (time - rightTap < 7) ClientPlayNetworking.send(new ActionPayload(Dragon.ROLL_RIGHT));
+                rightTap = time;
+            }
+            leftHeld = left;
+            rightHeld = right;
             boolean now = FIRE.isDown() && mc.screen == null;
             if (now != firing) {
                 firing = now;

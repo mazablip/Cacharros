@@ -34,7 +34,7 @@ class DragonRenderer extends MobRenderer<Dragon, DragonModel> {
         // Cabeceo y alabeo alrededor del centro del cuerpo.
         pose.translate(0, 1.4f, 0);
         pose.mulPose(Axis.XP.rotationDegrees(-dragon.anim.pitch(partial)));
-        pose.mulPose(Axis.ZP.rotationDegrees(-dragon.anim.roll(partial)));
+        pose.mulPose(Axis.ZP.rotationDegrees(-dragon.anim.roll(partial) - dragon.anim.barrel(partial)));
         pose.translate(0, -1.4f, 0);
     }
 

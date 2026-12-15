@@ -35,8 +35,19 @@ Dale carne hasta que salgan corazones. Clic para montar; agachado + clic para qu
 | Correr | Turbo (barra azul) |
 | R | Aliento de fuego (barra naranja) |
 | Agacharse | Desmontar (en el aire caes despacio) |
+| Saltar (cada pulsación) | Aletazo potente (gasta turbo) |
+| A A / D D | Tonel: esquiva lateral |
+| G | Rugido: empuja y debilita monstruos cercanos |
 
 El fuego prende bloques si la regla `mobGriefing` está activada.
+
+## Fantasmitas
+
+Aparecen de noche o en la oscuridad (también hay huevo en la pestaña creativa). Son tímidos: se tapan la cara si los miras.
+Ofréceles una **vela** para ganártelos (puede hacer falta más de una).
+
+- Clic con la mano vacía: caricia. Agachado + clic: se queda quieto o vuelve a seguirte.
+- Clic con un tinte: cambia de color (tinte blanco: vuelve al original).
 
 ## Pestaña del inventario
 
@@ -47,7 +58,7 @@ En creativo hay una pestaña propia, "El Taller de Cacharros" (está en la segun
 1. Instala el JDK 21 (por ejemplo, Temurin).
 2. Abre una terminal en esta carpeta.
 3. Windows: `gradlew.bat build`. Mac o Linux: `./gradlew build`.
-4. El mod queda en `build/libs/cacharros-1.3.0.jar` (no el que termina en `-sources`).
+4. El mod queda en `build/libs/cacharros-1.4.0.jar` (no el que termina en `-sources`).
 
 Sin instalar nada: sube la carpeta completa (incluida `.github`) a un repositorio de GitHub.
 La pestaña Actions compila y deja el `.jar` como artefacto descargable.

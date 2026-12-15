@@ -39,6 +39,7 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -53,6 +54,12 @@ import net.minecraft.world.phys.Vec3;
 /** Dragón de brasa: se doma con carne, se monta, vuela y escupe fuego. */
 public class Dragon extends TamableAnimal {
     public static final int MAX_FUEL = 120;
+    public static final byte ROAR = 90;
+    public static final byte ROLL_LEFT = 91;
+    public static final byte ROLL_RIGHT = 92;
+    private int actionCooldown;
+    private int rollTicks;
+    private int rollSide;
     private static final EntityDataAccessor<Boolean> BREATHING =
             SynchedEntityData.defineId(Dragon.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> FUEL =
@@ -63,6 +70,7 @@ public class Dragon extends TamableAnimal {
     public boolean inputBoost;
 
     private boolean flying;
+    private boolean jumpHeld;
     private double speed;
     private int takeoff;
     private float stamina = 100;
@@ -137,6 +145,7 @@ public class Dragon extends TamableAnimal {
                     setPersistenceRequired();
                     setTarget(null);
                     level().broadcastEntityEvent(this, (byte) 7); // corazones
+                    roar();
                 } else {
                     level().broadcastEntityEvent(this, (byte) 6); // humo
                 }
@@ -169,7 +178,7 @@ public class Dragon extends TamableAnimal {
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
         // La silla sigue el cabeceo y el alabeo del cuerpo.
         float pitch = anim.pitch(1) * Mth.DEG_TO_RAD;
-        float roll = anim.roll(1) * Mth.DEG_TO_RAD;
+        float roll = (anim.roll(1) + anim.barrel(1)) * Mth.DEG_TO_RAD;
         Vec3 offset = new Vec3(-Mth.sin(roll) * 0.8, Mth.cos(pitch) * Mth.cos(roll) * 0.8, 0.1 - Mth.sin(pitch) * 0.5);
         return offset.add(0, 1.1 + anim.bob(1), 0).yRot(-getYRot() * Mth.DEG_TO_RAD);
     }
@@ -189,6 +198,44 @@ public class Dragon extends TamableAnimal {
     }
 
     // ---------- vuelo ----------
+
+    /** Ejecuta en el servidor una acción pedida por el jinete. */
+    public void perform(byte action) {
+        if (actionCooldown > 0) return;
+        if (action == ROAR) {
+            roar();
+        } else if ((action == ROLL_LEFT || action == ROLL_RIGHT) && !onGround()) {
+            actionCooldown = 25;
+            level().broadcastEntityEvent(this, action);
+            playSound(SoundEvents.ENDER_DRAGON_FLAP, 1.5f, 0.7f);
+        }
+    }
+
+    /** El rugido espanta y debilita a los monstruos cercanos. */
+    private void roar() {
+        actionCooldown = 60;
+        level().broadcastEntityEvent(this, ROAR);
+        playSound(SoundEvents.ENDER_DRAGON_GROWL, 1.6f, 1.15f);
+        for (Monster monster : level().getEntitiesOfClass(Monster.class, getBoundingBox().inflate(10))) {
+            monster.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 1));
+            Vec3 away = monster.position().subtract(position()).multiply(1, 0, 1).normalize();
+            monster.setDeltaMovement(away.x * 0.9, 0.35, away.z * 0.9);
+            monster.hurtMarked = true;
+        }
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == ROAR) {
+            anim.roar();
+        } else if (id == ROLL_LEFT || id == ROLL_RIGHT) {
+            rollSide = id == ROLL_LEFT ? 1 : -1;
+            rollTicks = DragonAnim.ROLL_TICKS;
+            anim.roll(id == ROLL_LEFT ? -1 : 1);
+        } else {
+            super.handleEntityEvent(id);
+        }
+    }
 
     public boolean isAirborne() {
         return !onGround() && !isInWater() && level().noCollision(this, getBoundingBox().move(0, -0.7, 0));
@@ -231,6 +278,8 @@ public class Dragon extends TamableAnimal {
             if (!flying && inputJump && !isInWater()) {
                 flying = true;
                 takeoff = 14;
+                jumpHeld = true;
+                anim.powerStroke();
                 speed = Math.max(speed, 0.2);
             }
             if (flying) {
@@ -259,9 +308,9 @@ public class Dragon extends TamableAnimal {
 
         // Sin teclas planea; con W acelera a crucero; con S frena hasta quedarse suspendido.
         double target = forward ? 0.95 : brake ? 0 : 0.45;
-        speed += (target - speed) * (brake ? 0.08 : speed > target ? 0.012 : 0.035);
+        speed += (target - speed) * (brake ? 0.08 : speed > target ? 0.008 : 0.035);
         // La gravedad: bajar en picado acelera, subir cuesta velocidad.
-        if (speed > 0.2) speed += Math.sin(pitch * Mth.DEG_TO_RAD) * 0.05;
+        if (speed > 0.2) speed += Math.sin(pitch * Mth.DEG_TO_RAD) * 0.055;
         if (inputBoost && forward && stamina > 1) {
             speed += 0.07;
             stamina -= 1.1f;
@@ -274,6 +323,10 @@ public class Dragon extends TamableAnimal {
         float climb = pitch * Mth.DEG_TO_RAD;
         double flat = Math.cos(climb) * speed;
         double side = input.x * 0.45;
+        if (rollTicks > 0) {
+            side += rollSide * Mth.sin(Mth.PI * rollTicks / DragonAnim.ROLL_TICKS) * 1.3;
+            rollTicks--;
+        }
         Vec3 wanted = new Vec3(
                 -Mth.sin(yaw) * flat + Mth.cos(yaw) * side,
                 -Math.sin(climb) * speed,
@@ -283,6 +336,13 @@ public class Dragon extends TamableAnimal {
         if (speed < 0.2 && !inputJump) wanted = wanted.add(0, Mth.sin(tickCount * 0.3f) * 0.03, 0);
 
         Vec3 velocity = getDeltaMovement().lerp(wanted, 0.16);
+        if (inputJump && !jumpHeld && takeoff == 0 && stamina > 8) {
+            velocity = velocity.add(-Mth.sin(yaw) * 0.12, 0.32, Mth.cos(yaw) * 0.12);
+            speed = Math.min(2.2, speed + 0.1);
+            stamina -= 8;
+            anim.powerStroke();
+        }
+        jumpHeld = inputJump;
         if (takeoff > 0) {
             takeoff--;
             velocity = new Vec3(velocity.x, Math.max(velocity.y, 0.5), velocity.z);
@@ -407,6 +467,7 @@ public class Dragon extends TamableAnimal {
             anim.tick(this);
             if (isBreathing()) breathEffects();
         } else {
+            if (actionCooldown > 0) actionCooldown--;
             serverFire();
             if (isVehicle()) resetFallDistance();
         }

@@ -1,11 +1,16 @@
 package com.cacharros;
 
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 
 /** Estado de animación, calculado cada tick en el cliente a partir del movimiento real. */
 public final class DragonAnim {
+    public static final int ROLL_TICKS = 18;
+    public static final int ROAR_TICKS = 36;
+    private static final int IMPACT_TICKS = 14;
     /** Valor suavizado que se puede interpolar entre ticks. */
     private static final class Value {
         float now;
@@ -30,10 +35,61 @@ public final class DragonAnim {
     private final Value breath = new Value();
     private final Value sit = new Value();
     private final Value landing = new Value();
+    private final Value sleep = new Value();
+    private int roar;
+    private int roll;
+    private int rollDirection;
+    private int impact;
+    private int stroke;
+    private double lastFall;
+    private boolean wasAir;
     private float phase;
     private float phaseOld;
     private float freq = 0.25f;
     private int airTicks;
+
+    void roar() {
+        roar = ROAR_TICKS;
+    }
+
+    void roll(int direction) {
+        roll = ROLL_TICKS;
+        rollDirection = direction;
+    }
+
+    void powerStroke() {
+        stroke = 12;
+        phase = Mth.floor(phase / Mth.TWO_PI) * Mth.TWO_PI + Mth.HALF_PI;
+        phaseOld = phase;
+    }
+
+    public float roaring(float partial) {
+        return roar > 0 ? (ROAR_TICKS - roar + partial) / ROAR_TICKS : 0;
+    }
+
+    public float impact(float partial) {
+        return impact > 0 ? (impact - partial) / IMPACT_TICKS : 0;
+    }
+
+    public float barrel(float partial) {
+        if (roll <= 0) return 0;
+        float t = Mth.clamp((ROLL_TICKS - roll + partial) / ROLL_TICKS, 0, 1);
+        return rollDirection * 360 * t * t * (3 - 2 * t);
+    }
+
+    public float sleep(float partial) {
+        return sleep.at(partial);
+    }
+
+    public int idleGesture(Dragon dragon, float age) {
+        float t = age + dragon.getId() * 37;
+        return t % 220 < 50 ? (int) (t / 220) % 4 : -1;
+    }
+
+    public float idleAmount(Dragon dragon, float age) {
+        float t = (age + dragon.getId() * 37) % 220;
+        return t < 50 ? Math.min(1, Mth.sin(t / 50 * Mth.PI) * 1.7f) : 0;
+    }
 
     void tick(Dragon dragon) {
         double dx = dragon.getX() - dragon.xo;
@@ -86,6 +142,21 @@ public final class DragonAnim {
         breath.approach(dragon.isBreathing() ? 1 : 0, 0.25f);
         sit.approach(dragon.isInSittingPose() && !air ? 1 : 0, 0.1f);
 
+        if (roar > 0) roar--;
+        if (roll > 0) roll--;
+        if (impact > 0) impact--;
+        if (stroke > 0) {
+            stroke--;
+            amp.now = Math.max(amp.now, 1.4f);
+            freq = 0.55f;
+        }
+        boolean night = !dragon.level().isDay();
+        sleep.approach(dragon.isInSittingPose() && !air && night ? 1 : 0, 0.05f);
+        if (wasAir && !air && (lastFall < -0.25 || flat > 0.5)) land(dragon);
+        wasAir = air;
+        lastFall = dy;
+        effects(dragon, air, flat, dx, dy, dz);
+
         phaseOld = phase;
         phase += freq;
         // Sonido de aletazo al empezar cada bajada.
@@ -93,6 +164,56 @@ public final class DragonAnim {
                 != Mth.floor((phaseOld - Mth.HALF_PI) / Mth.TWO_PI)) {
             dragon.level().playLocalSound(dragon.getX(), dragon.getY() + 1, dragon.getZ(),
                     SoundEvents.ENDER_DRAGON_FLAP, SoundSource.NEUTRAL, amp.now * 0.9f, 1.05f, false);
+        }
+    }
+
+    private void land(Dragon dragon) {
+        impact = IMPACT_TICKS;
+        var level = dragon.level();
+        var ground = level.getBlockState(dragon.blockPosition().below());
+        if (!ground.isAir()) {
+            var dust = new BlockParticleOption(ParticleTypes.BLOCK, ground);
+            for (int i = 0; i < 48; i++) {
+                double a = i / 48.0 * Math.PI * 2;
+                level.addParticle(dust, dragon.getX() + Math.cos(a) * 2.2, dragon.getY() + 0.15,
+                        dragon.getZ() + Math.sin(a) * 2.2, Math.cos(a) * 3, 1, Math.sin(a) * 3);
+            }
+        }
+        level.playLocalSound(dragon.getX(), dragon.getY(), dragon.getZ(), SoundEvents.MACE_SMASH_GROUND,
+                SoundSource.NEUTRAL, 0.9f, 0.7f, false);
+    }
+
+    private void effects(Dragon dragon, boolean air, double flat, double dx, double dy, double dz) {
+        var level = dragon.level();
+        var random = dragon.getRandom();
+        float yaw = dragon.yBodyRot * Mth.DEG_TO_RAD;
+        if (air && amp.now > 0.6f && !level.noCollision(dragon, dragon.getBoundingBox().move(0, -4, 0))) {
+            for (int i = 0; i < 3; i++) {
+                double a = random.nextDouble() * Math.PI * 2;
+                level.addParticle(ParticleTypes.CLOUD, dragon.getX() + Math.cos(a) * 3, dragon.getY() - 1.5,
+                        dragon.getZ() + Math.sin(a) * 3, Math.cos(a) * 0.2, 0.02, Math.sin(a) * 0.2);
+            }
+        }
+        if (air && Math.sqrt(flat * flat + dy * dy) > 1.15) {
+            double lift = 1.4 + Mth.sin(phase) * -1.6 * Math.min(1, amp.now);
+            double reach = 5.2 - dive.now * 2.6;
+            for (int side = -1; side <= 1; side += 2) {
+                double x = dragon.getX() + Mth.cos(yaw) * reach * side + Mth.sin(yaw) * (1 + dive.now * 2);
+                double z = dragon.getZ() + Mth.sin(yaw) * reach * side - Mth.cos(yaw) * (1 + dive.now * 2);
+                for (int i = 0; i < 2; i++) {
+                    level.addParticle(ParticleTypes.END_ROD, x - dx * i / 2, dragon.getY() + lift - dy * i / 2,
+                            z - dz * i / 2, 0, 0, 0);
+                }
+            }
+        }
+        if (sleep.now > 0.8f && dragon.tickCount % 50 < 10 && dragon.tickCount % 3 == 0) {
+            double x = dragon.getX() - Mth.sin(yaw) * 3.6;
+            double z = dragon.getZ() + Mth.cos(yaw) * 3.6;
+            level.addParticle(ParticleTypes.SMOKE, x, dragon.getY() + 0.7, z, 0, 0.03, 0);
+            if (dragon.tickCount % 100 < 3) {
+                level.playLocalSound(x, dragon.getY(), z, SoundEvents.FOX_SLEEP, SoundSource.NEUTRAL,
+                        1f, 0.45f, false);
+            }
         }
     }
 

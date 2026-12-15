@@ -59,6 +59,13 @@ public final class Mobs {
                                 && Mob.checkMobSpawnRules(type, level, reason, pos, random));
         BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.AMBIENT, FANTASMITA, 8, 1, 2);
         PayloadTypeRegistry.playC2S().register(FirePayload.TYPE, FirePayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(ActionPayload.TYPE, ActionPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ActionPayload.TYPE, (payload, context) -> {
+            if (context.player().getVehicle() instanceof Dragon dragon
+                    && dragon.getControllingPassenger() == context.player()) {
+                dragon.perform(payload.action());
+            }
+        });
         ServerPlayNetworking.registerGlobalReceiver(FirePayload.TYPE, (payload, context) -> {
             if (context.player().getVehicle() instanceof Dragon dragon
                     && dragon.getControllingPassenger() == context.player()) {

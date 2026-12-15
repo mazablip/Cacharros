@@ -28,7 +28,12 @@
   "item.cacharros.huevo_dragon": "Ember Dragon Spawn Egg",
   "key.cacharros.fuego": "Fire breath",
   "key.categories.cacharros": "Three Gadgets",
-  "message.cacharros.controles": "Jump: fly · Look: steer · W/S: speed/brake · Sprint: boost · %s: fire · Sneak: dismount",
+  "message.cacharros.controles": "Jump: fly/flap · Look: steer · W/S: speed/brake · Sprint: boost · A A or D D: barrel roll · %s: fire · %s: roar · Sneak: dismount",
   "advancement.cacharros.dragon": "Dragon rider",
-  "advancement.cacharros.dragon.desc": "Tame an Ember Dragon with meat"
+  "advancement.cacharros.dragon.desc": "Tame an Ember Dragon with meat",
+  "entity.cacharros.fantasmita": "Little Ghost",
+  "item.cacharros.huevo_fantasmita": "Little Ghost Spawn Egg",
+  "key.cacharros.rugido": "Dragon roar",
+  "advancement.cacharros.fantasmita": "Friend from beyond",
+  "advancement.cacharros.fantasmita.desc": "Win over a Little Ghost with a candle"
 }

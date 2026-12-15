@@ -11,6 +11,7 @@ public class DragonModel extends HierarchicalModel<Dragon> {
     private final ModelPart head;
     private final ModelPart jaw;
     private final ModelPart lids;
+    private final ModelPart tongue;
     private final ModelPart[] neck = new ModelPart[3];
     private final ModelPart[] tail = new ModelPart[6];
     private final Wing[] wings = new Wing[2];
@@ -33,6 +34,7 @@ public class DragonModel extends HierarchicalModel<Dragon> {
         head = neck[2].getChild("head");
         jaw = head.getChild("jaw");
         lids = head.getChild("lids");
+        tongue = jaw.getChild("tongue");
         last = body;
         for (int i = 0; i < 6; i++) last = tail[i] = last.getChild("tail" + (i + 1));
         int n = 0;
@@ -193,6 +195,108 @@ public class DragonModel extends HierarchicalModel<Dragon> {
             tail[i].yRot = Mth.sin(age * 0.06f - i * 0.7f) * 0.09f * (ground + 0.3f)
                     + Mth.sin(swing * 0.5f - i * 0.6f) * 0.08f * Math.min(amount, 1) * ground
                     - roll * 0.11f * fly + sit * 0.22f * Math.min(k / 3, 1);
+        }
+
+        gestures(dragon, a, age, ground, sit, amount);
+    }
+
+    private void gestures(Dragon dragon, DragonAnim a, float age, float ground, float sit, float amount) {
+        tongue.yRot = Mth.sin(age * 0.5f) * 0.08f;
+
+        float roar = a.roaring(partial);
+        if (roar > 0) {
+            float k = Math.min(1, Mth.sin(roar * Mth.PI) * 1.8f);
+            for (ModelPart n : neck) n.xRot = Mth.lerp(k, n.xRot, -0.42f);
+            head.xRot = Mth.lerp(k, head.xRot, 0.35f);
+            head.zRot += Mth.sin(age * 2.4f) * 0.12f * k;
+            jaw.xRot = Mth.lerp(k, jaw.xRot, 0.95f);
+            tongue.xRot = -0.25f * k + Mth.sin(age * 3) * 0.15f * k;
+            body.xRot -= 0.18f * k * ground;
+            for (Wing w : wings) {
+                w.arm.zRot = Mth.lerp(k, w.arm.zRot, -w.side * 0.55f);
+                w.arm.yRot = Mth.lerp(k, w.arm.yRot, -w.side * 0.15f);
+                w.forearm.yRot = Mth.lerp(k, w.forearm.yRot, 0);
+                w.forearm.zRot = Mth.lerp(k, w.forearm.zRot, -w.side * 0.2f);
+                w.hand.yRot = Mth.lerp(k, w.hand.yRot, 0);
+                w.hand.zRot = Mth.lerp(k, w.hand.zRot, w.side * 0.1f);
+                w.finger1.yRot = Mth.lerp(k, w.finger1.yRot, -w.side * 0.42f);
+                w.finger2.yRot = Mth.lerp(k, w.finger2.yRot, -w.side * 0.85f);
+            }
+        }
+
+        float impact = a.impact(partial);
+        if (impact > 0) {
+            float k = Mth.sin(impact * Mth.PI);
+            body.y += 4 * k;
+            for (ModelPart n : neck) n.xRot += 0.18f * k;
+            for (Leg leg : legs) {
+                leg.thigh.xRot += (leg.front ? -0.35f : -0.45f) * k;
+                leg.shin.xRot += (leg.front ? 0.5f : 0.7f) * k;
+                leg.foot.xRot -= 0.2f * k;
+            }
+            for (Wing w : wings) {
+                w.arm.zRot -= w.side * 0.5f * k;
+                w.arm.yRot = Mth.lerp(k, w.arm.yRot, -w.side * 0.3f);
+            }
+        }
+
+        float sleep = a.sleep(partial);
+        if (sleep > 0.01f) {
+            float snore = Mth.sin(age * 0.06f);
+            body.y += (2.5f + snore * 0.4f) * sleep;
+            neck[0].xRot = Mth.lerp(sleep, neck[0].xRot, 0.55f);
+            neck[1].xRot = Mth.lerp(sleep, neck[1].xRot, 0.3f);
+            neck[2].xRot = Mth.lerp(sleep, neck[2].xRot, -0.35f);
+            for (ModelPart n : neck) n.yRot = Mth.lerp(sleep, n.yRot, 0.45f);
+            head.xRot = Mth.lerp(sleep, head.xRot, -0.2f);
+            head.yRot = Mth.lerp(sleep, head.yRot, 0.35f);
+            head.zRot = Mth.lerp(sleep, head.zRot, -0.15f);
+            jaw.xRot = Mth.lerp(sleep, jaw.xRot, 0.08f + Math.max(0, snore) * 0.1f);
+            if (sleep > 0.5f) lids.visible = true;
+            for (ModelPart t : tail) t.yRot = Mth.lerp(sleep, t.yRot, 0.45f);
+        }
+
+        boolean resting = ground > 0.99f && amount < 0.05f && sleep < 0.01f && roar == 0 && !dragon.isVehicle();
+        int gesture = resting ? a.idleGesture(dragon, age) : -1;
+        if (gesture < 0) return;
+        float k = a.idleAmount(dragon, age);
+        switch (gesture) {
+            case 0 -> {
+                for (Wing w : wings) {
+                    w.arm.zRot = Mth.lerp(k, w.arm.zRot, -w.side * 0.85f);
+                    w.arm.yRot = Mth.lerp(k, w.arm.yRot, -w.side * 0.1f);
+                    w.forearm.yRot = Mth.lerp(k, w.forearm.yRot, 0);
+                    w.hand.yRot = Mth.lerp(k, w.hand.yRot, 0);
+                    w.finger1.yRot = Mth.lerp(k, w.finger1.yRot, -w.side * 0.42f);
+                    w.finger2.yRot = Mth.lerp(k, w.finger2.yRot, -w.side * 0.85f);
+                }
+                jaw.xRot += 0.4f * k;
+                tongue.xRot = -0.3f * k;
+            }
+            case 1 -> {
+                for (Leg leg : legs) {
+                    if (leg.front || leg.side < 0 || sit > 0.5f) continue;
+                    leg.thigh.xRot = Mth.lerp(k, leg.thigh.xRot, -1.5f + Mth.sin(age * 1.6f) * 0.25f);
+                    leg.shin.xRot = Mth.lerp(k, leg.shin.xRot, 1.5f);
+                }
+                head.zRot += 0.4f * k;
+                neck[1].yRot += 0.3f * k;
+                neck[2].yRot += 0.3f * k;
+            }
+            case 2 -> {
+                neck[0].xRot = Mth.lerp(k, neck[0].xRot, 0.35f);
+                neck[1].xRot = Mth.lerp(k, neck[1].xRot, 0.35f);
+                neck[2].xRot = Mth.lerp(k, neck[2].xRot, 0.2f);
+                head.xRot = Mth.lerp(k, head.xRot, -0.25f + Mth.sin(age * 1.3f) * 0.07f);
+                head.yRot += Mth.sin(age * 0.25f) * 0.5f * k;
+            }
+            default -> {
+                float shake = Mth.sin(age * 1.9f) * k;
+                head.zRot += shake * 0.45f;
+                for (ModelPart n : neck) n.zRot += shake * 0.14f;
+                body.zRot += shake * 0.06f;
+                for (ModelPart t : tail) t.yRot += shake * 0.15f;
+            }
         }
     }
 }

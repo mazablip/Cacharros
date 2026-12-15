@@ -165,6 +165,8 @@ def pixel(mat, face, i, j, fw, fh):
     if mat == 'tooth':
         if face in ('left', 'right') and j == fh - 1 and i % 2: return (0, 0, 0, 0)
         return col((244, 240, 220), 0.85 if i % 2 else 1, 3)
+    if mat == 'tongue':
+        return col((196, 60, 92), 0.8 if i == fw // 2 else 1, 6)
     if mat == 'mouth':
         return col((110, 26, 44), 1, 8)
     if mat == 'leather':

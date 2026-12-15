@@ -2,6 +2,8 @@ package com.cacharros.test;
 
 import com.cacharros.Bombucho;
 import com.cacharros.Dragon;
+import com.cacharros.Fantasmita;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.phys.Vec3;
 import java.lang.reflect.Method;
@@ -210,6 +212,78 @@ public class Shots implements ClientModInitializer {
         check(100, "dragon_baja_solo", () -> dragon() != null && dragon().onGround());
     }
 
+    private void dragonExtras(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "clear @a", "effect clear @a", "time set noon", "tp @a 0.5 -60 0.5 0 8");
+        cmd(5, "summon cacharros:dragon 0.5 -60 9.5 {NoAI:1b,Rotation:[120f,0f]}");
+        server(10, () -> dragon().tame(serverPlayer()));
+        server(20, () -> dragon().perform(Dragon.ROAR));
+        shot(18, "40_rugido");
+        server(40, () -> {
+            dragon().setOrderedToSit(true);
+            dragon().setInSittingPose(true);
+        });
+        cmd(1, "time set midnight");
+        shot(80, "41_dormido");
+        cmd(1, "time set noon", "kill @e[type=cacharros:dragon]");
+        cmd(10, "summon cacharros:dragon 0.5 -60 3.5", "summon husk 6 -60 3.5 {NoAI:1b}");
+        server(5, () -> {
+            dragon().tame(serverPlayer());
+            serverPlayer().startRiding(dragon());
+        });
+        server(60, () -> dragon().perform(Dragon.ROAR));
+        check(10, "dragon_ruge_y_debilita", () -> near("husk").stream()
+                .anyMatch(e -> ((LivingEntity) e).hasEffect(MobEffects.WEAKNESS)));
+        then(1, () -> {
+            look(mc, 0, -10);
+            mc.options.keyJump.setDown(true);
+        });
+        then(40, () -> {
+            mc.options.keyJump.setDown(false);
+            mc.options.keyUp.setDown(true);
+            look(mc, 0, 0);
+        });
+        server(20, () -> dragon().perform(Dragon.ROLL_LEFT));
+        check(8, "dragon_tonel", () -> Math.abs(ridden().anim.barrel(1)) > 30);
+        shot(1, "43_tonel");
+        then(30, () -> mc.options.keyUp.setDown(false));
+        server(5, () -> serverPlayer().stopRiding());
+        cmd(5, "kill @e[type=!player]", "kill @e[type=item]");
+    }
+
+    private static List<Fantasmita> ghosts() {
+        return near("fantasmita").stream().map(e -> (Fantasmita) e).toList();
+    }
+
+    private void ghostScript(Minecraft mc) {
+        cmd(20, "kill @e[type=!player]", "clear @a", "time set noon", "tp @a 0.5 -60 0.5 0 15");
+        cmd(5, "summon cacharros:fantasmita -0.7 -59.6 3 {NoAI:1b,Rotation:[180f,0f]}",
+                "summon cacharros:fantasmita 0.5 -59.6 3.4 {NoAI:1b,Rotation:[180f,0f],Color:14}",
+                "summon cacharros:fantasmita 1.7 -59.6 3 {NoAI:1b,Rotation:[180f,0f],Color:3}");
+        then(1, () -> look(mc, 45, 15));
+        shot(30, "50_fantasmas");
+        cmd(1, "kill @e[type=cacharros:fantasmita]");
+        cmd(20, "summon cacharros:fantasmita 0.5 -59.6 2.5 {NoAI:1b,Rotation:[180f,0f]}",
+                "item replace entity @a weapon.mainhand with minecraft:candle 16");
+        for (int i = 0; i < 12; i++) {
+            then(4, () -> ghosts().stream().filter(g -> !g.isTame()).findFirst().ifPresent(g -> interact(mc)));
+        }
+        check(5, "fantasma_domado", () -> ghosts().stream().anyMatch(Fantasmita::isTame));
+        cmd(1, "item replace entity @a weapon.mainhand with minecraft:pink_dye 4");
+        then(8, () -> interact(mc));
+        check(5, "fantasma_tenido", () -> ghosts().stream().anyMatch(g -> g.color() == DyeColor.PINK));
+        cmd(1, "clear @a");
+        shot(30, "53_fantasma_domado");
+    }
+
+    private static void interact(Minecraft mc) {
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (e instanceof Fantasmita) {
+                mc.gameMode.interact(mc.player, e, InteractionHand.MAIN_HAND);
+                return;
+            }
+        }
+    }
+
     private static void openTab(CreativeModeInventoryScreen screen) {
         CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.get(
                 ResourceLocation.fromNamespaceAndPath("cacharros", "taller"));
@@ -382,6 +456,9 @@ public class Shots implements ClientModInitializer {
         check(1, "bombucho_no_rompe_bloques", () -> !serverPlayer().level()
                 .getBlockState(new BlockPos(0, -61, 3)).is(Blocks.AIR));
         dragonScript(mc);
+
+        dragonExtras(mc);
+        ghostScript(mc);
 
         // Pestaña propia del inventario creativo.
         cmd(5, "gamemode creative @a", "clear @a");

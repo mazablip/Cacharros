@@ -1,0 +1,31 @@
+{
+  "parent": "cacharros:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:candle"
+    },
+    "title": {
+      "translate": "advancement.cacharros.fantasmita"
+    },
+    "description": {
+      "translate": "advancement.cacharros.fantasmita.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "c": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "cacharros:fantasmita"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
