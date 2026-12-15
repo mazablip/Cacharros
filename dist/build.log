@@ -24,19 +24,10 @@ Please make sure to read and understand the following license:
 :remapping 50 mods from modImplementation (java-api)
 
 > Task :compileJava
-/home/runner/work/Cacharros/Cacharros/src/main/java/com/cacharros/DragonAnim.java:40: error: variable roll is already defined in class DragonAnim
-    private int roll;
-                ^
 /home/runner/work/Cacharros/Cacharros/src/main/java/com/cacharros/Dragon.java:181: error: 'void' type not allowed here
         float roll = (anim.roll(1) + anim.barrel(1)) * Mth.DEG_TO_RAD;
                                ^
-/home/runner/work/Cacharros/Cacharros/src/main/java/com/cacharros/DragonAnim.java:141: error: int cannot be dereferenced
-        roll.approach(air ? Mth.clamp(turn * 8, -42, 42) : 0, 0.1f);
-            ^
-/home/runner/work/Cacharros/Cacharros/src/main/java/com/cacharros/DragonAnim.java:224: error: int cannot be dereferenced
-    public float roll(float partial) { return roll.at(partial); }
-                                                  ^
-4 errors
+1 error
 
 > Task :compileJava FAILED
 
@@ -50,16 +41,7 @@ Execution failed for task ':compileJava'.
   /home/runner/work/Cacharros/Cacharros/src/main/java/com/cacharros/Dragon.java:181: error: 'void' type not allowed here
           float roll = (anim.roll(1) + anim.barrel(1)) * Mth.DEG_TO_RAD;
                                  ^
-  /home/runner/work/Cacharros/Cacharros/src/main/java/com/cacharros/DragonAnim.java:141: error: int cannot be dereferenced
-          roll.approach(air ? Mth.clamp(turn * 8, -42, 42) : 0, 0.1f);
-              ^
-  /home/runner/work/Cacharros/Cacharros/src/main/java/com/cacharros/DragonAnim.java:224: error: int cannot be dereferenced
-      public float roll(float partial) { return roll.at(partial); }
-                                                    ^
-  /home/runner/work/Cacharros/Cacharros/src/main/java/com/cacharros/DragonAnim.java:40: error: variable roll is already defined in class DragonAnim
-      private int roll;
-                  ^
-  4 errors
+  1 error
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
@@ -103,16 +85,7 @@ Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Com
 /home/runner/work/Cacharros/Cacharros/src/main/java/com/cacharros/Dragon.java:181: error: 'void' type not allowed here
         float roll = (anim.roll(1) + anim.barrel(1)) * Mth.DEG_TO_RAD;
                                ^
-/home/runner/work/Cacharros/Cacharros/src/main/java/com/cacharros/DragonAnim.java:141: error: int cannot be dereferenced
-        roll.approach(air ? Mth.clamp(turn * 8, -42, 42) : 0, 0.1f);
-            ^
-/home/runner/work/Cacharros/Cacharros/src/main/java/com/cacharros/DragonAnim.java:224: error: int cannot be dereferenced
-    public float roll(float partial) { return roll.at(partial); }
-                                                  ^
-/home/runner/work/Cacharros/Cacharros/src/main/java/com/cacharros/DragonAnim.java:40: error: variable roll is already defined in class DragonAnim
-    private int roll;
-                ^
-4 errors
+1 error
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -265,5 +238,5 @@ Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Com
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
 
 
-BUILD FAILED in 46s
+BUILD FAILED in 45s
 1 actionable task: 1 executed
