@@ -37,7 +37,7 @@ public final class DragonAnim {
     private final Value landing = new Value();
     private final Value sleep = new Value();
     private int roar;
-    private int roll;
+    private int barrelTicks;
     private int rollDirection;
     private int impact;
     private int stroke;
@@ -53,7 +53,7 @@ public final class DragonAnim {
     }
 
     void roll(int direction) {
-        roll = ROLL_TICKS;
+        barrelTicks = ROLL_TICKS;
         rollDirection = direction;
     }
 
@@ -72,8 +72,8 @@ public final class DragonAnim {
     }
 
     public float barrel(float partial) {
-        if (roll <= 0) return 0;
-        float t = Mth.clamp((ROLL_TICKS - roll + partial) / ROLL_TICKS, 0, 1);
+        if (barrelTicks <= 0) return 0;
+        float t = Mth.clamp((ROLL_TICKS - barrelTicks + partial) / ROLL_TICKS, 0, 1);
         return rollDirection * 360 * t * t * (3 - 2 * t);
     }
 
@@ -143,7 +143,7 @@ public final class DragonAnim {
         sit.approach(dragon.isInSittingPose() && !air ? 1 : 0, 0.1f);
 
         if (roar > 0) roar--;
-        if (roll > 0) roll--;
+        if (barrelTicks > 0) barrelTicks--;
         if (impact > 0) impact--;
         if (stroke > 0) {
             stroke--;
