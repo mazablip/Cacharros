@@ -81,3 +81,4 @@ La pestaña Actions compila y deja el `.jar` como artefacto descargable.
 
 En servidor dedicado pon `allow-flight=true` en `server.properties`, o puede expulsarte al colgarte del gancho.
 
+
