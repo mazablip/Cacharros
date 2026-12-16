@@ -64,5 +64,7 @@
   "container.cacharros.banco": "Banco de reparación",
   "gui.cacharros.banco.reparar": "Reparar",
   "gui.cacharros.banco.preview": "+%s%% de durabilidad",
-  "gui.cacharros.banco.ayuda": "Objeto + material"
+  "gui.cacharros.banco.ayuda": "Objeto + material",
+  "entity.cacharros.alienita": "Alienita",
+  "item.cacharros.huevo_alienita": "Generar Alienita"
 }

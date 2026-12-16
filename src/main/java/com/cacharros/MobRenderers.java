@@ -21,11 +21,15 @@ final class MobRenderers {
 
     static final ModelLayerLocation DRAGON = new ModelLayerLocation(Cacharros.id("dragon"), "main");
 
+    static final ModelLayerLocation ALIENITA = new ModelLayerLocation(Cacharros.id("alienita"), "main");
+
     static final ModelLayerLocation CHISPIN = new ModelLayerLocation(Cacharros.id("chispin"), "main");
 
     static final ModelLayerLocation FANTASMITA = new ModelLayerLocation(Cacharros.id("fantasmita"), "main");
 
     static void register() {
+        EntityModelLayerRegistry.registerModelLayer(ALIENITA, AlienitaModel::create);
+        EntityRendererRegistry.register(Mobs.ALIENITA, AlienitaRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(CHISPIN, ChispinModel::create);
         EntityRendererRegistry.register(Mobs.CHISPIN, ChispinRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(FANTASMITA, FantasmitaModel::create);
@@ -50,6 +54,22 @@ final class MobRenderers {
         @Override
         public RenderType renderType() {
             return type;
+        }
+    }
+
+    private static final class AlienitaRenderer extends MobRenderer<Alienita, AlienitaModel> {
+        private static final ResourceLocation[] TEXTURES = {
+                Cacharros.id("textures/entity/alienita_0.png"), Cacharros.id("textures/entity/alienita_1.png"),
+                Cacharros.id("textures/entity/alienita_2.png"), Cacharros.id("textures/entity/alienita_3.png")};
+
+        AlienitaRenderer(EntityRendererProvider.Context context) {
+            super(context, new AlienitaModel(context.bakeLayer(ALIENITA)), 0.45f);
+            addLayer(new Glow<>(this, "textures/entity/alienita_glow.png"));
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Alienita mob) {
+            return TEXTURES[mob.variant()];
         }
     }
 

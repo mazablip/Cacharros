@@ -41,6 +41,10 @@ Dale carne hasta que salgan corazones. Clic para montar; agachado + clic para qu
 
 El fuego prende bloques si la regla `mobGriefing` está activada.
 
+## Alienita (1.7.0)
+
+Alienígena tímida de muslos enormes. Huye de los jugadores salvo que lleves pescado en la mano. Dale pescado para domesticarla (1 de cada 3 intentos). Domesticada: te sigue, da patadas con mucho empuje a monstruos y a lo que te ataque, salta muy alto y aguanta las caídas. Pescado la cura, Shift+clic la sienta, clic vacío la acaricia. Hay 4 colores de piel. Aparece en cerezos, bosques de flores, prados, desiertos y campos de hongos.
+
 ## Banco de reparación (1.6.0)
 
 Bloque con interfaz propia: pon el objeto en la primera casilla y un material en la segunda, pulsa **Reparar**. Sin XP y sin coste acumulado. Material propio del objeto: +25%. Chispa cristalizada: +50% a cualquier objeto. Esencia espectral: +100%. Receta: hierro, chispas y bloque de hierro.
@@ -69,7 +73,7 @@ En creativo hay una pestaña propia, "El Taller de Cacharros" (está en la segun
 1. Instala el JDK 21 (por ejemplo, Temurin).
 2. Abre una terminal en esta carpeta.
 3. Windows: `gradlew.bat build`. Mac o Linux: `./gradlew build`.
-4. El mod queda en `build/libs/cacharros-1.6.0.jar` (no el que termina en `-sources`).
+4. El mod queda en `build/libs/cacharros-1.7.0.jar` (no el que termina en `-sources`).
 
 Sin instalar nada: sube la carpeta completa (incluida `.github`) a un repositorio de GitHub.
 La pestaña Actions compila y deja el `.jar` como artefacto descargable.

@@ -64,5 +64,7 @@
   "container.cacharros.banco": "Repair Bench",
   "gui.cacharros.banco.reparar": "Repair",
   "gui.cacharros.banco.preview": "+%s%% durability",
-  "gui.cacharros.banco.ayuda": "Item + material"
+  "gui.cacharros.banco.ayuda": "Item + material",
+  "entity.cacharros.alienita": "Alienita",
+  "item.cacharros.huevo_alienita": "Alienita Spawn Egg"
 }

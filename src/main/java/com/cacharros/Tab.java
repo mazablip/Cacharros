@@ -21,6 +21,7 @@ final class Tab {
                 output.accept(Mobs.DRAGON_EGG);
                 output.accept(Mobs.FANTASMITA_EGG);
                 output.accept(Mobs.CHISPIN_EGG);
+                output.accept(Mobs.ALIENITA_EGG);
                 output.accept(Banco.ITEM);
                 output.accept(Armors.CHISPA);
                 output.accept(Armors.ESENCIA);

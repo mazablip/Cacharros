@@ -43,6 +43,11 @@ public final class Mobs {
             Cacharros.id("chispin"), EntityType.Builder.<Chispin>of(Chispin::new, MobCategory.CREATURE)
                     .sized(0.6f, 0.6f).eyeHeight(0.4f).clientTrackingRange(8).build("chispin"));
 
+    public static final EntityType<Alienita> ALIENITA = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            Cacharros.id("alienita"), EntityType.Builder.<Alienita>of(Alienita::new, MobCategory.CREATURE)
+                    .sized(0.6f, 1.45f).eyeHeight(1.15f).clientTrackingRange(8).build("alienita"));
+
+    static final Item ALIENITA_EGG = egg("huevo_alienita", ALIENITA, 0x5ccbb8, 0xff6eaa);
     static final Item CHISPIN_EGG = egg("huevo_chispin", CHISPIN, 0x545e84, 0xffdc46);
     static final Item FANTASMITA_EGG = egg("huevo_fantasmita", FANTASMITA, 0xdff0ff, 0x8a7ad0);
     static final Item DRAGON_EGG = egg("huevo_dragon", DRAGON, 0x8c1f24, 0xf0a03c);
@@ -61,6 +66,12 @@ public final class Mobs {
                         level.getRawBrightness(pos, 0) > 8 && Mob.checkMobSpawnRules(type, level, reason, pos, random));
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.PLAINS, Biomes.SUNFLOWER_PLAINS,
                 Biomes.MEADOW, Biomes.FOREST, Biomes.SAVANNA, Biomes.TAIGA), MobCategory.CREATURE, CHISPIN, 10, 1, 3);
+        FabricDefaultAttributeRegistry.register(ALIENITA, Alienita.attributes());
+        SpawnPlacements.register(ALIENITA, SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (type, level, reason, pos, random) ->
+                        level.getRawBrightness(pos, 0) > 8 && Mob.checkMobSpawnRules(type, level, reason, pos, random));
+        BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.CHERRY_GROVE, Biomes.FLOWER_FOREST,
+                Biomes.MEADOW, Biomes.DESERT, Biomes.MUSHROOM_FIELDS), MobCategory.CREATURE, ALIENITA, 6, 1, 2);
         FabricDefaultAttributeRegistry.register(BOMBUCHO, Bombucho.attributes());
         FabricDefaultAttributeRegistry.register(DRAGON, Dragon.attributes());
         FabricDefaultAttributeRegistry.register(FANTASMITA, Fantasmita.attributes());
@@ -100,6 +111,7 @@ public final class Mobs {
             entries.accept(DRAGON_EGG);
             entries.accept(FANTASMITA_EGG);
             entries.accept(CHISPIN_EGG);
+            entries.accept(ALIENITA_EGG);
             entries.accept(BOMBUCHO_EGG);
             entries.accept(LADRONZUELO_EGG);
         });

@@ -250,6 +250,43 @@ public class Shots implements ClientModInitializer {
         cmd(5, "kill @e[type=!player]", "kill @e[type=item]");
     }
 
+    private static void alienInteract(Minecraft mc) {
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (e instanceof com.cacharros.Alienita) {
+                mc.gameMode.interact(mc.player, e, InteractionHand.MAIN_HAND);
+                return;
+            }
+        }
+    }
+
+    private void alienScript(Minecraft mc) {
+        cmd(10, "gamemode survival @a", "kill @e[type=!player]", "clear @a", "time set noon", "tp @a 0.5 -60 0.5 0 5");
+        cmd(5, "summon cacharros:alienita 0.5 -60 3 {NoAI:1b,Rotation:[180f,0f]}");
+        then(1, () -> look(mc, 0, 5));
+        shot(20, "80_alienita");
+        cmd(1, "kill @e[type=cacharros:alienita]", "summon cacharros:alienita 0.5 -60 2.5 {NoAI:1b,Rotation:[180f,0f]}",
+                "item replace entity @a weapon.mainhand with minecraft:cod 64");
+        for (int i = 0; i < 24; i++) then(3, () -> alienInteract(mc));
+        check(3, "alienita_domada", () -> near("alienita").stream().anyMatch(e -> ((com.cacharros.Alienita) e).isTame()));
+        shot(10, "81_alienita_feliz");
+        cmd(1, "clear @a");
+        server(1, () -> {
+            var a = (com.cacharros.Alienita) near("alienita").get(0);
+            a.setOrderedToSit(true);
+            a.setInSittingPose(true);
+        });
+        shot(20, "82_alienita_sentada");
+        server(1, () -> {
+            var a = (com.cacharros.Alienita) near("alienita").get(0);
+            a.setOrderedToSit(false);
+            a.setInSittingPose(false);
+            a.setNoAi(false);
+        });
+        cmd(1, "summon husk 0.5 -60 6 {NoAI:1b}");
+        check(80, "alienita_ataca", () -> near("husk").isEmpty() || ((LivingEntity) near("husk").get(0)).getHealth() < 20);
+        cmd(1, "kill @e[type=!player]");
+    }
+
     private void benchScript(Minecraft mc) {
         cmd(10, "kill @e[type=!player]", "clear @a", "time set noon", "tp @a 0.5 -60 0.5 0 0",
                 "setblock 0 -60 3 cacharros:banco");
@@ -507,6 +544,7 @@ public class Shots implements ClientModInitializer {
         dragonExtras(mc);
         armorScript(mc);
         benchScript(mc);
+        alienScript(mc);
         ghostScript(mc);
 
         // Pestaña propia del inventario creativo.
