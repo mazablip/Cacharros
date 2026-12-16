@@ -76,3 +76,4 @@ La pestaña Actions compila y deja el `.jar` como artefacto descargable.
 2. Copia en la carpeta `mods` este `.jar` y Fabric API para 1.21.1.
 
 En servidor dedicado pon `allow-flight=true` en `server.properties`, o puede expulsarte al colgarte del gancho.
+
