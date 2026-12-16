@@ -1,0 +1,57 @@
+{
+  "display": {
+    "icon": {
+      "id": "cacharros:espectral_casco"
+    },
+    "title": {
+      "translate": "advancement.cacharros.set_espectral"
+    },
+    "description": {
+      "translate": "advancement.cacharros.set_espectral.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "cacharros:espectral_casco"
+          }
+        ]
+      }
+    },
+    "c1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "cacharros:espectral_peto"
+          }
+        ]
+      }
+    },
+    "c2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "cacharros:espectral_pantalones"
+          }
+        ]
+      }
+    },
+    "c3": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "cacharros:espectral_botas"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "cacharros:root"
+}

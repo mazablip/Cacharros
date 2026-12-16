@@ -41,6 +41,13 @@ Dale carne hasta que salgan corazones. Clic para montar; agachado + clic para qu
 
 El fuego prende bloques si la regla `mobGriefing` está activada.
 
+## Armaduras y Chispín (1.5.0)
+
+- **Armadura de Tormenta** (chispas + hierro): con las 4 piezas, Velocidad I (Fuerza I en tormenta), chispas que electrocutan al correr y descarga de rayo al atacante cuando te golpean.
+- **Armadura Espectral** (esencia espectral + amatista): visión nocturna, sin daño de caída, planeo agachado en el aire y 20% de esquivar cualquier golpe.
+- **Esencia espectral**: membrana de fantasma + fragmento de amatista (da 2).
+- **Chispín**: erizo eléctrico. Si lo golpeas se hace bola, rueda y electrocuta. Suelta chispas cristalizadas.
+
 ## Fantasmitas
 
 Aparecen de noche o en la oscuridad (también hay huevo en la pestaña creativa). Son tímidos: se tapan la cara si los miras.
@@ -58,7 +65,7 @@ En creativo hay una pestaña propia, "El Taller de Cacharros" (está en la segun
 1. Instala el JDK 21 (por ejemplo, Temurin).
 2. Abre una terminal en esta carpeta.
 3. Windows: `gradlew.bat build`. Mac o Linux: `./gradlew build`.
-4. El mod queda en `build/libs/cacharros-1.4.0.jar` (no el que termina en `-sources`).
+4. El mod queda en `build/libs/cacharros-1.5.0.jar` (no el que termina en `-sources`).
 
 Sin instalar nada: sube la carpeta completa (incluida `.github`) a un repositorio de GitHub.
 La pestaña Actions compila y deja el `.jar` como artefacto descargable.

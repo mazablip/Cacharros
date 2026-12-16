@@ -250,6 +250,29 @@ public class Shots implements ClientModInitializer {
         cmd(5, "kill @e[type=!player]", "kill @e[type=item]");
     }
 
+    private void armorScript(Minecraft mc) {
+        String[] slots = {"head", "chest", "legs", "feet"};
+        String[] parts = {"casco", "peto", "pantalones", "botas"};
+        cmd(10, "kill @e[type=!player]", "clear @a", "effect clear @a", "time set noon", "tp @a 0.5 -60 0.5 0 10");
+        for (int i = 0; i < 4; i++) cmd(1, "item replace entity @a armor." + slots[i] + " with cacharros:tormenta_" + parts[i]);
+        cmd(5, "summon husk 0.5 -60 3 {NoAI:1b}");
+        cmd(25, "damage @a 1 minecraft:mob_attack by @e[type=husk,limit=1]");
+        check(10, "tormenta_velocidad", () -> serverPlayer().hasEffect(MobEffects.MOVEMENT_SPEED));
+        check(5, "tormenta_descarga", () -> ((LivingEntity) near("husk").get(0)).getHealth() < 20);
+        shot(1, "60_tormenta");
+        cmd(5, "kill @e[type=!player]");
+        for (int i = 0; i < 4; i++) cmd(1, "item replace entity @a armor." + slots[i] + " with cacharros:espectral_" + parts[i]);
+        check(30, "espectral_vision", () -> serverPlayer().hasEffect(MobEffects.NIGHT_VISION));
+        shot(1, "61_espectral");
+        cmd(1, "clear @a", "summon cacharros:chispin 0.5 -60 3 {NoAI:1b,Rotation:[180f,0f]}");
+        then(1, () -> look(mc, 0, 10));
+        shot(20, "62_chispin");
+        cmd(1, "damage @e[type=cacharros:chispin] 1 minecraft:player_attack by @p");
+        check(8, "chispin_bola", () -> ((com.cacharros.Chispin) near("chispin").get(0)).isCurled());
+        shot(12, "63_chispin_bola");
+        cmd(1, "kill @e[type=!player]");
+    }
+
     private static List<Fantasmita> ghosts() {
         return near("fantasmita").stream().map(e -> (Fantasmita) e).toList();
     }
@@ -458,6 +481,7 @@ public class Shots implements ClientModInitializer {
         dragonScript(mc);
 
         dragonExtras(mc);
+        armorScript(mc);
         ghostScript(mc);
 
         // Pestaña propia del inventario creativo.

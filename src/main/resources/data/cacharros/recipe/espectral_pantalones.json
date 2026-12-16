@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "EAE",
+    "E E",
+    "E E"
+  ],
+  "key": {
+    "E": {
+      "item": "cacharros:esencia"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    }
+  },
+  "result": {
+    "id": "cacharros:espectral_pantalones",
+    "count": 1
+  }
+}

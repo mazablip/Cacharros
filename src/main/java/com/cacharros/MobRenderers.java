@@ -21,9 +21,13 @@ final class MobRenderers {
 
     static final ModelLayerLocation DRAGON = new ModelLayerLocation(Cacharros.id("dragon"), "main");
 
+    static final ModelLayerLocation CHISPIN = new ModelLayerLocation(Cacharros.id("chispin"), "main");
+
     static final ModelLayerLocation FANTASMITA = new ModelLayerLocation(Cacharros.id("fantasmita"), "main");
 
     static void register() {
+        EntityModelLayerRegistry.registerModelLayer(CHISPIN, ChispinModel::create);
+        EntityRendererRegistry.register(Mobs.CHISPIN, ChispinRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(FANTASMITA, FantasmitaModel::create);
         EntityRendererRegistry.register(Mobs.FANTASMITA, FantasmitaRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(DRAGON, DragonModelData::create);
@@ -46,6 +50,25 @@ final class MobRenderers {
         @Override
         public RenderType renderType() {
             return type;
+        }
+    }
+
+    private static final class ChispinRenderer extends MobRenderer<Chispin, ChispinModel> {
+        private static final ResourceLocation TEXTURE = Cacharros.id("textures/entity/chispin.png");
+
+        ChispinRenderer(EntityRendererProvider.Context context) {
+            super(context, new ChispinModel(context.bakeLayer(CHISPIN)), 0.3f);
+            addLayer(new Glow<>(this, "textures/entity/chispin_glow.png"));
+        }
+
+        @Override
+        protected float getWhiteOverlayProgress(Chispin mob, float partialTick) {
+            return mob.isCurled() && mob.tickCount % 6 < 2 ? 0.35f : 0;
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Chispin mob) {
+            return TEXTURE;
         }
     }
 

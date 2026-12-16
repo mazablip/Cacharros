@@ -20,6 +20,11 @@ final class Tab {
                 output.accept(Cacharros.GUANTE);
                 output.accept(Mobs.DRAGON_EGG);
                 output.accept(Mobs.FANTASMITA_EGG);
+                output.accept(Mobs.CHISPIN_EGG);
+                output.accept(Armors.CHISPA);
+                output.accept(Armors.ESENCIA);
+                for (var piece : Armors.STORM) output.accept(piece);
+                for (var piece : Armors.GHOST) output.accept(piece);
                 output.accept(Mobs.BOMBUCHO_EGG);
                 output.accept(Mobs.LADRONZUELO_EGG);
             })

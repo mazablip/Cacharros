@@ -1,0 +1,57 @@
+{
+  "display": {
+    "icon": {
+      "id": "cacharros:tormenta_casco"
+    },
+    "title": {
+      "translate": "advancement.cacharros.set_tormenta"
+    },
+    "description": {
+      "translate": "advancement.cacharros.set_tormenta.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "cacharros:tormenta_casco"
+          }
+        ]
+      }
+    },
+    "c1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "cacharros:tormenta_peto"
+          }
+        ]
+      }
+    },
+    "c2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "cacharros:tormenta_pantalones"
+          }
+        ]
+      }
+    },
+    "c3": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "cacharros:tormenta_botas"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "cacharros:root"
+}

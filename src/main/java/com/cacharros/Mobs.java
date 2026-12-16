@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -38,6 +39,11 @@ public final class Mobs {
             Cacharros.id("fantasmita"), EntityType.Builder.<Fantasmita>of(Fantasmita::new, MobCategory.AMBIENT)
                     .sized(0.5f, 0.75f).eyeHeight(0.5f).clientTrackingRange(8).build("fantasmita"));
 
+    public static final EntityType<Chispin> CHISPIN = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            Cacharros.id("chispin"), EntityType.Builder.<Chispin>of(Chispin::new, MobCategory.CREATURE)
+                    .sized(0.6f, 0.6f).eyeHeight(0.4f).clientTrackingRange(8).build("chispin"));
+
+    static final Item CHISPIN_EGG = egg("huevo_chispin", CHISPIN, 0x545e84, 0xffdc46);
     static final Item FANTASMITA_EGG = egg("huevo_fantasmita", FANTASMITA, 0xdff0ff, 0x8a7ad0);
     static final Item DRAGON_EGG = egg("huevo_dragon", DRAGON, 0x8c1f24, 0xf0a03c);
     static final Item BOMBUCHO_EGG = egg("huevo_bombucho", BOMBUCHO, 0x2b2b33, 0xff7a1a);
@@ -49,6 +55,12 @@ public final class Mobs {
     }
 
     static void init() {
+        FabricDefaultAttributeRegistry.register(CHISPIN, Chispin.attributes());
+        SpawnPlacements.register(CHISPIN, SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (type, level, reason, pos, random) ->
+                        level.getRawBrightness(pos, 0) > 8 && Mob.checkMobSpawnRules(type, level, reason, pos, random));
+        BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.PLAINS, Biomes.SUNFLOWER_PLAINS,
+                Biomes.MEADOW, Biomes.FOREST, Biomes.SAVANNA, Biomes.TAIGA), MobCategory.CREATURE, CHISPIN, 10, 1, 3);
         FabricDefaultAttributeRegistry.register(BOMBUCHO, Bombucho.attributes());
         FabricDefaultAttributeRegistry.register(DRAGON, Dragon.attributes());
         FabricDefaultAttributeRegistry.register(FANTASMITA, Fantasmita.attributes());
@@ -87,6 +99,7 @@ public final class Mobs {
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SPAWN_EGGS).register(entries -> {
             entries.accept(DRAGON_EGG);
             entries.accept(FANTASMITA_EGG);
+            entries.accept(CHISPIN_EGG);
             entries.accept(BOMBUCHO_EGG);
             entries.accept(LADRONZUELO_EGG);
         });

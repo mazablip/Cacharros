@@ -41,6 +41,7 @@ public class Cacharros implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        Armors.init();
         Mobs.init();
         Tab.init();
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> {
@@ -55,6 +56,7 @@ public class Cacharros implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             Slams.clear();
             Telekinesis.clear();
+            Armors.clear();
         });
         // El salto del martillo nunca hace daño de caída a quien lo usa.
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->

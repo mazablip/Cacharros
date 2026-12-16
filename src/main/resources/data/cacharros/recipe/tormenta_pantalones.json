@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ICI",
+    "C C",
+    "I I"
+  ],
+  "key": {
+    "C": {
+      "item": "cacharros:chispa"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "cacharros:tormenta_pantalones",
+    "count": 1
+  }
+}
