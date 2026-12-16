@@ -42,6 +42,7 @@ public class Cacharros implements ModInitializer {
     @Override
     public void onInitialize() {
         Armors.init();
+        Banco.init();
         Mobs.init();
         Tab.init();
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> {

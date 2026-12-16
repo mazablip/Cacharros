@@ -59,5 +59,10 @@
   "item.cacharros.espectral_casco": "Spectral Helmet",
   "item.cacharros.espectral_peto": "Spectral Chestplate",
   "item.cacharros.espectral_pantalones": "Spectral Leggings",
-  "item.cacharros.espectral_botas": "Spectral Boots"
+  "item.cacharros.espectral_botas": "Spectral Boots",
+  "block.cacharros.banco": "Repair Bench",
+  "container.cacharros.banco": "Repair Bench",
+  "gui.cacharros.banco.reparar": "Repair",
+  "gui.cacharros.banco.preview": "+%s%% durability",
+  "gui.cacharros.banco.ayuda": "Item + material"
 }

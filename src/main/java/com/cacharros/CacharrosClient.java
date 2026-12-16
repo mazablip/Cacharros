@@ -13,6 +13,7 @@ public class CacharrosClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         MobRenderers.register();
+        net.minecraft.client.gui.screens.MenuScreens.register(Banco.MENU, BancoScreen::new);
         EntityModelLayerRegistry.registerModelLayer(HookRenderer.LAYER, HookModel::create);
         EntityRendererRegistry.register(Cacharros.HOOK, HookRenderer::new);
         ItemProperties.register(Cacharros.GANCHO, Cacharros.id("lanzado"), (stack, level, holder, seed) ->

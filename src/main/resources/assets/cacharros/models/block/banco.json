@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "cacharros:block/banco_top",
+    "side": "cacharros:block/banco_side",
+    "bottom": "cacharros:block/banco_bottom"
+  }
+}

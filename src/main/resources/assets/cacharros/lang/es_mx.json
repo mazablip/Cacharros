@@ -59,5 +59,10 @@
   "item.cacharros.espectral_casco": "Casco de Espectral",
   "item.cacharros.espectral_peto": "Peto de Espectral",
   "item.cacharros.espectral_pantalones": "Pantalones de Espectral",
-  "item.cacharros.espectral_botas": "Botas de Espectral"
+  "item.cacharros.espectral_botas": "Botas de Espectral",
+  "block.cacharros.banco": "Banco de reparación",
+  "container.cacharros.banco": "Banco de reparación",
+  "gui.cacharros.banco.reparar": "Reparar",
+  "gui.cacharros.banco.preview": "+%s%% de durabilidad",
+  "gui.cacharros.banco.ayuda": "Objeto + material"
 }

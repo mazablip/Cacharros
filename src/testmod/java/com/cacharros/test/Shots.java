@@ -250,6 +250,26 @@ public class Shots implements ClientModInitializer {
         cmd(5, "kill @e[type=!player]", "kill @e[type=item]");
     }
 
+    private void benchScript(Minecraft mc) {
+        cmd(10, "kill @e[type=!player]", "clear @a", "time set noon", "tp @a 0.5 -60 0.5 0 0",
+                "setblock 0 -60 3 cacharros:banco");
+        server(5, () -> serverPlayer().openMenu(com.cacharros.Banco.provider(serverPlayer().level(), new net.minecraft.core.BlockPos(0, -60, 3))));
+        server(10, () -> {
+            var menu = (com.cacharros.BancoMenu) serverPlayer().containerMenu;
+            net.minecraft.world.item.ItemStack pick = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE);
+            pick.setDamageValue(200);
+            menu.getSlot(0).set(pick);
+            menu.getSlot(1).set(new net.minecraft.world.item.ItemStack(com.cacharros.Armors.CHISPA, 2));
+        });
+        shot(15, "70_banco");
+        server(1, () -> ((com.cacharros.BancoMenu) serverPlayer().containerMenu).clickMenuButton(serverPlayer(), 0));
+        check(10, "banco_repara", () -> ((com.cacharros.BancoMenu) serverPlayer().containerMenu).getSlot(0).getItem().getDamageValue() < 200
+                && ((com.cacharros.BancoMenu) serverPlayer().containerMenu).getSlot(1).getItem().getCount() == 1);
+        shot(5, "71_banco_reparado");
+        server(2, () -> serverPlayer().closeContainer());
+        shot(10, "72_banco_bloque");
+    }
+
     private void armorScript(Minecraft mc) {
         String[] slots = {"head", "chest", "legs", "feet"};
         String[] parts = {"casco", "peto", "pantalones", "botas"};
@@ -486,6 +506,7 @@ public class Shots implements ClientModInitializer {
 
         dragonExtras(mc);
         armorScript(mc);
+        benchScript(mc);
         ghostScript(mc);
 
         // Pestaña propia del inventario creativo.
