@@ -260,11 +260,11 @@ public class Shots implements ClientModInitializer {
     }
 
     private void alienScript(Minecraft mc) {
-        cmd(10, "gamemode survival @a", "kill @e[type=!player]", "clear @a", "time set noon", "tp @a 0.5 -60 0.5 0 5");
-        cmd(5, "summon cacharros:alienita 0.5 -60 3 {NoAI:1b,Rotation:[180f,0f]}");
+        cmd(10, "gamemode survival @a", "kill @e[type=!player]", "clear @a", "time set noon", "setblock 0 -60 3 air", "tp @a 0.5 -60 0.5 0 5");
+        cmd(5, "summon cacharros:alienita 0.5 -60 3.5 {NoAI:1b,Rotation:[180f,0f]}");
         then(1, () -> look(mc, 0, 5));
         shot(20, "80_alienita");
-        cmd(1, "kill @e[type=cacharros:alienita]", "summon cacharros:alienita 0.5 -60 2.5 {NoAI:1b,Rotation:[180f,0f]}",
+        cmd(1, "kill @e[type=cacharros:alienita]", "summon cacharros:alienita 0.5 -60 2.2 {NoAI:1b,Rotation:[180f,0f]}",
                 "item replace entity @a weapon.mainhand with minecraft:cod 64");
         for (int i = 0; i < 24; i++) then(3, () -> alienInteract(mc));
         check(3, "alienita_domada", () -> near("alienita").stream().anyMatch(e -> ((com.cacharros.Alienita) e).isTame()));
