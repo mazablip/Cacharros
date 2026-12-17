@@ -159,7 +159,7 @@ public class Shots implements ClientModInitializer {
         });
         check(1, "red_tiene_colision", () -> {
             ServerPlayer p = serverPlayer();
-            AABB through = p.getBoundingBox().move(0, 0, 3.4);
+            AABB through = p.getBoundingBox().move(0, 0, 3.8);
             return !p.level().noCollision(p, through);
         });
 
