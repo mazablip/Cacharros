@@ -1,6 +1,6 @@
-[06:59:58] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 1.21.1 with Fabric Loader 0.16.14
-[06:59:58] [main/INFO] (FabricLoader) Loading 56 mods:
-	- cacharros 1.7.0
+[13:41:25] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 1.21.1 with Fabric Loader 0.16.14
+[13:41:26] [main/INFO] (FabricLoader) Loading 56 mods:
+	- cacharros 1.8.0
 	- cacharros-test 1.0.0
 	- fabric-api 0.116.10+1.21.1
 	- fabric-api-base 0.4.42+6573ed8c19
@@ -15,17 +15,17 @@
 	- fabric-commands-v0 0.2.66+df3654b319
 	- fabric-content-registries-v0 8.0.19+b559734419
 --
-[07:00:04] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
-[07:00:04] [Render thread/INFO] (Minecraft) Setting user: Player994
-[07:00:04] [Render thread/ERROR] (Minecraft) No data fixer registered for bombucho
-[07:00:04] [Render thread/ERROR] (Minecraft) No data fixer registered for ladronzuelo
-[07:00:04] [Render thread/ERROR] (Minecraft) No data fixer registered for dragon
-[07:00:04] [Render thread/ERROR] (Minecraft) No data fixer registered for fantasmita
-[07:00:04] [Render thread/ERROR] (Minecraft) No data fixer registered for chispin
-[07:00:04] [Render thread/ERROR] (Minecraft) No data fixer registered for alienita
-[07:00:04] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
-[07:00:05] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
-[07:00:07] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+[13:41:35] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[13:41:35] [Render thread/INFO] (Minecraft) Setting user: Player485
+[13:41:35] [Render thread/ERROR] (Minecraft) No data fixer registered for bombucho
+[13:41:35] [Render thread/ERROR] (Minecraft) No data fixer registered for ladronzuelo
+[13:41:35] [Render thread/ERROR] (Minecraft) No data fixer registered for dragon
+[13:41:35] [Render thread/ERROR] (Minecraft) No data fixer registered for fantasmita
+[13:41:35] [Render thread/ERROR] (Minecraft) No data fixer registered for chispin
+[13:41:35] [Render thread/ERROR] (Minecraft) No data fixer registered for alienita
+[13:41:36] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
+[13:41:36] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
+[13:41:37] [Render thread/ERROR] (Minecraft) Error while loading the narrator
 com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
 	at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar:?]
 	at knot/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
@@ -57,23 +57,18 @@ libflite.so: cannot open shared object file: No such file or directory
 		at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:74) [fabric-loader-0.16.14.jar:?]
 		at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.16.14.jar:?]
 		at net.fabricmc.devlaunchinjector.Main.main(Main.java:86) [dev-launch-injector-0.2.1+build.8.jar:?]
-[07:00:07] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, fabric, cacharros, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-blockrenderlayer-v1, fabric-client-tags-api-v1, fabric-command-api-v1, fabric-command-api-v2, fabric-commands-v0, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-keybindings-v0, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-renderer-registries-v1, fabric-rendering-data-attachment-v1, fabric-rendering-fluids-v1, fabric-rendering-v0, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-sound-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader
-[07:00:07] [Worker-Main-2/INFO] (Minecraft) Found unifont_all_no_pua-15.1.05.hex, loading
-[07:00:07] [Worker-Main-2/INFO] (Minecraft) Found unifont_jp_patch-15.1.05.hex, loading
-[07:00:08] [Render thread/WARN] (Minecraft) Missing sound for event: minecraft:item.goat_horn.play
-[07:00:08] [Render thread/WARN] (Minecraft) Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[13:41:38] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, fabric, cacharros, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-blockrenderlayer-v1, fabric-client-tags-api-v1, fabric-command-api-v1, fabric-command-api-v2, fabric-commands-v0, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-keybindings-v0, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-renderer-registries-v1, fabric-rendering-data-attachment-v1, fabric-rendering-fluids-v1, fabric-rendering-v0, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-sound-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader
+[13:41:38] [Worker-Main-1/INFO] (Minecraft) Found unifont_all_no_pua-15.1.05.hex, loading
+[13:41:38] [Worker-Main-1/INFO] (Minecraft) Found unifont_jp_patch-15.1.05.hex, loading
+[13:41:40] [Render thread/WARN] (Minecraft) Missing sound for event: minecraft:item.goat_horn.play
+[13:41:40] [Render thread/WARN] (Minecraft) Missing sound for event: minecraft:entity.goat.screaming.horn_break
 ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
 ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
-ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
-ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
---
-ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
-ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-[07:00:09] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+[13:41:40] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
 java.lang.IllegalStateException: Failed to open OpenAL device
 	at knot/com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:302) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
 	at knot/com.mojang.blaze3d.audio.Library.init(Library.java:154) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
@@ -88,231 +83,244 @@ java.lang.IllegalStateException: Failed to open OpenAL device
 	at knot/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:162) [minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
 	at knot/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) [minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
 --
-[07:00:09] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
-[07:00:09] [Render thread/WARN] (Minecraft) Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
-[07:00:11] [Render thread/INFO] (Minecraft) Found new data pack cacharros, loading it automatically
-[07:00:11] [Render thread/INFO] (Minecraft) Found new data pack fabric, loading it automatically
-[07:00:11] [Render thread/INFO] (Minecraft) Found new data pack fabric-convention-tags-v2, loading it automatically
-[07:00:11] [Render thread/INFO] (Minecraft) Found new data pack fabric-gametest-api-v1, loading it automatically
-[07:00:12] [Render thread/INFO] (Minecraft) Loaded 1304 recipes
-[07:00:12] [Render thread/INFO] (Minecraft) Loaded 1413 advancements
-[07:00:12] [Render thread/INFO] (BiomeModificationImpl) Applied 14 biome modifications to 10 of 64 new biomes in 7.027 ms
-[07:00:12] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.1
-[07:00:12] [Server thread/INFO] (Minecraft) Generating keypair
-[07:00:13] [Server thread/INFO] (Minecraft) Preparing start region for dimension minecraft:overworld
-[07:00:13] [Render thread/INFO] (Minecraft) Preparing spawn area: 2%
-[07:00:13] [Server thread/INFO] (Minecraft) Changing view distance to 6, from 10
-[07:00:13] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[13:41:41] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[13:41:41] [Render thread/WARN] (Minecraft) Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[13:41:43] [Render thread/INFO] (Minecraft) Found new data pack cacharros, loading it automatically
+[13:41:43] [Render thread/INFO] (Minecraft) Found new data pack fabric, loading it automatically
+[13:41:43] [Render thread/INFO] (Minecraft) Found new data pack fabric-convention-tags-v2, loading it automatically
+[13:41:43] [Render thread/INFO] (Minecraft) Found new data pack fabric-gametest-api-v1, loading it automatically
+[13:41:44] [Render thread/INFO] (Minecraft) Loaded 1305 recipes
+[13:41:45] [Render thread/INFO] (Minecraft) Loaded 1413 advancements
+[13:41:45] [Render thread/INFO] (BiomeModificationImpl) Applied 14 biome modifications to 10 of 64 new biomes in 6.796 ms
+[13:41:45] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.1
+[13:41:45] [Server thread/INFO] (Minecraft) Generating keypair
+[13:41:46] [Server thread/INFO] (Minecraft) Preparing start region for dimension minecraft:overworld
+[13:41:46] [Render thread/INFO] (Minecraft) Preparing spawn area: 2%
+[13:41:46] [Server thread/INFO] (Minecraft) Changing view distance to 6, from 10
+[13:41:46] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
 --
-[07:00:31] [Server thread/INFO] (Minecraft) No entity was found
-[07:00:31] [Server thread/INFO] (Minecraft) Successfully filled 105 block(s)
-[07:00:33] [Render thread/INFO] (shots) SHOTS PASS gancho_enganchado
-[07:00:33] [Render thread/INFO] (shots) SHOTS PASS gancho_recoge_cuerda
-[07:00:35] [Render thread/INFO] (shots) SHOTS PASS gancho_se_suelta
-[07:00:35] [Server thread/INFO] (shots) SHOTS DEBUG dano fall 4.0 caida=6.547186
-[07:00:36] [Server thread/INFO] (Minecraft) Successfully filled 105 block(s)
-[07:00:36] [Server thread/INFO] (Minecraft) No entity was found
-[07:00:36] [Server thread/INFO] (Minecraft) Target has no effects to remove
-[07:00:36] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player994
-[07:00:36] [Server thread/INFO] (Minecraft) Teleported Player994 to 0.500000, -60.000000, 0.500000
-[07:00:36] [Server thread/INFO] (Minecraft) Removed 1 item(s) from player Player994
-[07:00:36] [Server thread/INFO] (Minecraft) Replaced a slot on Player994 with [Seismic Hammer]
-[07:00:37] [Server thread/INFO] (Minecraft) No entity was found
-[07:00:37] [Server thread/INFO] (Minecraft) Summoned new Husk
-[07:00:37] [Server thread/INFO] (Minecraft) Summoned new Husk
-[07:00:37] [Server thread/INFO] (Minecraft) Applied effect Weakness to 2 targets
-[07:00:38] [Render thread/INFO] (shots) SHOTS PASS martillo_salta
-[07:00:40] [Render thread/INFO] (shots) SHOTS PASS martillo_danya
-[07:00:40] [Render thread/INFO] (shots) SHOTS DEBUG vida=20.0
-[07:00:40] [Render thread/INFO] (shots) SHOTS PASS martillo_sin_danyo_caida
-[07:00:40] [Server thread/INFO] (Minecraft) Player994 has made the advancement [Monster Hunter]
-[07:00:40] [Server thread/INFO] (Minecraft) Killed 2 entities
-[07:00:40] [Server thread/INFO] (Minecraft) Target has no effects to remove
-[07:00:40] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player994
-[07:00:40] [Server thread/INFO] (Minecraft) Teleported Player994 to 0.500000, -60.000000, 0.500000
-[07:00:40] [Server thread/INFO] (Minecraft) Removed 1 item(s) from player Player994
-[07:00:40] [Server thread/INFO] (Minecraft) Replaced a slot on Player994 with [Gravity Glove]
-[07:00:40] [Render thread/INFO] (Minecraft) [System] [CHAT] Player994 has made the advancement [Monster Hunter]
-[07:00:40] [Render thread/INFO] (Minecraft) Loaded 47 advancements
-[07:00:40] [Server thread/INFO] (Minecraft) Killed Rotten Flesh
-[07:00:41] [Server thread/INFO] (Minecraft) Summoned new Pig
-[07:00:42] [Render thread/INFO] (shots) SHOTS PASS guante_levanta
-[07:00:42] [Server thread/INFO] (Minecraft) Teleported Player994 to 0.500000, -60.000000, 0.500000
-[07:00:44] [Render thread/INFO] (shots) SHOTS PASS guante_lanza
-[07:00:44] [Server thread/INFO] (Minecraft) Killed Pig
-[07:00:44] [Server thread/INFO] (Minecraft) Target has no effects to remove
-[07:00:44] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player994
-[07:00:44] [Server thread/INFO] (Minecraft) Teleported Player994 to 0.500000, -60.000000, 0.500000
-[07:00:44] [Server thread/INFO] (Minecraft) Removed 1 item(s) from player Player994
-[07:00:44] [Server thread/INFO] (Minecraft) Replaced a slot on Player994 with [Gravity Glove]
-[07:00:44] [Server thread/INFO] (Minecraft) Killed Raw Porkchop
-[07:00:45] [Server thread/INFO] (Minecraft) Changed the block at 0, -60, 4
-[07:00:46] [Render thread/INFO] (shots) SHOTS PASS guante_arranca_bloque
-[07:00:48] [Server thread/INFO] (Minecraft) Successfully filled 1 block(s)
-[07:00:48] [Server thread/INFO] (Minecraft) Killed Experience Orb
-[07:00:48] [Server thread/INFO] (Minecraft) Target has no effects to remove
-[07:00:48] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player994
-[07:00:48] [Server thread/INFO] (Minecraft) Teleported Player994 to 0.500000, -60.000000, 0.500000
-[07:00:48] [Server thread/INFO] (Minecraft) Removed 1 item(s) from player Player994
-[07:00:48] [Server thread/INFO] (Minecraft) Player994 has made the advancement [Diamonds!]
-[07:00:48] [Server thread/INFO] (Minecraft) Replaced a slot on Player994 with [Diamond]
-[07:00:48] [Render thread/INFO] (Minecraft) [System] [CHAT] Player994 has made the advancement [Diamonds!]
-[07:00:48] [Render thread/INFO] (Minecraft) Loaded 66 advancements
-[07:00:49] [Server thread/INFO] (Minecraft) No entity was found
-[07:00:49] [Server thread/INFO] (Minecraft) Summoned new Little Thief
-[07:00:52] [Render thread/INFO] (shots) SHOTS PASS ladron_roba
-[07:00:53] [Render thread/INFO] (shots) SHOTS PASS ladron_suelta
-[07:00:54] [Server thread/INFO] (Minecraft) Player994 has reached the goal [Justice]
-[07:00:54] [Server thread/INFO] (Minecraft) Killed 2 entities
-[07:00:54] [Server thread/INFO] (Minecraft) Target has no effects to remove
-[07:00:54] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player994
-[07:00:54] [Server thread/INFO] (Minecraft) Teleported Player994 to 0.500000, -60.000000, 0.500000
-[07:00:54] [Server thread/INFO] (Minecraft) No items were found on player Player994
-[07:00:54] [Server thread/INFO] (Minecraft) Replaced a slot on Player994 with [Gravity Glove]
-[07:00:54] [Render thread/INFO] (Minecraft) [System] [CHAT] Player994 has reached the goal [Justice]
-[07:00:54] [Render thread/INFO] (Minecraft) Loaded 66 advancements
-[07:00:54] [Server thread/INFO] (Minecraft) No entity was found
-[07:00:54] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player994
-[07:00:54] [Server thread/INFO] (Minecraft) Summoned new Bombling
-[07:00:55] [Render thread/INFO] (shots) SHOTS DEBUG bombucho dist=3.0 lit=0 target=null pos=(0.5, -60.0, 3.5)
-[07:00:55] [Render thread/INFO] (shots) SHOTS DEBUG bombucho dist=3.0 lit=0 target=ServerPlayer['Player994'/1, l='ServerLevel[shots]', x=0.50, y=-60.00, z=0.50] pos=(0.5, -60.0, 3.5)
-[07:00:56] [Render thread/INFO] (shots) SHOTS DEBUG bombucho dist=2.627032 lit=2 target=ServerPlayer['Player994'/1, l='ServerLevel[shots]', x=0.50, y=-60.00, z=0.50] pos=(0.6381431673213418, -60.0, 3.123397279144312)
-[07:00:56] [Render thread/INFO] (shots) SHOTS DEBUG bombucho dist=0.96046597 lit=11 target=ServerPlayer['Player994'/1, l='ServerLevel[shots]', x=0.50, y=-60.00, z=0.50] pos=(0.5020696231715062, -60.0, 1.4604636975463678)
-[07:00:56] [Render thread/INFO] (shots) SHOTS DEBUG bombucho dist=0.8217515 lit=19 target=ServerPlayer['Player994'/1, l='ServerLevel[shots]', x=0.50, y=-60.00, z=0.40] pos=(0.5011496792740093, -60.0, 1.2245908901666067)
-[07:00:57] [Render thread/INFO] (shots) SHOTS DEBUG bombucho dist=1.007034 lit=27 target=ServerPlayer['Player994'/1, l='ServerLevel[shots]', x=0.50, y=-60.00, z=0.34] pos=(0.5011496792740093, -60.0, 1.3450635754459037)
-[07:00:57] [Server thread/INFO] (shots) SHOTS DEBUG dano explosion.player 14.631197 caida=0.0
-[07:01:00] [Render thread/INFO] (shots) SHOTS PASS bombucho_explota
-[07:01:00] [Render thread/INFO] (shots) SHOTS PASS bombucho_no_rompe_bloques
-[07:01:00] [Server thread/INFO] (Minecraft) No entity was found
-[07:01:00] [Server thread/INFO] (Minecraft) Removed 1 item(s) from player Player994
-[07:01:00] [Server thread/INFO] (Minecraft) Removed every effect from Player994
-[07:01:00] [Server thread/INFO] (Minecraft) Set the time to 6000
-[07:01:00] [Server thread/INFO] (Minecraft) Teleported Player994 to 0.500000, -60.000000, 0.500000
-[07:01:00] [Server thread/INFO] (Minecraft) Summoned new Ember Dragon
-[07:01:01] [Server thread/INFO] (Minecraft) Player994 has completed the challenge [Dragon rider]
-[07:01:01] [Server thread/INFO] (Minecraft) Player994 has made the advancement [Best Friends Forever]
-[07:01:01] [Render thread/INFO] (Minecraft) [System] [CHAT] Player994 has completed the challenge [Dragon rider]
-[07:01:01] [Render thread/INFO] (Minecraft) [System] [CHAT] Player994 has made the advancement [Best Friends Forever]
-[07:01:01] [Render thread/INFO] (Minecraft) Loaded 73 advancements
-[07:01:02] [Server thread/INFO] (Minecraft) Killed Ember Dragon
+[13:42:05] [Server thread/INFO] (Minecraft) No entity was found
+[13:42:05] [Server thread/INFO] (Minecraft) Successfully filled 105 block(s)
+[13:42:06] [Render thread/INFO] (shots) SHOTS PASS gancho_enganchado
+[13:42:07] [Render thread/INFO] (shots) SHOTS PASS gancho_recoge_cuerda
+[13:42:08] [Render thread/INFO] (shots) SHOTS PASS gancho_se_suelta
+[13:42:09] [Server thread/INFO] (shots) SHOTS DEBUG dano fall 4.0 caida=6.547186
+[13:42:10] [Server thread/INFO] (Minecraft) Successfully filled 105 block(s)
+[13:42:10] [Server thread/INFO] (Minecraft) No entity was found
+[13:42:10] [Server thread/INFO] (Minecraft) Target has no effects to remove
+[13:42:10] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player485
+[13:42:10] [Server thread/INFO] (Minecraft) Teleported Player485 to 0.500000, -60.000000, 0.500000
+[13:42:10] [Server thread/INFO] (Minecraft) Removed 1 item(s) from player Player485
+[13:42:10] [Server thread/INFO] (Minecraft) Replaced a slot on Player485 with [Seismic Hammer]
+[13:42:11] [Server thread/INFO] (Minecraft) No entity was found
+[13:42:11] [Server thread/INFO] (Minecraft) Summoned new Husk
+[13:42:11] [Server thread/INFO] (Minecraft) Summoned new Husk
+[13:42:11] [Server thread/INFO] (Minecraft) Applied effect Weakness to 2 targets
+[13:42:12] [Render thread/INFO] (shots) SHOTS PASS martillo_salta
+[13:42:13] [Render thread/INFO] (shots) SHOTS PASS martillo_danya
+[13:42:13] [Render thread/INFO] (shots) SHOTS DEBUG vida=20.0
+[13:42:14] [Render thread/INFO] (shots) SHOTS PASS martillo_sin_danyo_caida
+[13:42:14] [Server thread/INFO] (Minecraft) Player485 has made the advancement [Monster Hunter]
+[13:42:14] [Server thread/INFO] (Minecraft) Killed 2 entities
+[13:42:14] [Server thread/INFO] (Minecraft) Target has no effects to remove
+[13:42:14] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player485
+[13:42:14] [Server thread/INFO] (Minecraft) Teleported Player485 to 0.500000, -60.000000, 0.500000
+[13:42:14] [Server thread/INFO] (Minecraft) Removed 1 item(s) from player Player485
+[13:42:14] [Server thread/INFO] (Minecraft) Replaced a slot on Player485 with [Gravity Glove]
+[13:42:14] [Render thread/INFO] (Minecraft) [System] [CHAT] Player485 has made the advancement [Monster Hunter]
+[13:42:14] [Render thread/INFO] (Minecraft) Loaded 47 advancements
+[13:42:14] [Server thread/INFO] (Minecraft) Killed Rotten Flesh
+[13:42:15] [Server thread/INFO] (Minecraft) Summoned new Pig
+[13:42:16] [Render thread/INFO] (shots) SHOTS PASS guante_levanta
+[13:42:16] [Server thread/INFO] (Minecraft) Teleported Player485 to 0.500000, -60.000000, 0.500000
+[13:42:17] [Render thread/INFO] (shots) SHOTS PASS guante_lanza
+[13:42:18] [Server thread/INFO] (Minecraft) Killed Pig
+[13:42:18] [Server thread/INFO] (Minecraft) Target has no effects to remove
+[13:42:18] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player485
+[13:42:18] [Server thread/INFO] (Minecraft) Teleported Player485 to 0.500000, -60.000000, 0.500000
+[13:42:18] [Server thread/INFO] (Minecraft) Removed 1 item(s) from player Player485
+[13:42:18] [Server thread/INFO] (Minecraft) Replaced a slot on Player485 with [Gravity Glove]
+[13:42:18] [Server thread/INFO] (Minecraft) Killed Raw Porkchop
+[13:42:18] [Server thread/INFO] (Minecraft) Changed the block at 0, -60, 4
+[13:42:19] [Render thread/INFO] (shots) SHOTS PASS guante_arranca_bloque
+[13:42:22] [Server thread/INFO] (Minecraft) Successfully filled 1 block(s)
+[13:42:22] [Server thread/INFO] (Minecraft) Killed Experience Orb
+[13:42:22] [Server thread/INFO] (Minecraft) Target has no effects to remove
+[13:42:22] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player485
+[13:42:22] [Server thread/INFO] (Minecraft) Teleported Player485 to 0.500000, -60.000000, 0.500000
+[13:42:22] [Server thread/INFO] (Minecraft) Removed 1 item(s) from player Player485
+[13:42:22] [Server thread/INFO] (Minecraft) Player485 has made the advancement [Diamonds!]
+[13:42:22] [Server thread/INFO] (Minecraft) Replaced a slot on Player485 with [Diamond]
+[13:42:22] [Render thread/INFO] (Minecraft) [System] [CHAT] Player485 has made the advancement [Diamonds!]
+[13:42:22] [Render thread/INFO] (Minecraft) Loaded 66 advancements
+[13:42:23] [Server thread/INFO] (Minecraft) No entity was found
+[13:42:23] [Server thread/INFO] (Minecraft) Summoned new Little Thief
+[13:42:26] [Render thread/INFO] (shots) SHOTS PASS ladron_roba
+[13:42:27] [Render thread/INFO] (shots) SHOTS PASS ladron_suelta
+[13:42:28] [Server thread/INFO] (Minecraft) Player485 has reached the goal [Justice]
+[13:42:28] [Server thread/INFO] (Minecraft) Killed 2 entities
+[13:42:28] [Server thread/INFO] (Minecraft) Target has no effects to remove
+[13:42:28] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player485
+[13:42:28] [Server thread/INFO] (Minecraft) Teleported Player485 to 0.500000, -60.000000, 0.500000
+[13:42:28] [Server thread/INFO] (Minecraft) No items were found on player Player485
+[13:42:28] [Server thread/INFO] (Minecraft) Replaced a slot on Player485 with [Gravity Glove]
+[13:42:28] [Render thread/INFO] (Minecraft) [System] [CHAT] Player485 has reached the goal [Justice]
+[13:42:28] [Render thread/INFO] (Minecraft) Loaded 66 advancements
+[13:42:28] [Server thread/INFO] (Minecraft) Killed Emerald
+[13:42:28] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player485
+[13:42:28] [Server thread/INFO] (Minecraft) Summoned new Bombling
+[13:42:29] [Render thread/INFO] (shots) SHOTS DEBUG bombucho dist=3.0 lit=0 target=ServerPlayer['Player485'/1, l='ServerLevel[shots]', x=0.50, y=-60.00, z=0.50] pos=(0.5, -60.0, 3.5)
+[13:42:29] [Render thread/INFO] (shots) SHOTS DEBUG bombucho dist=3.0 lit=0 target=ServerPlayer['Player485'/1, l='ServerLevel[shots]', x=0.50, y=-60.00, z=0.50] pos=(0.5, -60.0, 3.5)
+[13:42:30] [Render thread/INFO] (shots) SHOTS DEBUG bombucho dist=2.627032 lit=2 target=ServerPlayer['Player485'/1, l='ServerLevel[shots]', x=0.50, y=-60.00, z=0.50] pos=(0.6381431673213418, -60.0, 3.123397279144312)
+[13:42:30] [Render thread/INFO] (shots) SHOTS DEBUG bombucho dist=0.96046597 lit=11 target=ServerPlayer['Player485'/1, l='ServerLevel[shots]', x=0.50, y=-60.00, z=0.50] pos=(0.5020696231715062, -60.0, 1.4604636975463678)
+[13:42:30] [Render thread/INFO] (shots) SHOTS DEBUG bombucho dist=0.8217515 lit=19 target=ServerPlayer['Player485'/1, l='ServerLevel[shots]', x=0.50, y=-60.00, z=0.40] pos=(0.5011496792740093, -60.0, 1.2245908901666067)
+[13:42:31] [Render thread/INFO] (shots) SHOTS DEBUG bombucho dist=1.007034 lit=27 target=ServerPlayer['Player485'/1, l='ServerLevel[shots]', x=0.50, y=-60.00, z=0.34] pos=(0.5011496792740093, -60.0, 1.3450635754459037)
+[13:42:31] [Server thread/INFO] (shots) SHOTS DEBUG dano explosion.player 14.631197 caida=0.0
+[13:42:34] [Render thread/INFO] (shots) SHOTS PASS bombucho_explota
+[13:42:34] [Render thread/INFO] (shots) SHOTS PASS bombucho_no_rompe_bloques
+[13:42:34] [Server thread/INFO] (Minecraft) No entity was found
+[13:42:34] [Server thread/INFO] (Minecraft) Removed 1 item(s) from player Player485
+[13:42:34] [Server thread/INFO] (Minecraft) Removed every effect from Player485
+[13:42:34] [Server thread/INFO] (Minecraft) Set the time to 6000
+[13:42:34] [Server thread/INFO] (Minecraft) Teleported Player485 to 0.500000, -60.000000, 0.500000
+[13:42:34] [Server thread/INFO] (Minecraft) Summoned new Ember Dragon
+[13:42:35] [Server thread/INFO] (Minecraft) Player485 has made the advancement [Best Friends Forever]
+[13:42:35] [Server thread/INFO] (Minecraft) Player485 has completed the challenge [Dragon rider]
+[13:42:35] [Render thread/INFO] (Minecraft) [System] [CHAT] Player485 has made the advancement [Best Friends Forever]
+[13:42:35] [Render thread/INFO] (Minecraft) [System] [CHAT] Player485 has completed the challenge [Dragon rider]
+[13:42:35] [Render thread/INFO] (Minecraft) Loaded 73 advancements
+[13:42:36] [Server thread/INFO] (Minecraft) Killed Ember Dragon
 --
-[07:01:03] [Render thread/INFO] (Minecraft) [System] [CHAT] Ember Dragon was killed
-[07:01:04] [Server thread/INFO] (Minecraft) Summoned new Ember Dragon
-[07:01:04] [Render thread/INFO] (shots) SHOTS PASS dragon_montado
-[07:01:08] [Render thread/INFO] (shots) SHOTS PASS dragon_despega
-[07:01:10] [Render thread/INFO] (shots) SHOTS PASS dragon_crucero
-[07:01:14] [Render thread/INFO] (shots) SHOTS PASS dragon_picado_acelera
-[07:01:16] [Render thread/INFO] (shots) SHOTS PASS dragon_frena
-[07:01:18] [Server thread/INFO] (Minecraft) Summoned new Husk
-[07:01:20] [Render thread/INFO] (shots) SHOTS PASS dragon_quema
-[07:01:20] [Render thread/INFO] (shots) SHOTS PASS dragon_gasta_fuego
-[07:01:28] [Render thread/INFO] (shots) SHOTS PASS dragon_aterriza
-[07:01:32] [Render thread/INFO] (shots) SHOTS PASS dragon_desmontar_caida_lenta
-[07:01:37] [Render thread/INFO] (shots) SHOTS PASS dragon_baja_solo
-[07:01:37] [Server thread/INFO] (Minecraft) Killed 2 entities
-[07:01:37] [Server thread/INFO] (Minecraft) No items were found on player Player994
-[07:01:37] [Server thread/INFO] (Minecraft) Removed every effect from Player994
-[07:01:37] [Server thread/INFO] (Minecraft) Set the time to 6000
-[07:01:37] [Server thread/INFO] (Minecraft) Teleported Player994 to 0.500000, -60.000000, 0.500000
-[07:01:37] [Render thread/INFO] (Minecraft) [System] [CHAT] Ember Dragon was killed
-[07:01:37] [Server thread/INFO] (Minecraft) Summoned new Ember Dragon
-[07:01:42] [Server thread/INFO] (Minecraft) Set the time to 18000
-[07:01:46] [Server thread/INFO] (Minecraft) Set the time to 6000
-[07:01:46] [Server thread/INFO] (Minecraft) Killed Ember Dragon
-[07:01:46] [Render thread/INFO] (Minecraft) [System] [CHAT] Ember Dragon was killed
-[07:01:46] [Server thread/INFO] (Minecraft) Summoned new Ember Dragon
-[07:01:46] [Server thread/INFO] (Minecraft) Summoned new Husk
-[07:01:50] [Render thread/INFO] (shots) SHOTS PASS dragon_ruge_y_debilita
-[07:01:54] [Render thread/INFO] (shots) SHOTS PASS dragon_tonel
-[07:01:56] [Server thread/INFO] (Minecraft) Killed 2 entities
-[07:01:56] [Server thread/INFO] (Minecraft) Killed Rotten Flesh
-[07:01:56] [Render thread/INFO] (Minecraft) [System] [CHAT] Ember Dragon was killed
-[07:01:56] [Server thread/INFO] (Minecraft) No entity was found
-[07:01:56] [Server thread/INFO] (Minecraft) No items were found on player Player994
-[07:01:56] [Server thread/INFO] (Minecraft) Removed every effect from Player994
-[07:01:56] [Server thread/INFO] (Minecraft) Set the time to 6000
-[07:01:56] [Server thread/INFO] (Minecraft) Teleported Player994 to 0.500000, -60.000000, 0.500000
-[07:01:56] [Server thread/INFO] (Minecraft) Replaced a slot on Player994 with [Storm Helmet]
-[07:01:56] [Server thread/INFO] (Minecraft) Replaced a slot on Player994 with [Storm Chestplate]
-[07:01:56] [Server thread/INFO] (Minecraft) Replaced a slot on Player994 with [Storm Leggings]
-[07:01:56] [Server thread/INFO] (Minecraft) Player994 has reached the goal [Ride the storm]
+[13:42:37] [Render thread/INFO] (Minecraft) [System] [CHAT] Ember Dragon was killed
+[13:42:38] [Server thread/INFO] (Minecraft) Summoned new Ember Dragon
+[13:42:38] [Render thread/INFO] (shots) SHOTS PASS dragon_montado
+[13:42:42] [Render thread/INFO] (shots) SHOTS PASS dragon_despega
+[13:42:44] [Render thread/INFO] (shots) SHOTS PASS dragon_crucero
+[13:42:48] [Render thread/INFO] (shots) SHOTS PASS dragon_picado_acelera
+[13:42:50] [Render thread/INFO] (shots) SHOTS PASS dragon_frena
+[13:42:52] [Server thread/INFO] (Minecraft) Summoned new Husk
+[13:42:54] [Render thread/INFO] (shots) SHOTS PASS dragon_quema
+[13:42:54] [Render thread/INFO] (shots) SHOTS PASS dragon_gasta_fuego
+[13:43:02] [Render thread/INFO] (shots) SHOTS PASS dragon_aterriza
+[13:43:06] [Render thread/INFO] (shots) SHOTS PASS dragon_desmontar_caida_lenta
+[13:43:11] [Render thread/INFO] (shots) SHOTS PASS dragon_baja_solo
+[13:43:11] [Server thread/INFO] (Minecraft) Killed 2 entities
+[13:43:11] [Server thread/INFO] (Minecraft) No items were found on player Player485
+[13:43:11] [Server thread/INFO] (Minecraft) Removed every effect from Player485
+[13:43:11] [Server thread/INFO] (Minecraft) Set the time to 6000
+[13:43:11] [Server thread/INFO] (Minecraft) Teleported Player485 to 0.500000, -60.000000, 0.500000
+[13:43:11] [Render thread/INFO] (Minecraft) [System] [CHAT] Ember Dragon was killed
+[13:43:11] [Server thread/INFO] (Minecraft) Summoned new Ember Dragon
+[13:43:16] [Server thread/INFO] (Minecraft) Set the time to 18000
+[13:43:20] [Server thread/INFO] (Minecraft) Set the time to 6000
+[13:43:20] [Server thread/INFO] (Minecraft) Killed Ember Dragon
+[13:43:20] [Render thread/INFO] (Minecraft) [System] [CHAT] Ember Dragon was killed
+[13:43:20] [Server thread/INFO] (Minecraft) Summoned new Ember Dragon
+[13:43:20] [Server thread/INFO] (Minecraft) Summoned new Husk
+[13:43:24] [Render thread/INFO] (shots) SHOTS PASS dragon_ruge_y_debilita
+[13:43:28] [Render thread/INFO] (shots) SHOTS PASS dragon_tonel
+[13:43:30] [Server thread/INFO] (Minecraft) Killed 2 entities
+[13:43:30] [Server thread/INFO] (Minecraft) Killed Rotten Flesh
+[13:43:30] [Render thread/INFO] (Minecraft) [System] [CHAT] Ember Dragon was killed
+[13:43:30] [Server thread/INFO] (Minecraft) No entity was found
+[13:43:30] [Server thread/INFO] (Minecraft) No items were found on player Player485
+[13:43:30] [Server thread/INFO] (Minecraft) Removed every effect from Player485
+[13:43:30] [Server thread/INFO] (Minecraft) Set the time to 6000
+[13:43:30] [Server thread/INFO] (Minecraft) Teleported Player485 to 0.500000, -60.000000, 0.500000
+[13:43:30] [Server thread/INFO] (Minecraft) Replaced a slot on Player485 with [Storm Helmet]
+[13:43:30] [Server thread/INFO] (Minecraft) Replaced a slot on Player485 with [Storm Chestplate]
+[13:43:30] [Server thread/INFO] (Minecraft) Replaced a slot on Player485 with [Storm Leggings]
+[13:43:30] [Server thread/INFO] (Minecraft) Player485 has reached the goal [Ride the storm]
 --
-[07:01:56] [Render thread/INFO] (Minecraft) Loaded 74 advancements
-[07:01:57] [Server thread/INFO] (Minecraft) Summoned new Husk
-[07:01:58] [Server thread/INFO] (shots) SHOTS DEBUG dano mob 1.0 caida=0.0
-[07:01:58] [Render thread/INFO] (shots) SHOTS PASS tormenta_velocidad
-[07:01:59] [Render thread/INFO] (shots) SHOTS PASS tormenta_descarga
-[07:01:59] [Server thread/INFO] (Minecraft) Killed Husk
-[07:01:59] [Server thread/INFO] (Minecraft) Replaced a slot on Player994 with [Spectral Helmet]
-[07:01:59] [Server thread/INFO] (Minecraft) Replaced a slot on Player994 with [Spectral Chestplate]
-[07:01:59] [Server thread/INFO] (Minecraft) Replaced a slot on Player994 with [Spectral Leggings]
-[07:01:59] [Server thread/INFO] (Minecraft) Player994 has reached the goal [Almost a ghost]
-[07:01:59] [Server thread/INFO] (Minecraft) Replaced a slot on Player994 with [Spectral Boots]
-[07:01:59] [Render thread/INFO] (Minecraft) [System] [CHAT] Player994 has reached the goal [Almost a ghost]
-[07:01:59] [Render thread/INFO] (Minecraft) Loaded 75 advancements
-[07:02:01] [Render thread/INFO] (shots) SHOTS PASS espectral_vision
-[07:02:01] [Server thread/INFO] (Minecraft) Removed 4 item(s) from player Player994
-[07:02:01] [Server thread/INFO] (Minecraft) Summoned new Sparkhog
-[07:02:02] [Render thread/INFO] (shots) SHOTS PASS chispin_bola
-[07:02:03] [Server thread/INFO] (Minecraft) Killed 2 entities
-[07:02:03] [Server thread/INFO] (Minecraft) Killed Crystallized Spark
-[07:02:03] [Server thread/INFO] (Minecraft) No items were found on player Player994
-[07:02:03] [Server thread/INFO] (Minecraft) Set the time to 6000
-[07:02:03] [Server thread/INFO] (Minecraft) Teleported Player994 to 0.500000, -60.000000, 0.500000
-[07:02:03] [Server thread/INFO] (Minecraft) Changed the block at 0, -60, 3
-[07:02:05] [Render thread/INFO] (shots) SHOTS PASS banco_repara
-[07:02:06] [Server thread/INFO] (Minecraft) Player994 has made the advancement [Isn't It Iron Pick]
-[07:02:06] [Render thread/INFO] (Minecraft) [System] [CHAT] Player994 has made the advancement [Isn't It Iron Pick]
-[07:02:06] [Render thread/INFO] (Minecraft) Loaded 77 advancements
-[07:02:07] [Server thread/INFO] (Minecraft) No entity was found
-[07:02:07] [Server thread/INFO] (Minecraft) Removed 2 item(s) from player Player994
-[07:02:07] [Server thread/INFO] (Minecraft) Set the time to 6000
-[07:02:07] [Server thread/INFO] (Minecraft) Changed the block at 0, -60, 3
-[07:02:07] [Server thread/INFO] (Minecraft) Teleported Player994 to 0.500000, -60.000000, 0.500000
-[07:02:07] [Server thread/INFO] (Minecraft) No entity was found
-[07:02:07] [Server thread/INFO] (Minecraft) Teleported Player994 to 0.500000, -60.000000, -0.500000
-[07:02:07] [Server thread/INFO] (Minecraft) Summoned new Alienita
-[07:02:07] [Server thread/INFO] (Minecraft) Summoned new Alienita
+[13:43:30] [Render thread/INFO] (Minecraft) Loaded 74 advancements
+[13:43:31] [Server thread/INFO] (Minecraft) Summoned new Husk
+[13:43:32] [Server thread/INFO] (shots) SHOTS DEBUG dano mob 1.0 caida=0.0
+[13:43:32] [Render thread/INFO] (shots) SHOTS PASS tormenta_velocidad
+[13:43:33] [Render thread/INFO] (shots) SHOTS PASS tormenta_descarga
+[13:43:33] [Server thread/INFO] (Minecraft) Killed Husk
+[13:43:33] [Server thread/INFO] (Minecraft) Replaced a slot on Player485 with [Spectral Helmet]
+[13:43:33] [Server thread/INFO] (Minecraft) Replaced a slot on Player485 with [Spectral Chestplate]
+[13:43:33] [Server thread/INFO] (Minecraft) Replaced a slot on Player485 with [Spectral Leggings]
+[13:43:33] [Server thread/INFO] (Minecraft) Player485 has reached the goal [Almost a ghost]
+[13:43:33] [Server thread/INFO] (Minecraft) Replaced a slot on Player485 with [Spectral Boots]
+[13:43:33] [Render thread/INFO] (Minecraft) [System] [CHAT] Player485 has reached the goal [Almost a ghost]
+[13:43:33] [Render thread/INFO] (Minecraft) Loaded 75 advancements
+[13:43:35] [Render thread/INFO] (shots) SHOTS PASS espectral_vision
+[13:43:35] [Server thread/INFO] (Minecraft) Removed 4 item(s) from player Player485
+[13:43:35] [Server thread/INFO] (Minecraft) Summoned new Sparkhog
+[13:43:36] [Render thread/INFO] (shots) SHOTS PASS chispin_bola
+[13:43:37] [Server thread/INFO] (Minecraft) Killed 2 entities
+[13:43:37] [Server thread/INFO] (Minecraft) No entity was found
+[13:43:37] [Server thread/INFO] (Minecraft) No items were found on player Player485
+[13:43:37] [Server thread/INFO] (Minecraft) Set the time to 6000
+[13:43:37] [Server thread/INFO] (Minecraft) Teleported Player485 to 0.500000, -60.000000, 0.500000
+[13:43:37] [Server thread/INFO] (Minecraft) Changed the block at 0, -60, 3
+[13:43:39] [Render thread/INFO] (shots) SHOTS PASS banco_repara
+[13:43:40] [Server thread/INFO] (Minecraft) Player485 has made the advancement [Isn't It Iron Pick]
+[13:43:40] [Render thread/INFO] (Minecraft) [System] [CHAT] Player485 has made the advancement [Isn't It Iron Pick]
+[13:43:40] [Render thread/INFO] (Minecraft) Loaded 77 advancements
+[13:43:41] [Server thread/INFO] (Minecraft) No entity was found
+[13:43:41] [Server thread/INFO] (Minecraft) Removed 2 item(s) from player Player485
+[13:43:41] [Server thread/INFO] (Minecraft) Set the time to 6000
+[13:43:41] [Server thread/INFO] (Minecraft) Changed the block at 0, -60, 3
+[13:43:41] [Server thread/INFO] (Minecraft) Teleported Player485 to 0.500000, -60.000000, 0.500000
+[13:43:41] [Server thread/INFO] (Minecraft) No entity was found
+[13:43:41] [Server thread/INFO] (Minecraft) Teleported Player485 to 0.500000, -60.000000, -0.500000
+[13:43:41] [Server thread/INFO] (Minecraft) Summoned new Alienita
+[13:43:41] [Server thread/INFO] (Minecraft) Summoned new Alienita
 --
-[07:02:10] [Server thread/INFO] (Minecraft) Replaced a slot on Player994 with [Raw Cod]
-[07:02:10] [Render thread/INFO] (Minecraft) Loaded 80 advancements
-[07:02:14] [Render thread/INFO] (shots) SHOTS PASS alienita_domada
-[07:02:14] [Server thread/INFO] (Minecraft) Removed 63 item(s) from player Player994
-[07:02:15] [Server thread/INFO] (Minecraft) Summoned new Husk
-[07:02:19] [Render thread/INFO] (shots) SHOTS PASS alienita_ataca
-[07:02:19] [Server thread/INFO] (Minecraft) Killed 2 entities
-[07:02:19] [Render thread/INFO] (Minecraft) [System] [CHAT] Alienita was killed
-[07:02:20] [Server thread/INFO] (Minecraft) Killed Rotten Flesh
-[07:02:20] [Server thread/INFO] (Minecraft) No items were found on player Player994
-[07:02:20] [Server thread/INFO] (Minecraft) Set the time to 6000
-[07:02:20] [Server thread/INFO] (Minecraft) Teleported Player994 to 0.500000, -60.000000, 0.500000
-[07:02:21] [Server thread/INFO] (Minecraft) Summoned new Little Ghost
-[07:02:21] [Server thread/INFO] (Minecraft) Summoned new Little Ghost
-[07:02:21] [Server thread/INFO] (Minecraft) Summoned new Little Ghost
-[07:02:22] [Server thread/INFO] (Minecraft) Killed 3 entities
-[07:02:23] [Server thread/INFO] (Minecraft) Summoned new Little Ghost
-[07:02:23] [Server thread/INFO] (Minecraft) Replaced a slot on Player994 with [Candle]
+[13:43:44] [Server thread/INFO] (Minecraft) Replaced a slot on Player485 with [Raw Cod]
+[13:43:44] [Render thread/INFO] (Minecraft) Loaded 80 advancements
+[13:43:47] [Render thread/INFO] (shots) SHOTS PASS alienita_domada
+[13:43:48] [Server thread/INFO] (Minecraft) Removed 55 item(s) from player Player485
+[13:43:49] [Server thread/INFO] (Minecraft) Summoned new Husk
+[13:43:53] [Render thread/INFO] (shots) SHOTS PASS alienita_ataca
+[13:43:53] [Server thread/INFO] (Minecraft) Killed 2 entities
+[13:43:53] [Render thread/INFO] (Minecraft) [System] [CHAT] Alienita was killed
+[13:43:54] [Server thread/INFO] (Minecraft) Killed Rotten Flesh
+[13:43:54] [Server thread/INFO] (Minecraft) No items were found on player Player485
+[13:43:54] [Server thread/INFO] (Minecraft) Target has no effects to remove
+[13:43:54] [Server thread/INFO] (Minecraft) Set the time to 6000
+[13:43:54] [Server thread/INFO] (Minecraft) Teleported Player485 to 0.500000, -60.000000, 0.500000
+[13:43:54] [Server thread/INFO] (Minecraft) Replaced a slot on Player485 with [Sandevistan Chestplate]
+[13:43:54] [Server thread/INFO] (Minecraft) Summoned new Husk
+[13:43:55] [Render thread/INFO] (shots) SHOTS PASS sandevistan_congela
+[13:43:56] [Render thread/INFO] (shots) SHOTS PASS sandevistan_acumula
+[13:43:58] [Render thread/INFO] (shots) SHOTS PASS sandevistan_reanuda
+[13:43:58] [Render thread/INFO] (shots) SHOTS PASS sandevistan_golpes_caen
+[13:43:59] [Server thread/INFO] (Minecraft) Killed Husk
+[13:43:59] [Server thread/INFO] (Minecraft) Removed 1 item(s) from player Player485
+[13:44:00] [Server thread/INFO] (Minecraft) Killed Rotten Flesh
+[13:44:00] [Server thread/INFO] (Minecraft) No items were found on player Player485
+[13:44:00] [Server thread/INFO] (Minecraft) Set the time to 6000
+[13:44:00] [Server thread/INFO] (Minecraft) Teleported Player485 to 0.500000, -60.000000, 0.500000
+[13:44:00] [Server thread/INFO] (Minecraft) Summoned new Little Ghost
+[13:44:00] [Server thread/INFO] (Minecraft) Summoned new Little Ghost
+[13:44:00] [Server thread/INFO] (Minecraft) Summoned new Little Ghost
+[13:44:01] [Server thread/INFO] (Minecraft) Killed 3 entities
+[13:44:02] [Server thread/INFO] (Minecraft) Summoned new Little Ghost
+[13:44:02] [Server thread/INFO] (Minecraft) Replaced a slot on Player485 with [Candle]
 --
-[07:02:23] [Render thread/INFO] (Minecraft) [System] [CHAT] Player994 has reached the goal [Friend from beyond]
-[07:02:23] [Render thread/INFO] (Minecraft) Loaded 81 advancements
-[07:02:26] [Render thread/INFO] (shots) SHOTS PASS fantasma_domado
-[07:02:26] [Server thread/INFO] (Minecraft) Replaced a slot on Player994 with [Pink Dye]
-[07:02:26] [Render thread/INFO] (Minecraft) Loaded 88 advancements
-[07:02:27] [Render thread/INFO] (shots) SHOTS PASS fantasma_tenido
-[07:02:27] [Server thread/INFO] (Minecraft) Removed 3 item(s) from player Player994
-[07:02:28] [Server thread/INFO] (Minecraft) Set Player994's game mode to Creative Mode
-[07:02:28] [Server thread/INFO] (Minecraft) No items were found on player Player994
-[07:02:30] [Render thread/INFO] (shots) SHOTS PASS pestana_abierta
-[07:02:32] [Render thread/INFO] (shots) SHOTS FIN
-[07:02:32] [Render thread/INFO] (Minecraft) Stopping!
-[07:02:32] [Server thread/INFO] (Minecraft) Player994 lost connection: Disconnected
-[07:02:32] [Server thread/INFO] (Minecraft) Player994 left the game
-[07:02:32] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
-[07:02:32] [Server thread/INFO] (Minecraft) Stopping server
-[07:02:32] [Server thread/INFO] (Minecraft) Saving players
-[07:02:32] [Server thread/INFO] (Minecraft) Saving worlds
-[07:02:32] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[shots]'/minecraft:overworld
-[07:02:32] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[shots]'/minecraft:the_nether
-[07:02:32] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[shots]'/minecraft:the_end
-[07:02:32] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (shots): All chunks are saved
-[07:02:32] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[13:44:03] [Render thread/INFO] (Minecraft) [System] [CHAT] Player485 has reached the goal [Friend from beyond]
+[13:44:03] [Render thread/INFO] (Minecraft) Loaded 81 advancements
+[13:44:05] [Render thread/INFO] (shots) SHOTS PASS fantasma_domado
+[13:44:05] [Server thread/INFO] (Minecraft) Replaced a slot on Player485 with [Pink Dye]
+[13:44:05] [Render thread/INFO] (Minecraft) Loaded 88 advancements
+[13:44:06] [Render thread/INFO] (shots) SHOTS PASS fantasma_tenido
+[13:44:06] [Server thread/INFO] (Minecraft) Removed 3 item(s) from player Player485
+[13:44:08] [Server thread/INFO] (Minecraft) Set Player485's game mode to Creative Mode
+[13:44:08] [Server thread/INFO] (Minecraft) No items were found on player Player485
+[13:44:09] [Render thread/INFO] (shots) SHOTS PASS pestana_abierta
+[13:44:11] [Render thread/INFO] (shots) SHOTS FIN
+[13:44:11] [Render thread/INFO] (Minecraft) Stopping!
+[13:44:11] [Server thread/INFO] (Minecraft) Player485 lost connection: Disconnected
+[13:44:11] [Server thread/INFO] (Minecraft) Player485 left the game
+[13:44:11] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[13:44:11] [Server thread/INFO] (Minecraft) Stopping server
+[13:44:11] [Server thread/INFO] (Minecraft) Saving players
+[13:44:11] [Server thread/INFO] (Minecraft) Saving worlds
+[13:44:12] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[shots]'/minecraft:overworld
+[13:44:12] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[shots]'/minecraft:the_nether
+[13:44:12] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[shots]'/minecraft:the_end
+[13:44:12] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (shots): All chunks are saved
+[13:44:12] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
