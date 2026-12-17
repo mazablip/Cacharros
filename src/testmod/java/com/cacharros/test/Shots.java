@@ -261,6 +261,15 @@ public class Shots implements ClientModInitializer {
 
     private void alienScript(Minecraft mc) {
         cmd(10, "gamemode survival @a", "kill @e[type=!player]", "clear @a", "time set noon", "setblock 0 -60 3 air", "tp @a 0.5 -60 0.5 0 5");
+        cmd(5, "kill @e[type=cacharros:alienita]", "tp @a 0.5 -60 -1 0 4",
+                "summon cacharros:alienita -2.4 -60 2 {NoAI:1b,Rotation:[165f,0f],Variant:0}",
+                "summon cacharros:alienita -0.8 -60 2 {NoAI:1b,Rotation:[175f,0f],Variant:1}",
+                "summon cacharros:alienita 0.8 -60 2 {NoAI:1b,Rotation:[185f,0f],Variant:2}",
+                "summon cacharros:alienita 2.4 -60 2 {NoAI:1b,Rotation:[195f,0f],Variant:3}");
+        then(1, () -> mc.options.hideGui = true);
+        shot(25, "79_alienitas");
+        then(1, () -> mc.options.hideGui = false);
+        cmd(1, "kill @e[type=cacharros:alienita]", "tp @a 0.5 -60 0.5 0 5");
         cmd(5, "summon cacharros:alienita 0.5 -60 3.5 {NoAI:1b,Rotation:[180f,0f]}");
         then(1, () -> look(mc, 0, 5));
         shot(20, "80_alienita");
