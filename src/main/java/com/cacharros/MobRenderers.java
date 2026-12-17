@@ -57,6 +57,25 @@ final class MobRenderers {
         }
     }
 
+    /** Iris, gema, antenas y puntitos de la piel brillan, con el color de cada variante. */
+    private static final class AlienGlow extends net.minecraft.client.renderer.entity.layers.RenderLayer<Alienita, AlienitaModel> {
+        private static final ResourceLocation[] GLOW = {
+                Cacharros.id("textures/entity/alienita_glow_0.png"), Cacharros.id("textures/entity/alienita_glow_1.png"),
+                Cacharros.id("textures/entity/alienita_glow_2.png"), Cacharros.id("textures/entity/alienita_glow_3.png")};
+
+        AlienGlow(RenderLayerParent<Alienita, AlienitaModel> parent) {
+            super(parent);
+        }
+
+        @Override
+        public void render(PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, int light,
+                           Alienita mob, float a, float b, float c, float d, float e, float f) {
+            if (mob.isInvisible()) return;
+            getParentModel().renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(GLOW[mob.variant()])),
+                    0xF000F0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+        }
+    }
+
     private static final class AlienitaRenderer extends MobRenderer<Alienita, AlienitaModel> {
         private static final ResourceLocation[] TEXTURES = {
                 Cacharros.id("textures/entity/alienita_0.png"), Cacharros.id("textures/entity/alienita_1.png"),
@@ -64,7 +83,7 @@ final class MobRenderers {
 
         AlienitaRenderer(EntityRendererProvider.Context context) {
             super(context, new AlienitaModel(context.bakeLayer(ALIENITA)), 0.45f);
-            addLayer(new Glow<>(this, "textures/entity/alienita_glow.png"));
+            addLayer(new AlienGlow(this));
         }
 
         @Override

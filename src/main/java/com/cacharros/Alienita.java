@@ -181,6 +181,13 @@ public class Alienita extends TamableAnimal {
         super.tick();
         if (level().isClientSide) {
             if (happy > 0) happy--;
+            // Brillitos alrededor de las antenas (más si es tuya).
+            if (random.nextInt(isTame() ? 14 : 60) == 0) {
+                double yaw = yBodyRot * Math.PI / 180;
+                level().addParticle(ParticleTypes.END_ROD, getX() + (random.nextDouble() - 0.5) * 0.7,
+                        getY() + 1.55 + random.nextDouble() * 0.3, getZ() + (random.nextDouble() - 0.5) * 0.7,
+                        0, 0.012, 0);
+            }
         } else if (happy > 0) {
             happy--;
         }
