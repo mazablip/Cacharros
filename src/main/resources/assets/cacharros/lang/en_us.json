@@ -66,5 +66,14 @@
   "gui.cacharros.banco.preview": "+%s%% durability",
   "gui.cacharros.banco.ayuda": "Item + material",
   "entity.cacharros.alienita": "Alienita",
-  "item.cacharros.huevo_alienita": "Alienita Spawn Egg"
+  "item.cacharros.huevo_alienita": "Alienita Spawn Egg",
+  "item.cacharros.sandevistan": "Sandevistan Chestplate",
+  "key.cacharros.sandevistan": "Activate Sandevistan",
+  "set.cacharros.sandevistan.0": "Press V: stops time for 30 seconds",
+  "set.cacharros.sandevistan.1": "Only you move, at full speed",
+  "set.cacharros.sandevistan.2": "Your hits pile up and land all at once when time resumes",
+  "message.cacharros.sandevistan.dano": "Stored hits: %s",
+  "message.cacharros.sandevistan.enfriando": "Sandevistan overheated",
+  "message.cacharros.sandevistan.fin": "Time flows again",
+  "gui.cacharros.sandevistan": "SANDEVISTAN"
 }

@@ -66,5 +66,14 @@
   "gui.cacharros.banco.preview": "+%s%% de durabilidad",
   "gui.cacharros.banco.ayuda": "Objeto + material",
   "entity.cacharros.alienita": "Alienita",
-  "item.cacharros.huevo_alienita": "Generar Alienita"
+  "item.cacharros.huevo_alienita": "Generar Alienita",
+  "item.cacharros.sandevistan": "Pechera Sandevistan",
+  "key.cacharros.sandevistan": "Activar Sandevistan",
+  "set.cacharros.sandevistan.0": "Tecla V: detiene el tiempo 30 segundos",
+  "set.cacharros.sandevistan.1": "Solo te mueves tú, a toda velocidad",
+  "set.cacharros.sandevistan.2": "Tus golpes se acumulan y caen todos al reanudarse",
+  "message.cacharros.sandevistan.dano": "Golpes acumulados: %s",
+  "message.cacharros.sandevistan.enfriando": "Sandevistan recalentado",
+  "message.cacharros.sandevistan.fin": "El tiempo vuelve a correr",
+  "gui.cacharros.sandevistan": "SANDEVISTAN"
 }

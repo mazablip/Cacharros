@@ -22,6 +22,7 @@ public class CacharrosClient implements ClientModInitializer {
                 stack.has(DataComponents.CUSTOM_MODEL_DATA) ? 1 : 0);
         ClientTickEvents.END_CLIENT_TICK.register(GrapplePhysics::tick);
         DragonControls.register();
+        SandevistanClient.register();
         ClientTickEvents.END_CLIENT_TICK.register(DragonControls::tick);
     }
 

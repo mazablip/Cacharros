@@ -259,6 +259,28 @@ public class Shots implements ClientModInitializer {
         }
     }
 
+    private void sandevistanScript(Minecraft mc) {
+        cmd(10, "gamemode survival @a", "kill @e[type=!player]", "clear @a", "effect clear @a", "time set noon",
+                "tp @a 0.5 -60 0.5 0 5", "item replace entity @a armor.chest with cacharros:sandevistan");
+        cmd(5, "summon husk 0.5 -60 3 {NoAI:1b}");
+        server(10, () -> com.cacharros.Sandevistan.activate(serverPlayer()));
+        check(5, "sandevistan_congela", () -> serverPlayer().getServer().tickRateManager().isFrozen()
+                && com.cacharros.Sandevistan.isActive());
+        shot(15, "90_sandevistan");
+        server(1, () -> {
+            var husk = (LivingEntity) near("husk").get(0);
+            serverPlayer().attack(husk);
+            serverPlayer().attack(husk);
+        });
+        check(3, "sandevistan_acumula", () -> ((LivingEntity) near("husk").get(0)).getHealth() == 20f);
+        server(1, () -> com.cacharros.Sandevistan.setRemaining(30));
+        shot(10, "91_sandevistan_fin");
+        check(40, "sandevistan_reanuda", () -> !serverPlayer().getServer().tickRateManager().isFrozen()
+                && !com.cacharros.Sandevistan.isActive());
+        check(5, "sandevistan_golpes_caen", () -> near("husk").isEmpty() || ((LivingEntity) near("husk").get(0)).getHealth() < 20f);
+        cmd(1, "kill @e[type=!player]", "clear @a");
+    }
+
     private void alienScript(Minecraft mc) {
         cmd(10, "gamemode survival @a", "kill @e[type=!player]", "clear @a", "time set noon", "setblock 0 -60 3 air", "tp @a 0.5 -60 0.5 0 5");
         cmd(5, "kill @e[type=cacharros:alienita]", "tp @a 0.5 -60 -1 0 4",
@@ -554,6 +576,7 @@ public class Shots implements ClientModInitializer {
         armorScript(mc);
         benchScript(mc);
         alienScript(mc);
+        sandevistanScript(mc);
         ghostScript(mc);
 
         // Pestaña propia del inventario creativo.
