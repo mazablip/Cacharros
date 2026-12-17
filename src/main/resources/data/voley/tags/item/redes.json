@@ -1,0 +1,20 @@
+{
+  "values": [
+    "voley:net_white",
+    "voley:net_orange",
+    "voley:net_magenta",
+    "voley:net_light_blue",
+    "voley:net_yellow",
+    "voley:net_lime",
+    "voley:net_pink",
+    "voley:net_gray",
+    "voley:net_light_gray",
+    "voley:net_cyan",
+    "voley:net_purple",
+    "voley:net_blue",
+    "voley:net_brown",
+    "voley:net_green",
+    "voley:net_red",
+    "voley:net_black"
+  ]
+}

@@ -1,0 +1,38 @@
+plugins { id 'fabric-loom' version '1.10-SNAPSHOT' }
+
+version = '1.0.0'
+group = 'com.voley'
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.1'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.16.14'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.10+1.21.1'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+
+// Prueba automática dentro del juego (solo para desarrollo, no entra en el .jar).
+sourceSets {
+    testmod {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+loom {
+    mods {
+        voley { sourceSet sourceSets.main }
+        'voley-test' { sourceSet sourceSets.testmod }
+    }
+    runs {
+        shots {
+            client()
+            source sourceSets.testmod
+            programArgs '--width', '854', '--height', '480'
+        }
+    }
+}

@@ -1,0 +1,40 @@
+name: build
+on:
+  push:
+    branches: [voley]
+    paths-ignore: ['dist/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Compilar
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew build --stacktrace 2>&1 | tee build.log
+      - name: Probar en el juego
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri
+          mkdir -p run
+          printf 'onboardAccessibility:false\npauseOnLostFocus:false\ntutorialStep:none\nrenderDistance:6\nsoundCategory_master:0.0\n' > run/options.txt
+          timeout 1200 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runShots > test.log 2>&1 || echo "runShots salio con error" >> test.log
+      - name: Guardar resultado en dist/
+        if: always()
+        run: |
+          rm -rf dist && mkdir dist
+          cp build.log dist/
+          if [ -f test.log ]; then grep -E -B2 -A12 'SHOTS|Exception|ERROR|FATAL|voley|salio con error' test.log | head -900 > dist/test.log || true; fi
+          if [ -d run/screenshots ]; then cp -r run/screenshots dist/shots; fi
+          find build/libs -name '*.jar' ! -name '*-sources.jar' -exec cp {} dist/ \; 2>/dev/null || true
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -f dist
+          git commit -m "Resultado de la compilacion" && git push origin HEAD:voley
+      - uses: actions/upload-artifact@v4
+        with: { name: mod, path: 'dist/*.jar' }

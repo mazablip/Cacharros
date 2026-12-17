@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "voley",
+  "version": "1.0.0",
+  "name": "Voley",
+  "description": "Redes de vóley en los 16 colores: pincha una valla, pincha otra y la red queda tendida.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.voley.Voley"],
+    "client": ["com.voley.VoleyClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
