@@ -1,5 +1,6 @@
 package com.voley.test;
 
+import com.voley.BallEntity;
 import com.voley.NetEntity;
 import com.voley.Voley;
 import java.util.ArrayDeque;
@@ -217,5 +218,116 @@ public class Shots implements ClientModInitializer {
         then(1, () -> look(mc, -35, 6));
         shot(25, "11_colores_de_cerca");
         check(1, "dieciseis_redes", () -> nets().size() == 16);
+        ballScript(mc);
+    }
+
+    private static List<Entity> balls() {
+        ServerPlayer p = serverPlayer();
+        return p.level().getEntities(p, new AABB(p.blockPosition()).inflate(96), e -> e instanceof BallEntity && e.isAlive());
+    }
+
+    private static BallEntity ball() {
+        return (BallEntity) balls().get(0);
+    }
+
+    private double maxY = -100;
+
+    private void ballScript(Minecraft mc) {
+        // Escaparate: 16 pelotas flotando.
+        cmd(3, "kill @e[type=!player]", "fill -12 -60 3 12 -60 20 minecraft:air", "tp @a 0.5 -60 -0.5 0 -2");
+        server(2, () -> {
+            ServerLevel level = serverPlayer().serverLevel();
+            DyeColor[] colors = DyeColor.values();
+            for (int i = 0; i < 16; i++) {
+                BallEntity b = Voley.spawnBall(level, new Vec3(-0.95 + (i % 4) * 0.63, -59.1 + (i / 4) * 0.55, 2.2), Vec3.ZERO, colors[i]);
+                b.setNoGravity(true);
+            }
+        });
+        then(1, () -> look(mc, 0, -6));
+        shot(20, "20_pelotas_16");
+        // Desde abajo, por si algún dibujo no casa en las caras inferiores.
+        cmd(1, "kill @e[type=cacharros:none]");
+        server(1, () -> {
+            for (Entity e : balls()) e.discard();
+            ServerLevel level = serverPlayer().serverLevel();
+            DyeColor[] show = {DyeColor.WHITE, DyeColor.BLUE, DyeColor.RED, DyeColor.BLACK};
+            for (int i = 0; i < 4; i++) {
+                BallEntity b = Voley.spawnBall(level, new Vec3(-0.8 + i * 0.55, -57.2, 1.5), Vec3.ZERO, show[i]);
+                b.setNoGravity(true);
+            }
+        });
+        then(1, () -> look(mc, 0, -58));
+        shot(20, "21_pelotas_desde_abajo");
+
+        // Física: cae y rebota.
+        cmd(2, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 0 8");
+        server(2, () -> Voley.spawnBall(serverPlayer().serverLevel(), new Vec3(0.5, -56, 2), Vec3.ZERO, DyeColor.WHITE));
+        for (int i = 0; i < 14; i++) then(2, () -> { if (!balls().isEmpty()) maxY = Math.max(maxY, ball().getY()); });
+        then(0, () -> maxY = -100);
+        for (int i = 0; i < 12; i++) then(2, () -> { if (!balls().isEmpty() && ball().getY() > maxY) maxY = ball().getY(); });
+        check(1, "pelota_rebota", () -> maxY > -59.2);
+        check(60, "pelota_se_para", () -> {
+            BallEntity b = ball();
+            return b.onGround() && b.getDeltaMovement().length() < 0.05 && b.getY() < -59.9;
+        });
+
+        // Golpe normal.
+        server(2, () -> {
+            serverPlayer().setShiftKeyDown(false);
+            ServerPlayer p = serverPlayer();
+            ball().hurt(p.damageSources().playerAttack(p), 1);
+        });
+        check(2, "golpe_lanza_hacia_delante", () -> ball().getDeltaMovement().z > 0.3 && ball().getDeltaMovement().y > 0.05);
+
+        // Con Shift: la sube a la altura de la cabeza.
+        cmd(40, "kill @e[type=!player]");
+        server(2, () -> Voley.spawnBall(serverPlayer().serverLevel(), new Vec3(0.5, -59.8, 1.8), Vec3.ZERO, DyeColor.RED));
+        server(15, () -> {
+            ServerPlayer p = serverPlayer();
+            p.setShiftKeyDown(true);
+            ball().hurt(p.damageSources().playerAttack(p), 1);
+        });
+        check(1, "shift_sube_a_la_cabeza", () -> ball().getY() > serverPlayer().getEyeY() - 0.2);
+        shot(6, "22_pelota_a_la_cabeza");
+        server(1, () -> serverPlayer().setShiftKeyDown(false));
+
+        // Toque de dedos.
+        cmd(30, "kill @e[type=!player]");
+        server(2, () -> Voley.spawnBall(serverPlayer().serverLevel(), new Vec3(0.5, -59.8, 1.2), Vec3.ZERO, DyeColor.BLUE));
+        server(10, () -> ball().interact(serverPlayer(), InteractionHand.MAIN_HAND));
+        check(1, "toque_de_dedos_sube", () -> ball().getDeltaMovement().y > 0.4);
+
+        // Recoger con Shift + clic derecho.
+        cmd(40, "clear @a");
+        server(2, () -> {
+            serverPlayer().setShiftKeyDown(true);
+            ball().interact(serverPlayer(), InteractionHand.MAIN_HAND);
+            serverPlayer().setShiftKeyDown(false);
+        });
+        check(3, "recoger_pelota", () -> balls().isEmpty() && serverPlayer().getInventory().countItem(Voley.BALLS.get(DyeColor.BLUE)) == 1);
+
+        // Colocar con el objeto.
+        cmd(1, "item replace entity @a weapon.mainhand with voley:ball_green 3", "setblock 3 -61 -1 minecraft:stone", "setblock 3 -61 -1 minecraft:air");
+        then(1, () -> {
+            BlockPos pos = new BlockPos(3, -61, 0);
+            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(new Vec3(3.5, -60, 0.5), Direction.UP, pos, false));
+        });
+        check(5, "objeto_coloca_pelota", () -> balls().size() == 1 && serverPlayer().getMainHandItem().getCount() == 2);
+        cmd(1, "kill @e[type=!player]");
+
+        // La red frena la pelota.
+        cmd(2, "setblock -3 -60 6 minecraft:oak_fence", "setblock 4 -60 6 minecraft:oak_fence", "tp @a 0.5 -60 3 0 0");
+        server(3, () -> Voley.createNet(serverPlayer().serverLevel(), new BlockPos(-3, -60, 6), new BlockPos(4, -60, 6), DyeColor.WHITE));
+        server(3, () -> Voley.spawnBall(serverPlayer().serverLevel(), new Vec3(0.5, -59.7, 4.2), new Vec3(0, 0.0, 0.7), DyeColor.ORANGE));
+        check(25, "red_rebota_la_pelota", () -> ball().getZ() < 5.9 && ball().getDeltaMovement().z < 0.05);
+        // Una pelota alta pasa por encima.
+        server(2, () -> {
+            ball().discard();
+            Voley.spawnBall(serverPlayer().serverLevel(), new Vec3(0.5, -58.2, 4.2), new Vec3(0, 0.15, 0.5), DyeColor.YELLOW);
+        });
+        shot(8, "23_pelota_junto_a_la_red");
+        check(30, "pelota_alta_cruza_la_red", () -> ball().getZ() > 6.3);
+        cmd(1, "kill @e[type=!player]");
     }
 }

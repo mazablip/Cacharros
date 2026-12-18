@@ -32,7 +32,12 @@ public class Voley implements ModInitializer {
             EntityType.Builder.<NetEntity>of(NetEntity::new, MobCategory.MISC).sized(0.2f, 1.5f)
                     .clientTrackingRange(16).updateInterval(Integer.MAX_VALUE).fireImmune().build("net"));
 
+    public static final EntityType<BallEntity> BALL = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("ball"),
+            EntityType.Builder.<BallEntity>of(BallEntity::new, MobCategory.MISC).sized(0.4f, 0.4f)
+                    .clientTrackingRange(10).updateInterval(1).fireImmune().build("ball"));
+
     public static final Map<DyeColor, NetItem> NETS = new EnumMap<>(DyeColor.class);
+    public static final Map<DyeColor, BallItem> BALLS = new EnumMap<>(DyeColor.class);
 
     /** Vallas elegidas como primer poste por cada jugador. */
     record Selection(ResourceKey<Level> level, BlockPos pos) {
@@ -47,6 +52,7 @@ public class Voley implements ModInitializer {
     static {
         for (DyeColor color : DyeColor.values()) {
             NETS.put(color, Registry.register(BuiltInRegistries.ITEM, id("net_" + color.getName()), new NetItem(color)));
+            BALLS.put(color, Registry.register(BuiltInRegistries.ITEM, id("ball_" + color.getName()), new BallItem(color)));
         }
     }
 
@@ -55,7 +61,10 @@ public class Voley implements ModInitializer {
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("voley"), FabricItemGroup.builder()
                 .title(Component.translatable("itemGroup.voley"))
                 .icon(() -> new ItemStack(NETS.get(DyeColor.WHITE)))
-                .displayItems((params, output) -> NETS.values().forEach(output::accept))
+                .displayItems((params, output) -> {
+                    NETS.values().forEach(output::accept);
+                    BALLS.values().forEach(output::accept);
+                })
                 .build());
         // Brillitos sobre la valla elegida, solo para quien la eligió.
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -72,6 +81,15 @@ public class Voley implements ModInitializer {
             });
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> SELECTIONS.clear());
+    }
+
+    public static BallEntity spawnBall(Level level, net.minecraft.world.phys.Vec3 at, net.minecraft.world.phys.Vec3 motion, DyeColor color) {
+        BallEntity ball = new BallEntity(BALL, level);
+        ball.setVariant(color);
+        ball.setPos(at.x, at.y, at.z);
+        ball.setDeltaMovement(motion);
+        level.addFreshEntity(ball);
+        return ball;
     }
 
     /** Crea una red entre dos vallas ya validadas. */

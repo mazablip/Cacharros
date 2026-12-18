@@ -1,0 +1,63 @@
+package com.voley;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.DyeColor;
+
+/** Pelota "de bloque": tres cajas cruzadas que dan un cubo de esquinas recortadas. */
+public class BallRenderer extends EntityRenderer<BallEntity> {
+    public static final ModelLayerLocation LAYER = new ModelLayerLocation(Voley.id("ball"), "main");
+    private static final ResourceLocation[] TEXTURES = new ResourceLocation[16];
+
+    static {
+        for (DyeColor color : DyeColor.values()) {
+            TEXTURES[color.getId()] = Voley.id("textures/entity/ball_" + color.getName() + ".png");
+        }
+    }
+
+    private final ModelPart root;
+
+    public BallRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        root = context.bakeLayer(LAYER);
+        shadowRadius = 0.15f;
+    }
+
+    public static LayerDefinition createLayer() {
+        MeshDefinition mesh = new MeshDefinition();
+        mesh.getRoot().addOrReplaceChild("a", CubeListBuilder.create().texOffs(0, 0).addBox(-4, -3, -3, 8, 6, 6), PartPose.ZERO);
+        mesh.getRoot().addOrReplaceChild("b", CubeListBuilder.create().texOffs(28, 0).addBox(-3, -4, -3, 6, 8, 6), PartPose.ZERO);
+        mesh.getRoot().addOrReplaceChild("c", CubeListBuilder.create().texOffs(0, 14).addBox(-3, -3, -4, 6, 6, 8), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 64, 32);
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(BallEntity ball) {
+        return TEXTURES[ball.variant().getId()];
+    }
+
+    @Override
+    public void render(BallEntity ball, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        pose.pushPose();
+        pose.translate(0, 0.2, 0);
+        pose.mulPose(Axis.XP.rotationDegrees(Mth.lerp(partial, ball.spinXo, ball.spinX)));
+        pose.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partial, ball.spinZo, ball.spinZ)));
+        pose.scale(-0.8f, -0.8f, 0.8f);
+        root.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(ball))), light, OverlayTexture.NO_OVERLAY);
+        pose.popPose();
+        super.render(ball, yaw, partial, pose, buffers, light);
+    }
+}

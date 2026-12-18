@@ -25,7 +25,7 @@ public class NetEntity extends Entity {
     private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(NetEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> HALF = SynchedEntityData.defineId(NetEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> ALONG_X = SynchedEntityData.defineId(NetEntity.class, EntityDataSerializers.BOOLEAN);
-    public static final float HEIGHT = 1.5f;
+    public static final float HEIGHT = 1.0f;
 
     private BlockPos postA = BlockPos.ZERO;
     private BlockPos postB = BlockPos.ZERO;
