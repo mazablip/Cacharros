@@ -211,7 +211,8 @@ public class BallEntity extends Entity {
         Vec3 look = player.getLookAngle();
         double speed = 0.5 + 0.7 * strength + (player.isSprinting() ? 0.15 : 0) + (spike ? 0.25 : 0);
         double up = 0.2 + (1 - Math.min(1, strength)) * 0.15;
-        setDeltaMovement(look.x * speed, look.y * speed + up, look.z * speed);
+        // Minimo de altura: si miras al suelo la pelota igual se despega.
+        setDeltaMovement(look.x * speed, Math.max(look.y * speed + up, 0.25), look.z * speed);
         hasImpulse = true;
         count(player);
         fx(0.8f + (spike ? 0.4f : 0), spike ? 1.9f : 1.4f);

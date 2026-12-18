@@ -256,7 +256,7 @@ public class Shots implements ClientModInitializer {
                 b.setNoGravity(true);
             }
         });
-        then(1, () -> look(mc, 0, -58));
+        then(1, () -> look(mc, 0, -40));
         shot(20, "21_pelotas_desde_abajo");
 
         // Física: cae y rebota.
@@ -288,6 +288,7 @@ public class Shots implements ClientModInitializer {
             ball().hurt(p.damageSources().playerAttack(p), 1);
         });
         check(1, "shift_sube_a_la_cabeza", () -> ball().getY() > serverPlayer().getEyeY() - 0.2);
+        then(1, () -> look(mc, 0, -35));
         shot(6, "22_pelota_a_la_cabeza");
         server(1, () -> serverPlayer().setShiftKeyDown(false));
 
