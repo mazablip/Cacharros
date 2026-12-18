@@ -150,11 +150,15 @@ public class TuneBenchScreen extends AbstractContainerScreen<TuneBenchMenu> {
     }
 
     private static void small(GuiGraphics g, net.minecraft.client.gui.Font font, String text, int cx, int y, int color) {
+        small(g, font, text, cx, y, color, 0.7f);
+    }
+
+    private static void small(GuiGraphics g, net.minecraft.client.gui.Font font, String text, int cx, int y, int color, float scale) {
         PoseStack pose = g.pose();
         pose.pushPose();
-        pose.scale(0.7f, 0.7f, 1);
+        pose.scale(scale, scale, 1);
         int w = font.width(text);
-        g.drawString(font, text, Math.round((cx - w * 0.35f) / 0.7f), Math.round(y / 0.7f), color, false);
+        g.drawString(font, text, Math.round((cx - w * scale / 2) / scale), Math.round(y / scale), color, false);
         pose.popPose();
     }
 
@@ -230,7 +234,7 @@ public class TuneBenchScreen extends AbstractContainerScreen<TuneBenchMenu> {
             // número y nombre
             String number = Integer.toString(value);
             g.drawString(font, number, bx + BAR_W / 2 - font.width(number) / 2, y + VALUE_Y, 0xFF3A2A18, false);
-            small(g, font, I18n.get("gui.voley.bench." + PARAMS[i % 3]), bx + BAR_W / 2, y + LABEL_Y, 0xFF5A4630);
+            small(g, font, I18n.get("gui.voley.bench." + PARAMS[i % 3]), bx + BAR_W / 2, y + LABEL_Y + 1, 0xFF5A4630, 0.55f);
         }
     }
 
