@@ -27,7 +27,14 @@ import net.minecraft.world.phys.Vec3;
 /** Pelota de vóley: física propia (rebota, rueda, choca con la red) y se juega a golpes. */
 public class BallEntity extends Entity {
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> STRIPE_A = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> STRIPE_B = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> STRIPE_C = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
     private static final double GRAVITY = 0.045;
+
+    /** Ajustes de física (ver BallTune) y último tipo de golpe: 0 = saque/golpe normal, 1 = remate. */
+    private int[] tune = BallTune.DEFAULT.toArray();
+    private int mode;
 
     private int touches;
     private UUID lastHitter;
@@ -55,9 +62,60 @@ public class BallEntity extends Entity {
         entityData.set(VARIANT, color.getId());
     }
 
+    /** Una pelota personalizada tiene colores de franja propios (-1 = diseño fijo). */
+    public boolean isCustom() {
+        return entityData.get(STRIPE_A) != -1;
+    }
+
+    public int stripe(int i) {
+        return entityData.get(i == 0 ? STRIPE_A : i == 1 ? STRIPE_B : STRIPE_C);
+    }
+
+    public void setStripes(BallStripes stripes) {
+        entityData.set(STRIPE_A, stripes.a());
+        entityData.set(STRIPE_B, stripes.b());
+        entityData.set(STRIPE_C, stripes.c());
+    }
+
+    public int mode() {
+        return mode;
+    }
+
+    public BallTune tune() {
+        return BallTune.of(tune);
+    }
+
+    public void setTune(BallTune value) {
+        tune = value.toArray();
+    }
+
+    /** Copia diseño, franjas y ajustes desde el objeto. */
+    public void apply(ItemStack stack) {
+        if (!(stack.getItem() instanceof BallItem item)) return;
+        setVariant(item.color());
+        if (item.isCustom()) setStripes(stack.getOrDefault(Voley.STRIPES, BallStripes.DEFAULT));
+        setTune(stack.getOrDefault(Voley.TUNE, BallTune.DEFAULT));
+    }
+
+    /** El objeto que se recoge: conserva franjas y ajustes. */
+    public ItemStack toStack() {
+        ItemStack stack = new ItemStack(isCustom() ? Voley.BALL_CUSTOM : Voley.BALLS.get(variant()));
+        if (isCustom()) stack.set(Voley.STRIPES, new BallStripes(stripe(0), stripe(1), stripe(2)));
+        BallTune value = tune();
+        if (!value.isDefault()) stack.set(Voley.TUNE, value);
+        return stack;
+    }
+
+    private double param(int param) {
+        return tune[BallTune.index(mode, param)];
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(VARIANT, 0);
+        builder.define(STRIPE_A, -1);
+        builder.define(STRIPE_B, -1);
+        builder.define(STRIPE_C, -1);
     }
 
     @Override
@@ -82,7 +140,7 @@ public class BallEntity extends Entity {
 
     @Override
     public ItemStack getPickResult() {
-        return new ItemStack(Voley.BALLS.get(variant()));
+        return toStack();
     }
 
     @Override
@@ -122,13 +180,16 @@ public class BallEntity extends Entity {
         }
         if (hitCooldown > 0) hitCooldown--;
         Vec3 v = getDeltaMovement();
-        if (!isNoGravity()) v = v.add(0, -GRAVITY, 0);
+        double weight = BallTune.gravity((int) param(BallTune.WEIGHT));
+        if (!isNoGravity()) v = v.add(0, -GRAVITY * weight, 0);
         if (isInWater()) {
             v = v.multiply(0.85, 0.7, 0.85).add(0, 0.06, 0);
         } else if (onGround()) {
-            v = v.multiply(0.94, 1, 0.94);
+            double friction = BallTune.friction((int) param(BallTune.SLIDE));
+            v = v.multiply(friction, 1, friction);
         } else {
-            v = v.multiply(0.995, 0.995, 0.995);
+            double drag = BallTune.drag((int) param(BallTune.AIR));
+            v = v.multiply(drag, drag, drag);
         }
         if (onGround() && v.horizontalDistanceSqr() < 1e-4) v = new Vec3(0, v.y, 0);
         Vec3 pre = v;
@@ -151,7 +212,8 @@ public class BallEntity extends Entity {
         }
         if (verticalCollision) {
             if (pre.y < 0) {
-                ny = -pre.y * 0.72;
+                // Una pelota más pesada rebota menos.
+                ny = -pre.y * Mth.clamp(0.72 * Math.pow(weight, -0.25), 0.45, 0.9);
                 if (ny < 0.07) ny = 0;
                 if (pre.y < -0.12) bounced = true;
                 if (pre.y < -0.2 && touches > 0) landed();
@@ -209,7 +271,10 @@ public class BallEntity extends Entity {
         float strength = Mth.clamp((float) (amount / base), 0.2f, 1.2f);
         boolean spike = !player.onGround() && player.fallDistance > 0;
         Vec3 look = player.getLookAngle();
-        double speed = 0.5 + 0.7 * strength + (player.isSprinting() ? 0.15 : 0) + (spike ? 0.25 : 0);
+        mode = spike ? 1 : 0;
+        // Una pelota más pesada sale más despacio con el mismo golpe.
+        double speed = (0.5 + 0.7 * strength + (player.isSprinting() ? 0.15 : 0) + (spike ? 0.25 : 0))
+                / Math.sqrt(BallTune.gravity((int) param(BallTune.WEIGHT)));
         double up = 0.2 + (1 - Math.min(1, strength)) * 0.15;
         // Minimo de altura: si miras al suelo la pelota igual se despega.
         setDeltaMovement(look.x * speed, Math.max(look.y * speed + up, 0.25), look.z * speed);
@@ -228,6 +293,7 @@ public class BallEntity extends Entity {
         if (!level().noCollision(this, getBoundingBox().move(target.subtract(position())))) {
             target = player.position().add(0, player.getBbHeight() + 0.35, 0);
         }
+        mode = 0;
         setPos(target.x, target.y, target.z);
         setDeltaMovement(player.getDeltaMovement().x * 0.5, 0.2, player.getDeltaMovement().z * 0.5);
         hasImpulse = true;
@@ -253,6 +319,7 @@ public class BallEntity extends Entity {
         }
         if (hitCooldown > 0) return InteractionResult.CONSUME;
         Vec3 look = player.getLookAngle();
+        mode = 0;
         setDeltaMovement(look.x * 0.22, 0.55, look.z * 0.22);
         hasImpulse = true;
         count(player);
@@ -263,10 +330,21 @@ public class BallEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         entityData.set(VARIANT, tag.getInt("Variant"));
+        entityData.set(STRIPE_A, tag.contains("SA") ? tag.getInt("SA") : -1);
+        entityData.set(STRIPE_B, tag.contains("SB") ? tag.getInt("SB") : -1);
+        entityData.set(STRIPE_C, tag.contains("SC") ? tag.getInt("SC") : -1);
+        int[] saved = tag.getIntArray("Tune");
+        tune = saved.length == BallTune.N ? BallTune.of(saved).toArray() : BallTune.DEFAULT.toArray();
+        mode = tag.getInt("Mode");
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putInt("Variant", entityData.get(VARIANT));
+        tag.putInt("SA", entityData.get(STRIPE_A));
+        tag.putInt("SB", entityData.get(STRIPE_B));
+        tag.putInt("SC", entityData.get(STRIPE_C));
+        tag.putIntArray("Tune", tune);
+        tag.putInt("Mode", mode);
     }
 }

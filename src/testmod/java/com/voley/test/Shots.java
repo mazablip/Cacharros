@@ -1,6 +1,13 @@
 package com.voley.test;
 
 import com.voley.BallEntity;
+import com.voley.BallStripes;
+import com.voley.BallTune;
+import com.voley.TuneBenchMenu;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import com.voley.NetEntity;
 import com.voley.Voley;
 import java.util.ArrayDeque;
@@ -219,6 +226,7 @@ public class Shots implements ClientModInitializer {
         shot(25, "11_colores_de_cerca");
         check(1, "dieciseis_redes", () -> nets().size() == 16);
         ballScript(mc);
+        benchScript(mc);
     }
 
     private static List<Entity> balls() {
@@ -329,6 +337,153 @@ public class Shots implements ClientModInitializer {
         });
         shot(8, "23_pelota_junto_a_la_red");
         check(30, "pelota_alta_cruza_la_red", () -> ball().getZ() > 6.3);
+        cmd(1, "kill @e[type=!player]");
+    }
+
+    private static TuneBenchMenu menu() {
+        return (TuneBenchMenu) serverPlayer().containerMenu;
+    }
+
+    private BallEntity pa;
+    private BallEntity pb;
+
+    private static BallEntity tuned(double x, double y, double z, int index, int value, Vec3 motion, boolean noGravity) {
+        int[] v = {50, 50, 50, 50, 50, 50};
+        v[index] = value;
+        ItemStack stack = new ItemStack(Voley.BALLS.get(DyeColor.WHITE));
+        stack.set(Voley.TUNE, BallTune.of(v));
+        BallEntity ball = Voley.spawnBall(serverPlayer().level(), new Vec3(x, y, z), motion, stack);
+        ball.setNoGravity(noGravity);
+        return ball;
+    }
+
+    /** Dos pelotas iguales salvo un ajuste; comprueba que se comportan distinto. */
+    private void physics(String name, int index, int a, int b, double y, Vec3 motion, boolean noGravity, int ticks,
+                         java.util.function.BiPredicate<BallEntity, BallEntity> ok) {
+        cmd(2, "kill @e[type=!player]");
+        server(2, () -> {
+            pa = tuned(-2, y, 2, index, a, motion, noGravity);
+            pb = tuned(2, y, 2, index, b, motion, noGravity);
+        });
+        check(ticks, name, () -> ok.test(pa, pb));
+    }
+
+    private void benchScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "clear @a", "tp @a 0.5 -60 0.5 0 0", "setblock 0 -60 3 voley:ball_bench");
+        server(3, () -> {
+            ItemStack custom = new ItemStack(Voley.BALL_CUSTOM);
+            custom.set(Voley.STRIPES, new BallStripes(0xF38BAA, 0x169C9C, 0xFED83D));
+            serverPlayer().getInventory().add(custom);
+            serverPlayer().getInventory().add(new ItemStack(Items.RED_DYE, 5));
+            serverPlayer().openMenu(Voley.benchProvider(serverPlayer().level(), new BlockPos(0, -60, 3)));
+        });
+        server(5, () -> {
+            TuneBenchMenu m = menu();
+            m.getSlot(0).set(new ItemStack(Voley.BALLS.get(DyeColor.WHITE), 3));
+            m.getSlot(1).set(new ItemStack(Items.RED_DYE, 2));
+            m.getSlot(2).set(new ItemStack(Items.LIME_DYE, 2));
+            m.getSlot(3).set(new ItemStack(Items.BLUE_DYE, 2));
+        });
+        check(2, "mesa_franjas_personalizadas", () -> {
+            ItemStack o = menu().getSlot(TuneBenchMenu.OUT).getItem();
+            return o.is(Voley.BALL_CUSTOM) && new BallStripes(Voley.rgb(DyeColor.RED), Voley.rgb(DyeColor.LIME), Voley.rgb(DyeColor.BLUE))
+                    .equals(o.get(Voley.STRIPES));
+        });
+        server(1, () -> {
+            TuneBenchMenu m = menu();
+            m.clickMenuButton(serverPlayer(), TuneBenchMenu.SET_BASE + 0 * 101 + 90);   // saque peso 90
+            m.clickMenuButton(serverPlayer(), TuneBenchMenu.SET_BASE + 4 * 101 + 20);   // remate suelo 20
+            m.clickMenuButton(serverPlayer(), TuneBenchMenu.STEP_BASE + 5 * 2 + 1);     // remate aire +5
+            m.clickMenuButton(serverPlayer(), TuneBenchMenu.STEP_BASE + 1 * 2);         // saque suelo -5
+        });
+        check(2, "mesa_guarda_ajustes", () -> {
+            BallTune t = menu().getSlot(TuneBenchMenu.OUT).getItem().get(Voley.TUNE);
+            return t != null && t.v().equals(java.util.List.of(90, 45, 50, 50, 20, 55));
+        });
+        shot(12, "30_mesa");
+        server(1, () -> menu().clicked(TuneBenchMenu.OUT, 0, ClickType.PICKUP, serverPlayer()));
+        check(2, "mesa_entrega_y_consume", () -> {
+            TuneBenchMenu m = menu();
+            return m.getCarried().is(Voley.BALL_CUSTOM) && m.getSlot(0).getItem().getCount() == 2
+                    && m.getSlot(1).getItem().getCount() == 1 && m.getSlot(3).getItem().getCount() == 1;
+        });
+        server(1, () -> {
+            serverPlayer().getInventory().add(menu().getCarried());
+            menu().setCarried(ItemStack.EMPTY);
+            menu().getSlot(2).set(ItemStack.EMPTY);
+            menu().getSlot(3).set(ItemStack.EMPTY);
+        });
+        check(2, "mesa_un_tinte_da_diseno_clasico", () -> {
+            ItemStack o = menu().getSlot(TuneBenchMenu.OUT).getItem();
+            return o.is(Voley.BALLS.get(DyeColor.RED)) && o.get(Voley.TUNE) != null;
+        });
+        server(1, () -> {
+            for (int i = 0; i < 6; i++) menu().clickMenuButton(serverPlayer(), TuneBenchMenu.SET_BASE + i * 101 + 50);
+        });
+        check(2, "mesa_ajustes_normales_sin_componente", () -> {
+            ItemStack o = menu().getSlot(TuneBenchMenu.OUT).getItem();
+            return o.is(Voley.BALLS.get(DyeColor.RED)) && o.get(Voley.TUNE) == null;
+        });
+        server(1, () -> menu().getSlot(1).set(ItemStack.EMPTY));
+        check(2, "mesa_sin_cambios_no_da_nada", () -> menu().getSlot(TuneBenchMenu.OUT).getItem().isEmpty());
+        // Una pelota ya ajustada pasa sus valores a las barras.
+        server(1, () -> {
+            ItemStack tunedBall = new ItemStack(Voley.BALL_CUSTOM);
+            tunedBall.set(Voley.TUNE, BallTune.of(new int[]{10, 20, 30, 40, 60, 70}));
+            menu().getSlot(0).set(ItemStack.EMPTY);
+            menu().getSlot(0).set(tunedBall);
+        });
+        check(2, "mesa_carga_ajustes_de_la_pelota", () -> menu().value(0) == 10 && menu().value(5) == 70);
+        shot(8, "31_mesa_ajustada");
+        server(2, () -> serverPlayer().closeContainer());
+        check(3, "mesa_devuelve_objetos", () -> serverPlayer().getInventory().countItem(Voley.BALL_CUSTOM) >= 2);
+
+        // Física de cada ajuste.
+        physics("peso_ligera_cae_menos", 0, 0, 100, -52, Vec3.ZERO, false, 8, (a, b) -> a.getY() - b.getY() > 1);
+        physics("suelo_resbala_mas", 1, 100, 0, -60, new Vec3(0, 0, 0.5), false, 25, (a, b) -> a.getZ() - b.getZ() > 5);
+        physics("aire_frena", 2, 0, 100, -55, new Vec3(0, 0, 1), true, 10, (a, b) -> a.getZ() - b.getZ() > 1.5);
+        // Franjas propias en el mundo.
+        cmd(2, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 0 -6");
+        server(2, () -> {
+            int[][] palettes = {{0xF38BAA, 0x169C9C, 0xFED83D}, {0xB02E26, 0xF9FFFE, 0x3C44AA}, {0x80C71F, 0x1D1D21, 0xF9801D}, {0x8932B8, 0xFED83D, 0xF9FFFE}};
+            for (int i = 0; i < 4; i++) {
+                ItemStack stack = new ItemStack(Voley.BALL_CUSTOM);
+                stack.set(Voley.STRIPES, new BallStripes(palettes[i][0], palettes[i][1], palettes[i][2]));
+                Voley.spawnBall(serverPlayer().level(), new Vec3(-0.95 + i * 0.63, -59.1, 2.2), Vec3.ZERO, stack).setNoGravity(true);
+            }
+            Voley.spawnBall(serverPlayer().level(), new Vec3(0.5, -58.4, 2.2), Vec3.ZERO, DyeColor.WHITE).setNoGravity(true);
+        });
+        shot(20, "32_pelotas_personalizadas");
+        // Remate usa el perfil de remate; el resto, el de saque.
+        cmd(2, "kill @e[type=!player]");
+        server(2, () -> {
+            pa = tuned(-2, -59.8, 2, 3, 100, Vec3.ZERO, false);
+            pb = tuned(2, -59.8, 2, 3, 100, Vec3.ZERO, false);
+        });
+        server(3, () -> {
+            ServerPlayer p = serverPlayer();
+            p.fallDistance = 3;
+            p.setOnGround(false);
+            pa.hurt(p.damageSources().playerAttack(p), 1);
+            p.fallDistance = 0;
+            p.setOnGround(true);
+            pb.hurt(p.damageSources().playerAttack(p), 1);
+        });
+        check(1, "remate_y_saque_usan_su_perfil", () -> pa.mode() == 1 && pb.mode() == 0);
+        // Guardado y recogida conservan todo.
+        check(1, "pelota_conserva_ajustes_al_guardar", () -> {
+            CompoundTag tag = new CompoundTag();
+            ItemStack stack = new ItemStack(Voley.BALL_CUSTOM);
+            stack.set(Voley.STRIPES, new BallStripes(1, 2, 3));
+            stack.set(Voley.TUNE, BallTune.of(new int[]{1, 2, 3, 4, 5, 6}));
+            BallEntity src = Voley.spawnBall(serverPlayer().level(), new Vec3(5, -59, 5), Vec3.ZERO, stack);
+            src.saveWithoutId(tag);
+            BallEntity copy = new BallEntity(Voley.BALL, serverPlayer().level());
+            copy.load(tag);
+            ItemStack back = copy.toStack();
+            return back.is(Voley.BALL_CUSTOM) && new BallStripes(1, 2, 3).equals(back.get(Voley.STRIPES))
+                    && BallTune.of(new int[]{1, 2, 3, 4, 5, 6}).equals(back.get(Voley.TUNE));
+        });
         cmd(1, "kill @e[type=!player]");
     }
 }

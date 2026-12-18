@@ -18,4 +18,20 @@ Mod de Fabric 1.21.1. Redes de vóley en los 16 colores de tinte.
 - Rebota en el suelo y en las paredes, flota en el agua, choca con la red y pasa por encima si va alta. Cuenta los toques seguidos.
 - **Receta:** 5 cuero + 1 tinte. Una pelota + un tinte cambia el diseño.
 
-Compilado: `voley-1.1.0.jar`.
+Compilado: `voley-1.2.0.jar`.
+
+
+## Mesa de pelotas (1.2.0)
+
+Receta: 8 tablones + 1 pelota en el centro. Clic derecho para abrir la interfaz.
+
+- **Ranuras:** pelota, tres tintes (las tres franjas, en orden) y resultado.
+- **Sin tintes:** la misma pelota con los ajustes de las barras.
+- **Un tinte:** el diseño clásico de ese color (las 16 pelotas de siempre salen de aquí; solo la blanca se fabrica).
+- **Dos o tres tintes:** pelota personalizada con esas franjas (si falta una, blanca). Gasta un tinte de cada ranura usada.
+- **Barras (0-100, 50 = normal), para Saque y para Remate por separado:**
+  - *Peso:* gravedad x0.5 a x2; además rebota menos y sale más lenta al golpearla.
+  - *Suelo:* rozamiento en el suelo (cuanto más alto, más resbala).
+  - *Aire:* resistencia del aire.
+- *Saque* vale para el saque, los golpes normales, subirla y los toques de dedos; *Remate* para el golpe dado en salto, cayendo.
+- Se arrastra la barra, rueda del ratón o flechas (±5). Al poner una pelota, sus ajustes pasan a las barras.

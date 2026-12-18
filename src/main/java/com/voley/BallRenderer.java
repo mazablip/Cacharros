@@ -46,6 +46,7 @@ public class BallRenderer extends EntityRenderer<BallEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(BallEntity ball) {
+        if (ball.isCustom()) return BallTextures.get(ball.stripe(0), ball.stripe(1), ball.stripe(2));
         return TEXTURES[ball.variant().getId()];
     }
 

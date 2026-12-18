@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "voley:block/ball_bench_top",
+    "side": "voley:block/ball_bench_side",
+    "bottom": "voley:block/ball_bench_bottom"
+  }
+}

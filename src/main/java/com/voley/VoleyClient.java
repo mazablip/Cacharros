@@ -9,5 +9,11 @@ public class VoleyClient implements ClientModInitializer {
         EntityRendererRegistry.register(Voley.NET, NetRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(BallRenderer.LAYER, BallRenderer::createLayer);
         EntityRendererRegistry.register(Voley.BALL, BallRenderer::new);
+        net.minecraft.client.gui.screens.MenuScreens.register(Voley.BENCH_MENU, TuneBenchScreen::new);
+        // Las tres franjas del objeto se tiñen con los colores guardados.
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((stack, tint) -> {
+            BallStripes stripes = stack.getOrDefault(Voley.STRIPES, BallStripes.DEFAULT);
+            return 0xFF000000 | stripes.get(Math.min(tint, 2));
+        }, Voley.BALL_CUSTOM);
     }
 }
