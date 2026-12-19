@@ -213,10 +213,10 @@ public class Shots implements ClientModInitializer {
         check(2, "seleccion_guardada", () -> Voley.SELECTIONS.containsKey(serverPlayer().getUUID()));
         shot(14, "04_seleccion_valida");
         server(1, () -> {
-            serverPlayer().setYRot(-40.2f);
-            serverPlayer().setXRot(10f);
+            serverPlayer().setYRot(-74.7f);
+            serverPlayer().setXRot(11f);
         });
-        then(1, () -> look(mc, -40.2f, 10f));
+        then(1, () -> look(mc, -74.7f, 11f));
         shot(14, "05_seleccion_invalida");
         then(1, () -> click(mc, 0, -60, 4));
         check(3, "seleccion_cancelada", () -> !Voley.SELECTIONS.containsKey(serverPlayer().getUUID()));
