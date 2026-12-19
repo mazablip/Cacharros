@@ -25,6 +25,12 @@ public class BallRenderer extends EntityRenderer<BallEntity> {
             Voley.id("textures/entity/ball_tournament.png"),
             Voley.id("textures/entity/ball_beach.png")};
 
+    private static final ResourceLocation[] PECULIAR = new ResourceLocation[16];
+
+    static {
+        for (DyeColor dye : DyeColor.values()) PECULIAR[dye.getId()] = Voley.id("textures/entity/ball_peculiar_" + dye.getName() + ".png");
+    }
+
     private final ModelPart root;
 
     public BallRenderer(EntityRendererProvider.Context context) {
@@ -43,7 +49,8 @@ public class BallRenderer extends EntityRenderer<BallEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(BallEntity ball) {
-        if (ball.isCustom()) return BallTextures.get(ball.stripe(0), ball.stripe(1), ball.stripe(2));
+        if (ball.isCustom() && BallPatterns.isPeculiar(ball.pattern())) return PECULIAR[ball.pattern() - BallPatterns.PECULIAR_BASE];
+        if (ball.isCustom()) return BallTextures.get(ball.pattern(), ball.stripe(0), ball.stripe(1), ball.stripe(2));
         return TEXTURES[Math.max(0, Math.min(2, ball.design()))];
     }
 
@@ -56,7 +63,8 @@ public class BallRenderer extends EntityRenderer<BallEntity> {
         pose.translate(0, diameter / 2, 0);
         pose.mulPose(Axis.XP.rotationDegrees(Mth.lerp(partial, ball.spinXo, ball.spinX)));
         pose.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partial, ball.spinZo, ball.spinZ)));
-        pose.scale(-0.8f * k, -0.8f * k, 0.8f * k);
+        float[] shape = BallPatterns.scale(ball.pattern());
+        pose.scale(-0.8f * k * shape[0], -0.8f * k * shape[1], 0.8f * k * shape[2]);
         root.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(ball))), light, OverlayTexture.NO_OVERLAY);
         pose.popPose();
         super.render(ball, yaw, partial, pose, buffers, light);

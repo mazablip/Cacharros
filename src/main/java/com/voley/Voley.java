@@ -49,6 +49,11 @@ public class Voley implements ModInitializer {
             DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(0, 4))
                     .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
 
+    /** Patrón de la pelota básica: 0 = rayas, 1 playa, 3 lunares, 4 espiral, 10 + id de tinte = peculiar. */
+    public static final DataComponentType<Integer> PATTERN = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("pattern"),
+            DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(0, 40))
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
+
     /** Lo fija el cliente (Shift pulsado); en el servidor siempre es falso. */
     public static java.util.function.BooleanSupplier SHIFT = () -> false;
 
@@ -76,6 +81,10 @@ public class Voley implements ModInitializer {
     public static final BallItem BALL_BEACH = Registry.register(BuiltInRegistries.ITEM, id("ball_beach"),
             new BallItem(2, BallTune.of(new int[]{22, 30, 72, 30, 30, 78})));
     public static final BallItem[] DESIGNS = {BALL_CLASSIC, BALL_TOURNAMENT, BALL_BEACH};
+    public static final PatternItem PATTERN_BEACH = Registry.register(BuiltInRegistries.ITEM, id("pattern_beach"), new PatternItem(BallPatterns.BEACH));
+    public static final PatternItem PATTERN_PECULIAR = Registry.register(BuiltInRegistries.ITEM, id("pattern_peculiar"), new PatternItem(BallPatterns.PECULIAR));
+    public static final PatternItem PATTERN_DOTS = Registry.register(BuiltInRegistries.ITEM, id("pattern_dots"), new PatternItem(BallPatterns.DOTS));
+    public static final PatternItem PATTERN_SPIRAL = Registry.register(BuiltInRegistries.ITEM, id("pattern_spiral"), new PatternItem(BallPatterns.SPIRAL));
     public static final WhistleItem WHISTLE = Registry.register(BuiltInRegistries.ITEM, id("whistle"), new WhistleItem());
     public static final InflatorItem INFLATOR = Registry.register(BuiltInRegistries.ITEM, id("inflator"), new InflatorItem());
 
@@ -114,6 +123,10 @@ public class Voley implements ModInitializer {
                     output.accept(BALL_BEACH);
                     output.accept(INFLATOR);
                     output.accept(WHISTLE);
+                    output.accept(PATTERN_BEACH);
+                    output.accept(PATTERN_PECULIAR);
+                    output.accept(PATTERN_DOTS);
+                    output.accept(PATTERN_SPIRAL);
                     output.accept(DOLPHIN_EGG);
                     output.accept(BENCH_ITEM);
                 })

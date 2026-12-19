@@ -33,6 +33,7 @@ public class BallEntity extends Entity {
     private static final EntityDataAccessor<Integer> STRIPE_A = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> STRIPE_B = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> STRIPE_C = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> PATTERN = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> SIZE = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
     private static final double GRAVITY = 0.045;
     /** Diámetro (y hitbox) de cada nivel del inflador. */
@@ -120,6 +121,14 @@ public class BallEntity extends Entity {
         entityData.set(STRIPE_C, stripes.c());
     }
 
+    public int pattern() {
+        return entityData.get(PATTERN);
+    }
+
+    public void setPattern(int pattern) {
+        entityData.set(PATTERN, pattern);
+    }
+
     public int mode() {
         return mode;
     }
@@ -135,8 +144,10 @@ public class BallEntity extends Entity {
     /** Copia diseño, franjas y ajustes desde el objeto. */
     public void apply(ItemStack stack) {
         if (!(stack.getItem() instanceof BallItem item)) return;
-        if (item.isBasic()) setStripes(stack.getOrDefault(Voley.STRIPES, BallStripes.DEFAULT));
-        else setDesign(item.design());
+        if (item.isBasic()) {
+            setStripes(stack.getOrDefault(Voley.STRIPES, BallStripes.DEFAULT));
+            setPattern(stack.getOrDefault(Voley.PATTERN, 0));
+        } else setDesign(item.design());
         setTune(stack.getOrDefault(Voley.TUNE, item.baseTune()));
         setSizeLevel(stack.getOrDefault(Voley.SIZE, 0));
     }
@@ -145,6 +156,7 @@ public class BallEntity extends Entity {
     public ItemStack toStack() {
         ItemStack stack = new ItemStack(isCustom() ? Voley.BALL_BASIC : Voley.DESIGNS[Mth.clamp(design(), 0, 2)]);
         if (isCustom()) stack.set(Voley.STRIPES, new BallStripes(stripe(0), stripe(1), stripe(2)));
+        if (isCustom()) BallPatterns.set(stack, pattern());
         stack.set(Voley.TUNE, tune());
         if (sizeLevel() > 0) stack.set(Voley.SIZE, sizeLevel());
         return stack;
@@ -158,6 +170,7 @@ public class BallEntity extends Entity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(VARIANT, 0);
         builder.define(SIZE, 0);
+        builder.define(PATTERN, 0);
         builder.define(STRIPE_A, -1);
         builder.define(STRIPE_B, -1);
         builder.define(STRIPE_C, -1);
@@ -477,6 +490,7 @@ public class BallEntity extends Entity {
     protected void readAdditionalSaveData(CompoundTag tag) {
         entityData.set(VARIANT, tag.getInt("Variant"));
         entityData.set(SIZE, Mth.clamp(tag.getInt("Size"), 0, SIZES.length - 1));
+        entityData.set(PATTERN, tag.getInt("Pat"));
         entityData.set(STRIPE_A, tag.contains("SA") ? tag.getInt("SA") : -1);
         entityData.set(STRIPE_B, tag.contains("SB") ? tag.getInt("SB") : -1);
         entityData.set(STRIPE_C, tag.contains("SC") ? tag.getInt("SC") : -1);
@@ -489,6 +503,7 @@ public class BallEntity extends Entity {
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putInt("Variant", entityData.get(VARIANT));
         tag.putInt("Size", entityData.get(SIZE));
+        tag.putInt("Pat", entityData.get(PATTERN));
         tag.putInt("SA", entityData.get(STRIPE_A));
         tag.putInt("SB", entityData.get(STRIPE_B));
         tag.putInt("SC", entityData.get(STRIPE_C));

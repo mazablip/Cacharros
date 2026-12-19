@@ -1,6 +1,7 @@
 package com.voley.test;
 
 import com.voley.BallEntity;
+import com.voley.BallPatterns;
 import com.voley.BallStripes;
 import com.voley.BallTune;
 import com.voley.TuneBenchMenu;
@@ -261,6 +262,10 @@ public class Shots implements ClientModInitializer {
         ballScript(mc);
         benchScript(mc);
         dolphinScript(mc);
+        sizeScript(mc);
+        strandedScript(mc);
+        whistleScript(mc);
+        patternScript(mc);
     }
 
     private static List<Entity> balls() {
@@ -630,6 +635,188 @@ public class Shots implements ClientModInitializer {
             return !list.isEmpty() && (list.get(0).getDeltaMovement().z < 0 || list.get(0).getZ() < 11);
         });
         check(1, "delfin_sigue_en_el_agua", () -> dolphin.isInWater() && dolphin.isAlive());
+        cmd(1, "kill @e[type=!player]");
+    }
+
+    // ---------- Tamaño solo visual ----------
+    private void sizeScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 0 -6");
+        server(3, () -> {
+            for (int level : new int[]{0, 4}) {
+                ItemStack stack = new ItemStack(Voley.BALL_CLASSIC);
+                if (level > 0) stack.set(Voley.SIZE, level);
+                Voley.spawnBall(serverPlayer().level(), new Vec3(level == 0 ? -2.5 : 3.5, -59.4, 2), new Vec3(0, 0.4, 0.3), stack);
+            }
+        });
+        for (int i = 0; i < 3; i++) then(20, () -> LOG.info("SHOTS INFO tamano {}", balls().stream().map(e -> e.position() + "").toList()));
+        check(5, "pelota_grande_vuela_igual", () -> {
+            List<Entity> list = balls();
+            if (list.size() != 2) return false;
+            Entity small = list.get(0).getBbWidth() < list.get(1).getBbWidth() ? list.get(0) : list.get(1);
+            Entity big = small == list.get(0) ? list.get(1) : list.get(0);
+            LOG.info("SHOTS INFO tamano small={} big={}", small.position(), big.position());
+            return big.getBbWidth() > 0.9 && Math.abs(small.getY() - big.getY()) < 0.06 && Math.abs(small.getZ() - 2 - (big.getZ() - 2)) < 0.06;
+        });
+        cmd(1, "kill @e[type=!player]");
+    }
+
+    // ---------- Delfín fuera del agua ----------
+    private com.voley.VoleyDolphin stranded;
+
+    private void strandedScript(Minecraft mc) {
+        server(3, () -> {
+            stranded = Voley.DOLPHIN.create(serverPlayer().serverLevel());
+            stranded.moveTo(0.5, -59, 8.5, 0, 0);   // sobre el borde de piedra
+            serverPlayer().serverLevel().addFreshEntity(stranded);
+        });
+        for (int i = 0; i < 6; i++) then(15, () -> LOG.info("SHOTS INFO varado pos={} water={} ground={}", stranded.position(), stranded.isInWater(), stranded.onGround()));
+        check(5, "delfin_vuelve_al_agua", () -> stranded.isInWater() && stranded.isAlive());
+        cmd(1, "kill @e[type=!player]");
+    }
+
+    // ---------- Silbato ----------
+    private com.voley.VoleyDolphin whistled;
+    private NetEntity whistleNet;
+    private double lastZ = 99;
+    private double crossY = Double.NaN;
+
+    private void whistleScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 0 -6",
+                "setblock -3 -60 6 minecraft:oak_fence", "setblock 3 -60 6 minecraft:oak_fence");
+        server(3, () -> {
+            whistleNet = Voley.createNet(serverPlayer().serverLevel(), new BlockPos(-3, -60, 6), new BlockPos(3, -60, 6), DyeColor.WHITE);
+            whistled = Voley.DOLPHIN.create(serverPlayer().serverLevel());
+            whistled.moveTo(0.5, -61, 12.5, 0, 0);
+            serverPlayer().serverLevel().addFreshEntity(whistled);
+            ServerPlayer p = serverPlayer();
+            ItemStack whistle = new ItemStack(Voley.WHISTLE);
+            Voley.WHISTLE.interactLivingEntity(whistle, p, whistled, InteractionHand.MAIN_HAND);
+            BlockPos fence = new BlockPos(3, -60, 6);
+            Voley.WHISTLE.useOn(new net.minecraft.world.item.context.UseOnContext(p.level(), p, InteractionHand.MAIN_HAND, whistle,
+                    new BlockHitResult(Vec3.atCenterOf(fence), Direction.UP, fence, false)));
+        });
+        check(2, "silbato_une_delfin_y_red", () -> whistled.netId() != null && whistled.netId().equals(whistleNet.getUUID()));
+        server(10, () -> Voley.spawnBall(serverPlayer().level(), new Vec3(0.5, -59, 3), new Vec3(0, 0.55, 0.35), Voley.BALL_CLASSIC));
+        server(1, () -> {
+            lastZ = 99;
+            crossY = Double.NaN;
+        });
+        for (int i = 0; i < 200; i++) then(1, () -> {
+            for (Entity b : balls()) {
+                if (whistled.hits > 0 && Double.isNaN(crossY)) {
+                    if (lastZ > 6 && b.getZ() <= 6) crossY = b.getY();
+                    lastZ = b.getZ();
+                }
+            }
+        });
+        check(1, "delfin_pasa_la_red_por_encima", () -> {
+            LOG.info("SHOTS INFO silbato hits={} crossY={} netTop={}", whistled.hits, crossY, whistleNet.getY() + NetEntity.HEIGHT);
+            return whistled.hits >= 1 && !Double.isNaN(crossY) && crossY > whistleNet.getY() + NetEntity.HEIGHT;
+        });
+        cmd(1, "kill @e[type=!player]", "setblock -3 -60 6 minecraft:air", "setblock 3 -60 6 minecraft:air");
+    }
+
+    // ---------- Patrones ----------
+    private static BallEntity patBall(int pattern, int[] rgb, double x, double y, double z, int size) {
+        ItemStack stack = new ItemStack(Voley.BALL_BASIC);
+        if (rgb != null) stack.set(Voley.STRIPES, new BallStripes(rgb[0], rgb[1], rgb[2]));
+        BallPatterns.set(stack, pattern);
+        if (size > 0) stack.set(Voley.SIZE, size);
+        BallEntity ball = Voley.spawnBall(serverPlayer().level(), new Vec3(x, y, z), Vec3.ZERO, stack);
+        ball.setNoGravity(true);
+        return ball;
+    }
+
+    private void patternScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "clear @a", "tp @a 0.5 -60 0.5 0 0", "setblock 0 -60 3 voley:ball_bench");
+        server(3, () -> {
+            serverPlayer().getInventory().add(new ItemStack(Voley.BALL_BASIC, 4));
+            serverPlayer().openMenu(Voley.benchProvider(serverPlayer().level(), new BlockPos(0, -60, 3)));
+        });
+        server(5, () -> {
+            menu().getSlot(0).set(new ItemStack(Voley.BALL_BASIC, 3));
+            menu().getSlot(TuneBenchMenu.PATTERN).set(new ItemStack(Voley.PATTERN_BEACH));
+        });
+        check(2, "patron_playa_sale_en_resultado", () -> menu().getSlot(TuneBenchMenu.OUT).getItem().getOrDefault(Voley.PATTERN, 0) == BallPatterns.BEACH);
+        server(1, () -> {
+            menu().getSlot(1).set(new ItemStack(Items.RED_DYE));
+            menu().getSlot(2).set(new ItemStack(Items.BLUE_DYE));
+        });
+        check(2, "patron_playa_con_franjas", () -> {
+            ItemStack o = menu().getSlot(TuneBenchMenu.OUT).getItem();
+            return o.getOrDefault(Voley.PATTERN, 0) == BallPatterns.BEACH && o.get(Voley.STRIPES).a() == Voley.rgb(DyeColor.RED)
+                    && o.get(Voley.STRIPES).b() == Voley.rgb(DyeColor.BLUE);
+        });
+        shot(8, "50_mesa_patron_playa");
+        // Peculiar: un solo tinte.
+        server(1, () -> {
+            menu().getSlot(TuneBenchMenu.PATTERN).set(new ItemStack(Voley.PATTERN_PECULIAR));
+            menu().getSlot(1).set(new ItemStack(Items.YELLOW_DYE));
+            menu().getSlot(2).set(ItemStack.EMPTY);
+        });
+        check(2, "peculiar_amarillo_es_huevo", () -> {
+            ItemStack o = menu().getSlot(TuneBenchMenu.OUT).getItem();
+            return o.getOrDefault(Voley.PATTERN, 0) == BallPatterns.peculiar(DyeColor.YELLOW) && BallPatterns.dyeName(o.get(Voley.PATTERN)).equals("yellow");
+        });
+        server(1, () -> menu().getSlot(2).set(new ItemStack(Items.LIME_DYE)));
+        check(2, "peculiar_rechaza_dos_tintes", () -> menu().getSlot(TuneBenchMenu.OUT).getItem().isEmpty() && menu().peculiarRejected());
+        shot(8, "51_mesa_peculiar_rechazado");
+        server(1, () -> {
+            menu().getSlot(1).set(new ItemStack(Items.GREEN_DYE));
+            menu().getSlot(2).set(ItemStack.EMPTY);
+        });
+        check(2, "peculiar_verde_es_creeper", () -> menu().getSlot(TuneBenchMenu.OUT).getItem().getOrDefault(Voley.PATTERN, 0) == BallPatterns.peculiar(DyeColor.GREEN));
+        server(1, () -> menu().getSlot(1).set(ItemStack.EMPTY));
+        check(2, "peculiar_rechaza_cero_tintes", () -> menu().getSlot(TuneBenchMenu.OUT).getItem().isEmpty() && menu().peculiarRejected());
+        server(1, () -> menu().getSlot(1).set(new ItemStack(Items.GREEN_DYE)));
+        shot(8, "52_mesa_creeper");
+        server(1, () -> menu().clicked(TuneBenchMenu.OUT, 0, ClickType.PICKUP, serverPlayer()));
+        check(2, "patron_no_se_gasta", () -> !menu().getSlot(TuneBenchMenu.PATTERN).getItem().isEmpty() && menu().getSlot(1).getItem().isEmpty()
+                && menu().getCarried().getOrDefault(Voley.PATTERN, 0) == BallPatterns.peculiar(DyeColor.GREEN));
+        // Diseño fijo no admite patrón.
+        server(1, () -> {
+            menu().setCarried(ItemStack.EMPTY);
+            menu().getSlot(0).set(new ItemStack(Voley.BALL_BEACH));
+            menu().getSlot(TuneBenchMenu.PATTERN).set(new ItemStack(Voley.PATTERN_DOTS));
+        });
+        check(2, "diseno_fijo_rechaza_patron", () -> menu().getSlot(TuneBenchMenu.OUT).getItem().isEmpty() && menu().dyeRejected());
+        server(2, () -> serverPlayer().closeContainer());
+        // La pelota con patrón sobrevive a objeto -> entidad -> objeto.
+        check(2, "patron_ida_y_vuelta", () -> {
+            ItemStack stack = new ItemStack(Voley.BALL_BASIC);
+            BallPatterns.set(stack, BallPatterns.peculiar(DyeColor.YELLOW));
+            BallEntity b = Voley.spawnBall(serverPlayer().level(), new Vec3(5, -59, 0), Vec3.ZERO, stack);
+            CompoundTag tag = new CompoundTag();
+            b.save(tag);
+            BallEntity copy = new BallEntity(Voley.BALL, serverPlayer().level());
+            copy.load(tag);
+            ItemStack back = copy.toStack();
+            b.discard();
+            return copy.pattern() == 14 && back.getOrDefault(Voley.PATTERN, 0) == 14;
+        });
+        // Escaparate: todos los peculiares y los patrones de franjas.
+        cmd(2, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 0 -6");
+        server(2, () -> {
+            for (int i = 0; i < 16; i++) {
+                patBall(BallPatterns.PECULIAR_BASE + i, null, -2.1 + (i % 8) * 0.6, i < 8 ? -59.6 : -58.9, 3, 0);
+            }
+            int[][] pal = {{0xB02E26, 0xF9FFFE, 0x3C44AA}, {0xFED83D, 0x169C9C, 0xF38BAA}, {0x8932B8, 0xFED83D, 0xF9FFFE}};
+            patBall(BallPatterns.BEACH, pal[0], -2.1, -58.2, 3, 0);
+            patBall(BallPatterns.BEACH, pal[1], -1.5, -58.2, 3, 0);
+            patBall(BallPatterns.DOTS, pal[0], -0.9, -58.2, 3, 0);
+            patBall(BallPatterns.DOTS, pal[2], -0.3, -58.2, 3, 0);
+            patBall(BallPatterns.SPIRAL, pal[1], 0.3, -58.2, 3, 0);
+            patBall(BallPatterns.SPIRAL, pal[2], 0.9, -58.2, 3, 0);
+            patBall(0, pal[0], 1.5, -58.2, 3, 0);
+            patBall(BallPatterns.BEACH, pal[0], 2.1, -58.2, 3, 0);
+        });
+        shot(25, "53_patrones");
+        cmd(1, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 0 -3");
+        server(2, () -> {
+            patBall(BallPatterns.peculiar(DyeColor.YELLOW), null, -0.6, -59.3, 1.8, 2);
+            patBall(BallPatterns.peculiar(DyeColor.GREEN), null, 0.7, -59.3, 1.8, 2);
+        });
+        shot(25, "54_huevo_y_creeper");
         cmd(1, "kill @e[type=!player]");
     }
 }

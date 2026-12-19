@@ -4,5 +4,121 @@
     "layer0": "voley:item/ball_basic_0",
     "layer1": "voley:item/ball_basic_1",
     "layer2": "voley:item/ball_basic_2"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "voley:item/ball_pat_beach"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "voley:item/ball_pat_dots"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "voley:item/ball_pat_spiral"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10
+      },
+      "model": "voley:item/ball_peculiar_white"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 11
+      },
+      "model": "voley:item/ball_peculiar_orange"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 12
+      },
+      "model": "voley:item/ball_peculiar_magenta"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 13
+      },
+      "model": "voley:item/ball_peculiar_light_blue"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 14
+      },
+      "model": "voley:item/ball_peculiar_yellow"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 15
+      },
+      "model": "voley:item/ball_peculiar_lime"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 16
+      },
+      "model": "voley:item/ball_peculiar_pink"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 17
+      },
+      "model": "voley:item/ball_peculiar_gray"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 18
+      },
+      "model": "voley:item/ball_peculiar_light_gray"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 19
+      },
+      "model": "voley:item/ball_peculiar_cyan"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20
+      },
+      "model": "voley:item/ball_peculiar_purple"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 21
+      },
+      "model": "voley:item/ball_peculiar_blue"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 22
+      },
+      "model": "voley:item/ball_peculiar_brown"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 23
+      },
+      "model": "voley:item/ball_peculiar_green"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 24
+      },
+      "model": "voley:item/ball_peculiar_red"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 25
+      },
+      "model": "voley:item/ball_peculiar_black"
+    }
+  ]
 }

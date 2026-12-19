@@ -222,18 +222,21 @@ public class TuneBenchScreen extends AbstractContainerScreen<TuneBenchMenu> {
         pose.scale(3f, 3f, 1);
         g.renderFakeItem(preview, 0, 0);
         pose.popPose();
-        if (menu.dyeRejected()) {
+        if (menu.peculiarRejected()) {
+            small(g, font, I18n.get("gui.voley.bench.peculiar_un_tinte"), x + 58, y + 68, 0xFFB02E26, 0.6f);
+        } else if (menu.dyeRejected()) {
             String text = I18n.get("gui.voley.bench.solo_basica");
             small(g, font, text, x + 58, y + 68, 0xFFB02E26, 0.6f);
         }
 
         // Ranuras.
-        small(g, font, I18n.get("gui.voley.bench.ball"), x + 18, y + 101, 0xFF5A4630);
-        small(g, font, I18n.get("gui.voley.bench.dyes"), x + 62, y + 101, 0xFF5A4630);
-        small(g, font, I18n.get("gui.voley.bench.result"), x + 106, y + 101, 0xFF5A4630);
+        small(g, font, I18n.get("gui.voley.bench.ball"), x + 17, y + 101, 0xFF5A4630);
+        small(g, font, I18n.get("gui.voley.bench.pattern"), x + 36, y + 101, 0xFF5A4630);
+        small(g, font, I18n.get("gui.voley.bench.dyes"), x + 74, y + 101, 0xFF5A4630);
+        small(g, font, I18n.get("gui.voley.bench.result"), x + 114, y + 101, 0xFF5A4630);
         for (Slot slot : menu.slots) slotBox(g, x + slot.x - 1, y + slot.y - 1);
         // Flecha hacia el resultado.
-        for (int c = 0; c < 4; c++) g.fill(x + 90 + c, y + 119 - (3 - c), x + 91 + c, y + 120 + (3 - c), 0xFF5A4630);
+        for (int c = 0; c < 3; c++) g.fill(x + 101 + c, y + 119 - (2 - c), x + 102 + c, y + 120 + (2 - c), 0xFF5A4630);
 
         // Grupos de barras.
         for (int group = 0; group < 2; group++) {

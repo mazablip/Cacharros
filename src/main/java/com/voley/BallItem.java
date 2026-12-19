@@ -65,6 +65,8 @@ public class BallItem extends Item {
                         tune.v().get(BallTune.index(profile, BallTune.AIR))).withStyle(ChatFormatting.AQUA));
             }
         }
+        int pattern = stack.getOrDefault(Voley.PATTERN, 0);
+        if (pattern > 0) lines.add(Component.translatable("item.voley.ball.patron", Component.translatable("pattern.voley." + pattern)).withStyle(ChatFormatting.LIGHT_PURPLE));
         int size = stack.getOrDefault(Voley.SIZE, 0);
         if (size > 0) lines.add(Component.translatable("item.voley.ball.tamano", size).withStyle(ChatFormatting.GOLD));
     }

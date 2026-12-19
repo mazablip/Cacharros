@@ -15,13 +15,14 @@ import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Mesa de pelotas. Ranuras: 0 pelota, 1-3 tintes (franjas), 4 resultado, 5+ inventario.
+ * Mesa de pelotas. Ranuras: 0 pelota, 1-3 tintes (franjas), 4 resultado, 5 patrón, 6+ inventario.
  * Seis valores (0-100): saque peso/suelo/aire y remate peso/suelo/aire.
  */
 public class TuneBenchMenu extends AbstractContainerMenu {
     public static final int BALL = 0;
     public static final int OUT = 4;
-    public static final int INV = 5;
+    public static final int PATTERN = 5;
+    public static final int INV = 6;
     /** Botones: 100 + 2*i (+1 = subir) para pasos de 5; 200 + 101*i + valor para fijar un valor. */
     public static final int STEP_BASE = 100;
     public static final int SET_BASE = 200;
@@ -29,7 +30,7 @@ public class TuneBenchMenu extends AbstractContainerMenu {
     private final Player player;
     private final ContainerLevelAccess access;
     private final ContainerData data = new SimpleContainerData(BallTune.N);
-    private final Container input = new SimpleContainer(4) {
+    private final Container input = new SimpleContainer(5) {
         @Override
         public void setChanged() {
             super.setChanged();
@@ -49,21 +50,21 @@ public class TuneBenchMenu extends AbstractContainerMenu {
         this.access = access;
         for (int i = 0; i < BallTune.N; i++) data.set(i, 50);
         addDataSlots(data);
-        addSlot(new Slot(input, 0, 9, 110) {
+        addSlot(new Slot(input, 0, 8, 110) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.getItem() instanceof BallItem;
             }
         });
         for (int i = 0; i < 3; i++) {
-            addSlot(new Slot(input, 1 + i, 35 + i * 18, 110) {
+            addSlot(new Slot(input, 1 + i, 47 + i * 18, 110) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return stack.getItem() instanceof DyeItem;
                 }
             });
         }
-        addSlot(new Slot(result, 0, 97, 110) {
+        addSlot(new Slot(result, 0, 105, 110) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -72,6 +73,12 @@ public class TuneBenchMenu extends AbstractContainerMenu {
             @Override
             public void onTake(Player taker, ItemStack stack) {
                 consume();
+            }
+        });
+        addSlot(new Slot(input, 4, 27, 110) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return stack.getItem() instanceof PatternItem;
             }
         });
         for (int row = 0; row < 3; row++) {
@@ -104,7 +111,32 @@ public class TuneBenchMenu extends AbstractContainerMenu {
             }
         }
         if (any) sample.set(Voley.STRIPES, new BallStripes(rgb[0], rgb[1], rgb[2]));
+        BallPatterns.set(sample, Math.max(0, patternId()));
         return sample;
+    }
+
+    private int dyeCount() {
+        int n = 0;
+        for (int i = 1; i <= 3; i++) {
+            if (input.getItem(i).getItem() instanceof DyeItem) n++;
+        }
+        return n;
+    }
+
+    /** Patrón que dan la ranura de patrón y los tintes: 0 = ninguno, -1 = peculiar sin exactamente un tinte. */
+    public int patternId() {
+        if (!(input.getItem(4).getItem() instanceof PatternItem pattern)) return 0;
+        if (pattern.kind() != BallPatterns.PECULIAR) return pattern.kind();
+        if (dyeCount() != 1) return -1;
+        for (int i = 1; i <= 3; i++) {
+            if (input.getItem(i).getItem() instanceof DyeItem dye) return BallPatterns.peculiar(dye.getDyeColor());
+        }
+        return -1;
+    }
+
+    /** Patrón peculiar puesto sin exactamente un tinte. */
+    public boolean peculiarRejected() {
+        return patternId() < 0;
     }
 
     private void set(int i, int value) {
@@ -160,10 +192,7 @@ public class TuneBenchMenu extends AbstractContainerMenu {
     public boolean dyeRejected() {
         ItemStack ball = input.getItem(0);
         if (!(ball.getItem() instanceof BallItem item) || item.isBasic()) return false;
-        for (int i = 1; i <= 3; i++) {
-            if (input.getItem(i).getItem() instanceof DyeItem) return true;
-        }
-        return false;
+        return dyeCount() > 0 || !input.getItem(4).isEmpty();
     }
 
     public int ballSize() {
@@ -185,9 +214,12 @@ public class TuneBenchMenu extends AbstractContainerMenu {
                 rgb[i] = Voley.rgb(dye.getDyeColor());
             }
         }
-        if (dyes > 0 && !item.isBasic()) return ItemStack.EMPTY;
+        int pattern = patternId();
+        if ((dyes > 0 || !input.getItem(4).isEmpty()) && !item.isBasic()) return ItemStack.EMPTY;
+        if (pattern < 0) return ItemStack.EMPTY;
         ItemStack out = ball.copyWithCount(1);
-        if (dyes > 0) out.set(Voley.STRIPES, new BallStripes(rgb[0], rgb[1], rgb[2]));
+        if (pattern > 0) BallPatterns.set(out, pattern);
+        if (dyes > 0 && !BallPatterns.isPeculiar(pattern)) out.set(Voley.STRIPES, new BallStripes(rgb[0], rgb[1], rgb[2]));
         out.set(Voley.TUNE, BallTune.of(values()));
         return ItemStack.isSameItemSameComponents(out, ball) ? ItemStack.EMPTY : out;
     }
@@ -208,10 +240,12 @@ public class TuneBenchMenu extends AbstractContainerMenu {
         ItemStack copy = stack.copy();
         if (index == OUT) {
             if (!moveItemStackTo(stack, INV, INV + 36, true)) return ItemStack.EMPTY;
-        } else if (index < OUT) {
+        } else if (index < INV) {
             if (!moveItemStackTo(stack, INV, INV + 36, false)) return ItemStack.EMPTY;
         } else if (stack.getItem() instanceof DyeItem) {
             if (!moveItemStackTo(stack, 1, 4, false)) return ItemStack.EMPTY;
+        } else if (stack.getItem() instanceof PatternItem) {
+            if (!moveItemStackTo(stack, PATTERN, PATTERN + 1, false)) return ItemStack.EMPTY;
         } else if (stack.getItem() instanceof BallItem) {
             if (!moveItemStackTo(stack, BALL, BALL + 1, false)) return ItemStack.EMPTY;
         } else if (index < INV + 27) {
