@@ -49,8 +49,9 @@ public class VoleyDolphin extends Dolphin {
 
     /** En una piscina pequeña no hay donde subir a respirar: aguanta bajo el agua. */
     @Override
-    public boolean canBreatheUnderwater() {
-        return true;
+    public void baseTick() {
+        super.baseTick();
+        if (isAlive()) setAirSupply(getMaxAirSupply());
     }
 
     @Override
