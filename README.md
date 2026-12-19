@@ -35,3 +35,11 @@ Receta: 8 tablones + 1 pelota en el centro. Clic derecho para abrir la interfaz.
   - *Aire:* resistencia del aire.
 - *Saque* vale para el saque, los golpes normales, subirla y los toques de dedos; *Remate* para el golpe dado en salto, cayendo.
 - Se arrastra la barra, rueda del ratón o flechas (±5). Al poner una pelota, sus ajustes pasan a las barras.
+
+## Inflador, delfín, silbato y patrones (1.3.0 - 1.5.0)
+
+- **Inflador**: cambia el tamaño de la pelota (0 a 4). El tamaño es solo visual y de hitbox: la pelota vuela igual que una normal.
+- **Delfín jugador**: juega en el agua y devuelve la pelota; si queda en tierra, busca el agua más cercana a saltos.
+- **Silbato**: clic derecho en el delfín y luego en una valla de una red; el delfín calcula el golpe para pasar siempre por encima de esa red. Shift + clic en el delfín borra la red.
+- **Patrones** (ranura nueva de la mesa, no se gastan): playa, lunares, espiral y peculiar. Solo la pelota básica los admite. Sin patrón quedan las rayas de siempre.
+  - **Peculiar** acepta exactamente un tinte y da una pelota distinta según el color (amarillo = huevo, verde = cabeza de creeper, y 14 más).

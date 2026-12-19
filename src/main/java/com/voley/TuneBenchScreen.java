@@ -230,10 +230,10 @@ public class TuneBenchScreen extends AbstractContainerScreen<TuneBenchMenu> {
         }
 
         // Ranuras.
-        small(g, font, I18n.get("gui.voley.bench.ball"), x + 17, y + 101, 0xFF5A4630);
-        small(g, font, I18n.get("gui.voley.bench.pattern"), x + 36, y + 101, 0xFF5A4630);
-        small(g, font, I18n.get("gui.voley.bench.dyes"), x + 74, y + 101, 0xFF5A4630);
-        small(g, font, I18n.get("gui.voley.bench.result"), x + 114, y + 101, 0xFF5A4630);
+        small(g, font, I18n.get("gui.voley.bench.ball"), x + 17, y + 101, 0xFF5A4630, 0.6f);
+        small(g, font, I18n.get("gui.voley.bench.pattern"), x + 38, y + 101, 0xFF5A4630, 0.6f);
+        small(g, font, I18n.get("gui.voley.bench.dyes"), x + 74, y + 101, 0xFF5A4630, 0.6f);
+        small(g, font, I18n.get("gui.voley.bench.result"), x + 111, y + 101, 0xFF5A4630, 0.6f);
         for (Slot slot : menu.slots) slotBox(g, x + slot.x - 1, y + slot.y - 1);
         // Flecha hacia el resultado.
         for (int c = 0; c < 3; c++) g.fill(x + 101 + c, y + 119 - (2 - c), x + 102 + c, y + 120 + (2 - c), 0xFF5A4630);
