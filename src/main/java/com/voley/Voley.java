@@ -76,10 +76,10 @@ public class Voley implements ModInitializer {
             new MenuType<>(TuneBenchMenu::new, FeatureFlags.VANILLA_SET));
 
     /** Vallas elegidas como primer poste por cada jugador. */
-    record Selection(ResourceKey<Level> level, BlockPos pos) {
+    public record Selection(ResourceKey<Level> level, BlockPos pos) {
     }
 
-    static final Map<UUID, Selection> SELECTIONS = new HashMap<>();
+    public static final Map<UUID, Selection> SELECTIONS = new HashMap<>();
 
     public static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(ID, path);
