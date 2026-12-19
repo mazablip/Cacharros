@@ -612,9 +612,8 @@ public class Shots implements ClientModInitializer {
     private void dolphinScript(Minecraft mc) {
         // Piscina pequeña al otro lado: agua de 5x5 y 3 de fondo, rodeada de piedra.
         cmd(5, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 0 0",
-                "fill -4 -63 8 4 -57 16 minecraft:stone",
-                "fill -3 -62 9 3 -60 15 minecraft:water",
-                "fill -3 -59 9 3 -57 15 minecraft:air");
+                "fill -4 -63 8 4 -60 16 minecraft:stone",
+                "fill -3 -62 9 3 -60 15 minecraft:water");
         server(3, () -> {
             dolphin = Voley.DOLPHIN.create(serverPlayer().serverLevel());
             dolphin.moveTo(0.5, -61, 12.5, 0, 0);
@@ -622,7 +621,9 @@ public class Shots implements ClientModInitializer {
         });
         // La pelota llega en arco desde el jugador hacia la piscina.
         server(20, () -> Voley.spawnBall(serverPlayer().level(), new Vec3(0.5, -59, 3), new Vec3(0, 0.55, 0.35), Voley.BALL_CLASSIC));
-        check(120, "delfin_devuelve_la_pelota", () -> dolphin.hits >= 1);
+        for (int i = 0; i < 12; i++) then(10, () -> LOG.info("SHOTS INFO dolphin pos={} water={} hits={} balls={}", dolphin.position(), dolphin.isInWater(), dolphin.hits,
+                balls().stream().map(e -> e.position() + " v=" + e.getDeltaMovement()).toList()));
+        check(1, "delfin_devuelve_la_pelota", () -> dolphin.hits >= 1);
         shot(1, "40_delfin");
         check(1, "delfin_envia_hacia_el_jugador", () -> {
             List<Entity> list = balls();
