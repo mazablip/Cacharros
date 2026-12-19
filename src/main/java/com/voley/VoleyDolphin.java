@@ -29,6 +29,7 @@ public class VoleyDolphin extends Dolphin {
     private int cooldown;
     private java.util.UUID netId;
     private BlockPos lastWater;
+    private int lastWaterTick;
 
     /** Red que el delfín debe superar al devolver la pelota (null = sin red). */
     public NetEntity net() {
@@ -94,6 +95,7 @@ public class VoleyDolphin extends Dolphin {
         super.aiStep();
         if (cooldown > 0) cooldown--;
         if (isInWater()) {
+            lastWaterTick = tickCount;
             if (tickCount % 10 == 0) lastWater = blockPosition();
         } else if (!onGround() && lastWater != null && !level().isClientSide) {
             // En el aire fuera del agua: se orienta hacia el agua para caer dentro.
@@ -142,7 +144,14 @@ public class VoleyDolphin extends Dolphin {
 
         @Override
         public boolean canUse() {
-            return !dolphin.isInWater() && dolphin.onGround() && !dolphin.isPassenger();
+            // Varado: lleva un rato fuera del agua (un salto normal no cuenta) y no está sobre agua.
+            // No exige onGround: sobre tierra un delfín rebota y casi nunca está apoyado al comprobar.
+            if (dolphin.isInWater() || dolphin.isPassenger() || dolphin.tickCount - dolphin.lastWaterTick < 40) return false;
+            BlockPos pos = dolphin.blockPosition();
+            for (int dy = 0; dy <= 3; dy++) {
+                if (dolphin.level().getFluidState(pos.below(dy)).is(FluidTags.WATER)) return false;
+            }
+            return true;
         }
 
         @Override
