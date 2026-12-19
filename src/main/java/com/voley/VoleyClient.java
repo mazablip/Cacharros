@@ -14,6 +14,6 @@ public class VoleyClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((stack, tint) -> {
             BallStripes stripes = stack.getOrDefault(Voley.STRIPES, BallStripes.DEFAULT);
             return 0xFF000000 | stripes.get(Math.min(tint, 2));
-        }, Voley.BALL_CUSTOM);
+        }, Voley.BALL_BASIC);
     }
 }

@@ -1,41 +1,53 @@
 package com.voley;
 
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import java.util.List;
 
-/** Pelota de vóley en objeto: se suelta en el suelo o se lanza al aire para sacar. */
+/**
+ * Pelota de vóley en objeto. Hay cuatro: la básica (franjas y ajustes a medida en la mesa) y tres
+ * diseños fijos (Classic, Tournament y de playa) que traen ajustes de física de fábrica.
+ */
 public class BallItem extends Item {
-    private final DyeColor color;
-    private final boolean custom;
+    private final int design;
+    private final BallTune base;
 
-    public BallItem(DyeColor color, boolean custom) {
-        super(custom ? new Item.Properties().stacksTo(16).component(Voley.STRIPES, BallStripes.DEFAULT)
-                : new Item.Properties().stacksTo(16));
-        this.color = color;
-        this.custom = custom;
+    /** design: -1 = básica; 0, 1, 2 = diseños fijos. */
+    public BallItem(int design, BallTune base) {
+        super(props(design, base));
+        this.design = design;
+        this.base = base;
     }
 
-    /** Pelota con tres franjas de colores propios. */
-    public boolean isCustom() {
-        return custom;
+    private static Item.Properties props(int design, BallTune base) {
+        Item.Properties properties = new Item.Properties().stacksTo(16).component(Voley.TUNE, base);
+        if (design < 0) properties.component(Voley.STRIPES, BallStripes.DEFAULT);
+        return properties;
     }
 
-    public DyeColor color() {
-        return color;
+    public int design() {
+        return design;
+    }
+
+    /** La básica se tiñe en la mesa; las demás tienen el diseño fijo. */
+    public boolean isBasic() {
+        return design < 0;
+    }
+
+    public BallTune baseTune() {
+        return base;
     }
 
     @Override
@@ -43,8 +55,8 @@ public class BallItem extends Item {
         for (int i = 1; i <= 4; i++) {
             lines.add(Component.translatable("item.voley.ball.ayuda" + i).withStyle(ChatFormatting.GRAY));
         }
-        BallTune tune = stack.get(Voley.TUNE);
-        if (tune != null && !tune.isDefault()) {
+        BallTune tune = stack.getOrDefault(Voley.TUNE, base);
+        if (!tune.isDefault()) {
             for (int profile = 0; profile < 2; profile++) {
                 lines.add(Component.translatable("item.voley.ball.ajuste" + profile,
                         tune.v().get(BallTune.index(profile, BallTune.WEIGHT)),
@@ -52,13 +64,16 @@ public class BallItem extends Item {
                         tune.v().get(BallTune.index(profile, BallTune.AIR))).withStyle(ChatFormatting.AQUA));
             }
         }
+        int size = stack.getOrDefault(Voley.SIZE, 0);
+        if (size > 0) lines.add(Component.translatable("item.voley.ball.tamano", size).withStyle(ChatFormatting.GOLD));
     }
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        Vec3 at = context.getClickLocation().add(Vec3.atLowerCornerOf(context.getClickedFace().getNormal()).scale(0.21));
+        float diameter = BallEntity.SIZES[Math.min(4, context.getItemInHand().getOrDefault(Voley.SIZE, 0))];
+        Vec3 at = context.getClickLocation().add(Vec3.atLowerCornerOf(context.getClickedFace().getNormal()).scale(diameter / 2 + 0.01));
         Voley.spawnBall(level, at, Vec3.ZERO, context.getItemInHand());
         if (context.getPlayer() == null || !context.getPlayer().getAbilities().instabuild) context.getItemInHand().shrink(1);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 0.8f, 1.4f);

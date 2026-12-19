@@ -1,21 +1,8 @@
 {
   "values": [
-    "voley:ball_white",
-    "voley:ball_orange",
-    "voley:ball_magenta",
-    "voley:ball_light_blue",
-    "voley:ball_yellow",
-    "voley:ball_lime",
-    "voley:ball_pink",
-    "voley:ball_gray",
-    "voley:ball_light_gray",
-    "voley:ball_cyan",
-    "voley:ball_purple",
-    "voley:ball_blue",
-    "voley:ball_brown",
-    "voley:ball_green",
-    "voley:ball_red",
-    "voley:ball_black",
-    "voley:ball_custom"
+    "voley:ball_basic",
+    "voley:ball_classic",
+    "voley:ball_tournament",
+    "voley:ball_beach"
   ]
 }

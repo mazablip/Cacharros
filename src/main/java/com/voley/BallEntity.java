@@ -15,7 +15,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -30,7 +32,10 @@ public class BallEntity extends Entity {
     private static final EntityDataAccessor<Integer> STRIPE_A = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> STRIPE_B = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> STRIPE_C = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> SIZE = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
     private static final double GRAVITY = 0.045;
+    /** Diámetro (y hitbox) de cada nivel del inflador. */
+    public static final float[] SIZES = {0.4f, 0.55f, 0.7f, 0.85f, 1.0f};
 
     /** Ajustes de física (ver BallTune) y último tipo de golpe: 0 = saque/golpe normal, 1 = remate. */
     private int[] tune = BallTune.DEFAULT.toArray();
@@ -54,12 +59,49 @@ public class BallEntity extends Entity {
         super(type, level);
     }
 
-    public DyeColor variant() {
-        return DyeColor.byId(entityData.get(VARIANT));
+    /** Diseño fijo (0 Classic, 1 Tournament, 2 playa); la básica usa franjas. */
+    public int design() {
+        return entityData.get(VARIANT);
     }
 
-    public void setVariant(DyeColor color) {
-        entityData.set(VARIANT, color.getId());
+    public void setDesign(int design) {
+        entityData.set(VARIANT, design);
+    }
+
+    public int sizeLevel() {
+        return entityData.get(SIZE);
+    }
+
+    public float diameter() {
+        return SIZES[Mth.clamp(sizeLevel(), 0, SIZES.length - 1)];
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        float d = diameter();
+        return EntityDimensions.scalable(d, d);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (key == SIZE) refreshDimensions();
+    }
+
+    /** Cambia el tamaño y, si la nueva caja queda dentro de un bloque, la aparta. */
+    public void setSizeLevel(int level) {
+        entityData.set(SIZE, Mth.clamp(level, 0, SIZES.length - 1));
+        refreshDimensions();
+        if (level().isClientSide || level().noCollision(this, getBoundingBox())) return;
+        double[][] tries = {{0, 1, 0}, {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, -1, 0}};
+        Vec3 origin = position();
+        for (double[] dir : tries) {
+            for (int k = 1; k <= 8; k++) {
+                setPos(origin.x + dir[0] * 0.1 * k, origin.y + dir[1] * 0.1 * k, origin.z + dir[2] * 0.1 * k);
+                if (level().noCollision(this, getBoundingBox())) return;
+            }
+        }
+        setPos(origin.x, origin.y, origin.z);
     }
 
     /** Una pelota personalizada tiene colores de franja propios (-1 = diseño fijo). */
@@ -92,17 +134,18 @@ public class BallEntity extends Entity {
     /** Copia diseño, franjas y ajustes desde el objeto. */
     public void apply(ItemStack stack) {
         if (!(stack.getItem() instanceof BallItem item)) return;
-        setVariant(item.color());
-        if (item.isCustom()) setStripes(stack.getOrDefault(Voley.STRIPES, BallStripes.DEFAULT));
-        setTune(stack.getOrDefault(Voley.TUNE, BallTune.DEFAULT));
+        if (item.isBasic()) setStripes(stack.getOrDefault(Voley.STRIPES, BallStripes.DEFAULT));
+        else setDesign(item.design());
+        setTune(stack.getOrDefault(Voley.TUNE, item.baseTune()));
+        setSizeLevel(stack.getOrDefault(Voley.SIZE, 0));
     }
 
     /** El objeto que se recoge: conserva franjas y ajustes. */
     public ItemStack toStack() {
-        ItemStack stack = new ItemStack(isCustom() ? Voley.BALL_CUSTOM : Voley.BALLS.get(variant()));
+        ItemStack stack = new ItemStack(isCustom() ? Voley.BALL_BASIC : Voley.DESIGNS[Mth.clamp(design(), 0, 2)]);
         if (isCustom()) stack.set(Voley.STRIPES, new BallStripes(stripe(0), stripe(1), stripe(2)));
-        BallTune value = tune();
-        if (!value.isDefault()) stack.set(Voley.TUNE, value);
+        stack.set(Voley.TUNE, tune());
+        if (sizeLevel() > 0) stack.set(Voley.SIZE, sizeLevel());
         return stack;
     }
 
@@ -113,6 +156,7 @@ public class BallEntity extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(VARIANT, 0);
+        builder.define(SIZE, 0);
         builder.define(STRIPE_A, -1);
         builder.define(STRIPE_B, -1);
         builder.define(STRIPE_C, -1);
@@ -188,7 +232,7 @@ public class BallEntity extends Entity {
             double friction = BallTune.friction((int) param(BallTune.SLIDE));
             v = v.multiply(friction, 1, friction);
         } else {
-            double drag = BallTune.drag((int) param(BallTune.AIR));
+            double drag = BallTune.sizeDrag(BallTune.drag((int) param(BallTune.AIR)), sizeLevel());
             v = v.multiply(drag, drag, drag);
         }
         if (onGround() && v.horizontalDistanceSqr() < 1e-4) v = new Vec3(0, v.y, 0);
@@ -213,7 +257,7 @@ public class BallEntity extends Entity {
         if (verticalCollision) {
             if (pre.y < 0) {
                 // Una pelota más pesada rebota menos.
-                ny = -pre.y * Mth.clamp(0.72 * Math.pow(weight, -0.25), 0.45, 0.9);
+                ny = -pre.y * BallTune.bounce(weight);
                 if (ny < 0.07) ny = 0;
                 if (pre.y < -0.12) bounced = true;
                 if (pre.y < -0.2 && touches > 0) landed();
@@ -308,6 +352,18 @@ public class BallEntity extends Entity {
     /** Clic derecho: toque de dedos (colocación) hacia arriba. Con Shift se recoge. */
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
+        // Con el inflador en la mano: hincha (o con Shift, deshincha).
+        if (player.getItemInHand(hand).getItem() instanceof InflatorItem) {
+            if (level().isClientSide) return InteractionResult.SUCCESS;
+            int next = InflatorItem.step(player, sizeLevel());
+            if (next >= 0) {
+                setSizeLevel(next);
+                if (level() instanceof ServerLevel server) {
+                    server.sendParticles(ParticleTypes.CLOUD, getX(), getY() + diameter() / 2, getZ(), 8, diameter() / 3, diameter() / 3, diameter() / 3, 0.02);
+                }
+            }
+            return InteractionResult.CONSUME;
+        }
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (level().isClientSide) return InteractionResult.SUCCESS;
         if (player.isShiftKeyDown()) {
@@ -330,6 +386,7 @@ public class BallEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         entityData.set(VARIANT, tag.getInt("Variant"));
+        entityData.set(SIZE, Mth.clamp(tag.getInt("Size"), 0, SIZES.length - 1));
         entityData.set(STRIPE_A, tag.contains("SA") ? tag.getInt("SA") : -1);
         entityData.set(STRIPE_B, tag.contains("SB") ? tag.getInt("SB") : -1);
         entityData.set(STRIPE_C, tag.contains("SC") ? tag.getInt("SC") : -1);
@@ -341,6 +398,7 @@ public class BallEntity extends Entity {
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putInt("Variant", entityData.get(VARIANT));
+        tag.putInt("Size", entityData.get(SIZE));
         tag.putInt("SA", entityData.get(STRIPE_A));
         tag.putInt("SB", entityData.get(STRIPE_B));
         tag.putInt("SC", entityData.get(STRIPE_C));

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "voley:item/ball_custom_0",
-    "layer1": "voley:item/ball_custom_1",
-    "layer2": "voley:item/ball_custom_2"
-  }
-}

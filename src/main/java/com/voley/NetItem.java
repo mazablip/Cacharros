@@ -35,6 +35,22 @@ public class NetItem extends Item {
         return state.is(BlockTags.FENCES) || state.is(BlockTags.WALLS);
     }
 
+    /** Resultado de unir dos postes. */
+    public enum Check {
+        OK, SAME, ALIGN, NEAR, FAR
+    }
+
+    public static Check check(BlockPos a, BlockPos b) {
+        if (a.equals(b)) return Check.SAME;
+        boolean alongX = a.getZ() == b.getZ();
+        boolean alongZ = a.getX() == b.getX();
+        if (a.getY() != b.getY() || alongX == alongZ) return Check.ALIGN;
+        int distance = Math.abs(a.getX() - b.getX()) + Math.abs(a.getZ() - b.getZ());
+        if (distance < 2) return Check.NEAR;
+        if (distance > Voley.MAX_LENGTH) return Check.FAR;
+        return Check.OK;
+    }
+
     private static void say(ServerPlayer player, String key, ChatFormatting format) {
         player.displayClientMessage(Component.translatable("message.voley." + key).withStyle(format), true);
     }
@@ -58,30 +74,26 @@ public class NetItem extends Item {
             Voley.SELECTIONS.put(player.getUUID(), new Voley.Selection(server.dimension(), pos.immutable()));
             say(player, "primera", ChatFormatting.AQUA);
             server.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 1.2f);
+            server.playSound(null, pos, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.6f, 1.6f);
+            NetEffects.select(server, pos, Voley.rgb(color));
             return InteractionResult.SUCCESS;
         }
         BlockPos a = first.pos();
         if (a.equals(pos)) {
             Voley.SELECTIONS.remove(player.getUUID());
             say(player, "cancelada", ChatFormatting.YELLOW);
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 10, 0.2, 0.1, 0.2, 0.02);
+            server.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.5f, 1.6f);
             return InteractionResult.SUCCESS;
         }
-        boolean alongX = a.getZ() == pos.getZ();
-        boolean alongZ = a.getX() == pos.getX();
-        if (a.getY() != pos.getY() || alongX == alongZ) {
-            say(player, "alineadas", ChatFormatting.RED);
-            return InteractionResult.SUCCESS;
-        }
-        int distance = Math.abs(a.getX() - pos.getX()) + Math.abs(a.getZ() - pos.getZ());
-        if (distance < 2) {
-            say(player, "cerca", ChatFormatting.RED);
-            return InteractionResult.SUCCESS;
-        }
-        if (distance > Voley.MAX_LENGTH) {
-            say(player, "lejos", ChatFormatting.RED);
+        Check result = check(a, pos);
+        if (result != Check.OK) {
+            say(player, result == Check.ALIGN ? "alineadas" : result == Check.NEAR ? "cerca" : "lejos", ChatFormatting.RED);
+            server.playSound(null, pos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 0.8f, 0.7f);
             return InteractionResult.SUCCESS;
         }
         Voley.createNet(server, a, pos.immutable(), color);
+        NetEffects.burst(server, a, pos, Voley.rgb(color), 1.0, 1);
         Voley.SELECTIONS.remove(player.getUUID());
         if (!player.getAbilities().instabuild) context.getItemInHand().shrink(1);
         say(player, "creada", ChatFormatting.GREEN);

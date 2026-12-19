@@ -52,18 +52,68 @@ public record BallTune(List<Integer> v) {
         return profile * 3 + param;
     }
 
-    /** Multiplicador de gravedad: 0 -> x0.5, 50 -> x1, 100 -> x2. */
+    /** Multiplicador de gravedad: 0 -> x0.25, 50 -> x1, 100 -> x4. */
     public static double gravity(int value) {
-        return Math.pow(2, (value - 50) / 50.0);
+        return Math.pow(2, (value - 50) / 25.0);
     }
 
-    /** Rozamiento por tick en el suelo: 0 -> 0.80 (se frena enseguida), 50 -> 0.94, 100 -> 0.99 (resbala mucho). */
+    /** Rozamiento por tick en el suelo: 0 -> 0.60 (se frena enseguida), 50 -> 0.94, 100 -> 0.995 (resbala muchísimo). */
     public static double friction(int value) {
-        return value <= 50 ? 0.80 + 0.14 * value / 50.0 : 0.94 + 0.05 * (value - 50) / 50.0;
+        return value <= 50 ? 0.60 + 0.34 * value / 50.0 : 0.94 + 0.055 * (value - 50) / 50.0;
     }
 
-    /** Factor de velocidad por tick en el aire: 0 -> 1.0 (sin freno), 50 -> 0.995, 100 -> 0.95. */
+    /** Factor de velocidad por tick en el aire: 0 -> 1.0 (sin freno), 50 -> 0.99, 100 -> 0.85. */
     public static double drag(int value) {
-        return value <= 50 ? 1.0 - 0.005 * value / 50.0 : 0.995 - 0.045 * (value - 50) / 50.0;
+        return value <= 50 ? 1.0 - 0.01 * value / 50.0 : 0.99 - 0.14 * (value - 50) / 50.0;
+    }
+
+    /** Rebote vertical: las pelotas pesadas rebotan menos. */
+    public static double bounce(double gravityFactor) {
+        return Math.min(0.9, Math.max(0.45, 0.72 * Math.pow(gravityFactor, -0.25)));
+    }
+
+    /** Las pelotas grandes frenan más en el aire. */
+    public static double sizeDrag(double drag, int sizeLevel) {
+        return Math.pow(drag, 1 + sizeLevel * 0.25);
+    }
+
+    /**
+     * Trayectoria de un golpe de prueba (velocidad 1,0 a 45 grados) con la misma física que la pelota:
+     * puntos {x, y} en bloques, con rebotes y rodadura hasta pararse.
+     */
+    public static java.util.List<double[]> flight(int[] t, int profile, int sizeLevel) {
+        double wg = gravity(t[index(profile, WEIGHT)]);
+        double fr = friction(t[index(profile, SLIDE)]);
+        double dr = sizeDrag(drag(t[index(profile, AIR)]), sizeLevel);
+        double rest = bounce(wg);
+        double speed = 1.0 / Math.sqrt(wg);
+        double vx = speed * Math.cos(Math.PI / 4);
+        double vy = speed * Math.sin(Math.PI / 4);
+        double x = 0;
+        double y = 0.5;
+        java.util.List<double[]> out = new java.util.ArrayList<>();
+        out.add(new double[]{x, y});
+        for (int tick = 0; tick < 400; tick++) {
+            boolean ground = y <= 1e-6;
+            vy -= 0.045 * wg;
+            if (ground) {
+                vx *= fr;
+            } else {
+                vx *= dr;
+                vy *= dr;
+            }
+            x += vx;
+            y += vy;
+            if (y < 0) {
+                y = 0;
+                if (vy < 0) {
+                    vy = -vy * rest;
+                    if (vy < 0.07) vy = 0;
+                }
+            }
+            out.add(new double[]{x, y});
+            if (ground && Math.abs(vx) < 0.004 && vy == 0) break;
+        }
+        return out;
     }
 }

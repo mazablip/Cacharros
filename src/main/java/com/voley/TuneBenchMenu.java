@@ -11,7 +11,6 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 
@@ -95,7 +94,7 @@ public class TuneBenchMenu extends AbstractContainerMenu {
         if (!out.isEmpty()) return out;
         ItemStack ball = input.getItem(0);
         if (!ball.isEmpty()) return ball;
-        ItemStack sample = new ItemStack(Voley.BALL_CUSTOM);
+        ItemStack sample = new ItemStack(Voley.BALL_BASIC);
         boolean any = false;
         int[] rgb = {0xFAFAFA, 0xFAFAFA, 0xFAFAFA};
         for (int i = 0; i < 3; i++) {
@@ -139,7 +138,7 @@ public class TuneBenchMenu extends AbstractContainerMenu {
         boolean has = ball.getItem() instanceof BallItem;
         if (has && !hadBall) {
             // Al poner una pelota, los ajustes que ya tiene pasan a las barras.
-            BallTune tune = ball.getOrDefault(Voley.TUNE, BallTune.DEFAULT);
+            BallTune tune = ball.getOrDefault(Voley.TUNE, ((BallItem) ball.getItem()).baseTune());
             for (int i = 0; i < BallTune.N; i++) data.set(i, tune.v().get(i));
         }
         hadBall = has;
@@ -157,35 +156,39 @@ public class TuneBenchMenu extends AbstractContainerMenu {
         result.setItem(0, compute());
     }
 
+    /** Tintes puestos y si la pelota de la ranura los admite (solo la básica se tiñe). */
+    public boolean dyeRejected() {
+        ItemStack ball = input.getItem(0);
+        if (!(ball.getItem() instanceof BallItem item) || item.isBasic()) return false;
+        for (int i = 1; i <= 3; i++) {
+            if (input.getItem(i).getItem() instanceof DyeItem) return true;
+        }
+        return false;
+    }
+
+    public int ballSize() {
+        return input.getItem(0).getOrDefault(Voley.SIZE, 0);
+    }
+
     /**
-     * Sin tintes: la misma pelota con los ajustes. Con un tinte: el diseño clásico de ese color.
-     * Con dos o tres: pelota personalizada con las franjas en el orden de las ranuras (la que falte, blanca).
+     * La misma pelota con los ajustes de las barras. Si es la básica y hay tintes, además lleva las franjas
+     * en el orden de las ranuras (la que falte, blanca). Las pelotas de diseño fijo no se tiñen.
      */
     private ItemStack compute() {
         ItemStack ball = input.getItem(0);
-        if (!(ball.getItem() instanceof BallItem)) return ItemStack.EMPTY;
+        if (!(ball.getItem() instanceof BallItem item)) return ItemStack.EMPTY;
         int dyes = 0;
-        DyeColor first = DyeColor.WHITE;
         int[] rgb = {0xFAFAFA, 0xFAFAFA, 0xFAFAFA};
         for (int i = 0; i < 3; i++) {
             if (input.getItem(1 + i).getItem() instanceof DyeItem dye) {
-                if (dyes == 0) first = dye.getDyeColor();
                 dyes++;
                 rgb[i] = Voley.rgb(dye.getDyeColor());
             }
         }
-        ItemStack out;
-        if (dyes == 0) {
-            out = ball.copyWithCount(1);
-        } else if (dyes == 1) {
-            out = new ItemStack(Voley.BALLS.get(first));
-        } else {
-            out = new ItemStack(Voley.BALL_CUSTOM);
-            out.set(Voley.STRIPES, new BallStripes(rgb[0], rgb[1], rgb[2]));
-        }
-        BallTune tune = BallTune.of(values());
-        if (tune.isDefault()) out.remove(Voley.TUNE);
-        else out.set(Voley.TUNE, tune);
+        if (dyes > 0 && !item.isBasic()) return ItemStack.EMPTY;
+        ItemStack out = ball.copyWithCount(1);
+        if (dyes > 0) out.set(Voley.STRIPES, new BallStripes(rgb[0], rgb[1], rgb[2]));
+        out.set(Voley.TUNE, BallTune.of(values()));
         return ItemStack.isSameItemSameComponents(out, ball) ? ItemStack.EMPTY : out;
     }
 

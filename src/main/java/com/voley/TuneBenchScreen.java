@@ -169,6 +169,35 @@ public class TuneBenchScreen extends AbstractContainerScreen<TuneBenchMenu> {
         }
     }
 
+    /** Golpe de prueba de saque (azul) y de remate (naranja) con la física actual, sobre la arena. */
+    private void drawFlights(GuiGraphics g, int x, int y) {
+        int[] values = new int[BallTune.N];
+        for (int i = 0; i < values.length; i++) values[i] = menu.value(i);
+        final int left = x + 11;
+        final int ground = y + 94;
+        final int top = y + 18;
+        final int right = x + 106;
+        final double px = 2.2;
+        final double py = 3.4;
+        g.fill(left, ground, right, ground + 1, 0xFF9C7B3F);
+        for (int m = 0; m <= 40; m += 5) {
+            int tx = left + (int) Math.round(m * px);
+            if (tx < right) g.fill(tx, ground, tx + 1, ground + 2, 0xFF9C7B3F);
+        }
+        small(g, font, I18n.get("gui.voley.bench.prueba"), x + 82, y + 88, 0xFF7A5A28, 0.5f);
+        for (int profile = 0; profile < 2; profile++) {
+            int color = GROUP_COLOR[profile];
+            int n = 0;
+            for (double[] p : BallTune.flight(values, profile, menu.ballSize())) {
+                int sx = left + (int) Math.round(p[0] * px);
+                int sy = ground - (int) Math.round(p[1] * py);
+                if (sx >= right) break;
+                if (sy < top || (n++ % 3) != 0) continue;
+                g.fill(sx, sy, sx + 2, sy + 2, color);
+            }
+        }
+    }
+
     @Override
     protected void renderBg(GuiGraphics g, float partial, int mx, int my) {
         int x = leftPos;
@@ -180,17 +209,21 @@ public class TuneBenchScreen extends AbstractContainerScreen<TuneBenchMenu> {
         g.fillGradient(x + 9, y + 17, x + 107, y + 70, 0xFF9AD3F0, 0xFFD9F1FB);
         g.fill(x + 9, y + 70, x + 107, y + 97, 0xFFE8C98A);
         g.fill(x + 9, y + 70, x + 107, y + 72, 0xFFC9A765);
-        g.fill(x + 38, y + 86, x + 80, y + 90, 0x33000000);
-        g.fill(x + 44, y + 84, x + 74, y + 92, 0x33000000);
 
-        float bob = (float) Math.sin((minecraft.level != null ? minecraft.level.getGameTime() : 0) / 10.0 + partial / 10.0) * 2.5f;
+        drawFlights(g, x, y);
+
+        float bob = (float) Math.sin((minecraft.level != null ? minecraft.level.getGameTime() : 0) / 10.0 + partial / 10.0) * 2;
         ItemStack preview = menu.previewStack();
         PoseStack pose = g.pose();
         pose.pushPose();
-        pose.translate(x + 58 - 36, y + 54 - 36 + bob, 0);
-        pose.scale(4.5f, 4.5f, 1);
+        pose.translate(x + 58 - 24, y + 42 - 24 + bob, 0);
+        pose.scale(3f, 3f, 1);
         g.renderFakeItem(preview, 0, 0);
         pose.popPose();
+        if (menu.dyeRejected()) {
+            String text = I18n.get("gui.voley.bench.solo_basica");
+            small(g, font, text, x + 58, y + 68, 0xFFB02E26, 0.6f);
+        }
 
         // Ranuras.
         small(g, font, I18n.get("gui.voley.bench.ball"), x + 18, y + 101, 0xFF5A4630);

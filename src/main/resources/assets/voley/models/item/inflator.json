@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "voley:item/ball_pink"
+    "layer0": "voley:item/inflator"
   }
 }

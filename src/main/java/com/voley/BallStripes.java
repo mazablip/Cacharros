@@ -8,7 +8,7 @@ import net.minecraft.network.codec.StreamCodec;
 
 /** Colores RGB de las tres franjas de una pelota personalizada. */
 public record BallStripes(int a, int b, int c) {
-    public static final BallStripes DEFAULT = new BallStripes(0xFAFAFA, 0x2256AA, 0xF5C828);
+    public static final BallStripes DEFAULT = new BallStripes(0xFAFAFA, 0xFAFAFA, 0xFAFAFA);
 
     public static final Codec<BallStripes> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.fieldOf("a").forGetter(BallStripes::a),

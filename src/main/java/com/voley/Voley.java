@@ -45,6 +45,10 @@ public class Voley implements ModInitializer {
     public static final DataComponentType<BallStripes> STRIPES = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("stripes"),
             DataComponentType.<BallStripes>builder().persistent(BallStripes.CODEC).networkSynchronized(BallStripes.STREAM_CODEC).build());
 
+    public static final DataComponentType<Integer> SIZE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("size"),
+            DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(0, 4))
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
+
     public static final EntityType<NetEntity> NET = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("net"),
             EntityType.Builder.<NetEntity>of(NetEntity::new, MobCategory.MISC).sized(0.2f, 1.5f)
                     .clientTrackingRange(16).updateInterval(Integer.MAX_VALUE).fireImmune().build("net"));
@@ -54,8 +58,16 @@ public class Voley implements ModInitializer {
                     .clientTrackingRange(10).updateInterval(1).fireImmune().build("ball"));
 
     public static final Map<DyeColor, NetItem> NETS = new EnumMap<>(DyeColor.class);
-    public static final Map<DyeColor, BallItem> BALLS = new EnumMap<>(DyeColor.class);
-    public static final BallItem BALL_CUSTOM = Registry.register(BuiltInRegistries.ITEM, id("ball_custom"), new BallItem(DyeColor.WHITE, true));
+    /** Básica (se tiñe y ajusta en la mesa) y tres diseños con ajustes de fábrica: {peso, suelo, aire} de saque y de remate. */
+    public static final BallItem BALL_BASIC = Registry.register(BuiltInRegistries.ITEM, id("ball_basic"), new BallItem(-1, BallTune.DEFAULT));
+    public static final BallItem BALL_CLASSIC = Registry.register(BuiltInRegistries.ITEM, id("ball_classic"),
+            new BallItem(0, BallTune.of(new int[]{50, 42, 42, 55, 40, 46})));
+    public static final BallItem BALL_TOURNAMENT = Registry.register(BuiltInRegistries.ITEM, id("ball_tournament"),
+            new BallItem(1, BallTune.of(new int[]{68, 35, 32, 78, 30, 28})));
+    public static final BallItem BALL_BEACH = Registry.register(BuiltInRegistries.ITEM, id("ball_beach"),
+            new BallItem(2, BallTune.of(new int[]{22, 30, 72, 30, 30, 78})));
+    public static final BallItem[] DESIGNS = {BALL_CLASSIC, BALL_TOURNAMENT, BALL_BEACH};
+    public static final InflatorItem INFLATOR = Registry.register(BuiltInRegistries.ITEM, id("inflator"), new InflatorItem());
 
     public static final Block BENCH = Registry.register(BuiltInRegistries.BLOCK, id("ball_bench"),
             new TuneBenchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).ignitedByLava()));
@@ -76,7 +88,6 @@ public class Voley implements ModInitializer {
     static {
         for (DyeColor color : DyeColor.values()) {
             NETS.put(color, Registry.register(BuiltInRegistries.ITEM, id("net_" + color.getName()), new NetItem(color)));
-            BALLS.put(color, Registry.register(BuiltInRegistries.ITEM, id("ball_" + color.getName()), new BallItem(color, false)));
         }
     }
 
@@ -87,24 +98,19 @@ public class Voley implements ModInitializer {
                 .icon(() -> new ItemStack(NETS.get(DyeColor.WHITE)))
                 .displayItems((params, output) -> {
                     NETS.values().forEach(output::accept);
-                    BALLS.values().forEach(output::accept);
-                    output.accept(BALL_CUSTOM);
+                    output.accept(BALL_BASIC);
+                    output.accept(BALL_CLASSIC);
+                    output.accept(BALL_TOURNAMENT);
+                    output.accept(BALL_BEACH);
+                    output.accept(INFLATOR);
                     output.accept(BENCH_ITEM);
                 })
                 .build());
-        // Brillitos sobre la valla elegida, solo para quien la eligió.
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.getTickCount() % 8 != 0) return;
-            SELECTIONS.entrySet().removeIf(entry -> {
-                ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
-                if (player == null) return true;
-                Selection selection = entry.getValue();
-                if (!(player.level() instanceof ServerLevel level) || !level.dimension().equals(selection.level())) return false;
-                BlockPos pos = selection.pos();
-                level.sendParticles(player, ParticleTypes.END_ROD, true, pos.getX() + 0.5, pos.getY() + 1.15,
-                        pos.getZ() + 0.5, 3, 0.12, 0.05, 0.12, 0.01);
-                return false;
-            });
+        // Efectos de la selección de postes (anillo, previsualización de la red).
+        ServerTickEvents.END_SERVER_TICK.register(NetEffects::tick);
+        // Picar un poste rompe al instante las redes que cuelgan de él.
+        net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, be) -> {
+            if (world instanceof ServerLevel level && NetItem.isPost(state)) NetEntity.postBroken(level, pos, player);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> SELECTIONS.clear());
     }
@@ -122,18 +128,16 @@ public class Voley implements ModInitializer {
 
     /** Suelta una pelota con el diseño, las franjas y los ajustes del objeto. */
     public static BallEntity spawnBall(Level level, net.minecraft.world.phys.Vec3 at, net.minecraft.world.phys.Vec3 motion, ItemStack stack) {
-        BallEntity ball = spawnBall(level, at, motion, DyeColor.WHITE);
-        ball.apply(stack);
-        return ball;
-    }
-
-    public static BallEntity spawnBall(Level level, net.minecraft.world.phys.Vec3 at, net.minecraft.world.phys.Vec3 motion, DyeColor color) {
         BallEntity ball = new BallEntity(BALL, level);
-        ball.setVariant(color);
         ball.setPos(at.x, at.y, at.z);
+        ball.apply(stack);
         ball.setDeltaMovement(motion);
         level.addFreshEntity(ball);
         return ball;
+    }
+
+    public static BallEntity spawnBall(Level level, net.minecraft.world.phys.Vec3 at, net.minecraft.world.phys.Vec3 motion, BallItem item) {
+        return spawnBall(level, at, motion, new ItemStack(item));
     }
 
     /** Crea una red entre dos vallas ya validadas. */

@@ -20,13 +20,10 @@ import net.minecraft.world.item.DyeColor;
 /** Pelota "de bloque": tres cajas cruzadas que dan un cubo de esquinas recortadas. */
 public class BallRenderer extends EntityRenderer<BallEntity> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Voley.id("ball"), "main");
-    private static final ResourceLocation[] TEXTURES = new ResourceLocation[16];
-
-    static {
-        for (DyeColor color : DyeColor.values()) {
-            TEXTURES[color.getId()] = Voley.id("textures/entity/ball_" + color.getName() + ".png");
-        }
-    }
+    private static final ResourceLocation[] TEXTURES = {
+            Voley.id("textures/entity/ball_classic.png"),
+            Voley.id("textures/entity/ball_tournament.png"),
+            Voley.id("textures/entity/ball_beach.png")};
 
     private final ModelPart root;
 
@@ -47,16 +44,19 @@ public class BallRenderer extends EntityRenderer<BallEntity> {
     @Override
     public ResourceLocation getTextureLocation(BallEntity ball) {
         if (ball.isCustom()) return BallTextures.get(ball.stripe(0), ball.stripe(1), ball.stripe(2));
-        return TEXTURES[ball.variant().getId()];
+        return TEXTURES[Math.max(0, Math.min(2, ball.design()))];
     }
 
     @Override
     public void render(BallEntity ball, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         pose.pushPose();
-        pose.translate(0, 0.2, 0);
+        float diameter = ball.diameter();
+        float k = diameter / 0.4f;
+        shadowRadius = 0.15f * k;
+        pose.translate(0, diameter / 2, 0);
         pose.mulPose(Axis.XP.rotationDegrees(Mth.lerp(partial, ball.spinXo, ball.spinX)));
         pose.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partial, ball.spinZo, ball.spinZ)));
-        pose.scale(-0.8f, -0.8f, 0.8f);
+        pose.scale(-0.8f * k, -0.8f * k, 0.8f * k);
         root.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(ball))), light, OverlayTexture.NO_OVERLAY);
         pose.popPose();
         super.render(ball, yaw, partial, pose, buffers, light);

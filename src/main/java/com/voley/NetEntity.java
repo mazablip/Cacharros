@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
-/** Red tendida entre dos postes. Tiene colisión como una valla y se rompe a golpes. */
+/** Red tendida entre dos postes. Tiene colisión como una valla y solo cae si se rompe uno de los postes. */
 public class NetEntity extends Entity {
     private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(NetEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> HALF = SynchedEntityData.defineId(NetEntity.class, EntityDataSerializers.FLOAT);
@@ -47,6 +47,14 @@ public class NetEntity extends Entity {
 
     public DyeColor color() {
         return DyeColor.byId(entityData.get(COLOR));
+    }
+
+    public BlockPos postA() {
+        return postA;
+    }
+
+    public BlockPos postB() {
+        return postB;
     }
 
     public float half() {
@@ -103,32 +111,42 @@ public class NetEntity extends Entity {
         return new ItemStack(Voley.NETS.get(color()));
     }
 
+    /** La red solo se rompe si falta uno de sus dos postes (vallas o muros). */
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide || tickCount % 20 != 0) return;
+        if (level().isClientSide || tickCount % 4 != 0) return;
         if (!NetItem.isPost(level().getBlockState(postA)) || !NetItem.isPost(level().getBlockState(postB))) {
             dropAndRemove(true);
+        }
+    }
+
+    /** Un jugador acaba de picar un poste: rompe al instante las redes que cuelgan de él. */
+    public static void postBroken(ServerLevel level, BlockPos pos, Player player) {
+        for (NetEntity net : level.getEntitiesOfClass(NetEntity.class, new AABB(pos).inflate(Voley.MAX_LENGTH + 2, 4, Voley.MAX_LENGTH + 2))) {
+            if (net.postA.equals(pos) || net.postB.equals(pos)) net.dropAndRemove(!player.getAbilities().instabuild);
         }
     }
 
     private void dropAndRemove(boolean drop) {
         if (drop) spawnAtLocation(new ItemStack(Voley.NETS.get(color())));
         if (level() instanceof ServerLevel server) {
-            server.playSound(null, getX(), getY(), getZ(), SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 1f, 1f);
+            server.playSound(null, getX(), getY(), getZ(), SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 1.2f, 0.9f);
+            server.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.BLOCKS, 0.8f, 1.4f);
+            NetEffects.burst(server, postA, postB, Voley.rgb(color()), 0.5, 2);
         }
         discard();
     }
 
+    /** Los golpes no la rompen: se ignoran del todo. */
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (level().isClientSide || isRemoved()) return true;
-        if (source.getEntity() instanceof Player player) {
-            dropAndRemove(!player.getAbilities().instabuild);
-            return true;
-        }
-        if (source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) dropAndRemove(true);
         return false;
+    }
+
+    @Override
+    public boolean skipAttackInteraction(Entity attacker) {
+        return true;
     }
 
     /** Con un tinte en la mano, cambia el color de la red. */
