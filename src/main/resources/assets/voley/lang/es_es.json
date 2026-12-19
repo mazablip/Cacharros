@@ -66,5 +66,14 @@
   "gui.voley.bench.prueba": "Golpe de prueba",
   "item.voley.shift": "Mantén Shift para ver más",
   "entity.voley.dolphin": "Delfín jugador",
-  "item.voley.dolphin_spawn_egg": "Huevo de delfín jugador"
+  "item.voley.dolphin_spawn_egg": "Huevo de delfín jugador",
+  "item.voley.whistle": "Silbato",
+  "item.voley.whistle.ayuda1": "Clic a un delfín jugador y clic a una valla con red (en cualquier orden)",
+  "item.voley.whistle.ayuda2": "El delfín medirá su fuerza para que la pelota pase por encima de esa red",
+  "item.voley.whistle.ayuda3": "Shift + clic al delfín: olvida la red",
+  "message.voley.whistle.delfin": "Delfín elegido: ahora una valla con red",
+  "message.voley.whistle.red": "Red elegida: ahora el delfín",
+  "message.voley.whistle.sin_red": "Esa valla no tiene red",
+  "message.voley.whistle.listo": "El delfín pasará la pelota por encima de la red",
+  "message.voley.whistle.borrada": "El delfín ya no apunta a ninguna red"
 }

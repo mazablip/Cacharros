@@ -14,7 +14,6 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
-import net.minecraft.world.entity.ai.goal.TryFindWaterGoal;
 import net.minecraft.world.entity.animal.Dolphin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -28,6 +27,34 @@ public class VoleyDolphin extends Dolphin {
     /** Golpes dados (para pruebas y estadísticas). */
     public int hits;
     private int cooldown;
+    private java.util.UUID netId;
+    private BlockPos lastWater;
+
+    /** Red que el delfín debe superar al devolver la pelota (null = sin red). */
+    public NetEntity net() {
+        if (netId == null || !(level() instanceof ServerLevel server)) return null;
+        return server.getEntity(netId) instanceof NetEntity net && net.isAlive() ? net : null;
+    }
+
+    public java.util.UUID netId() {
+        return netId;
+    }
+
+    public void setNet(java.util.UUID id) {
+        netId = id;
+    }
+
+    @Override
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (netId != null) tag.putUUID("Net", netId);
+    }
+
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        netId = tag.hasUUID("Net") ? tag.getUUID("Net") : null;
+    }
 
     public VoleyDolphin(EntityType<? extends Dolphin> type, Level level) {
         super(type, level);
@@ -40,8 +67,8 @@ public class VoleyDolphin extends Dolphin {
 
     @Override
     protected void registerGoals() {
-        goalSelector.addGoal(0, new PlayBallGoal(this));
-        goalSelector.addGoal(1, new TryFindWaterGoal(this));
+        goalSelector.addGoal(0, new ReturnToWaterGoal(this));
+        goalSelector.addGoal(1, new PlayBallGoal(this));
         goalSelector.addGoal(2, new RandomSwimmingGoal(this, 1.0, 40));
         goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 8f));
         goalSelector.addGoal(4, new RandomLookAroundGoal(this));
@@ -63,6 +90,100 @@ public class VoleyDolphin extends Dolphin {
     public void aiStep() {
         super.aiStep();
         if (cooldown > 0) cooldown--;
+        if (isInWater()) {
+            if (tickCount % 10 == 0) lastWater = blockPosition();
+        } else if (!onGround() && lastWater != null && !level().isClientSide) {
+            // En el aire fuera del agua: se orienta hacia el agua para caer dentro.
+            double dx = lastWater.getX() + 0.5 - getX();
+            double dz = lastWater.getZ() + 0.5 - getZ();
+            double len = Math.hypot(dx, dz);
+            if (len > 1.5 && !level().getFluidState(blockPosition().below()).is(FluidTags.WATER)
+                    && !level().getFluidState(blockPosition().below(2)).is(FluidTags.WATER)) {
+                setDeltaMovement(getDeltaMovement().add(dx / len * 0.025, 0, dz / len * 0.025));
+            }
+        }
+    }
+
+    /** Si queda varado en tierra, busca el agua más cercana y avanza a saltos hasta meterse. */
+    private static final class ReturnToWaterGoal extends Goal {
+        private final VoleyDolphin dolphin;
+        private BlockPos target;
+        private int hop;
+        private int stuck;
+
+        ReturnToWaterGoal(VoleyDolphin dolphin) {
+            this.dolphin = dolphin;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.JUMP));
+        }
+
+        private BlockPos findWater() {
+            BlockPos origin = dolphin.blockPosition();
+            BlockPos best = null;
+            double bestDist = Double.MAX_VALUE;
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+            for (int dx = -16; dx <= 16; dx++) {
+                for (int dz = -16; dz <= 16; dz++) {
+                    for (int dy = -8; dy <= 4; dy++) {
+                        pos.set(origin.getX() + dx, origin.getY() + dy, origin.getZ() + dz);
+                        if (!dolphin.level().getFluidState(pos).is(FluidTags.WATER)) continue;
+                        double d = dx * dx + dz * dz + dy * dy * 2.0;
+                        if (d < bestDist) {
+                            bestDist = d;
+                            best = pos.immutable();
+                        }
+                    }
+                }
+            }
+            return best != null ? best : dolphin.lastWater;
+        }
+
+        @Override
+        public boolean canUse() {
+            return !dolphin.isInWater() && dolphin.onGround() && !dolphin.isPassenger();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !dolphin.isInWater() && target != null && stuck < 600;
+        }
+
+        @Override
+        public void start() {
+            target = findWater();
+            hop = 0;
+            stuck = 0;
+        }
+
+        @Override
+        public void stop() {
+            target = null;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            stuck++;
+            if (target == null) return;
+            if (stuck % 60 == 0) target = findWater();
+            double dx = target.getX() + 0.5 - dolphin.getX();
+            double dz = target.getZ() + 0.5 - dolphin.getZ();
+            double len = Math.max(0.001, Math.hypot(dx, dz));
+            float yaw = (float) (net.minecraft.util.Mth.atan2(dz, dx) * 57.29578 - 90.0);
+            dolphin.setYRot(yaw);
+            dolphin.yBodyRot = yaw;
+            dolphin.yHeadRot = yaw;
+            if (hop > 0) hop--;
+            if (dolphin.onGround() && hop == 0) {
+                double speed = Math.min(0.34, 0.12 + len * 0.05);
+                dolphin.setDeltaMovement(dx / len * speed, 0.42, dz / len * speed);
+                dolphin.hasImpulse = true;
+                hop = 9;
+            }
+        }
     }
 
     private static final class PlayBallGoal extends Goal {
@@ -190,7 +311,7 @@ public class VoleyDolphin extends Dolphin {
                 Player player = level.getNearestPlayer(dolphin, 32);
                 if (player != null) {
                     Vec3 aim = player.position().add((level.random.nextDouble() - 0.5) * 1.0, 1.0, (level.random.nextDouble() - 0.5) * 1.0);
-                    ball.hitToward(aim);
+                    ball.hitToward(aim, dolphin.net());
                     dolphin.hits++;
                     dolphin.cooldown = 12;
                     giveUp = 0;

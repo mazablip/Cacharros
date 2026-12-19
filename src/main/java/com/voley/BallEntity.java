@@ -24,6 +24,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** Pelota de vóley: física propia (rebota, rueda, choca con la red) y se juega a golpes. */
@@ -206,8 +207,26 @@ public class BallEntity extends Entity {
         setDeltaMovement(getDeltaMovement().add(push));
     }
 
+    private AABB smallBox() {
+        return EntityDimensions.scalable(SIZES[0], SIZES[0]).makeBoundingBox(position());
+    }
+
+    /**
+     * El tamaño es solo visual y de hitbox: la física (colisiones, agua, red) se calcula siempre con la caja
+     * normal, para que una pelota hinchada vuele y bote igual que una normal.
+     */
     @Override
     public void tick() {
+        boolean small = !level().isClientSide && sizeLevel() > 0;
+        if (small) setBoundingBox(smallBox());
+        try {
+            physicsTick();
+        } finally {
+            if (small) setBoundingBox(getDimensions(getPose()).makeBoundingBox(position()));
+        }
+    }
+
+    private void physicsTick() {
         super.tick();
         spinXo = spinX;
         spinZo = spinZ;
@@ -238,6 +257,7 @@ public class BallEntity extends Entity {
         if (onGround() && v.horizontalDistanceSqr() < 1e-4) v = new Vec3(0, v.y, 0);
         Vec3 pre = v;
         setDeltaMovement(v);
+        if (sizeLevel() > 0) setBoundingBox(smallBox());
         move(MoverType.SELF, v);
         Vec3 post = getDeltaMovement();
         double nx = post.x;
@@ -280,14 +300,10 @@ public class BallEntity extends Entity {
         return touches;
     }
 
-    /** Golpe de un mob: lanza la pelota en parábola para que caiga en target (con la gravedad y el freno de esta pelota). */
-    public void hitToward(Vec3 target) {
-        mode = 0;
-        hitCooldown = 8;
-        touches++;
-        int ticks = 24;
+    /** Velocidad inicial para que la pelota caiga en target tras "ticks" ticks (con su gravedad y su freno). */
+    private Vec3 launch(Vec3 target, int ticks, double maxUp) {
         double g = GRAVITY * BallTune.gravity((int) param(BallTune.WEIGHT));
-        double drag = BallTune.sizeDrag(BallTune.drag((int) param(BallTune.AIR)), sizeLevel());
+        double drag = BallTune.drag((int) param(BallTune.AIR));
         double avg = drag >= 0.9999 ? 1 : (1 - Math.pow(drag, ticks)) / ((1 - drag) * ticks);
         Vec3 d = target.subtract(position());
         double vx = d.x / (ticks * avg);
@@ -297,10 +313,57 @@ public class BallEntity extends Entity {
             vx *= 1.4 / horizontal;
             vz *= 1.4 / horizontal;
         }
-        double vy = Mth.clamp((d.y / ticks + 0.5 * g * ticks) / Math.sqrt(avg), 0.35, 1.3);
-        setDeltaMovement(vx, vy, vz);
+        double vy = Mth.clamp((d.y / ticks + 0.5 * g * ticks) / Math.sqrt(avg), 0.35, maxUp);
+        return new Vec3(vx, vy, vz);
+    }
+
+    /** ¿Pasa por encima de la red con holgura? Si nunca cruza su plano, sí. */
+    private boolean clears(Vec3 velocity, NetEntity net) {
+        double g = GRAVITY * BallTune.gravity((int) param(BallTune.WEIGHT));
+        double drag = BallTune.drag((int) param(BallTune.AIR));
+        boolean alongX = net.alongX();
+        double plane = alongX ? net.getZ() : net.getX();
+        double top = net.getY() + NetEntity.HEIGHT + 0.45;
+        Vec3 p = position();
+        Vec3 v = velocity;
+        for (int i = 0; i < 120; i++) {
+            v = new Vec3(v.x * drag, (v.y - g) * drag, v.z * drag);
+            Vec3 next = p.add(v);
+            double a = (alongX ? p.z : p.x) - plane;
+            double b = (alongX ? next.z : next.x) - plane;
+            if (a * b <= 0 && a != b) {
+                double t = a / (a - b);
+                if (p.y + (next.y - p.y) * t < top) return false;
+            }
+            p = next;
+            if (p.y < net.getY() - 3) break;
+        }
+        return true;
+    }
+
+    /**
+     * Golpe de un mob: lanza la pelota en parábola para que caiga en target. Con una red, prueba arcos cada vez
+     * más altos hasta que pase por encima.
+     */
+    public void hitToward(Vec3 target, NetEntity net) {
+        mode = 0;
+        hitCooldown = 8;
+        touches++;
+        Vec3 v = launch(target, 24, net == null ? 1.3 : 2.2);
+        if (net != null) {
+            for (int ticks = 20; ticks <= 72; ticks += 2) {
+                Vec3 candidate = launch(target, ticks, 2.2);
+                v = candidate;
+                if (clears(candidate, net)) break;
+            }
+        }
+        setDeltaMovement(v);
         hasImpulse = true;
         fx(1f, 1.1f);
+    }
+
+    public void hitToward(Vec3 target) {
+        hitToward(target, null);
     }
 
     private void landed() {

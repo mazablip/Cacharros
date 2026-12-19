@@ -76,6 +76,7 @@ public class Voley implements ModInitializer {
     public static final BallItem BALL_BEACH = Registry.register(BuiltInRegistries.ITEM, id("ball_beach"),
             new BallItem(2, BallTune.of(new int[]{22, 30, 72, 30, 30, 78})));
     public static final BallItem[] DESIGNS = {BALL_CLASSIC, BALL_TOURNAMENT, BALL_BEACH};
+    public static final WhistleItem WHISTLE = Registry.register(BuiltInRegistries.ITEM, id("whistle"), new WhistleItem());
     public static final InflatorItem INFLATOR = Registry.register(BuiltInRegistries.ITEM, id("inflator"), new InflatorItem());
 
     public static final Block BENCH = Registry.register(BuiltInRegistries.BLOCK, id("ball_bench"),
@@ -112,6 +113,7 @@ public class Voley implements ModInitializer {
                     output.accept(BALL_TOURNAMENT);
                     output.accept(BALL_BEACH);
                     output.accept(INFLATOR);
+                    output.accept(WHISTLE);
                     output.accept(DOLPHIN_EGG);
                     output.accept(BENCH_ITEM);
                 })

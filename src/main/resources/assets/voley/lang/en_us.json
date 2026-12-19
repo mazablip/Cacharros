@@ -66,5 +66,14 @@
   "gui.voley.bench.prueba": "Test hit",
   "item.voley.shift": "Hold Shift for details",
   "entity.voley.dolphin": "Playing Dolphin",
-  "item.voley.dolphin_spawn_egg": "Playing Dolphin Spawn Egg"
+  "item.voley.dolphin_spawn_egg": "Playing Dolphin Spawn Egg",
+  "item.voley.whistle": "Whistle",
+  "item.voley.whistle.ayuda1": "Click a playing dolphin and a fence with a net (any order)",
+  "item.voley.whistle.ayuda2": "The dolphin will measure its strength so the ball clears that net",
+  "item.voley.whistle.ayuda3": "Shift + click the dolphin: forget the net",
+  "message.voley.whistle.delfin": "Dolphin chosen: now a fence with a net",
+  "message.voley.whistle.red": "Net chosen: now the dolphin",
+  "message.voley.whistle.sin_red": "That fence has no net",
+  "message.voley.whistle.listo": "The dolphin will send the ball over the net",
+  "message.voley.whistle.borrada": "The dolphin no longer aims at any net"
 }

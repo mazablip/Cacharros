@@ -72,9 +72,9 @@ public record BallTune(List<Integer> v) {
         return Math.min(0.9, Math.max(0.45, 0.72 * Math.pow(gravityFactor, -0.25)));
     }
 
-    /** Las pelotas grandes frenan más en el aire. */
+    /** El tamaño no cambia el vuelo: solo la apariencia y la hitbox. */
     public static double sizeDrag(double drag, int sizeLevel) {
-        return Math.pow(drag, 1 + sizeLevel * 0.25);
+        return drag;
     }
 
     /**
