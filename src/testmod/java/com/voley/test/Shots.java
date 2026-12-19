@@ -829,21 +829,21 @@ public class Shots implements ClientModInitializer {
         server(3, () -> {
             ItemStack stack = new ItemStack(Voley.BALL_CLASSIC);
             stack.enchant(Voley.rachaHolder(serverPlayer().level().registryAccess()), 2);
-            fireBall = Voley.spawnBall(serverPlayer().level(), new Vec3(0.5, -59.2, 2.0), Vec3.ZERO, stack);
+            fireBall = Voley.spawnBall(serverPlayer().level(), new Vec3(-1.5, -59.2, 2.0), Vec3.ZERO, stack);
             fireBall.setNoGravity(true);
         });
         server(3, () -> {
-            for (int i = 0; i < 10; i++) fireBall.hitToward(new Vec3(0.5, -60, 2));
+            for (int i = 0; i < 10; i++) fireBall.hitToward(new Vec3(-1.5, -60, 2));
             fireBall.setDeltaMovement(Vec3.ZERO);
         });
         check(4, "racha_10_arde", () -> fireBall.fire() == 1);
         shot(6, "60_pelota_arde");
         server(1, () -> {
-            for (int i = 0; i < 10; i++) fireBall.hitToward(new Vec3(0.5, -60, 2));
+            for (int i = 0; i < 10; i++) fireBall.hitToward(new Vec3(-1.5, -60, 2));
             fireBall.setDeltaMovement(Vec3.ZERO);
         });
         check(4, "racha_20_fuego_azul", () -> fireBall.fire() == 2);
-        shot(6, "61_pelota_fuego_azul");
+        shot(40, "61_pelota_fuego_azul");
         check(1, "racha_se_conserva_al_recoger", () -> fireBall.toStack().isEnchanted());
         server(1, () -> {
             BallEntity plain = Voley.spawnBall(serverPlayer().level(), new Vec3(3, -59.2, 2.0), Vec3.ZERO, Voley.BALL_CLASSIC);
