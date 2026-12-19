@@ -177,10 +177,10 @@ public class TuneBenchScreen extends AbstractContainerScreen<TuneBenchMenu> {
         final int ground = y + 94;
         final int top = y + 18;
         final int right = x + 106;
-        final double px = 2.2;
-        final double py = 3.4;
+        final double px = 3.0;
+        final double py = 4.0;
         g.fill(left, ground, right, ground + 1, 0xFF9C7B3F);
-        for (int m = 0; m <= 40; m += 5) {
+        for (int m = 0; m <= 30; m += 5) {
             int tx = left + (int) Math.round(m * px);
             if (tx < right) g.fill(tx, ground, tx + 1, ground + 2, 0xFF9C7B3F);
         }
