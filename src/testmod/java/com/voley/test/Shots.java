@@ -265,7 +265,8 @@ public class Shots implements ClientModInitializer {
         return (BallEntity) balls().get(0);
     }
 
-    private double maxY = -100;
+    private boolean rose;
+    private double lastY;
 
     private void ballScript(Minecraft mc) {
         // Escaparate: los cuatro modelos y pelotas básicas con franjas.
@@ -357,10 +358,14 @@ public class Shots implements ClientModInitializer {
         // Física: cae y rebota.
         cmd(2, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 0 8");
         server(2, () -> Voley.spawnBall(serverPlayer().serverLevel(), new Vec3(0.5, -56, 2), Vec3.ZERO, Voley.BALL_CLASSIC));
-        for (int i = 0; i < 14; i++) then(2, () -> { if (!balls().isEmpty()) maxY = Math.max(maxY, ball().getY()); });
-        then(0, () -> maxY = -100);
-        for (int i = 0; i < 12; i++) then(2, () -> { if (!balls().isEmpty() && ball().getY() > maxY) maxY = ball().getY(); });
-        check(1, "pelota_rebota", () -> maxY > -59.2);
+        then(0, () -> { rose = false; lastY = 1000; });
+        for (int i = 0; i < 30; i++) then(2, () -> {
+            if (balls().isEmpty()) return;
+            double y = ball().getY();
+            if (y > lastY + 0.05) rose = true;
+            lastY = y;
+        });
+        check(1, "pelota_rebota", () -> rose);
         check(60, "pelota_se_para", () -> {
             BallEntity b = ball();
             return b.onGround() && b.getDeltaMovement().length() < 0.05 && b.getY() < -59.9;
