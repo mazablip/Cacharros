@@ -49,6 +49,9 @@ public class Voley implements ModInitializer {
             DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(0, 4))
                     .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
 
+    /** Lo fija el cliente (Shift pulsado); en el servidor siempre es falso. */
+    public static java.util.function.BooleanSupplier SHIFT = () -> false;
+
     public static final EntityType<NetEntity> NET = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("net"),
             EntityType.Builder.<NetEntity>of(NetEntity::new, MobCategory.MISC).sized(0.2f, 1.5f)
                     .clientTrackingRange(16).updateInterval(Integer.MAX_VALUE).fireImmune().build("net"));

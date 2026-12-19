@@ -52,11 +52,12 @@ public class BallItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        for (int i = 1; i <= 4; i++) {
-            lines.add(Component.translatable("item.voley.ball.ayuda" + i).withStyle(ChatFormatting.GRAY));
+        if (!Voley.SHIFT.getAsBoolean()) {
+            lines.add(Component.translatable("item.voley.shift").withStyle(ChatFormatting.DARK_GRAY));
+            return;
         }
         BallTune tune = stack.getOrDefault(Voley.TUNE, base);
-        if (!tune.isDefault()) {
+        {
             for (int profile = 0; profile < 2; profile++) {
                 lines.add(Component.translatable("item.voley.ball.ajuste" + profile,
                         tune.v().get(BallTune.index(profile, BallTune.WEIGHT)),

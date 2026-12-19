@@ -26,6 +26,10 @@ public class InflatorItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        if (!Voley.SHIFT.getAsBoolean()) {
+            lines.add(Component.translatable("item.voley.shift").withStyle(ChatFormatting.DARK_GRAY));
+            return;
+        }
         lines.add(Component.translatable("item.voley.inflator.ayuda1").withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("item.voley.inflator.ayuda2").withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("item.voley.inflator.ayuda3").withStyle(ChatFormatting.GRAY));

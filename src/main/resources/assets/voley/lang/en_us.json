@@ -26,10 +26,6 @@
   "item.voley.net_red": "Red Volleyball Net",
   "item.voley.net_black": "Black Volleyball Net",
   "entity.voley.ball": "Volleyball",
-  "item.voley.ball.ayuda1": "Right-click ground: place it; in the air: serve",
-  "item.voley.ball.ayuda2": "Hit it (left-click) where you look",
-  "item.voley.ball.ayuda3": "Shift + left-click: lift it to head height",
-  "item.voley.ball.ayuda4": "Right-click: set. Shift + right-click: pick up",
   "message.voley.toques": "Touches: %s",
   "message.voley.suelo": "On the ground! Touches: %s",
   "block.voley.ball_bench": "Ball Workbench",
@@ -67,5 +63,6 @@
   "message.voley.cancelar": "Click the same fence: cancel",
   "message.voley.listo": "Click to set the net (%s blocks)",
   "gui.voley.bench.solo_basica": "Only the basic ball can be dyed",
-  "gui.voley.bench.prueba": "Test hit"
+  "gui.voley.bench.prueba": "Test hit",
+  "item.voley.shift": "Hold Shift for details"
 }

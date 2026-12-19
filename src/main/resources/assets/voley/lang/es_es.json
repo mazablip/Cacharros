@@ -26,10 +26,6 @@
   "item.voley.net_red": "Red de vóley roja",
   "item.voley.net_black": "Red de vóley negra",
   "entity.voley.ball": "Pelota de vóley",
-  "item.voley.ball.ayuda1": "Clic derecho al suelo: la deja; en el aire: saque",
-  "item.voley.ball.ayuda2": "Golpéala (clic izquierdo) hacia donde miras",
-  "item.voley.ball.ayuda3": "Shift + clic izquierdo: la sube a la altura de tu cabeza",
-  "item.voley.ball.ayuda4": "Clic derecho: toque de dedos. Shift + clic derecho: la recoge",
   "message.voley.toques": "Toques: %s",
   "message.voley.suelo": "¡Al suelo! Toques: %s",
   "block.voley.ball_bench": "Mesa de pelotas",
@@ -67,5 +63,6 @@
   "message.voley.cancelar": "Clic en la misma valla: cancelar",
   "message.voley.listo": "Clic para tender la red (%s bloques)",
   "gui.voley.bench.solo_basica": "Solo la pelota básica se tiñe",
-  "gui.voley.bench.prueba": "Golpe de prueba"
+  "gui.voley.bench.prueba": "Golpe de prueba",
+  "item.voley.shift": "Mantén Shift para ver más"
 }

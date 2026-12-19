@@ -112,14 +112,16 @@ public class TuneBenchScreen extends AbstractContainerScreen<TuneBenchMenu> {
     public void render(GuiGraphics g, int mx, int my, float partial) {
         super.render(g, mx, my, partial);
         renderTooltip(g, mx, my);
-        int i = column(mx, my);
+        int i = -1;
+        for (int k = 0; k < BallTune.N; k++) {
+            if (in(mx, my, barX(k) - 3, LABEL_Y - 1, BAR_W + 6, 8)) i = k;
+        }
         if (i >= 0) {
             String p = PARAMS[i % 3];
             g.renderComponentTooltip(font, List.of(
                     Component.translatable("gui.voley.bench." + (i < 3 ? "serve" : "spike")).append(": ")
                             .append(Component.translatable("gui.voley.bench." + p)).append(" " + menu.value(i)),
-                    Component.translatable("gui.voley.bench." + p + ".hint").withStyle(net.minecraft.ChatFormatting.GRAY),
-                    Component.translatable("gui.voley.bench.scroll").withStyle(net.minecraft.ChatFormatting.DARK_GRAY)), mx, my);
+                    Component.translatable("gui.voley.bench." + p + ".hint").withStyle(net.minecraft.ChatFormatting.GRAY)), mx, my);
             return;
         }
         for (int group = 0; group < 2; group++) {
