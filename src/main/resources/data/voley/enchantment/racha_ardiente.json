@@ -1,0 +1,11 @@
+{
+  "description": {"translate": "enchantment.voley.racha_ardiente"},
+  "supported_items": "#voley:pelotas",
+  "weight": 2,
+  "max_level": 2,
+  "min_cost": {"base": 12, "per_level_above_first": 14},
+  "max_cost": {"base": 42, "per_level_above_first": 14},
+  "anvil_cost": 4,
+  "slots": ["any"],
+  "effects": {}
+}

@@ -20,7 +20,7 @@ public class TuneBenchScreen extends AbstractContainerScreen<TuneBenchMenu> {
     private static final int DOWN_Y = 105;
     private static final int LABEL_Y = 117;
     private static final int BAR_W = 12;
-    private static final int[] GROUP_COLOR = {0xFF3F8EDB, 0xFFE0643A};
+    private static final int[] GROUP_COLOR = {0xFF4F86B8, 0xFFC4704C};
     private static final String[] PARAMS = {"weight", "slide", "air"};
 
     private int dragging = -1;
@@ -136,7 +136,7 @@ public class TuneBenchScreen extends AbstractContainerScreen<TuneBenchMenu> {
     // ---------- dibujo ----------
 
     private static void panel(GuiGraphics g, int x, int y, int w, int h, int fill, int light, int dark) {
-        g.fill(x, y, x + w, y + h, 0xFF2B1D12);
+        g.fill(x, y, x + w, y + h, 0xFF2E2418);
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, fill);
         g.fill(x + 1, y + 1, x + w - 1, y + 3, light);
         g.fill(x + 1, y + 1, x + 3, y + h - 1, light);
@@ -145,10 +145,10 @@ public class TuneBenchScreen extends AbstractContainerScreen<TuneBenchMenu> {
     }
 
     private static void slotBox(GuiGraphics g, int x, int y) {
-        g.fill(x, y, x + 18, y + 18, 0xFF5A4630);
-        g.fill(x + 1, y + 1, x + 17, y + 17, 0xFFD9C7A0);
-        g.fill(x + 1, y + 17, x + 18, y + 18, 0xFFFFF3D6);
-        g.fill(x + 17, y + 1, x + 18, y + 18, 0xFFFFF3D6);
+        g.fill(x, y, x + 18, y + 18, 0xFF4A3B2A);
+        g.fill(x + 1, y + 1, x + 17, y + 17, 0xFFB4A684);
+        g.fill(x + 1, y + 17, x + 18, y + 18, 0xFFCFC3A3);
+        g.fill(x + 17, y + 1, x + 18, y + 18, 0xFFCFC3A3);
     }
 
     private static void small(GuiGraphics g, net.minecraft.client.gui.Font font, String text, int cx, int y, int color) {
@@ -204,13 +204,13 @@ public class TuneBenchScreen extends AbstractContainerScreen<TuneBenchMenu> {
     protected void renderBg(GuiGraphics g, float partial, int mx, int my) {
         int x = leftPos;
         int y = topPos;
-        panel(g, x, y, imageWidth, imageHeight, 0xFFE9D8B4, 0xFFFFF1CF, 0xFFC4AE82);
+        panel(g, x, y, imageWidth, imageHeight, 0xFFC9BC9C, 0xFFD8CCAF, 0xFFA39574);
 
         // Escaparate de la pelota.
-        g.fill(x + 8, y + 16, x + 108, y + 98, 0xFF2B1D12);
-        g.fillGradient(x + 9, y + 17, x + 107, y + 70, 0xFF9AD3F0, 0xFFD9F1FB);
-        g.fill(x + 9, y + 70, x + 107, y + 97, 0xFFE8C98A);
-        g.fill(x + 9, y + 70, x + 107, y + 72, 0xFFC9A765);
+        g.fill(x + 8, y + 16, x + 108, y + 98, 0xFF2E2418);
+        g.fillGradient(x + 9, y + 17, x + 107, y + 70, 0xFF86B0C8, 0xFFB9D6E2);
+        g.fill(x + 9, y + 70, x + 107, y + 97, 0xFFC9B27C);
+        g.fill(x + 9, y + 70, x + 107, y + 72, 0xFFA89160);
 
         drawFlights(g, x, y);
 
@@ -230,13 +230,13 @@ public class TuneBenchScreen extends AbstractContainerScreen<TuneBenchMenu> {
         }
 
         // Ranuras.
-        small(g, font, I18n.get("gui.voley.bench.ball"), x + 17, y + 101, 0xFF5A4630, 0.6f);
-        small(g, font, I18n.get("gui.voley.bench.pattern"), x + 38, y + 101, 0xFF5A4630, 0.6f);
-        small(g, font, I18n.get("gui.voley.bench.dyes"), x + 74, y + 101, 0xFF5A4630, 0.6f);
-        small(g, font, I18n.get("gui.voley.bench.result"), x + 111, y + 101, 0xFF5A4630, 0.6f);
+        small(g, font, I18n.get("gui.voley.bench.ball"), x + 17, y + 101, 0xFF4A3B2A, 0.6f);
+        small(g, font, I18n.get("gui.voley.bench.pattern"), x + 38, y + 101, 0xFF4A3B2A, 0.6f);
+        small(g, font, I18n.get("gui.voley.bench.dyes"), x + 74, y + 101, 0xFF4A3B2A, 0.6f);
+        small(g, font, I18n.get("gui.voley.bench.result"), x + 111, y + 101, 0xFF4A3B2A, 0.6f);
         for (Slot slot : menu.slots) slotBox(g, x + slot.x - 1, y + slot.y - 1);
         // Flecha hacia el resultado.
-        for (int c = 0; c < 3; c++) g.fill(x + 101 + c, y + 119 - (2 - c), x + 102 + c, y + 120 + (2 - c), 0xFF5A4630);
+        for (int c = 0; c < 3; c++) g.fill(x + 101 + c, y + 119 - (2 - c), x + 102 + c, y + 120 + (2 - c), 0xFF4A3B2A);
 
         // Grupos de barras.
         for (int group = 0; group < 2; group++) {
@@ -251,8 +251,8 @@ public class TuneBenchScreen extends AbstractContainerScreen<TuneBenchMenu> {
             int color = GROUP_COLOR[i / 3];
             int value = menu.value(i);
             // pista
-            g.fill(bx, y + TRACK_Y, bx + BAR_W, y + TRACK_Y + TRACK_H, 0xFF4A3A28);
-            g.fill(bx + 1, y + TRACK_Y + 1, bx + BAR_W - 1, y + TRACK_Y + TRACK_H - 1, 0xFF7A6548);
+            g.fill(bx, y + TRACK_Y, bx + BAR_W, y + TRACK_Y + TRACK_H, 0xFF3E3022);
+            g.fill(bx + 1, y + TRACK_Y + 1, bx + BAR_W - 1, y + TRACK_Y + TRACK_H - 1, 0xFF6E5C42);
             int fillH = Math.round((TRACK_H - 2) * value / 100f);
             g.fill(bx + 1, y + TRACK_Y + TRACK_H - 1 - fillH, bx + BAR_W - 1, y + TRACK_Y + TRACK_H - 1, color);
             g.fill(bx + 1, y + TRACK_Y + TRACK_H - 1 - fillH, bx + 3, y + TRACK_Y + TRACK_H - 1, 0x55FFFFFF);
@@ -260,19 +260,19 @@ public class TuneBenchScreen extends AbstractContainerScreen<TuneBenchMenu> {
             g.fill(bx - 2, y + TRACK_Y + TRACK_H / 2, bx + BAR_W + 2, y + TRACK_Y + TRACK_H / 2 + 1, 0xAA2B1D12);
             // tirador
             int hy = y + TRACK_Y + TRACK_H - 3 - fillH;
-            g.fill(bx - 2, hy, bx + BAR_W + 2, hy + 5, 0xFF2B1D12);
-            g.fill(bx - 1, hy + 1, bx + BAR_W + 1, hy + 4, 0xFFFFF3D6);
+            g.fill(bx - 2, hy, bx + BAR_W + 2, hy + 5, 0xFF2E2418);
+            g.fill(bx - 1, hy + 1, bx + BAR_W + 1, hy + 4, 0xFFCFC3A3);
             // flechas
             boolean upHover = in(mx, my, barX(i), UP_Y, BAR_W, 9);
             boolean downHover = in(mx, my, barX(i), DOWN_Y, BAR_W, 9);
-            g.fill(bx, y + UP_Y, bx + BAR_W, y + UP_Y + 9, upHover ? 0xFFFFF3D6 : 0xFFD9C7A0);
-            g.fill(bx, y + DOWN_Y, bx + BAR_W, y + DOWN_Y + 9, downHover ? 0xFFFFF3D6 : 0xFFD9C7A0);
-            triangle(g, bx + BAR_W / 2, y + UP_Y + 2, true, 0xFF5A4630);
-            triangle(g, bx + BAR_W / 2, y + DOWN_Y + 3, false, 0xFF5A4630);
+            g.fill(bx, y + UP_Y, bx + BAR_W, y + UP_Y + 9, upHover ? 0xFFCFC3A3 : 0xFFB4A684);
+            g.fill(bx, y + DOWN_Y, bx + BAR_W, y + DOWN_Y + 9, downHover ? 0xFFCFC3A3 : 0xFFB4A684);
+            triangle(g, bx + BAR_W / 2, y + UP_Y + 2, true, 0xFF4A3B2A);
+            triangle(g, bx + BAR_W / 2, y + DOWN_Y + 3, false, 0xFF4A3B2A);
             // número y nombre
             String number = Integer.toString(value);
             g.drawString(font, number, bx + BAR_W / 2 - font.width(number) / 2, y + VALUE_Y, 0xFF3A2A18, false);
-            small(g, font, I18n.get("gui.voley.bench." + PARAMS[i % 3]), bx + BAR_W / 2, y + LABEL_Y + 1, 0xFF5A4630, 0.55f);
+            small(g, font, I18n.get("gui.voley.bench." + PARAMS[i % 3]), bx + BAR_W / 2, y + LABEL_Y + 1, 0xFF4A3B2A, 0.55f);
         }
     }
 

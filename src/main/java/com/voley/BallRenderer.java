@@ -55,6 +55,11 @@ public class BallRenderer extends EntityRenderer<BallEntity> {
     }
 
     @Override
+    protected int getBlockLightLevel(BallEntity ball, net.minecraft.core.BlockPos pos) {
+        return ball.fire() > 0 ? 15 : super.getBlockLightLevel(ball, pos);
+    }
+
+    @Override
     public void render(BallEntity ball, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         pose.pushPose();
         float diameter = ball.diameter();

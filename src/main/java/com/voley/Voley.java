@@ -54,6 +54,14 @@ public class Voley implements ModInitializer {
             DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(0, 40))
                     .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
 
+    /** Encantamiento "Racha ardiente" (datos en data/voley/enchantment). */
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> RACHA =
+            net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, id("racha_ardiente"));
+
+    public static net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> rachaHolder(net.minecraft.core.HolderLookup.Provider access) {
+        return access.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(RACHA);
+    }
+
     /** Lo fija el cliente (Shift pulsado); en el servidor siempre es falso. */
     public static java.util.function.BooleanSupplier SHIFT = () -> false;
 
@@ -128,6 +136,15 @@ public class Voley implements ModInitializer {
                     output.accept(PATTERN_DOTS);
                     output.accept(PATTERN_SPIRAL);
                     output.accept(DOLPHIN_EGG);
+                    try {
+                        var racha = rachaHolder(params.holders());
+                        for (int lvl = 1; lvl <= 2; lvl++) {
+                            output.accept(net.minecraft.world.item.EnchantedBookItem.createForEnchantment(
+                                    new net.minecraft.world.item.enchantment.EnchantmentInstance(racha, lvl)));
+                        }
+                    } catch (RuntimeException ignored) {
+                        // sin datos del encantamiento (datapack quitado): no se ofrecen libros
+                    }
                     output.accept(BENCH_ITEM);
                 })
                 .build());

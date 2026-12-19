@@ -76,10 +76,10 @@
   "message.voley.whistle.sin_red": "Esa valla no tiene red",
   "message.voley.whistle.listo": "El delfín pasará la pelota por encima de la red",
   "message.voley.whistle.borrada": "El delfín ya no apunta a ninguna red",
-  "item.voley.pattern_beach": "Patrón de pelota: playa",
-  "item.voley.pattern_peculiar": "Patrón de pelota: peculiar",
-  "item.voley.pattern_dots": "Patrón de pelota: lunares",
-  "item.voley.pattern_spiral": "Patrón de pelota: espiral",
+  "item.voley.pattern_beach": "Patrón playa de pelota",
+  "item.voley.pattern_peculiar": "Patrón peculiar de pelota",
+  "item.voley.pattern_dots": "Patrón lunares de pelota",
+  "item.voley.pattern_spiral": "Patrón espiral de pelota",
   "item.voley.pattern.ayuda": "Ponlo en la mesa de pelotas junto a una pelota básica y tintes",
   "item.voley.pattern_peculiar.ayuda": "Un solo tinte: según el color sale una pelota distinta",
   "item.voley.ball.patron": "Patrón: %s",
@@ -103,5 +103,6 @@
   "pattern.voley.22": "peculiar: galleta",
   "pattern.voley.23": "peculiar: cabeza de creeper",
   "pattern.voley.24": "peculiar: mariquita",
-  "pattern.voley.25": "peculiar: carbón"
+  "pattern.voley.25": "peculiar: carbón",
+  "enchantment.voley.racha_ardiente": "Racha ardiente"
 }

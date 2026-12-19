@@ -266,6 +266,7 @@ public class Shots implements ClientModInitializer {
         strandedScript(mc);
         whistleScript(mc);
         patternScript(mc);
+        rachaScript(mc);
     }
 
     private static List<Entity> balls() {
@@ -817,6 +818,40 @@ public class Shots implements ClientModInitializer {
             patBall(BallPatterns.peculiar(DyeColor.GREEN), null, 0.7, -59.3, 1.8, 2);
         });
         shot(25, "54_huevo_y_creeper");
+        cmd(1, "kill @e[type=!player]");
+    }
+
+    // ---------- Racha ardiente ----------
+    private BallEntity fireBall;
+
+    private void rachaScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 0 -3");
+        server(3, () -> {
+            ItemStack stack = new ItemStack(Voley.BALL_CLASSIC);
+            stack.enchant(Voley.rachaHolder(serverPlayer().level().registryAccess()), 2);
+            fireBall = Voley.spawnBall(serverPlayer().level(), new Vec3(0.5, -59.2, 2.0), Vec3.ZERO, stack);
+            fireBall.setNoGravity(true);
+        });
+        server(3, () -> {
+            for (int i = 0; i < 10; i++) fireBall.hitToward(new Vec3(0.5, -60, 2));
+            fireBall.setDeltaMovement(Vec3.ZERO);
+        });
+        check(4, "racha_10_arde", () -> fireBall.fire() == 1);
+        shot(6, "60_pelota_arde");
+        server(1, () -> {
+            for (int i = 0; i < 10; i++) fireBall.hitToward(new Vec3(0.5, -60, 2));
+            fireBall.setDeltaMovement(Vec3.ZERO);
+        });
+        check(4, "racha_20_fuego_azul", () -> fireBall.fire() == 2);
+        shot(6, "61_pelota_fuego_azul");
+        check(1, "racha_se_conserva_al_recoger", () -> fireBall.toStack().isEnchanted());
+        server(1, () -> {
+            BallEntity plain = Voley.spawnBall(serverPlayer().level(), new Vec3(3, -59.2, 2.0), Vec3.ZERO, Voley.BALL_CLASSIC);
+            for (int i = 0; i < 25; i++) plain.hitToward(new Vec3(3, -60, 2));
+            fireBall.discard();
+            fireBall = plain;
+        });
+        check(4, "sin_encantar_no_arde", () -> fireBall.fire() == 0);
         cmd(1, "kill @e[type=!player]");
     }
 }

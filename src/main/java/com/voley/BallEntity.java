@@ -34,6 +34,7 @@ public class BallEntity extends Entity {
     private static final EntityDataAccessor<Integer> STRIPE_B = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> STRIPE_C = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> PATTERN = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> FIRE = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> SIZE = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
     private static final double GRAVITY = 0.045;
     /** Diámetro (y hitbox) de cada nivel del inflador. */
@@ -121,6 +122,14 @@ public class BallEntity extends Entity {
         entityData.set(STRIPE_C, stripes.c());
     }
 
+    /** Nivel de "Racha ardiente" de la pelota (0 = sin encantar). */
+    private int rachaLevel;
+
+    /** 0 = normal, 1 = arde (racha de 10 con nivel 1+), 2 = fuego azul (racha de 20 con nivel 2). */
+    public int fire() {
+        return entityData.get(FIRE);
+    }
+
     public int pattern() {
         return entityData.get(PATTERN);
     }
@@ -149,6 +158,11 @@ public class BallEntity extends Entity {
             setPattern(stack.getOrDefault(Voley.PATTERN, 0));
         } else setDesign(item.design());
         setTune(stack.getOrDefault(Voley.TUNE, item.baseTune()));
+        try {
+            rachaLevel = net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(Voley.rachaHolder(level().registryAccess()), stack);
+        } catch (RuntimeException e) {
+            rachaLevel = 0;
+        }
         setSizeLevel(stack.getOrDefault(Voley.SIZE, 0));
     }
 
@@ -157,6 +171,15 @@ public class BallEntity extends Entity {
         ItemStack stack = new ItemStack(isCustom() ? Voley.BALL_BASIC : Voley.DESIGNS[Mth.clamp(design(), 0, 2)]);
         if (isCustom()) stack.set(Voley.STRIPES, new BallStripes(stripe(0), stripe(1), stripe(2)));
         if (isCustom()) BallPatterns.set(stack, pattern());
+        if (rachaLevel > 0) {
+            try {
+                int lvl = rachaLevel;
+                var holder = Voley.rachaHolder(level().registryAccess());
+                net.minecraft.world.item.enchantment.EnchantmentHelper.updateEnchantments(stack, m -> m.set(holder, lvl));
+            } catch (RuntimeException ignored) {
+                // sin datos del encantamiento: se devuelve sin encantar
+            }
+        }
         stack.set(Voley.TUNE, tune());
         if (sizeLevel() > 0) stack.set(Voley.SIZE, sizeLevel());
         return stack;
@@ -170,6 +193,7 @@ public class BallEntity extends Entity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(VARIANT, 0);
         builder.define(SIZE, 0);
+        builder.define(FIRE, 0);
         builder.define(PATTERN, 0);
         builder.define(STRIPE_A, -1);
         builder.define(STRIPE_B, -1);
@@ -252,8 +276,22 @@ public class BallEntity extends Entity {
             // Rueda según lo que se ha movido.
             spinX += (float) ((getZ() - zo) * 90);
             spinZ -= (float) ((getX() - xo) * 90);
+            int flame = entityData.get(FIRE);
+            if (flame > 0) {
+                float r = diameter() / 2;
+                for (int i = 0; i < 2; i++) {
+                    level().addParticle(flame == 2 ? net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME : net.minecraft.core.particles.ParticleTypes.FLAME,
+                            getX() + (random.nextDouble() - 0.5) * r * 1.6, getY() + r + (random.nextDouble() - 0.5) * r * 1.6,
+                            getZ() + (random.nextDouble() - 0.5) * r * 1.6, 0, 0.02, 0);
+                }
+                if (random.nextInt(6) == 0) {
+                    level().addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE, getX(), getY() + r * 2, getZ(), 0, 0.03, 0);
+                }
+            }
             return;
         }
+        int wanted = rachaLevel >= 2 && touches >= 20 ? 2 : rachaLevel >= 1 && touches >= 10 ? 1 : 0;
+        if (entityData.get(FIRE) != wanted) entityData.set(FIRE, wanted);
         if (hitCooldown > 0) hitCooldown--;
         Vec3 v = getDeltaMovement();
         double weight = BallTune.gravity((int) param(BallTune.WEIGHT));
@@ -491,6 +529,8 @@ public class BallEntity extends Entity {
         entityData.set(VARIANT, tag.getInt("Variant"));
         entityData.set(SIZE, Mth.clamp(tag.getInt("Size"), 0, SIZES.length - 1));
         entityData.set(PATTERN, tag.getInt("Pat"));
+        rachaLevel = tag.getInt("Racha");
+        touches = tag.getInt("Touches");
         entityData.set(STRIPE_A, tag.contains("SA") ? tag.getInt("SA") : -1);
         entityData.set(STRIPE_B, tag.contains("SB") ? tag.getInt("SB") : -1);
         entityData.set(STRIPE_C, tag.contains("SC") ? tag.getInt("SC") : -1);
@@ -504,6 +544,8 @@ public class BallEntity extends Entity {
         tag.putInt("Variant", entityData.get(VARIANT));
         tag.putInt("Size", entityData.get(SIZE));
         tag.putInt("Pat", entityData.get(PATTERN));
+        tag.putInt("Racha", rachaLevel);
+        tag.putInt("Touches", touches);
         tag.putInt("SA", entityData.get(STRIPE_A));
         tag.putInt("SB", entityData.get(STRIPE_B));
         tag.putInt("SC", entityData.get(STRIPE_C));
