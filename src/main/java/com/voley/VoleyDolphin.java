@@ -191,11 +191,25 @@ public class VoleyDolphin extends Dolphin {
             dolphin.yBodyRot = yaw;
             dolphin.yHeadRot = yaw;
             if (hop > 0) hop--;
-            if (dolphin.onGround() && hop == 0) {
-                double speed = Math.min(0.34, 0.12 + len * 0.05);
-                dolphin.setDeltaMovement(dx / len * speed, 0.42, dz / len * speed);
+            double speed = Math.min(0.34, 0.12 + len * 0.05);
+            net.minecraft.world.phys.Vec3 v = dolphin.getDeltaMovement();
+            if (dolphin.onGround()) {
+                // En tierra el delfín rebota solo (aleteo al azar): cada tick se fija el rumbo y, cada 9, el salto.
+                double up = hop == 0 ? 0.42 : v.y;
+                if (hop == 0) hop = 9;
+                dolphin.setDeltaMovement(dx / len * speed, up, dz / len * speed);
                 dolphin.hasImpulse = true;
-                hop = 9;
+            } else {
+                // En el aire se corrige el rumbo hacia el agua sin pasar de la velocidad de salto.
+                double nx = v.x + dx / len * 0.05;
+                double nz = v.z + dz / len * 0.05;
+                double h = Math.hypot(nx, nz);
+                if (h > 0.34) {
+                    nx *= 0.34 / h;
+                    nz *= 0.34 / h;
+                }
+                dolphin.setDeltaMovement(nx, v.y, nz);
+                dolphin.hasImpulse = true;
             }
         }
     }

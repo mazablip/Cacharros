@@ -669,7 +669,7 @@ public class Shots implements ClientModInitializer {
             stranded.moveTo(0.5, -59, 8.5, 0, 0);   // sobre el borde de piedra
             serverPlayer().serverLevel().addFreshEntity(stranded);
         });
-        for (int i = 0; i < 6; i++) then(15, () -> LOG.info("SHOTS INFO varado pos={} water={} ground={} target={} goals={}", stranded.position(), stranded.isInWater(), stranded.onGround(), stranded.returnTarget, stranded.getDeltaMovement()));
+        for (int i = 0; i < 9; i++) then(15, () -> LOG.info("SHOTS INFO varado pos={} water={} ground={} target={} goals={}", stranded.position(), stranded.isInWater(), stranded.onGround(), stranded.returnTarget, stranded.getDeltaMovement()));
         check(5, "delfin_vuelve_al_agua", () -> stranded.isInWater() && stranded.isAlive());
         cmd(1, "kill @e[type=!player]");
     }
