@@ -218,6 +218,11 @@ public class Shots implements ClientModInitializer {
         });
         then(1, () -> look(mc, -74.7f, 11f));
         shot(14, "05_seleccion_invalida");
+        check(1, "apunta_a_valla_invalida", () -> {
+            net.minecraft.world.phys.HitResult h = serverPlayer().pick(8.0, 0f, false);
+            return h instanceof BlockHitResult b && b.getBlockPos().equals(new BlockPos(8, -60, 2))
+                    && com.voley.NetItem.check(new BlockPos(0, -60, 4), b.getBlockPos()) == com.voley.NetItem.Check.ALIGN;
+        });
         then(1, () -> click(mc, 0, -60, 4));
         check(3, "seleccion_cancelada", () -> !Voley.SELECTIONS.containsKey(serverPlayer().getUUID()));
 
