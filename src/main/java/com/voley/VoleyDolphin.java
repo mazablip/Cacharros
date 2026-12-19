@@ -70,6 +70,7 @@ public class VoleyDolphin extends Dolphin {
         private BallEntity ball;
         private int jumpWait;
         private int giveUp;
+        private double surfaceY;
 
         PlayBallGoal(VoleyDolphin dolphin) {
             this.dolphin = dolphin;
@@ -160,8 +161,8 @@ public class VoleyDolphin extends Dolphin {
 
             if (dolphin.tickCount % 3 == 0) {
                 BlockPos here = surfaceNear(dolphin.getX(), dolphin.getZ());
-                double surface = here != null ? here.getY() + 1 : dolphin.getY();
-                Vec3 landing = predict(surface);
+                surfaceY = here != null ? here.getY() + 0.9 : dolphin.getY();
+                Vec3 landing = predict(surfaceY);
                 BlockPos target = surfaceNear(landing.x, landing.z);
                 if (target != null) {
                     dolphin.getNavigation().moveTo(target.getX() + 0.5, target.getY() + 0.2, target.getZ() + 0.5, 1.7);
@@ -174,10 +175,10 @@ public class VoleyDolphin extends Dolphin {
             double distance = nose.distanceTo(center);
 
             // Salto hacia la pelota cuando está por encima del agua y a mano.
-            boolean above = center.y > dolphin.getY() + 0.9;
+            boolean above = center.y > surfaceY + 0.7 && dolphin.getY() > surfaceY - 1.3;
             double horizontal = Math.hypot(center.x - dolphin.getX(), center.z - dolphin.getZ());
             if (jumpWait > 0) jumpWait--;
-            if (above && horizontal < 2.2 && center.y < dolphin.getY() + 3.2 && jumpWait == 0 && dolphin.isInWater()
+            if (above && horizontal < 2.2 && center.y < surfaceY + 3.2 && jumpWait == 0 && dolphin.isInWater()
                     && level.getFluidState(BlockPos.containing(dolphin.getX(), dolphin.getY() + 0.9, dolphin.getZ())).isEmpty()) {
                 Vec3 dir = new Vec3(center.x - dolphin.getX(), 0, center.z - dolphin.getZ()).normalize();
                 dolphin.setDeltaMovement(dir.x * 0.18, 0.55, dir.z * 0.18);
