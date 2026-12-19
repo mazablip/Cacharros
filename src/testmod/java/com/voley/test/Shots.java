@@ -220,6 +220,7 @@ public class Shots implements ClientModInitializer {
         shot(14, "05_seleccion_invalida");
         check(1, "apunta_a_valla_invalida", () -> {
             net.minecraft.world.phys.HitResult h = serverPlayer().pick(8.0, 0f, false);
+            LOG.info("SHOTS INFO pick={} yaw={} pitch={} pos={}", h, serverPlayer().getYRot(), serverPlayer().getXRot(), serverPlayer().position());
             return h instanceof BlockHitResult b && b.getBlockPos().equals(new BlockPos(8, -60, 2))
                     && com.voley.NetItem.check(new BlockPos(0, -60, 4), b.getBlockPos()) == com.voley.NetItem.Check.ALIGN;
         });
