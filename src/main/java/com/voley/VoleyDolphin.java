@@ -36,6 +36,9 @@ public class VoleyDolphin extends Dolphin {
         return server.getEntity(netId) instanceof NetEntity net && net.isAlive() ? net : null;
     }
 
+    /** Agua hacia la que vuelve si está varado (solo para pruebas y depuración). */
+    public BlockPos returnTarget;
+
     public java.util.UUID netId() {
         return netId;
     }
@@ -150,6 +153,7 @@ public class VoleyDolphin extends Dolphin {
         @Override
         public void start() {
             target = findWater();
+            dolphin.returnTarget = target;
             hop = 0;
             stuck = 0;
         }
@@ -169,6 +173,7 @@ public class VoleyDolphin extends Dolphin {
             stuck++;
             if (target == null) return;
             if (stuck % 60 == 0) target = findWater();
+            dolphin.returnTarget = target;
             double dx = target.getX() + 0.5 - dolphin.getX();
             double dz = target.getZ() + 0.5 - dolphin.getZ();
             double len = Math.max(0.001, Math.hypot(dx, dz));

@@ -645,7 +645,7 @@ public class Shots implements ClientModInitializer {
             for (int level : new int[]{0, 4}) {
                 ItemStack stack = new ItemStack(Voley.BALL_CLASSIC);
                 if (level > 0) stack.set(Voley.SIZE, level);
-                Voley.spawnBall(serverPlayer().level(), new Vec3(level == 0 ? -2.5 : 3.5, -59.4, 2), new Vec3(0, 0.4, 0.3), stack);
+                Voley.spawnBall(serverPlayer().level(), new Vec3(level == 0 ? -2.5 : 3.5, -59.4, -4), new Vec3(0, 0.4, -0.3), stack);
             }
         });
         for (int i = 0; i < 3; i++) then(20, () -> LOG.info("SHOTS INFO tamano {}", balls().stream().map(e -> e.position() + "").toList()));
@@ -655,7 +655,7 @@ public class Shots implements ClientModInitializer {
             Entity small = list.get(0).getBbWidth() < list.get(1).getBbWidth() ? list.get(0) : list.get(1);
             Entity big = small == list.get(0) ? list.get(1) : list.get(0);
             LOG.info("SHOTS INFO tamano small={} big={}", small.position(), big.position());
-            return big.getBbWidth() > 0.9 && Math.abs(small.getY() - big.getY()) < 0.06 && Math.abs(small.getZ() - 2 - (big.getZ() - 2)) < 0.06;
+            return big.getBbWidth() > 0.9 && Math.abs(small.getY() - big.getY()) < 0.06 && Math.abs(small.getZ() - big.getZ()) < 0.06;
         });
         cmd(1, "kill @e[type=!player]");
     }
@@ -669,7 +669,7 @@ public class Shots implements ClientModInitializer {
             stranded.moveTo(0.5, -59, 8.5, 0, 0);   // sobre el borde de piedra
             serverPlayer().serverLevel().addFreshEntity(stranded);
         });
-        for (int i = 0; i < 6; i++) then(15, () -> LOG.info("SHOTS INFO varado pos={} water={} ground={}", stranded.position(), stranded.isInWater(), stranded.onGround()));
+        for (int i = 0; i < 6; i++) then(15, () -> LOG.info("SHOTS INFO varado pos={} water={} ground={} target={} goals={}", stranded.position(), stranded.isInWater(), stranded.onGround(), stranded.returnTarget, stranded.getDeltaMovement()));
         check(5, "delfin_vuelve_al_agua", () -> stranded.isInWater() && stranded.isAlive());
         cmd(1, "kill @e[type=!player]");
     }
