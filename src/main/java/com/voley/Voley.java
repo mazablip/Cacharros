@@ -60,6 +60,12 @@ public class Voley implements ModInitializer {
             EntityType.Builder.<BallEntity>of(BallEntity::new, MobCategory.MISC).sized(0.4f, 0.4f)
                     .clientTrackingRange(10).updateInterval(1).fireImmune().build("ball"));
 
+    public static final EntityType<VoleyDolphin> DOLPHIN = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("dolphin"),
+            EntityType.Builder.<VoleyDolphin>of(VoleyDolphin::new, MobCategory.WATER_CREATURE).sized(0.9f, 0.6f)
+                    .eyeHeight(0.3f).clientTrackingRange(10).build("dolphin"));
+    public static final Item DOLPHIN_EGG = Registry.register(BuiltInRegistries.ITEM, id("dolphin_spawn_egg"),
+            new net.minecraft.world.item.SpawnEggItem(DOLPHIN, 0x2E6FA3, 0xF4E7C5, new Item.Properties()));
+
     public static final Map<DyeColor, NetItem> NETS = new EnumMap<>(DyeColor.class);
     /** Básica (se tiñe y ajusta en la mesa) y tres diseños con ajustes de fábrica: {peso, suelo, aire} de saque y de remate. */
     public static final BallItem BALL_BASIC = Registry.register(BuiltInRegistries.ITEM, id("ball_basic"), new BallItem(-1, BallTune.DEFAULT));
@@ -106,9 +112,11 @@ public class Voley implements ModInitializer {
                     output.accept(BALL_TOURNAMENT);
                     output.accept(BALL_BEACH);
                     output.accept(INFLATOR);
+                    output.accept(DOLPHIN_EGG);
                     output.accept(BENCH_ITEM);
                 })
                 .build());
+        net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(DOLPHIN, VoleyDolphin.attributes());
         // Efectos de la selección de postes (anillo, previsualización de la red).
         ServerTickEvents.END_SERVER_TICK.register(NetEffects::tick);
         // Picar un poste rompe al instante las redes que cuelgan de él.

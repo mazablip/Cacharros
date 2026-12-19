@@ -260,6 +260,7 @@ public class Shots implements ClientModInitializer {
         check(1, "dieciseis_redes", () -> nets().size() == 16);
         ballScript(mc);
         benchScript(mc);
+        dolphinScript(mc);
     }
 
     private static List<Entity> balls() {
@@ -603,6 +604,31 @@ public class Shots implements ClientModInitializer {
                     && BallTune.of(new int[]{1, 2, 3, 4, 5, 6}).equals(back.get(Voley.TUNE))
                     && back.getOrDefault(Voley.SIZE, 0) == 3 && Math.abs(copy.getBbWidth() - 0.85f) < 0.01;
         });
+        cmd(1, "kill @e[type=!player]");
+    }
+
+    private com.voley.VoleyDolphin dolphin;
+
+    private void dolphinScript(Minecraft mc) {
+        // Piscina pequeña al otro lado: agua de 5x5 y 3 de fondo, rodeada de piedra.
+        cmd(5, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 0 0",
+                "fill -4 -63 8 4 -57 16 minecraft:stone",
+                "fill -3 -62 9 3 -60 15 minecraft:water",
+                "fill -3 -59 9 3 -57 15 minecraft:air");
+        server(3, () -> {
+            dolphin = Voley.DOLPHIN.create(serverPlayer().serverLevel());
+            dolphin.moveTo(0.5, -61, 12.5, 0, 0);
+            serverPlayer().serverLevel().addFreshEntity(dolphin);
+        });
+        // La pelota llega en arco desde el jugador hacia la piscina.
+        server(20, () -> Voley.spawnBall(serverPlayer().level(), new Vec3(0.5, -59, 3), new Vec3(0, 0.55, 0.35), Voley.BALL_CLASSIC));
+        check(120, "delfin_devuelve_la_pelota", () -> dolphin.hits >= 1);
+        shot(1, "40_delfin");
+        check(1, "delfin_envia_hacia_el_jugador", () -> {
+            List<Entity> list = balls();
+            return !list.isEmpty() && (list.get(0).getDeltaMovement().z < 0 || list.get(0).getZ() < 11);
+        });
+        check(1, "delfin_sigue_en_el_agua", () -> dolphin.isInWater() && dolphin.isAlive());
         cmd(1, "kill @e[type=!player]");
     }
 }

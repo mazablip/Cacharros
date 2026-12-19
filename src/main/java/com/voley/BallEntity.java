@@ -276,6 +276,33 @@ public class BallEntity extends Entity {
         }
     }
 
+    public int touches() {
+        return touches;
+    }
+
+    /** Golpe de un mob: lanza la pelota en parábola para que caiga en target (con la gravedad y el freno de esta pelota). */
+    public void hitToward(Vec3 target) {
+        mode = 0;
+        hitCooldown = 8;
+        touches++;
+        int ticks = 24;
+        double g = GRAVITY * BallTune.gravity((int) param(BallTune.WEIGHT));
+        double drag = BallTune.sizeDrag(BallTune.drag((int) param(BallTune.AIR)), sizeLevel());
+        double avg = drag >= 0.9999 ? 1 : (1 - Math.pow(drag, ticks)) / ((1 - drag) * ticks);
+        Vec3 d = target.subtract(position());
+        double vx = d.x / (ticks * avg);
+        double vz = d.z / (ticks * avg);
+        double horizontal = Math.sqrt(vx * vx + vz * vz);
+        if (horizontal > 1.4) {
+            vx *= 1.4 / horizontal;
+            vz *= 1.4 / horizontal;
+        }
+        double vy = Mth.clamp((d.y / ticks + 0.5 * g * ticks) / Math.sqrt(avg), 0.35, 1.3);
+        setDeltaMovement(vx, vy, vz);
+        hasImpulse = true;
+        fx(1f, 1.1f);
+    }
+
     private void landed() {
         if (lastHitter != null && level() instanceof ServerLevel server) {
             Player player = server.getPlayerByUUID(lastHitter);

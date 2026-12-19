@@ -64,5 +64,7 @@
   "message.voley.listo": "Clic para tender la red (%s bloques)",
   "gui.voley.bench.solo_basica": "Solo la pelota básica se tiñe",
   "gui.voley.bench.prueba": "Golpe de prueba",
-  "item.voley.shift": "Mantén Shift para ver más"
+  "item.voley.shift": "Mantén Shift para ver más",
+  "entity.voley.dolphin": "Delfín jugador",
+  "item.voley.dolphin_spawn_egg": "Huevo de delfín jugador"
 }

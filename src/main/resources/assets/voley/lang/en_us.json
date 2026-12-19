@@ -64,5 +64,7 @@
   "message.voley.listo": "Click to set the net (%s blocks)",
   "gui.voley.bench.solo_basica": "Only the basic ball can be dyed",
   "gui.voley.bench.prueba": "Test hit",
-  "item.voley.shift": "Hold Shift for details"
+  "item.voley.shift": "Hold Shift for details",
+  "entity.voley.dolphin": "Playing Dolphin",
+  "item.voley.dolphin_spawn_egg": "Playing Dolphin Spawn Egg"
 }
