@@ -8,20 +8,24 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 
-/** Texturas del pegaso: pinta la máscara (pelo, crin, alas, tobillos) con los colores de sus genes sobre el sombreado base. */
+/**
+ * Texturas del pegaso. El cuerpo parte de la textura del caballo blanco de siempre y la tiñe por zonas
+ * (pelo, crin y cola, tobillos); lo que ya trae color (silla, cascos, bridas) se queda como está.
+ * Las alas parten de una textura de plumas en grises y se tiñen enteras.
+ */
 public final class PegasusTextures {
-    private record Key(int coat, int mane, int wings, int socks) {
-    }
+    private static final ResourceLocation HORSE = ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_white.png");
+    private static final ResourceLocation WING = Voley.id("textures/entity/pegasus_wing.png");
 
-    private static final Map<Key, ResourceLocation> CACHE = new HashMap<>();
-    private static NativeImage base;
-    private static NativeImage mask;
+    private static final Map<Long, ResourceLocation> BODIES = new HashMap<>();
+    private static final Map<Integer, ResourceLocation> WINGS = new HashMap<>();
+    private static NativeImage horse;
+    private static NativeImage wing;
 
     private PegasusTextures() {
     }
 
-    private static NativeImage read(String name) {
-        ResourceLocation path = Voley.id("textures/entity/" + name + ".png");
+    private static NativeImage read(ResourceLocation path) {
         try (InputStream in = Minecraft.getInstance().getResourceManager().getResourceOrThrow(path).open()) {
             return NativeImage.read(in);
         } catch (Exception e) {
@@ -29,48 +33,70 @@ public final class PegasusTextures {
         }
     }
 
-    public static ResourceLocation get(int coat, int mane, int wings, int socks) {
-        Key key = new Key(coat, mane, wings, socks);
-        ResourceLocation found = CACHE.get(key);
+    private static int tint(int abgr, int rgb, int reference) {
+        int alpha = abgr >>> 24;
+        int gray = ((abgr & 255) + ((abgr >> 8) & 255) + ((abgr >> 16) & 255)) / 3;
+        // Un poco más de contraste para que los colores oscuros no queden planos.
+        float g = Math.max(40f, reference + (gray - reference) * 1.35f);
+        int r = Math.min(255, (int) (((rgb >> 16) & 255) * g / reference));
+        int gr = Math.min(255, (int) (((rgb >> 8) & 255) * g / reference));
+        int b = Math.min(255, (int) ((rgb & 255) * g / reference));
+        return (alpha << 24) | (b << 16) | (gr << 8) | r;
+    }
+
+    private static boolean saturated(int abgr) {
+        int r = abgr & 255;
+        int g = (abgr >> 8) & 255;
+        int b = (abgr >> 16) & 255;
+        int max = Math.max(r, Math.max(g, b));
+        int min = Math.min(r, Math.min(g, b));
+        return max > 0 && (max - min) * 100 / max > 14;
+    }
+
+    public static ResourceLocation body(int coat, int mane, int socks) {
+        long key = ((long) coat << 16) | ((long) mane << 8) | socks;
+        ResourceLocation found = BODIES.get(key);
         if (found != null) return found;
-        if (base == null) {
-            base = read("pegasus_base");
-            mask = read("pegasus_mask");
-        }
-        int[] colors = {PegasusGenes.color(coat), PegasusGenes.color(mane), PegasusGenes.color(wings), PegasusGenes.color(socks)};
-        NativeImage img = new NativeImage(base.getWidth(), base.getHeight(), true);
-        for (int y = 0; y < base.getHeight(); y++) {
-            for (int x = 0; x < base.getWidth(); x++) {
-                int p = base.getPixelRGBA(x, y);
-                int alpha = p >>> 24;
-                if (alpha == 0) {
-                    img.setPixelRGBA(x, y, 0);
-                    continue;
-                }
-                int m = mask.getPixelRGBA(x, y);
-                int mr = m & 255;
-                int mg = (m >> 8) & 255;
-                int mb = (m >> 16) & 255;
-                int region = -1;
-                if (mr > 200 && mg < 60 && mb < 60) region = 0;
-                else if (mg > 200 && mr < 60 && mb < 60) region = 1;
-                else if (mb > 200 && mr < 60 && mg < 60) region = 2;
-                else if (mr > 200 && mg > 200 && mb < 60) region = 3;
-                if (region < 0) {
+        if (horse == null) horse = read(HORSE);
+        NativeImage img = new NativeImage(horse.getWidth(), horse.getHeight(), true);
+        int coatRgb = PegasusGenes.color(coat);
+        int maneRgb = PegasusGenes.color(mane);
+        int sockRgb = PegasusGenes.color(socks);
+        for (int y = 0; y < horse.getHeight(); y++) {
+            for (int x = 0; x < horse.getWidth(); x++) {
+                int p = horse.getPixelRGBA(x, y);
+                if ((p >>> 24) == 0 || saturated(p) || (y < 22 && x >= 26)) {
                     img.setPixelRGBA(x, y, p);
                     continue;
                 }
-                int shade = p & 255;
-                int c = colors[region];
-                int r = Math.min(255, ((c >> 16) & 255) * shade / 160);
-                int g = Math.min(255, ((c >> 8) & 255) * shade / 160);
-                int b = Math.min(255, (c & 255) * shade / 160);
-                img.setPixelRGBA(x, y, (alpha << 24) | (b << 16) | (g << 8) | r);
+                int rgb = coatRgb;
+                boolean maneArea = x >= 42 && (x < 48 ? y >= 36 : y >= 37) && y <= 53;
+                if (maneArea) rgb = maneRgb;
+                else if (x >= 48 && y >= 29 && y <= 33) rgb = sockRgb;
+                img.setPixelRGBA(x, y, tint(p, rgb, 200));
             }
         }
-        ResourceLocation id = Voley.id("dyn/pegasus_" + coat + "_" + mane + "_" + wings + "_" + socks);
+        ResourceLocation id = Voley.id("dyn/pegasus_body_" + coat + "_" + mane + "_" + socks);
         Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(img));
-        CACHE.put(key, id);
+        BODIES.put(key, id);
+        return id;
+    }
+
+    public static ResourceLocation wing(int color) {
+        ResourceLocation found = WINGS.get(color);
+        if (found != null) return found;
+        if (wing == null) wing = read(WING);
+        NativeImage img = new NativeImage(wing.getWidth(), wing.getHeight(), true);
+        int rgb = PegasusGenes.color(color);
+        for (int y = 0; y < wing.getHeight(); y++) {
+            for (int x = 0; x < wing.getWidth(); x++) {
+                int p = wing.getPixelRGBA(x, y);
+                img.setPixelRGBA(x, y, (p >>> 24) == 0 ? 0 : tint(p, rgb, 170));
+            }
+        }
+        ResourceLocation id = Voley.id("dyn/pegasus_wing_" + color);
+        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(img));
+        WINGS.put(color, id);
         return id;
     }
 }

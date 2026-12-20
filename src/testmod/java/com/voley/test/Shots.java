@@ -1003,6 +1003,24 @@ public class Shots implements ClientModInitializer {
         return pegasus;
     }
 
+    /** Teclas falsas para controlar al jinete desde la prueba. */
+    private static final class TestInput extends net.minecraft.client.player.Input {
+        static volatile boolean jump;
+        static volatile float fwd;
+
+        @Override
+        public void tick(boolean sneaking, float sneakSpeed) {
+            jumping = jump;
+            forwardImpulse = fwd;
+            leftImpulse = 0;
+            up = fwd > 0;
+            down = false;
+            left = false;
+            right = false;
+            shiftKeyDown = false;
+        }
+    }
+
     private void pegasusScript(Minecraft mc) {
         cmd(5, "kill @e[type=!player]", "gamemode survival @a", "tp @a 0.5 -60 -0.5 180 0",
                 "fill -14 -63 -30 14 -61 -4 minecraft:grass_block", "fill -14 -60 -30 14 -50 -4 minecraft:air");
@@ -1148,7 +1166,7 @@ public class Shots implements ClientModInitializer {
         });
         check(2, "vuelo_asciende_mirando_arriba", () -> OK_A);
         check(1, "vuelo_se_frena_sin_teclas", () -> OK_B);
-        // Montar y despegar de verdad.
+        // Montar y volar de verdad, con los controles del jugador (la barra de salto la carga el cliente).
         cmd(1, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 180 0");
         server(2, () -> {
             PEG = spawnPegasus(0.5, -60, -4, 180, 8, 15, 15, 15);
@@ -1156,34 +1174,75 @@ public class Shots implements ClientModInitializer {
             PEG.setOwnerUUID(serverPlayer().getUUID());
             PEG.equipSaddle(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE), net.minecraft.sounds.SoundSource.NEUTRAL);
             PEG.setStat(PegasusGenes.FLIGHT, 8);
-            PEG.setStat(PegasusGenes.STAMINA, 8);
+            PEG.setStat(PegasusGenes.STAMINA, 15);
             serverPlayer().startRiding(PEG, true);
         });
-        server(6, () -> {
+        then(1, () -> mc.player.input = new TestInput());
+        then(10, () -> {
             OK_A = serverPlayer().getVehicle() == PEG;
             Y0 = PEG.getY();
-            PEG.onPlayerJump(50);
-            OK_A = !PEG.isFlying();
-            PEG.onPlayerJump(100);
-            OK_B = PEG.isFlying();
         });
-        check(2, "media_barra_de_salto_no_despega", () -> OK_A);
-        check(2, "jinete_monta_el_pegaso", () -> OK_A);
-        check(1, "pegaso_despega_con_jinete", () -> OK_B);
+        check(1, "jinete_monta_el_pegaso", () -> OK_A);
+        // Media barra: salto normal, no despega.
+        then(1, () -> TestInput.jump = true);
+        then(5, () -> TestInput.jump = false);
+        then(12, () -> OK_A = !PEG.isFlying());
+        check(1, "media_barra_de_salto_no_despega", () -> OK_A);
+        then(40, () -> OK_A = PEG.onGround());
+        check(1, "pegaso_vuelve_al_suelo_tras_el_salto", () -> OK_A);
+        // Barra llena: despega.
+        then(1, () -> TestInput.jump = true);
+        then(13, () -> TestInput.jump = false);
+        then(10, () -> OK_B = PEG.isFlying());
+        check(1, "barra_llena_despega", () -> OK_B);
+        then(30, () -> OK_C = PEG.getY() > Y0 + 1.0);
+        check(1, "pegaso_asciende_en_vuelo", () -> OK_C);
         then(1, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
-        server(40, () -> OK_C = PEG.getY() > Y0 + 0.5);
         then(1, () -> Minecraft.getInstance().gui.getChat().clearMessages(true));
-        shot(1, "94_vuelo");
-        check(2, "pegaso_asciende_en_vuelo", () -> OK_C);
-        // Al tocar el suelo deja de volar.
-        server(1, () -> PEG.teleportTo(0.5, -60, -4));
-        server(25, () -> OK_A = !PEG.isFlying());
-        check(2, "pegaso_aterriza_al_tocar_el_suelo", () -> OK_A);
-        server(1, () -> {
-            serverPlayer().stopRiding();
-            PEG.endFlight();
+        shot(3, "94_vuelo");
+        // Mantener salto en vuelo carga una carrera y gasta estamina.
+        then(1, () -> {
+            NUM = PEG.flightLeft();
+            TestInput.jump = true;
         });
-        then(1, () -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+        then(9, () -> TestInput.jump = false);
+        then(8, () -> {
+            OK_A = PEG.sprintLeft() > 0;
+            OK_B = PEG.flightLeft() < NUM - 40;
+        });
+        check(1, "salto_en_vuelo_carga_carrera", () -> OK_A);
+        check(1, "carrera_gasta_estamina", () -> OK_B);
+        // En el aire no se puede volver a despegar.
+        server(1, () -> {
+            PEG.endFlight();
+            PEG.handleStartJump(100);
+            OK_A = !PEG.isFlying();
+        });
+        check(1, "no_se_despega_en_el_aire", () -> OK_A);
+        then(80, () -> OK_A = PEG.onGround() && !PEG.isFlying());
+        check(1, "pegaso_cae_y_no_vuela", () -> OK_A);
+        // Despega otra vez y se lanza hacia el suelo: al tocarlo deja de volar.
+        then(40, () -> TestInput.jump = true);
+        then(13, () -> TestInput.jump = false);
+        then(10, () -> OK_A = PEG.isFlying());
+        check(1, "vuelve_a_despegar_con_estamina", () -> OK_A);
+        then(1, () -> {
+            mc.player.setXRot(75);
+            TestInput.fwd = 1;
+        });
+        then(70, () -> OK_A = !PEG.isFlying() && PEG.onGround());
+        check(1, "aterriza_al_tocar_el_suelo", () -> OK_A);
+        then(1, () -> {
+            TestInput.fwd = 0;
+            TestInput.jump = false;
+            mc.player.setXRot(0);
+        });
+        server(1, () -> serverPlayer().stopRiding());
+        then(1, () -> {
+            mc.player.input = new net.minecraft.client.player.KeyboardInput(mc.options);
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        });
+        cmd(1, "kill @e[type=!player]");
         // Pestaña de voley: los pegasos empiezan en fila nueva, justo tras una fila entera de divisor.
         then(2, () -> {
             try {

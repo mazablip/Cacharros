@@ -1,6 +1,10 @@
 package com.voley;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -42,6 +46,7 @@ public class Pegasus extends Horse {
     private static final EntityDataAccessor<Integer> S_FLIGHT = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> S_STAMINA = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> SPRINT = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
 
     /** Probabilidad de que un caballo salvaje al cargarse sea sustituido por un pegaso. */
     public static final double REPLACE_CHANCE = 0.002;
@@ -50,7 +55,8 @@ public class Pegasus extends Horse {
 
     private boolean genesRolled;
     private boolean forced;
-    private int flightLeft;
+    /** Estamina de vuelo en tics: baja al volar (cuatro veces más rápido al correr) y se recupera en el suelo. */
+    private int flightLeft = -1;
     private int flyTicks;
     private float wing;
 
@@ -66,7 +72,7 @@ public class Pegasus extends Horse {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(COAT, 0).define(MANE, 0).define(WINGS, 0).define(SOCKS, 0)
-                .define(S_SPEED, 7).define(S_JUMP, 7).define(S_FLIGHT, 7).define(S_STAMINA, 7).define(FLYING, false);
+                .define(S_SPEED, 7).define(S_JUMP, 7).define(S_FLIGHT, 7).define(S_STAMINA, 7).define(FLYING, false).define(SPRINT, 0);
     }
 
     // ---- genes ----
@@ -240,13 +246,31 @@ public class Pegasus extends Horse {
         return flightLeft;
     }
 
-    public void startFlight() {
-        if (isFlying() || !isTamed() || !isSaddled() || !(getControllingPassenger() instanceof Player)) return;
+    public int sprintLeft() {
+        return entityData.get(SPRINT);
+    }
+
+    public int maxFlight() {
+        return PegasusGenes.flightTicks(stat(PegasusGenes.STAMINA));
+    }
+
+    /** ¿Hay suelo a menos de la distancia dada bajo el pegaso? */
+    private boolean groundWithin(double distance) {
+        return onGround() || !level().noCollision(this, getBoundingBox().move(0, -distance, 0));
+    }
+
+    /** Despega si está en el suelo, ensillado, con jinete y con estamina suficiente. */
+    public boolean startFlight() {
+        if (isFlying() || !isTamed() || !isSaddled() || !(getControllingPassenger() instanceof Player)) return false;
+        if (!groundWithin(1.2)) return false;
+        if (flightLeft < 0) flightLeft = maxFlight();
+        if (flightLeft < maxFlight() / 5) return false;
         entityData.set(FLYING, true);
-        flightLeft = PegasusGenes.flightTicks(stat(PegasusGenes.STAMINA));
+        entityData.set(SPRINT, 0);
         flyTicks = 0;
         setNoGravity(true);
         playSound(SoundEvents.ENDER_DRAGON_FLAP, 0.6f, 1.4f);
+        return true;
     }
 
     /** Vuelo sin jinete (para pruebas y capturas): mantiene las alas abiertas y el pegaso en el aire. */
@@ -258,23 +282,41 @@ public class Pegasus extends Horse {
     public void endFlight() {
         forced = false;
         entityData.set(FLYING, false);
+        entityData.set(SPRINT, 0);
         setNoGravity(false);
         flyTicks = 0;
     }
 
+    /**
+     * El servidor recibe esto al soltar la barra de salto del jinete (con la carga de 0 a 100).
+     * En el suelo y con la barra llena despega; en el aire carga una carrera que gasta estamina.
+     */
+    @Override
+    public void handleStartJump(int power) {
+        if (isFlying()) {
+            if (power >= 20 && flightLeft > 0 && sprintLeft() == 0) entityData.set(SPRINT, 10 + power * 30 / 100);
+            return;
+        }
+        if (power >= TAKEOFF_POWER && startFlight()) return;
+        super.handleStartJump(power);
+    }
+
+    /** Lo llama el cliente del jinete al soltar el salto: en vuelo no hace el salto normal del caballo. */
     @Override
     public void onPlayerJump(int power) {
         if (isFlying()) return;
-        if (power >= TAKEOFF_POWER && isTamed() && isSaddled() && getControllingPassenger() instanceof Player) {
-            startFlight();
-            return;
-        }
         super.onPlayerJump(power);
     }
 
     @Override
     public boolean causeFallDamage(float distance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
         return false;
+    }
+
+    /** Siempre sin marcas: el color lo ponen los genes. */
+    @Override
+    public net.minecraft.world.entity.animal.horse.Markings getMarkings() {
+        return net.minecraft.world.entity.animal.horse.Markings.NONE;
     }
 
     /** Parte horizontal del vuelo: velocidad deseada según mirada y teclas, suavizada hacia la actual. */
@@ -299,7 +341,7 @@ public class Pegasus extends Horse {
                 yBodyRot = getYRot();
                 yHeadRot = yBodyRot;
                 Vec3 velocity = flightVelocity(getDeltaMovement(), rider.getLookAngle(), rider.zza,
-                        rider.xxa, PegasusGenes.flightSpeed(stat(PegasusGenes.FLIGHT)), flyTicks);
+                        rider.xxa, PegasusGenes.flightSpeed(stat(PegasusGenes.FLIGHT)) * (sprintLeft() > 0 ? 1.8 : 1.0), flyTicks);
                 setDeltaMovement(velocity);
                 move(net.minecraft.world.entity.MoverType.SELF, velocity);
                 flyTicks++;
@@ -328,13 +370,28 @@ public class Pegasus extends Horse {
             return;
         }
         if (!genesRolled) rollGenes();
-        if (!isFlying()) flyTicks = 0;
-        if (isFlying() && !forced) {
-            flyTicks++;
-            flightLeft--;
-            boolean grounded = onGround() || !level().noCollision(this, getBoundingBox().move(0, -0.2, 0));
-            if (!(getControllingPassenger() instanceof Player) || flightLeft <= 0 || (grounded && flyTicks > 15)) endFlight();
+        if (flightLeft < 0) flightLeft = maxFlight();
+        if (!isFlying()) {
+            flyTicks = 0;
+            if (flightLeft < maxFlight() && onGround()) flightLeft = Math.min(maxFlight(), flightLeft + 3);
+            return;
         }
+        if (forced) return;
+        flyTicks++;
+        int sprint = sprintLeft();
+        flightLeft -= sprint > 0 ? 4 : 1;
+        if (sprint > 0) entityData.set(SPRINT, sprint - 1);
+        Entity rider = getControllingPassenger();
+        if (rider instanceof ServerPlayer player && tickCount % 4 == 0) {
+            int bars = 20;
+            int filled = Mth.clamp(Math.round(bars * flightLeft / (float) maxFlight()), 0, bars);
+            player.displayClientMessage(Component.translatable("message.voley.pegasus.stamina")
+                    .append(Component.literal(" "))
+                    .append(Component.literal("\u2588".repeat(filled)).withStyle(sprint > 0 ? ChatFormatting.GOLD : ChatFormatting.AQUA))
+                    .append(Component.literal("\u2591".repeat(bars - filled)).withStyle(ChatFormatting.DARK_GRAY)), true);
+        }
+        boolean landed = flyTicks > 15 && groundWithin(0.2);
+        if (!(rider instanceof Player) || flightLeft <= 0 || landed) endFlight();
     }
 
     @Override
