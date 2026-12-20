@@ -872,11 +872,12 @@ public class Shots implements ClientModInitializer {
         cmd(1, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 0 -3");
         server(3, () -> {
             com.voley.VoleyDolphin d = Voley.DOLPHIN.create(serverPlayer().serverLevel());
-            d.moveTo(0.5, -61, 12.5, 180, 0);
+            d.moveTo(0.5, -60, 2.2, 90, 0);
+            d.setNoAi(true);
             serverPlayer().serverLevel().addFreshEntity(d);
         });
-        cmd(1, "tp @a 0.5 -59 6 0 10");
-        shot(30, "72_delfin_aleta");
+        cmd(1, "tp @a 0.5 -59.5 -0.5 0 12");
+        shot(25, "72_delfin_aleta");
         cmd(1, "kill @e[type=!player]");
     }
 }
