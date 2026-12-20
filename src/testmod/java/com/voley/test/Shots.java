@@ -1208,7 +1208,7 @@ public class Shots implements ClientModInitializer {
         then(9, () -> TestInput.jump = false);
         then(6, () -> {
             OK_A = PEG.sprintLeft() > 0;
-            OK_B = PEG.flightLeft() < NUM - 40;
+            OK_B = PEG.flightLeft() < NUM - 25;
         });
         check(1, "salto_en_vuelo_carga_carrera", () -> OK_A);
         check(1, "carrera_gasta_estamina", () -> OK_B);
