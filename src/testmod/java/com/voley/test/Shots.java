@@ -1184,28 +1184,25 @@ public class Shots implements ClientModInitializer {
             PEG.endFlight();
         });
         then(1, () -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
-        // Pestaña de voley con la línea divisoria y los pegasos debajo.
-        cmd(1, "gamemode creative @a");
-        then(8, () -> {
+        // Pestaña de voley: los pegasos empiezan en fila nueva, justo tras una fila entera de divisor.
+        then(2, () -> {
             try {
-                var screen = new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player,
-                        mc.player.connection.enabledFeatures(), true);
-                mc.setScreen(screen);
                 var tab = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.get(Voley.id("voley"));
-                var m = net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", net.minecraft.world.item.CreativeModeTab.class);
-                m.setAccessible(true);
-                m.invoke(screen, tab);
-                var f = net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class.getDeclaredField("scrollOffs");
-                f.setAccessible(true);
-                f.setFloat(screen, 1.0f);
-                screen.getMenu().scrollTo(1.0f);
+                tab.buildContents(new net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters(mc.player.connection.enabledFeatures(), true,
+                        mc.player.connection.registryAccess()));
+                List<net.minecraft.world.item.ItemStack> items = new java.util.ArrayList<>(tab.getDisplayItems());
+                int egg = -1;
+                for (int k = 0; k < items.size(); k++) if (items.get(k).is(Voley.PEGASUS_EGG)) egg = k;
+                boolean ok = egg > 9 && egg % 9 == 0;
+                for (int k = egg - 9; ok && k < egg; k++) ok = items.get(k).is(Voley.TAB_DIVIDER);
+                OK_A = ok && items.get(items.size() - 1).is(Voley.GENE_EDITOR);
+                LOG.info("SHOTS INFO pestana egg={} total={}", egg, items.size());
             } catch (Exception e) {
                 LOG.error("SHOTS FAIL pestana", e);
+                OK_A = false;
             }
         });
-        shot(6, "95_pestana_voley");
-        then(1, () -> mc.setScreen(null));
-        cmd(1, "gamemode survival @a");
+        check(1, "pestana_voley_divisor_y_pegasos_debajo", () -> OK_A);
         cmd(1, "kill @e[type=!player]");
     }
 }
