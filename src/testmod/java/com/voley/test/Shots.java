@@ -896,29 +896,47 @@ public class Shots implements ClientModInitializer {
         p.setShiftKeyDown(false);
     }
 
+    /** Los bloques con datos solo se leen desde el hilo del servidor: se copian aquí para las comprobaciones. */
+    private static final int[] SNAP = new int[5];
+
+    private static void snap() {
+        ScoreboardBlockEntity be = score();
+        SNAP[4] = be == null ? 0 : 1;
+        if (be == null) return;
+        SNAP[0] = be.left;
+        SNAP[1] = be.right;
+        SNAP[2] = be.winner;
+        SNAP[3] = be.celebrating();
+    }
+
     private static ScoreboardBlockEntity score() {
         return (ScoreboardBlockEntity) serverPlayer().level().getBlockEntity(SCORE);
     }
 
     private void scoreScript(Minecraft mc) {
         cmd(5, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 0 20", "setblock 0 -60 1 voley:scoreboard[facing=north]");
-        check(12, "marcador_existe", () -> score() != null);
+        server(1, Shots::snap);
+        check(12, "marcador_existe", () -> SNAP[4] == 1);
         server(1, () -> {
             scoreClick(1, false);
             scoreClick(1, false);
             scoreClick(2, false);
         });
-        check(6, "marcador_suma_izquierda_y_derecha", () -> score().left == 2 && score().right == 1);
+        server(1, Shots::snap);
+        check(6, "marcador_suma_izquierda_y_derecha", () -> SNAP[0] == 2 && SNAP[1] == 1);
         server(1, () -> scoreClick(1, true));
-        check(6, "marcador_shift_resta", () -> score().left == 1);
+        server(1, Shots::snap);
+        check(6, "marcador_shift_resta", () -> SNAP[0] == 1);
         server(1, () -> {
             score().set(ScoreboardBlockEntity.TARGET, 3);
             scoreClick(1, false);
             scoreClick(1, false);
         });
-        check(6, "marcador_anuncia_ganador", () -> score().winner == 1 && score().celebrating() > 0);
+        server(1, Shots::snap);
+        check(6, "marcador_anuncia_ganador", () -> SNAP[2] == 1 && SNAP[3] > 0);
         server(1, () -> scoreClick(1, false));
-        check(6, "marcador_bloquea_tras_ganar", () -> score().left == 3);
+        server(1, Shots::snap);
+        check(6, "marcador_bloquea_tras_ganar", () -> SNAP[0] == 3);
         server(1, () -> {
             score().left = 0;
             score().right = 0;
@@ -926,9 +944,11 @@ public class Shots implements ClientModInitializer {
             score().add(1, 3);
             score().add(2, 2);
         });
-        check(6, "marcador_ganar_por_2_no_gana_con_1", () -> score().winner == 0);
+        server(1, Shots::snap);
+        check(6, "marcador_ganar_por_2_no_gana_con_1", () -> SNAP[2] == 0);
         server(1, () -> score().add(1, 1));
-        check(6, "marcador_ganar_por_2_gana_con_2", () -> score().winner == 1);
+        server(1, Shots::snap);
+        check(6, "marcador_ganar_por_2_gana_con_2", () -> SNAP[2] == 1);
         server(1, () -> {
             score().set(ScoreboardBlockEntity.WIN_BY_TWO, 0);
             score().reset();
@@ -941,7 +961,8 @@ public class Shots implements ClientModInitializer {
         check(12, "marcador_shift_centro_abre_ajustes", () -> serverPlayer().containerMenu instanceof ScoreboardMenu);
         shot(6, "82_marcador_ajustes");
         server(1, () -> serverPlayer().containerMenu.clickMenuButton(serverPlayer(), ScoreboardMenu.RESET));
-        check(6, "marcador_ajustes_reinician", () -> score().left == 0 && score().right == 0);
+        server(1, Shots::snap);
+        check(6, "marcador_ajustes_reinician", () -> SNAP[0] == 0 && SNAP[1] == 0);
         server(1, () -> {
             serverPlayer().closeContainer();
             score().add(1, 24);
