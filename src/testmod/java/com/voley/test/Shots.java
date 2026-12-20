@@ -12,6 +12,9 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import com.voley.NetEntity;
+import com.voley.Pegasus;
+import com.voley.PegasusEditorMenu;
+import com.voley.PegasusGenes;
 import com.voley.Voley;
 import java.util.ArrayDeque;
 import java.util.List;
@@ -271,6 +274,7 @@ public class Shots implements ClientModInitializer {
         rachaScript(mc);
         extraScript(mc);
         scoreScript(mc);
+        pegasusScript(mc);
     }
 
     private static List<Entity> balls() {
@@ -975,5 +979,200 @@ public class Shots implements ClientModInitializer {
         shot(14, "81_marcador_confeti");
         cmd(1, "kill @e[type=!player]", "setblock 0 -60 1 minecraft:air");
         check(12, "marcador_rompe_las_dos_mitades", () -> serverPlayer().level().getBlockState(SCORE.west()).isAir());
+    }
+
+    // ---------- Pegaso ----------
+    private static Pegasus PEG;
+    private static Pegasus PEG2;
+    private static boolean OK_A;
+    private static boolean OK_B;
+    private static boolean OK_C;
+    private static int NUM;
+    private static double Y0;
+
+    private static Pegasus spawnPegasus(double x, double y, double z, float yaw, int coat, int mane, int wings, int socks) {
+        ServerPlayer p = serverPlayer();
+        Pegasus pegasus = Voley.PEGASUS.create(p.serverLevel());
+        pegasus.moveTo(x, y, z, yaw, 0);
+        pegasus.setColor(PegasusGenes.COAT, coat);
+        pegasus.setColor(PegasusGenes.MANE, mane);
+        pegasus.setColor(PegasusGenes.WINGS, wings);
+        pegasus.setColor(PegasusGenes.SOCKS, socks);
+        pegasus.setPersistenceRequired();
+        p.serverLevel().addFreshEntity(pegasus);
+        return pegasus;
+    }
+
+    private void pegasusScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "gamemode survival", "tp @a 0.5 -60 -0.5 180 0",
+                "fill -14 -63 -30 14 -61 -4 minecraft:grass_block", "fill -14 -60 -30 14 -50 -4 minecraft:air");
+        // Genes al azar: todo dentro de rango.
+        server(2, () -> {
+            OK_A = true;
+            for (int i = 0; i < 60; i++) {
+                Pegasus p = Voley.PEGASUS.create(serverPlayer().serverLevel());
+                p.finalizeSpawn(serverPlayer().serverLevel(), serverPlayer().serverLevel().getCurrentDifficultyAt(serverPlayer().blockPosition()),
+                        net.minecraft.world.entity.MobSpawnType.NATURAL, null);
+                for (int k = 0; k < 4; k++) {
+                    OK_A &= p.stat(k) >= 0 && p.stat(k) <= 15 && p.color(k) >= 0 && p.color(k) < 20;
+                }
+                OK_A &= p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) > 0.1;
+            }
+        });
+        check(2, "pegaso_genes_en_rango", () -> OK_A);
+        // Fila de pegasos con distintas mezclas de color.
+        int[][] looks = {{0, 0, 0, 0}, {6, 5, 0, 5}, {5, 12, 11, 12}, {8, 15, 15, 8}, {3, 18, 12, 4}, {10, 19, 13, 0}, {4, 16, 17, 16}};
+        server(2, () -> {
+            for (int i = 0; i < looks.length; i++) {
+                Pegasus p = spawnPegasus(-9 + i * 3, -60, -10, 0, looks[i][0], looks[i][1], looks[i][2], looks[i][3]);
+                p.setNoAi(true);
+                if (i == 3) p.forceFlight(true);
+            }
+        });
+        cmd(1, "tp @a 0.5 -58 -2 180 12");
+        then(1, () -> look(mc, 180, 12));
+        shot(30, "90_pegasos_colores");
+        cmd(1, "tp @a -3 -59 -6 150 8");
+        then(1, () -> look(mc, 150, 8));
+        shot(15, "91_pegasos_de_cerca");
+        // Doma con zanahoria dorada, silla y armadura.
+        cmd(1, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 180 0");
+        server(2, () -> {
+            PEG = spawnPegasus(0.5, -60, -4, 0, 2, 3, 0, 4);
+            PEG.setNoAi(true);
+            serverPlayer().setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_CARROT, 3));
+            OK_A = !PEG.isTamed();
+            PEG.mobInteract(serverPlayer(), net.minecraft.world.InteractionHand.MAIN_HAND);
+            OK_B = PEG.isTamed();
+        });
+        check(4, "pegaso_se_doma_con_zanahoria_dorada", () -> OK_A && OK_B);
+        server(1, () -> {
+            PEG.equipSaddle(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE), net.minecraft.sounds.SoundSource.NEUTRAL);
+            PEG.setItemSlot(net.minecraft.world.entity.EquipmentSlot.BODY, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_HORSE_ARMOR));
+            OK_C = PEG.isSaddled() && PEG.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.BODY).is(net.minecraft.world.item.Items.DIAMOND_HORSE_ARMOR);
+        });
+        check(4, "pegaso_admite_silla_y_armadura", () -> OK_C);
+        cmd(1, "tp @a -2.5 -59 -1 215 5");
+        then(1, () -> look(mc, 215, 5));
+        shot(20, "92_pegaso_ensillado_y_armado");
+        // Analizador de ADN.
+        server(1, () -> {
+            serverPlayer().setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Voley.DNA_SCANNER));
+            OK_A = Voley.DNA_SCANNER.interactLivingEntity(serverPlayer().getMainHandItem(), serverPlayer(), PEG, net.minecraft.world.InteractionHand.MAIN_HAND)
+                    == net.minecraft.world.InteractionResult.SUCCESS;
+        });
+        check(4, "analizador_de_adn_lee_al_pegaso", () -> OK_A);
+        // Editor de genes: no funciona en supervivencia; en creativo cambia colores y estadísticas.
+        server(1, () -> {
+            serverPlayer().setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Voley.GENE_EDITOR));
+            Voley.GENE_EDITOR.interactLivingEntity(serverPlayer().getMainHandItem(), serverPlayer(), PEG, net.minecraft.world.InteractionHand.MAIN_HAND);
+            OK_A = !(serverPlayer().containerMenu instanceof PegasusEditorMenu);
+        });
+        check(4, "editor_de_genes_rechaza_supervivencia", () -> OK_A);
+        cmd(1, "gamemode creative");
+        server(8, () -> {
+            serverPlayer().setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Voley.GENE_EDITOR));
+            Voley.GENE_EDITOR.interactLivingEntity(serverPlayer().getMainHandItem(), serverPlayer(), PEG, net.minecraft.world.InteractionHand.MAIN_HAND);
+        });
+        check(10, "editor_de_genes_abre_menu", () -> serverPlayer().containerMenu instanceof PegasusEditorMenu);
+        server(1, () -> {
+            NUM = PEG.color(PegasusGenes.WINGS);
+            serverPlayer().containerMenu.clickMenuButton(serverPlayer(), PegasusEditorMenu.colorButton(PegasusGenes.WINGS, true));
+            serverPlayer().containerMenu.clickMenuButton(serverPlayer(), PegasusEditorMenu.colorButton(PegasusGenes.COAT, true));
+            for (int i = 0; i < 20; i++) serverPlayer().containerMenu.clickMenuButton(serverPlayer(), PegasusEditorMenu.statButton(PegasusGenes.FLIGHT, true));
+            for (int i = 0; i < 20; i++) serverPlayer().containerMenu.clickMenuButton(serverPlayer(), PegasusEditorMenu.statButton(PegasusGenes.JUMP, false));
+            serverPlayer().containerMenu.clickMenuButton(serverPlayer(), PegasusEditorMenu.statButton(PegasusGenes.SPEED, true));
+            OK_A = PEG.color(PegasusGenes.WINGS) == NUM + 1 && PEG.color(PegasusGenes.COAT) == 3
+                    && PEG.stat(PegasusGenes.FLIGHT) == 15 && PEG.stat(PegasusGenes.JUMP) == 0;
+        });
+        check(4, "editor_de_genes_cambia_colores_y_estadisticas", () -> OK_A);
+        shot(14, "93_editor_de_genes");
+        server(1, () -> serverPlayer().closeContainer());
+        cmd(1, "gamemode survival");
+        // Cría: hereda de los padres y solo con pegasos.
+        cmd(1, "kill @e[type=!player]");
+        server(2, () -> {
+            PEG = spawnPegasus(-3, -60, -8, 0, 0, 0, 0, 0);
+            PEG2 = spawnPegasus(3, -60, -8, 0, 1, 1, 1, 1);
+            for (int i = 0; i < 4; i++) {
+                PEG.setStat(i, 15);
+                PEG2.setStat(i, 15);
+            }
+            PEG.setTamed(true);
+            PEG2.setTamed(true);
+            PEG.setHealth(PEG.getMaxHealth());
+            PEG2.setHealth(PEG2.getMaxHealth());
+            PEG.setInLove(null);
+            PEG2.setInLove(null);
+            OK_A = PEG.canMate(PEG2);
+            net.minecraft.world.entity.animal.horse.Horse horse = net.minecraft.world.entity.EntityType.HORSE.create(serverPlayer().serverLevel());
+            horse.setTamed(true);
+            horse.setInLove(null);
+            OK_B = !PEG.canMate(horse);
+            net.minecraft.world.entity.AgeableMob baby = PEG.getBreedOffspring(serverPlayer().serverLevel(), PEG2);
+            OK_C = baby instanceof Pegasus b;
+            if (baby instanceof Pegasus b) {
+                for (int i = 0; i < 4; i++) OK_C &= b.stat(i) >= 10 && b.stat(i) <= 15;
+            }
+        });
+        check(4, "pegasos_se_cruzan_entre_si", () -> OK_A);
+        check(1, "pegaso_no_se_cruza_con_caballo", () -> OK_B);
+        check(1, "cria_es_pegaso_y_hereda_estadisticas", () -> OK_C);
+        // Un caballo salvaje se cambia por un pegaso (con probabilidad 1) una sola vez.
+        cmd(1, "kill @e[type=!player]");
+        server(2, () -> {
+            net.minecraft.world.entity.animal.horse.Horse horse = net.minecraft.world.entity.EntityType.HORSE.create(serverPlayer().serverLevel());
+            horse.moveTo(0.5, -60, -6, 0, 0);
+            serverPlayer().serverLevel().addFreshEntity(horse);
+            OK_A = Voley.maybeReplaceHorse(horse, 1.0);
+            OK_B = !Voley.maybeReplaceHorse(horse, 1.0);
+        });
+        check(10, "caballo_se_sustituye_por_pegaso", () -> {
+            if (!OK_A || !OK_B) return false;
+            ServerPlayer p = serverPlayer();
+            List<Entity> all = p.level().getEntities(p, new AABB(p.blockPosition()).inflate(20), e -> true);
+            return all.stream().anyMatch(e -> e instanceof Pegasus) && all.stream().noneMatch(e -> e.getType() == net.minecraft.world.entity.EntityType.HORSE);
+        });
+        // Física del vuelo: mirando hacia arriba se asciende; sin teclas se frena.
+        server(1, () -> {
+            net.minecraft.world.phys.Vec3 v = net.minecraft.world.phys.Vec3.ZERO;
+            net.minecraft.world.phys.Vec3 up = new net.minecraft.world.phys.Vec3(0, 0.7, 0.7).normalize();
+            for (int i = 0; i < 40; i++) v = Pegasus.flightVelocity(v, up, 1, 0, 0.5, 20 + i);
+            OK_A = v.y > 0.1 && v.z > 0.1;
+            net.minecraft.world.phys.Vec3 w = v;
+            for (int i = 0; i < 80; i++) w = Pegasus.flightVelocity(w, up, 0, 0, 0.5, 100 + i);
+            OK_B = w.length() < 0.05;
+        });
+        check(2, "vuelo_asciende_mirando_arriba", () -> OK_A);
+        check(1, "vuelo_se_frena_sin_teclas", () -> OK_B);
+        // Montar y despegar de verdad.
+        cmd(1, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 180 0");
+        server(2, () -> {
+            PEG = spawnPegasus(0.5, -60, -4, 180, 8, 15, 15, 15);
+            PEG.setTamed(true);
+            PEG.setOwnerUUID(serverPlayer().getUUID());
+            PEG.equipSaddle(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE), net.minecraft.sounds.SoundSource.NEUTRAL);
+            PEG.setStat(PegasusGenes.FLIGHT, 8);
+            PEG.setStat(PegasusGenes.STAMINA, 8);
+            serverPlayer().startRiding(PEG, true);
+        });
+        server(6, () -> {
+            OK_A = serverPlayer().getVehicle() == PEG;
+            Y0 = PEG.getY();
+            PEG.startFlight();
+            OK_B = PEG.isFlying();
+        });
+        check(2, "jinete_monta_el_pegaso", () -> OK_A);
+        check(1, "pegaso_despega_con_jinete", () -> OK_B);
+        then(1, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        server(40, () -> OK_C = PEG.getY() > Y0 + 0.5);
+        shot(1, "94_vuelo");
+        check(2, "pegaso_asciende_en_vuelo", () -> OK_C);
+        server(1, () -> {
+            serverPlayer().stopRiding();
+            PEG.endFlight();
+        });
+        then(1, () -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+        cmd(1, "kill @e[type=!player]");
     }
 }

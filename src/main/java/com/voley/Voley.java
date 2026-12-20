@@ -79,6 +79,16 @@ public class Voley implements ModInitializer {
     public static final Item DOLPHIN_EGG = Registry.register(BuiltInRegistries.ITEM, id("dolphin_spawn_egg"),
             new net.minecraft.world.item.SpawnEggItem(DOLPHIN, 0x2E6FA3, 0xF4E7C5, new Item.Properties()));
 
+    public static final EntityType<Pegasus> PEGASUS = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("pegasus"),
+            EntityType.Builder.<Pegasus>of(Pegasus::new, MobCategory.CREATURE).sized(1.3964844f, 1.6f)
+                    .eyeHeight(1.52f).passengerAttachments(1.1125f).ridingOffset(-0.2f).clientTrackingRange(10).build("pegasus"));
+    public static final Item PEGASUS_EGG = Registry.register(BuiltInRegistries.ITEM, id("pegasus_spawn_egg"),
+            new net.minecraft.world.item.SpawnEggItem(PEGASUS, 0xF4F4F2, 0x8FCBEF, new Item.Properties()));
+    public static final Item DNA_SCANNER = Registry.register(BuiltInRegistries.ITEM, id("dna_scanner"), new DnaScannerItem());
+    public static final Item GENE_EDITOR = Registry.register(BuiltInRegistries.ITEM, id("gene_editor"), new GeneEditorItem());
+    public static final MenuType<PegasusEditorMenu> EDITOR_MENU = Registry.register(BuiltInRegistries.MENU, id("pegasus_editor"),
+            new MenuType<>(PegasusEditorMenu::new, FeatureFlags.VANILLA_SET));
+
     public static final Map<DyeColor, NetItem> NETS = new EnumMap<>(DyeColor.class);
     /** Básica (se tiñe y ajusta en la mesa) y tres diseños con ajustes de fábrica: {peso, suelo, aire} de saque y de remate. */
     public static final BallItem BALL_BASIC = Registry.register(BuiltInRegistries.ITEM, id("ball_basic"), new BallItem(-1, BallTune.DEFAULT));
@@ -166,6 +176,21 @@ public class Voley implements ModInitializer {
                 })
                 .build());
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(DOLPHIN, VoleyDolphin.attributes());
+        net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(PEGASUS, Pegasus.attributes());
+        // Segunda pestaña del inventario creativo, solo para los pegasos.
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("pegasus"), FabricItemGroup.builder()
+                .title(Component.translatable("itemGroup.voley.pegasus"))
+                .icon(() -> new ItemStack(PEGASUS_EGG))
+                .displayItems((params, output) -> {
+                    output.accept(PEGASUS_EGG);
+                    output.accept(DNA_SCANNER);
+                    output.accept(GENE_EDITOR);
+                })
+                .build());
+        // De vez en cuando, un caballo salvaje recién cargado resulta ser un pegaso.
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+            if (entity instanceof net.minecraft.world.entity.animal.horse.Horse horse) maybeReplaceHorse(horse, Pegasus.REPLACE_CHANCE);
+        });
         // Efectos de la selección de postes (anillo, previsualización de la red).
         ServerTickEvents.END_SERVER_TICK.register(NetEffects::tick);
         // Picar un poste rompe al instante las redes que cuelgan de él.
@@ -173,6 +198,26 @@ public class Voley implements ModInitializer {
             if (world instanceof ServerLevel level && NetItem.isPost(state)) NetEntity.postBroken(level, pos, player);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> SELECTIONS.clear());
+    }
+
+    private static final String CHECKED = "voley_checked";
+
+    /** Con la probabilidad dada, cambia un caballo salvaje por un pegaso. Cada caballo se sortea una sola vez. */
+    public static boolean maybeReplaceHorse(net.minecraft.world.entity.animal.horse.Horse horse, double chance) {
+        if (horse.getType() != EntityType.HORSE || !(horse.level() instanceof ServerLevel level)) return false;
+        if (horse.isTamed() || horse.isBaby() || horse.isVehicle() || horse.getTags().contains(CHECKED)) return false;
+        horse.addTag(CHECKED);
+        if (horse.getRandom().nextDouble() >= chance) return false;
+        level.getServer().execute(() -> {
+            if (horse.isRemoved()) return;
+            Pegasus pegasus = PEGASUS.create(level);
+            if (pegasus == null) return;
+            pegasus.moveTo(horse.getX(), horse.getY(), horse.getZ(), horse.getYRot(), 0);
+            pegasus.finalizeSpawn(level, level.getCurrentDifficultyAt(horse.blockPosition()), net.minecraft.world.entity.MobSpawnType.NATURAL, null);
+            horse.discard();
+            level.addFreshEntity(pegasus);
+        });
+        return true;
     }
 
     /** Color RGB (sin alfa) de un tinte, para las franjas. */

@@ -1,0 +1,341 @@
+package com.voley;
+
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Pegaso: un caballo con alas. Se doma con zanahorias doradas, se ensilla, se monta y vuela.
+ * Lleva genes (cuatro colores y cuatro estadísticas de 0 a 15) que heredan sus crías.
+ */
+public class Pegasus extends Horse {
+    private static final EntityDataAccessor<Integer> COAT = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> MANE = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> WINGS = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> SOCKS = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> S_SPEED = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> S_JUMP = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> S_FLIGHT = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> S_STAMINA = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.BOOLEAN);
+
+    /** Probabilidad de que un caballo salvaje al cargarse sea sustituido por un pegaso. */
+    public static final double REPLACE_CHANCE = 0.002;
+    /** Carga mínima del salto (0-100) para despegar en lugar de dar un salto normal. */
+    public static final int TAKEOFF_POWER = 60;
+
+    private boolean genesRolled;
+    private boolean forced;
+    private int flightLeft;
+    private int flyTicks;
+    private float wing;
+
+    public Pegasus(EntityType<? extends Horse> type, Level level) {
+        super(type, level);
+    }
+
+    public static AttributeSupplier.Builder attributes() {
+        return AbstractHorse.createBaseHorseAttributes();
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(COAT, 0).define(MANE, 0).define(WINGS, 0).define(SOCKS, 0)
+                .define(S_SPEED, 7).define(S_JUMP, 7).define(S_FLIGHT, 7).define(S_STAMINA, 7).define(FLYING, false);
+    }
+
+    // ---- genes ----
+
+    public int color(int part) {
+        return switch (part) {
+            case PegasusGenes.COAT -> entityData.get(COAT);
+            case PegasusGenes.MANE -> entityData.get(MANE);
+            case PegasusGenes.WINGS -> entityData.get(WINGS);
+            default -> entityData.get(SOCKS);
+        };
+    }
+
+    public void setColor(int part, int index) {
+        genesRolled = true;
+        int value = Math.floorMod(index, PegasusGenes.PALETTE.length);
+        switch (part) {
+            case PegasusGenes.COAT -> entityData.set(COAT, value);
+            case PegasusGenes.MANE -> entityData.set(MANE, value);
+            case PegasusGenes.WINGS -> entityData.set(WINGS, value);
+            default -> entityData.set(SOCKS, value);
+        }
+    }
+
+    public int stat(int which) {
+        return switch (which) {
+            case PegasusGenes.SPEED -> entityData.get(S_SPEED);
+            case PegasusGenes.JUMP -> entityData.get(S_JUMP);
+            case PegasusGenes.FLIGHT -> entityData.get(S_FLIGHT);
+            default -> entityData.get(S_STAMINA);
+        };
+    }
+
+    public void setStat(int which, int value) {
+        genesRolled = true;
+        int v = PegasusGenes.clampStat(value);
+        switch (which) {
+            case PegasusGenes.SPEED -> entityData.set(S_SPEED, v);
+            case PegasusGenes.JUMP -> entityData.set(S_JUMP, v);
+            case PegasusGenes.FLIGHT -> entityData.set(S_FLIGHT, v);
+            default -> entityData.set(S_STAMINA, v);
+        }
+        applyStats();
+    }
+
+    /** Pasa velocidad y salto a los atributos que usa el caballo. */
+    public void applyStats() {
+        var speed = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) speed.setBaseValue(PegasusGenes.moveSpeed(stat(PegasusGenes.SPEED)));
+        var jump = getAttribute(Attributes.JUMP_STRENGTH);
+        if (jump != null) jump.setBaseValue(PegasusGenes.jumpStrength(stat(PegasusGenes.JUMP)));
+    }
+
+    /** Sortea los genes de un pegaso salvaje (una sola vez). */
+    public void rollGenes() {
+        if (genesRolled) return;
+        genesRolled = true;
+        int[] colors = PegasusGenes.rollColors(random);
+        for (int i = 0; i < 4; i++) setColor(i, colors[i]);
+        for (int i = 0; i < 4; i++) entityData.set(statAccessor(i), PegasusGenes.rollStat(random));
+        var health = getAttribute(Attributes.MAX_HEALTH);
+        if (health != null) health.setBaseValue(18 + random.nextInt(13));
+        setHealth(getMaxHealth());
+        applyStats();
+    }
+
+    private static EntityDataAccessor<Integer> statAccessor(int which) {
+        return switch (which) {
+            case PegasusGenes.SPEED -> S_SPEED;
+            case PegasusGenes.JUMP -> S_JUMP;
+            case PegasusGenes.FLIGHT -> S_FLIGHT;
+            default -> S_STAMINA;
+        };
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, SpawnGroupData data) {
+        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data);
+        rollGenes();
+        return result;
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("GenesRolled", genesRolled);
+        tag.putInt("Coat", color(PegasusGenes.COAT));
+        tag.putInt("Mane", color(PegasusGenes.MANE));
+        tag.putInt("Wings", color(PegasusGenes.WINGS));
+        tag.putInt("Socks", color(PegasusGenes.SOCKS));
+        tag.putInt("StatSpeed", stat(PegasusGenes.SPEED));
+        tag.putInt("StatJump", stat(PegasusGenes.JUMP));
+        tag.putInt("StatFlight", stat(PegasusGenes.FLIGHT));
+        tag.putInt("StatStamina", stat(PegasusGenes.STAMINA));
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        genesRolled = tag.getBoolean("GenesRolled");
+        if (!genesRolled) return;
+        setColor(PegasusGenes.COAT, tag.getInt("Coat"));
+        setColor(PegasusGenes.MANE, tag.getInt("Mane"));
+        setColor(PegasusGenes.WINGS, tag.getInt("Wings"));
+        setColor(PegasusGenes.SOCKS, tag.getInt("Socks"));
+        entityData.set(S_SPEED, PegasusGenes.clampStat(tag.getInt("StatSpeed")));
+        entityData.set(S_JUMP, PegasusGenes.clampStat(tag.getInt("StatJump")));
+        entityData.set(S_FLIGHT, PegasusGenes.clampStat(tag.getInt("StatFlight")));
+        entityData.set(S_STAMINA, PegasusGenes.clampStat(tag.getInt("StatStamina")));
+        applyStats();
+    }
+
+    // ---- crianza y doma ----
+
+    @Override
+    public boolean canMate(Animal other) {
+        return other != this && other instanceof Pegasus pegasus && canParent() && pegasus.canParent();
+    }
+
+    @Override
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
+        Pegasus baby = Voley.PEGASUS.create(level);
+        if (baby == null) return null;
+        Pegasus other = partner instanceof Pegasus p ? p : this;
+        baby.genesRolled = true;
+        for (int i = 0; i < 4; i++) {
+            baby.setColor(i, PegasusGenes.inheritColor(random, color(i), other.color(i)));
+            baby.entityData.set(statAccessor(i), PegasusGenes.inheritStat(random, stat(i), other.stat(i)));
+        }
+        var health = baby.getAttribute(Attributes.MAX_HEALTH);
+        if (health != null) health.setBaseValue(Mth.clamp((getMaxHealth() + other.getMaxHealth()) / 2f + random.nextInt(5) - 2, 15, 30));
+        baby.setHealth(baby.getMaxHealth());
+        baby.applyStats();
+        return baby;
+    }
+
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (stack.is(Items.GOLDEN_CARROT) && !isBaby()) {
+            if (isTamed()) {
+                if (getHealth() >= getMaxHealth()) return InteractionResult.PASS;
+                if (!level().isClientSide) {
+                    heal(6);
+                    stack.consume(1, player);
+                    gameEvent(net.minecraft.world.level.gameevent.GameEvent.EAT);
+                }
+                return InteractionResult.sidedSuccess(level().isClientSide);
+            }
+            if (!level().isClientSide) {
+                setTamed(true);
+                setOwnerUUID(player.getUUID());
+                stack.consume(1, player);
+                level().broadcastEntityEvent(this, (byte) 7);
+                if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    net.minecraft.advancements.CriteriaTriggers.TAME_ANIMAL.trigger(sp, this);
+                }
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    // ---- vuelo ----
+
+    public boolean isFlying() {
+        return entityData.get(FLYING);
+    }
+
+    public int flightLeft() {
+        return flightLeft;
+    }
+
+    public void startFlight() {
+        if (isFlying() || !isTamed() || !isSaddled() || !(getControllingPassenger() instanceof Player)) return;
+        entityData.set(FLYING, true);
+        flightLeft = PegasusGenes.flightTicks(stat(PegasusGenes.STAMINA));
+        flyTicks = 0;
+        setNoGravity(true);
+        playSound(SoundEvents.ENDER_DRAGON_FLAP, 0.6f, 1.4f);
+    }
+
+    /** Vuelo sin jinete (para pruebas y capturas): mantiene las alas abiertas y el pegaso en el aire. */
+    public void forceFlight(boolean on) {
+        forced = on;
+        entityData.set(FLYING, on);
+    }
+
+    public void endFlight() {
+        forced = false;
+        entityData.set(FLYING, false);
+        setNoGravity(false);
+        flyTicks = 0;
+    }
+
+    @Override
+    public void onPlayerJump(int power) {
+        if (isFlying()) return;
+        if (power >= TAKEOFF_POWER && isTamed() && isSaddled() && getControllingPassenger() instanceof Player) {
+            startFlight();
+            return;
+        }
+        super.onPlayerJump(power);
+    }
+
+    @Override
+    public boolean causeFallDamage(float distance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
+        return false;
+    }
+
+    /** Parte horizontal del vuelo: velocidad deseada según mirada y teclas, suavizada hacia la actual. */
+    public static Vec3 flightVelocity(Vec3 current, Vec3 look, float forward, float strafe, double speed, int flyAge) {
+        Vec3 target = look.scale(forward * speed);
+        if (strafe != 0) {
+            Vec3 side = new Vec3(-look.z, 0, look.x).normalize().scale(strafe * speed * 0.6);
+            target = target.add(side);
+        }
+        if (flyAge < 15) target = new Vec3(target.x, Math.max(target.y, 0.35 * (1 - flyAge / 15.0)), target.z);
+        if (forward == 0 && strafe == 0 && flyAge >= 15) target = new Vec3(0, Math.sin(flyAge * 0.1) * 0.01, 0);
+        return current.lerp(target, 0.12);
+    }
+
+    @Override
+    public void travel(Vec3 input) {
+        if (isFlying() && getControllingPassenger() instanceof Player rider) {
+            if (isControlledByLocalInstance()) {
+                setYRot(rider.getYRot());
+                yRotO = getYRot();
+                setXRot(Mth.clamp(rider.getXRot() * 0.5f, -30, 30));
+                yBodyRot = getYRot();
+                yHeadRot = yBodyRot;
+                Vec3 velocity = flightVelocity(getDeltaMovement(), rider.getLookAngle(), rider.zza,
+                        rider.xxa, PegasusGenes.flightSpeed(stat(PegasusGenes.FLIGHT)), flyTicks);
+                setDeltaMovement(velocity);
+                move(net.minecraft.world.entity.MoverType.SELF, velocity);
+                flyTicks++;
+                calculateEntityAnimation(false);
+            }
+            return;
+        }
+        super.travel(input);
+    }
+
+    /** Apertura de las alas (0 plegadas, 1 abiertas), para el modelo. */
+    public float wingSpread() {
+        return wing;
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        float target = isFlying() ? 1f : (!onGround() && getDeltaMovement().y < -0.3 ? 0.6f : 0f);
+        wing += (target - wing) * 0.2f;
+        if (level().isClientSide) {
+            if (isFlying() && tickCount % 6 == 0) {
+                level().addParticle(ParticleTypes.CLOUD, getX(), getY() + 0.2, getZ(), 0, -0.02, 0);
+            }
+            return;
+        }
+        if (!genesRolled) rollGenes();
+        if (isFlying() && !forced) {
+            flyTicks++;
+            flightLeft--;
+            if (!(getControllingPassenger() instanceof Player) || flightLeft <= 0 || (onGround() && flyTicks > 20)) endFlight();
+        }
+    }
+
+    @Override
+    public boolean isNoGravity() {
+        return super.isNoGravity() || isFlying();
+    }
+}
