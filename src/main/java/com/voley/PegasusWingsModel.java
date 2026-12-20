@@ -80,9 +80,11 @@ public class PegasusWingsModel extends EntityModel<Horse> {
             float s = side == 0 ? -1 : 1;
             // Plegada: el ala apunta hacia atrás sobre el lomo. Abierta: se barre un poco hacia atrás y bate.
             float armYaw = Mth.lerp(spread, -s * 1.5f, -s * 0.3f);
-            float armRoll = Mth.lerp(spread, -s * 0.28f, -s * (0.2f + flap * 0.75f + spread * 0.25f));
-            float foreYaw = Mth.lerp(spread, 0f, -s * 0.12f);
-            float foreRoll = Mth.lerp(spread, -s * 0.1f, -s * (0.05f + lag * 0.55f));
+            float armRoll = Mth.lerp(spread, -s * 0.2f, -s * (0.25f + flap * 0.65f));
+            // Plegada, el antebrazo se dobla hacia atrás sobre el brazo (y un poco más abajo para no solaparse).
+            float foreYaw = Mth.lerp(spread, -s * 2.9f, -s * 0.12f);
+            float foreRoll = Mth.lerp(spread, 0f, -s * (0.1f + lag * 0.5f));
+            fore[side].y = Mth.lerp(spread, 1.2f, 0f);
             arm[side].yRot = armYaw;
             arm[side].zRot = armRoll;
             fore[side].yRot = foreYaw;

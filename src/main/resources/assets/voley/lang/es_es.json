@@ -121,7 +121,6 @@
   "gui.voley.scoreboard.reset": "Reiniciar marcador",
   "gui.voley.scoreboard.yes": "Sí",
   "gui.voley.scoreboard.no": "No",
-  "itemGroup.voley.pegasus": "Pegasos",
   "entity.voley.pegasus": "Pegaso",
   "item.voley.pegasus_spawn_egg": "Huevo generador de pegaso",
   "item.voley.dna_scanner": "Analizador de ADN",
@@ -170,5 +169,6 @@
   "pegasus.color.16": "Brasa",
   "pegasus.color.17": "Carmesí",
   "pegasus.color.18": "Índigo",
-  "pegasus.color.19": "Galaxia"
+  "pegasus.color.19": "Galaxia",
+  "message.voley.pegasus.stamina": "Estamina"
 }

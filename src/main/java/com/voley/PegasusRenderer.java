@@ -48,7 +48,8 @@ public class PegasusRenderer extends AbstractHorseRenderer<Horse, HorseModel<Hor
             // Más grandes, escaladas desde el hombro.
             pose.pushPose();
             pose.translate(0f, 3f / 16f, -5f / 16f);
-            pose.scale(1.3f, 1.3f, 1.3f);
+            float k = net.minecraft.util.Mth.lerp(pegasus.wingSpread(), 0.8f, 1.3f);
+            pose.scale(k, k, k);
             pose.translate(0f, -3f / 16f, 5f / 16f);
             model.setupAnim(horse, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
             model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(PegasusTextures.wing(pegasus.color(PegasusGenes.WINGS)))),
