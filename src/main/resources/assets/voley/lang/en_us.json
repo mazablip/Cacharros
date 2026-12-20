@@ -106,5 +106,19 @@
   "pattern.voley.25": "peculiar: coal",
   "enchantment.voley.racha_ardiente": "Blazing Streak",
   "item.voley.ball_portal": "Ender Portal Ball",
-  "item.voley.ball_sculk": "Sculk Ball"
+  "item.voley.ball_sculk": "Sculk Ball",
+  "block.voley.scoreboard": "Scoreboard",
+  "container.voley.scoreboard": "Scoreboard Settings",
+  "message.voley.scoreboard.ayuda": "Right-click a side: +1. Shift: -1. Shift + click the middle: settings.",
+  "message.voley.scoreboard.terminado": "Match over: subtract a point or reset from the settings.",
+  "gui.voley.scoreboard.target": "Points to win",
+  "gui.voley.scoreboard.win_by_two": "Win by 2",
+  "gui.voley.scoreboard.confetti": "Confetti",
+  "gui.voley.scoreboard.lock": "Lock after win",
+  "gui.voley.scoreboard.color_left": "Left colour",
+  "gui.voley.scoreboard.color_right": "Right colour",
+  "gui.voley.scoreboard.score": "Score",
+  "gui.voley.scoreboard.reset": "Reset score",
+  "gui.voley.scoreboard.yes": "Yes",
+  "gui.voley.scoreboard.no": "No"
 }

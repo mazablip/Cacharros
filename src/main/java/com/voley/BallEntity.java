@@ -402,10 +402,25 @@ public class BallEntity extends Entity {
         touches++;
         Vec3 v = launch(target, 24, net == null ? 1.3 : 2.2);
         if (net != null) {
+            // Punto de caída con algo de dispersión y arco variable: a veces justo por encima de la red, a veces bien alto.
+            Vec3 aim = target.add((random.nextDouble() - 0.5) * 0.9, 0, (random.nextDouble() - 0.5) * 0.9);
+            int first = -1;
             for (int ticks = 20; ticks <= 72; ticks += 2) {
-                Vec3 candidate = launch(target, ticks, 2.2);
-                v = candidate;
-                if (clears(candidate, net)) break;
+                v = launch(aim, ticks, 2.2);
+                if (clears(v, net)) {
+                    first = ticks;
+                    break;
+                }
+            }
+            if (first > 0) {
+                int extra = random.nextInt(100) < 30 ? 0 : 2 * (1 + random.nextInt(6));
+                for (int ticks = Math.min(72, first + extra); ticks >= first; ticks -= 2) {
+                    Vec3 candidate = launch(aim, ticks, 2.2);
+                    if (clears(candidate, net)) {
+                        v = candidate;
+                        break;
+                    }
+                }
             }
         }
         setDeltaMovement(v);

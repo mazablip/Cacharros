@@ -106,5 +106,19 @@
   "pattern.voley.25": "peculiar: carbón",
   "enchantment.voley.racha_ardiente": "Racha ardiente",
   "item.voley.ball_portal": "Pelota del portal del End",
-  "item.voley.ball_sculk": "Pelota de sculk"
+  "item.voley.ball_sculk": "Pelota de sculk",
+  "block.voley.scoreboard": "Marcador",
+  "container.voley.scoreboard": "Ajustes del marcador",
+  "message.voley.scoreboard.ayuda": "Clic derecho a un lado: +1. Shift: -1. Shift + clic en el centro: ajustes.",
+  "message.voley.scoreboard.terminado": "Partido terminado: resta un punto o reinicia desde los ajustes.",
+  "gui.voley.scoreboard.target": "Puntos para ganar",
+  "gui.voley.scoreboard.win_by_two": "Ganar por 2",
+  "gui.voley.scoreboard.confetti": "Confeti",
+  "gui.voley.scoreboard.lock": "Bloquear al ganar",
+  "gui.voley.scoreboard.color_left": "Color izquierda",
+  "gui.voley.scoreboard.color_right": "Color derecha",
+  "gui.voley.scoreboard.score": "Marcador",
+  "gui.voley.scoreboard.reset": "Reiniciar marcador",
+  "gui.voley.scoreboard.yes": "Sí",
+  "gui.voley.scoreboard.no": "No"
 }

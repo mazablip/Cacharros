@@ -2,6 +2,8 @@ package com.voley.test;
 
 import com.voley.BallEntity;
 import com.voley.BallPatterns;
+import com.voley.ScoreboardBlockEntity;
+import com.voley.ScoreboardMenu;
 import com.voley.BallStripes;
 import com.voley.BallTune;
 import com.voley.TuneBenchMenu;
@@ -268,6 +270,7 @@ public class Shots implements ClientModInitializer {
         patternScript(mc);
         rachaScript(mc);
         extraScript(mc);
+        scoreScript(mc);
     }
 
     private static List<Entity> balls() {
@@ -879,5 +882,73 @@ public class Shots implements ClientModInitializer {
         cmd(1, "tp @a 0.5 -59.5 -0.5 0 12");
         shot(25, "72_delfin_aleta");
         cmd(1, "kill @e[type=!player]");
+    }
+
+    // ---------- Marcador ----------
+    private static final BlockPos SCORE = new BlockPos(0, -60, 1);
+
+    private static void scoreClick(int side, boolean shift) {
+        ServerPlayer p = serverPlayer();
+        p.setShiftKeyDown(shift);
+        double x = side == 1 ? 0.9 : side == 2 ? 0.1 : 0.5;
+        BlockHitResult hit = new BlockHitResult(new Vec3(SCORE.getX() + x, SCORE.getY() + 0.5, SCORE.getZ() + 5 / 16.0), Direction.NORTH, SCORE, false);
+        p.level().getBlockState(SCORE).useWithoutItem(p.level(), p, hit);
+        p.setShiftKeyDown(false);
+    }
+
+    private static ScoreboardBlockEntity score() {
+        return (ScoreboardBlockEntity) serverPlayer().level().getBlockEntity(SCORE);
+    }
+
+    private void scoreScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 0 20", "setblock 0 -60 1 voley:scoreboard[facing=north]");
+        check(3, "marcador_existe", () -> score() != null);
+        server(1, () -> {
+            scoreClick(1, false);
+            scoreClick(1, false);
+            scoreClick(2, false);
+        });
+        check(1, "marcador_suma_izquierda_y_derecha", () -> score().left == 2 && score().right == 1);
+        server(1, () -> scoreClick(1, true));
+        check(1, "marcador_shift_resta", () -> score().left == 1);
+        server(1, () -> {
+            score().set(ScoreboardBlockEntity.TARGET, 3);
+            scoreClick(1, false);
+            scoreClick(1, false);
+        });
+        check(1, "marcador_anuncia_ganador", () -> score().winner == 1 && score().celebrating() > 0);
+        server(1, () -> scoreClick(1, false));
+        check(1, "marcador_bloquea_tras_ganar", () -> score().left == 3);
+        server(1, () -> {
+            score().left = 0;
+            score().right = 0;
+            score().set(ScoreboardBlockEntity.WIN_BY_TWO, 1);
+            score().add(1, 3);
+            score().add(2, 2);
+        });
+        check(1, "marcador_ganar_por_2_no_gana_con_1", () -> score().winner == 0);
+        server(1, () -> score().add(1, 1));
+        check(1, "marcador_ganar_por_2_gana_con_2", () -> score().winner == 1);
+        server(1, () -> {
+            score().set(ScoreboardBlockEntity.WIN_BY_TWO, 0);
+            score().reset();
+            score().set(ScoreboardBlockEntity.TARGET, 25);
+            score().add(1, 12);
+            score().add(2, 9);
+        });
+        shot(8, "80_marcador");
+        server(1, () -> scoreClick(0, true));
+        check(3, "marcador_shift_centro_abre_ajustes", () -> serverPlayer().containerMenu instanceof ScoreboardMenu);
+        shot(6, "82_marcador_ajustes");
+        server(1, () -> serverPlayer().containerMenu.clickMenuButton(serverPlayer(), ScoreboardMenu.RESET));
+        check(1, "marcador_ajustes_reinician", () -> score().left == 0 && score().right == 0);
+        server(1, () -> {
+            serverPlayer().closeContainer();
+            score().add(1, 24);
+            score().add(2, 20);
+            score().add(1, 1);
+        });
+        shot(14, "81_marcador_confeti");
+        cmd(1, "kill @e[type=!player]", "setblock 0 -60 1 minecraft:air");
     }
 }

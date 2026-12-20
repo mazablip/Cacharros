@@ -107,6 +107,15 @@ public class Voley implements ModInitializer {
     public static final MenuType<TuneBenchMenu> BENCH_MENU = Registry.register(BuiltInRegistries.MENU, id("ball_bench"),
             new MenuType<>(TuneBenchMenu::new, FeatureFlags.VANILLA_SET));
 
+    public static final Block SCOREBOARD = Registry.register(BuiltInRegistries.BLOCK, id("scoreboard"),
+            new ScoreboardBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5f).sound(SoundType.WOOD).noOcclusion().ignitedByLava()));
+    public static final Item SCOREBOARD_ITEM = Registry.register(BuiltInRegistries.ITEM, id("scoreboard"), new BlockItem(SCOREBOARD, new Item.Properties()));
+    public static final net.minecraft.world.level.block.entity.BlockEntityType<ScoreboardBlockEntity> SCORE_BE = Registry.register(
+            BuiltInRegistries.BLOCK_ENTITY_TYPE, id("scoreboard"),
+            net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(ScoreboardBlockEntity::new, SCOREBOARD).build(null));
+    public static final MenuType<ScoreboardMenu> SCORE_MENU = Registry.register(BuiltInRegistries.MENU, id("scoreboard"),
+            new MenuType<>(ScoreboardMenu::new, FeatureFlags.VANILLA_SET));
+
     /** Vallas elegidas como primer poste por cada jugador. */
     public record Selection(ResourceKey<Level> level, BlockPos pos) {
     }
@@ -153,6 +162,7 @@ public class Voley implements ModInitializer {
                         // sin datos del encantamiento (datapack quitado): no se ofrecen libros
                     }
                     output.accept(BENCH_ITEM);
+                    output.accept(SCOREBOARD_ITEM);
                 })
                 .build());
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(DOLPHIN, VoleyDolphin.attributes());
