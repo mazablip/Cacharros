@@ -22,8 +22,9 @@ public class ScoreboardRenderer implements BlockEntityRenderer<ScoreboardBlockEn
     }
 
     @Override
-    public net.minecraft.world.phys.AABB getRenderBoundingBox(ScoreboardBlockEntity be) {
-        return new net.minecraft.world.phys.AABB(be.getBlockPos()).inflate(1.5);
+    public boolean shouldRenderOffScreen(ScoreboardBlockEntity be) {
+        // El marcador mide dos bloques: se dibuja aunque solo se vea la mitad derecha.
+        return true;
     }
 
     @Override
