@@ -1192,7 +1192,7 @@ public class Shots implements ClientModInitializer {
         check(1, "pegaso_vuelve_al_suelo_tras_el_salto", () -> OK_A);
         // Barra llena: despega.
         then(1, () -> TestInput.jump = true);
-        then(13, () -> TestInput.jump = false);
+        then(10, () -> TestInput.jump = false);
         then(10, () -> OK_B = PEG.isFlying());
         check(1, "barra_llena_despega", () -> OK_B);
         then(30, () -> OK_C = PEG.getY() > Y0 + 1.0);
@@ -1206,7 +1206,7 @@ public class Shots implements ClientModInitializer {
             TestInput.jump = true;
         });
         then(9, () -> TestInput.jump = false);
-        then(8, () -> {
+        then(6, () -> {
             OK_A = PEG.sprintLeft() > 0;
             OK_B = PEG.flightLeft() < NUM - 40;
         });
@@ -1223,7 +1223,7 @@ public class Shots implements ClientModInitializer {
         check(1, "pegaso_cae_y_no_vuela", () -> OK_A);
         // Despega otra vez y se lanza hacia el suelo: al tocarlo deja de volar.
         then(40, () -> TestInput.jump = true);
-        then(13, () -> TestInput.jump = false);
+        then(10, () -> TestInput.jump = false);
         then(10, () -> OK_A = PEG.isFlying());
         check(1, "vuelve_a_despegar_con_estamina", () -> OK_A);
         then(1, () -> {

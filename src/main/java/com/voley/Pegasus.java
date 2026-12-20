@@ -51,7 +51,7 @@ public class Pegasus extends Horse {
     /** Probabilidad de que un caballo salvaje al cargarse sea sustituido por un pegaso. */
     public static final double REPLACE_CHANCE = 0.002;
     /** Carga mínima del salto (0-100): la barra llena (parte naranja) despega; menos da un salto normal. */
-    public static final int TAKEOFF_POWER = 95;
+    public static final int TAKEOFF_POWER = 88;
 
     private boolean genesRolled;
     private boolean forced;

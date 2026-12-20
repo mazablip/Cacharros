@@ -45,9 +45,15 @@ public class PegasusRenderer extends AbstractHorseRenderer<Horse, HorseModel<Hor
         public void render(PoseStack pose, MultiBufferSource buffers, int light, Horse horse, float limbSwing,
                 float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
             if (!(horse instanceof Pegasus pegasus) || horse.isBaby() || horse.isInvisible()) return;
+            // Más grandes, escaladas desde el hombro.
+            pose.pushPose();
+            pose.translate(0f, 3f / 16f, -5f / 16f);
+            pose.scale(1.3f, 1.3f, 1.3f);
+            pose.translate(0f, -3f / 16f, 5f / 16f);
             model.setupAnim(horse, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
             model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(PegasusTextures.wing(pegasus.color(PegasusGenes.WINGS)))),
                     light, LivingEntityRenderer.getOverlayCoords(horse, 0f), -1);
+            pose.popPose();
         }
     }
 }
