@@ -941,8 +941,8 @@ public class Shots implements ClientModInitializer {
             score().left = 0;
             score().right = 0;
             score().set(ScoreboardBlockEntity.WIN_BY_TWO, 1);
-            score().add(1, 3);
             score().add(2, 2);
+            score().add(1, 3);
         });
         server(1, Shots::snap);
         check(6, "marcador_ganar_por_2_no_gana_con_1", () -> SNAP[2] == 0);
@@ -956,7 +956,7 @@ public class Shots implements ClientModInitializer {
             score().add(1, 12);
             score().add(2, 9);
         });
-        shot(8, "80_marcador");
+        shot(60, "80_marcador");
         server(1, () -> scoreClick(0, true));
         check(12, "marcador_shift_centro_abre_ajustes", () -> serverPlayer().containerMenu instanceof ScoreboardMenu);
         shot(6, "82_marcador_ajustes");

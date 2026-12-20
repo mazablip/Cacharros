@@ -9,7 +9,7 @@ import net.minecraft.world.item.DyeColor;
 
 /** Ajustes del marcador: puntos para ganar, ganar por 2, confeti, colores y marcador manual. */
 public class ScoreboardScreen extends AbstractContainerScreen<ScoreboardMenu> {
-    private static final int[] ROW = {22, 44, 66, 88, 110, 132, 154};
+    private static final int[] ROW = {22, 44, 66, 88, 110, 132, 162};
     private Button winByTwo;
     private Button confetti;
     private Button lock;
@@ -17,7 +17,7 @@ public class ScoreboardScreen extends AbstractContainerScreen<ScoreboardMenu> {
     public ScoreboardScreen(ScoreboardMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = 220;
-        imageHeight = 200;
+        imageHeight = 208;
     }
 
     private void press(int id) {
@@ -47,7 +47,7 @@ public class ScoreboardScreen extends AbstractContainerScreen<ScoreboardMenu> {
         add(104, ROW[6], 20, "-", ScoreboardMenu.RIGHT_M);
         add(160, ROW[6], 20, "+", ScoreboardMenu.RIGHT_P);
         addRenderableWidget(Button.builder(Component.translatable("gui.voley.scoreboard.reset"), b -> press(ScoreboardMenu.RESET))
-                .bounds(leftPos + 10, topPos + 176, 200, 18).build());
+                .bounds(leftPos + 10, topPos + 184, 200, 18).build());
     }
 
     private static Component yesNo(boolean on) {

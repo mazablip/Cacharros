@@ -129,14 +129,14 @@ public class ScoreboardBlockEntity extends BlockEntity {
         if (be.celebrate % 2 != 0) return;
         float[][] palette = {{1f, 0.2f, 0.2f}, {0.2f, 0.5f, 1f}, {1f, 0.85f, 0.1f}, {0.3f, 0.9f, 0.4f}, {0.9f, 0.3f, 0.9f}, {1f, 0.55f, 0.1f}};
         for (float[] c : palette) {
-            server.sendParticles(new DustParticleOptions(new Vector3f(c[0], c[1], c[2]), 1.3f), pos.getX() + 0.5, pos.getY() + 1.3, pos.getZ() + 0.5,
-                    6, 0.7, 0.4, 0.7, 0.25);
+            server.sendParticles(new DustParticleOptions(new Vector3f(c[0], c[1], c[2]), 0.8f), pos.getX() + 0.5, pos.getY() + 1.3, pos.getZ() + 0.5,
+                    3, 0.7, 0.4, 0.7, 0.25);
         }
         // Los colores de los equipos, siempre presentes.
         for (int color : new int[]{be.colorL, be.colorR}) {
             int rgb = Voley.rgb(DyeColor.byId(color));
-            server.sendParticles(new DustParticleOptions(new Vector3f((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f), 1.4f),
-                    pos.getX() + 0.5, pos.getY() + 1.3, pos.getZ() + 0.5, 8, 0.7, 0.4, 0.7, 0.3);
+            server.sendParticles(new DustParticleOptions(new Vector3f((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f), 0.9f),
+                    pos.getX() + 0.5, pos.getY() + 1.3, pos.getZ() + 0.5, 4, 0.7, 0.4, 0.7, 0.3);
         }
         server.sendParticles(ParticleTypes.FIREWORK, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 4, 0.5, 0.2, 0.5, 0.15);
     }
