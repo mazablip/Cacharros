@@ -1004,7 +1004,7 @@ public class Shots implements ClientModInitializer {
     }
 
     private void pegasusScript(Minecraft mc) {
-        cmd(5, "kill @e[type=!player]", "gamemode survival", "tp @a 0.5 -60 -0.5 180 0",
+        cmd(5, "kill @e[type=!player]", "gamemode survival @a", "tp @a 0.5 -60 -0.5 180 0",
                 "fill -14 -63 -30 14 -61 -4 minecraft:grass_block", "fill -14 -60 -30 14 -50 -4 minecraft:air");
         // Genes al azar: todo dentro de rango.
         server(2, () -> {
@@ -1054,6 +1054,7 @@ public class Shots implements ClientModInitializer {
         check(4, "pegaso_admite_silla_y_armadura", () -> OK_C);
         cmd(1, "tp @a -2.5 -59 -1 215 5");
         then(1, () -> look(mc, 215, 5));
+        then(1, () -> Minecraft.getInstance().gui.getChat().clearMessages(true));
         shot(20, "92_pegaso_ensillado_y_armado");
         // Analizador de ADN.
         server(1, () -> {
@@ -1069,7 +1070,7 @@ public class Shots implements ClientModInitializer {
             OK_A = !(serverPlayer().containerMenu instanceof PegasusEditorMenu);
         });
         check(4, "editor_de_genes_rechaza_supervivencia", () -> OK_A);
-        cmd(1, "gamemode creative");
+        cmd(1, "gamemode creative @a");
         server(8, () -> {
             serverPlayer().setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Voley.GENE_EDITOR));
             Voley.GENE_EDITOR.interactLivingEntity(serverPlayer().getMainHandItem(), serverPlayer(), PEG, net.minecraft.world.InteractionHand.MAIN_HAND);
@@ -1086,9 +1087,10 @@ public class Shots implements ClientModInitializer {
                     && PEG.stat(PegasusGenes.FLIGHT) == 15 && PEG.stat(PegasusGenes.JUMP) == 0;
         });
         check(4, "editor_de_genes_cambia_colores_y_estadisticas", () -> OK_A);
+        then(1, () -> Minecraft.getInstance().gui.getChat().clearMessages(true));
         shot(14, "93_editor_de_genes");
         server(1, () -> serverPlayer().closeContainer());
-        cmd(1, "gamemode survival");
+        cmd(1, "gamemode survival @a");
         // Cría: hereda de los padres y solo con pegasos.
         cmd(1, "kill @e[type=!player]");
         server(2, () -> {
@@ -1124,6 +1126,7 @@ public class Shots implements ClientModInitializer {
             net.minecraft.world.entity.animal.horse.Horse horse = net.minecraft.world.entity.EntityType.HORSE.create(serverPlayer().serverLevel());
             horse.moveTo(0.5, -60, -6, 0, 0);
             serverPlayer().serverLevel().addFreshEntity(horse);
+            horse.removeTag("voley_checked");
             OK_A = Voley.maybeReplaceHorse(horse, 1.0);
             OK_B = !Voley.maybeReplaceHorse(horse, 1.0);
         });
@@ -1166,6 +1169,7 @@ public class Shots implements ClientModInitializer {
         check(1, "pegaso_despega_con_jinete", () -> OK_B);
         then(1, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
         server(40, () -> OK_C = PEG.getY() > Y0 + 0.5);
+        then(1, () -> Minecraft.getInstance().gui.getChat().clearMessages(true));
         shot(1, "94_vuelo");
         check(2, "pegaso_asciende_en_vuelo", () -> OK_C);
         server(1, () -> {

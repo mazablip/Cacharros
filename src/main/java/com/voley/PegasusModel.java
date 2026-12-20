@@ -52,8 +52,7 @@ public class PegasusModel extends EntityModel<Pegasus> {
             case 1 -> {
             PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                     .texOffs(0, 0).addBox(-5.0f, 3.0f, -11.0f, 10.0f, 10.0f, 22.0f, new CubeDeformation(0.5f)), PartPose.offsetAndRotation(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
-            PartDefinition neck = root.addOrReplaceChild("neck", CubeListBuilder.create()
-                    .texOffs(64, 0).addBox(-2.0f, -11.0f, -3.0f, 4.0f, 13.0f, 6.0f, new CubeDeformation(0.5f)), PartPose.offsetAndRotation(0.0f, 5.0f, -9.0f, 0.5f, 0.0f, 0.0f));
+            PartDefinition neck = root.addOrReplaceChild("neck", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0f, 5.0f, -9.0f, 0.5f, 0.0f, 0.0f));
             PartDefinition head = neck.addOrReplaceChild("head", CubeListBuilder.create()
                     .texOffs(0, 32).addBox(-3.0f, -3.0f, -6.0f, 6.0f, 6.0f, 9.0f, new CubeDeformation(0.5f))
                     .texOffs(76, 47).addBox(-2.0f, -1.0f, -12.0f, 5.0f, 4.0f, 6.0f, new CubeDeformation(0.5f)), PartPose.offsetAndRotation(0.0f, -11.0f, 0.0f, 0.3f, 0.0f, 0.0f));
@@ -62,14 +61,10 @@ public class PegasusModel extends EntityModel<Pegasus> {
             PartDefinition forelock = head.addOrReplaceChild("forelock", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0f, -3.0f, -5.0f, 0.0f, 0.0f, 0.0f));
             PartDefinition mane = neck.addOrReplaceChild("mane", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0f, -11.0f, 3.0f, 0.0f, 0.0f, 0.0f));
             PartDefinition tail = root.addOrReplaceChild("tail", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0f, 4.0f, 10.0f, 0.9f, 0.0f, 0.0f));
-            PartDefinition legFR = root.addOrReplaceChild("legFR", CubeListBuilder.create()
-                    .texOffs(38, 32).addBox(-2.0f, 0.0f, -2.0f, 4.0f, 11.0f, 4.0f, new CubeDeformation(0.5f)), PartPose.offsetAndRotation(-3.0f, 13.0f, -9.0f, 0.0f, 0.0f, 0.0f));
-            PartDefinition legFL = root.addOrReplaceChild("legFL", CubeListBuilder.create()
-                    .texOffs(54, 32).addBox(-2.0f, 0.0f, -2.0f, 4.0f, 11.0f, 4.0f, new CubeDeformation(0.5f)), PartPose.offsetAndRotation(3.0f, 13.0f, -9.0f, 0.0f, 0.0f, 0.0f));
-            PartDefinition legBR = root.addOrReplaceChild("legBR", CubeListBuilder.create()
-                    .texOffs(70, 32).addBox(-2.0f, 0.0f, -2.0f, 4.0f, 11.0f, 4.0f, new CubeDeformation(0.5f)), PartPose.offsetAndRotation(-3.0f, 13.0f, 9.0f, 0.0f, 0.0f, 0.0f));
-            PartDefinition legBL = root.addOrReplaceChild("legBL", CubeListBuilder.create()
-                    .texOffs(86, 32).addBox(-2.0f, 0.0f, -2.0f, 4.0f, 11.0f, 4.0f, new CubeDeformation(0.5f)), PartPose.offsetAndRotation(3.0f, 13.0f, 9.0f, 0.0f, 0.0f, 0.0f));
+            PartDefinition legFR = root.addOrReplaceChild("legFR", CubeListBuilder.create(), PartPose.offsetAndRotation(-3.0f, 13.0f, -9.0f, 0.0f, 0.0f, 0.0f));
+            PartDefinition legFL = root.addOrReplaceChild("legFL", CubeListBuilder.create(), PartPose.offsetAndRotation(3.0f, 13.0f, -9.0f, 0.0f, 0.0f, 0.0f));
+            PartDefinition legBR = root.addOrReplaceChild("legBR", CubeListBuilder.create(), PartPose.offsetAndRotation(-3.0f, 13.0f, 9.0f, 0.0f, 0.0f, 0.0f));
+            PartDefinition legBL = root.addOrReplaceChild("legBL", CubeListBuilder.create(), PartPose.offsetAndRotation(3.0f, 13.0f, 9.0f, 0.0f, 0.0f, 0.0f));
             PartDefinition wingR = root.addOrReplaceChild("wingR", CubeListBuilder.create(), PartPose.offsetAndRotation(-4.0f, 4.0f, -3.0f, 0.0f, 0.0f, 0.0f));
             PartDefinition wingR2 = wingR.addOrReplaceChild("wingR2", CubeListBuilder.create(), PartPose.offsetAndRotation(-9.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
             PartDefinition wingL = root.addOrReplaceChild("wingL", CubeListBuilder.create(), PartPose.offsetAndRotation(4.0f, 4.0f, -3.0f, 0.0f, 0.0f, 0.0f));
