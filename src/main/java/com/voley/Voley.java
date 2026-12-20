@@ -187,8 +187,10 @@ public class Voley implements ModInitializer {
                     output.accept(BENCH_ITEM);
                     output.accept(SCOREBOARD_ITEM);
                     // Línea divisoria: rellena la fila, dibuja una fila de raya y los pegasos empiezan debajo.
-                    for (int pad = (9 - count[0] % 9) % 9; pad > 0; pad--) output.accept(TAB_SPACER, CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
-                    for (int i = 0; i < 9; i++) output.accept(TAB_DIVIDER, CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
+                    // La pestaña no admite dos pilas iguales: cada hueco lleva un número distinto.
+                    int slot = 0;
+                    for (int pad = (9 - count[0] % 9) % 9; pad > 0; pad--) output.accept(filler(TAB_SPACER, slot++), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
+                    for (int i = 0; i < 9; i++) output.accept(filler(TAB_DIVIDER, slot++), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
                     output.accept(PEGASUS_EGG);
                     output.accept(DNA_SCANNER);
                     output.accept(GENE_EDITOR);
@@ -207,6 +209,14 @@ public class Voley implements ModInitializer {
             if (world instanceof ServerLevel level && NetItem.isPost(state)) NetEntity.postBroken(level, pos, player);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> SELECTIONS.clear());
+    }
+
+    private static ItemStack filler(Item item, int slot) {
+        ItemStack stack = new ItemStack(item);
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        tag.putInt("slot", slot);
+        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+        return stack;
     }
 
     private static final String CHECKED = "voley_checked";
