@@ -1184,6 +1184,28 @@ public class Shots implements ClientModInitializer {
             PEG.endFlight();
         });
         then(1, () -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+        // Pestaña de voley con la línea divisoria y los pegasos debajo.
+        cmd(1, "gamemode creative @a");
+        then(8, () -> {
+            try {
+                var screen = new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player,
+                        mc.player.connection.enabledFeatures(), true);
+                mc.setScreen(screen);
+                var tab = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.get(Voley.id("voley"));
+                var m = net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", net.minecraft.world.item.CreativeModeTab.class);
+                m.setAccessible(true);
+                m.invoke(screen, tab);
+                var f = net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class.getDeclaredField("scrollOffs");
+                f.setAccessible(true);
+                f.setFloat(screen, 1.0f);
+                screen.getMenu().scrollTo(1.0f);
+            } catch (Exception e) {
+                LOG.error("SHOTS FAIL pestana", e);
+            }
+        });
+        shot(6, "95_pestana_voley");
+        then(1, () -> mc.setScreen(null));
+        cmd(1, "gamemode survival @a");
         cmd(1, "kill @e[type=!player]");
     }
 }
