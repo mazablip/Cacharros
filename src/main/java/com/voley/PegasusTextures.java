@@ -62,9 +62,9 @@ public final class PegasusTextures {
                 }
                 int shade = p & 255;
                 int c = colors[region];
-                int r = Math.min(255, ((c >> 16) & 255) * shade / 175);
-                int g = Math.min(255, ((c >> 8) & 255) * shade / 175);
-                int b = Math.min(255, (c & 255) * shade / 175);
+                int r = Math.min(255, ((c >> 16) & 255) * shade / 160);
+                int g = Math.min(255, ((c >> 8) & 255) * shade / 160);
+                int b = Math.min(255, (c & 255) * shade / 160);
                 img.setPixelRGBA(x, y, (alpha << 24) | (b << 16) | (g << 8) | r);
             }
         }

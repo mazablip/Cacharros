@@ -45,8 +45,8 @@ public class Pegasus extends Horse {
 
     /** Probabilidad de que un caballo salvaje al cargarse sea sustituido por un pegaso. */
     public static final double REPLACE_CHANCE = 0.002;
-    /** Carga mínima del salto (0-100) para despegar en lugar de dar un salto normal. */
-    public static final int TAKEOFF_POWER = 60;
+    /** Carga mínima del salto (0-100): la barra llena (parte naranja) despega; menos da un salto normal. */
+    public static final int TAKEOFF_POWER = 95;
 
     private boolean genesRolled;
     private boolean forced;
@@ -318,6 +318,7 @@ public class Pegasus extends Horse {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (!isFlying()) flyTicks = 0;
         float target = isFlying() ? 1f : (!onGround() && getDeltaMovement().y < -0.3 ? 0.6f : 0f);
         wing += (target - wing) * 0.2f;
         if (level().isClientSide) {
@@ -327,10 +328,12 @@ public class Pegasus extends Horse {
             return;
         }
         if (!genesRolled) rollGenes();
+        if (!isFlying()) flyTicks = 0;
         if (isFlying() && !forced) {
             flyTicks++;
             flightLeft--;
-            if (!(getControllingPassenger() instanceof Player) || flightLeft <= 0 || (onGround() && flyTicks > 20)) endFlight();
+            boolean grounded = onGround() || !level().noCollision(this, getBoundingBox().move(0, -0.2, 0));
+            if (!(getControllingPassenger() instanceof Player) || flightLeft <= 0 || (grounded && flyTicks > 15)) endFlight();
         }
     }
 

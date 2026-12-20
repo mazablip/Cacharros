@@ -84,6 +84,11 @@ public class Voley implements ModInitializer {
                     .eyeHeight(1.52f).passengerAttachments(1.1125f).ridingOffset(-0.2f).clientTrackingRange(10).build("pegasus"));
     public static final Item PEGASUS_EGG = Registry.register(BuiltInRegistries.ITEM, id("pegasus_spawn_egg"),
             new net.minecraft.world.item.SpawnEggItem(PEGASUS, 0xF4F4F2, 0x8FCBEF, new Item.Properties()));
+    /** Huecos de relleno de la pestaña: sin nombre ni descripción, solo separan los apartados. */
+    public static final Item TAB_SPACER = Registry.register(BuiltInRegistries.ITEM, id("tab_spacer"),
+            new Item(new Item.Properties().component(net.minecraft.core.component.DataComponents.HIDE_TOOLTIP, net.minecraft.util.Unit.INSTANCE)));
+    public static final Item TAB_DIVIDER = Registry.register(BuiltInRegistries.ITEM, id("tab_divider"),
+            new Item(new Item.Properties().component(net.minecraft.core.component.DataComponents.HIDE_TOOLTIP, net.minecraft.util.Unit.INSTANCE)));
     public static final Item DNA_SCANNER = Registry.register(BuiltInRegistries.ITEM, id("dna_scanner"), new DnaScannerItem());
     public static final Item GENE_EDITOR = Registry.register(BuiltInRegistries.ITEM, id("gene_editor"), new GeneEditorItem());
     public static final MenuType<PegasusEditorMenu> EDITOR_MENU = Registry.register(BuiltInRegistries.MENU, id("pegasus_editor"),
@@ -147,7 +152,15 @@ public class Voley implements ModInitializer {
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("voley"), FabricItemGroup.builder()
                 .title(Component.translatable("itemGroup.voley"))
                 .icon(() -> new ItemStack(NETS.get(DyeColor.WHITE)))
-                .displayItems((params, output) -> {
+                .displayItems((params, generated) -> {
+                    int[] count = {0};
+                    CreativeModeTab.Output output = new CreativeModeTab.Output() {
+                        @Override
+                        public void accept(ItemStack stack, CreativeModeTab.TabVisibility visibility) {
+                            count[0]++;
+                            generated.accept(stack, visibility);
+                        }
+                    };
                     NETS.values().forEach(output::accept);
                     output.accept(BALL_BASIC);
                     output.accept(BALL_CLASSIC);
@@ -173,20 +186,16 @@ public class Voley implements ModInitializer {
                     }
                     output.accept(BENCH_ITEM);
                     output.accept(SCOREBOARD_ITEM);
-                })
-                .build());
-        net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(DOLPHIN, VoleyDolphin.attributes());
-        net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(PEGASUS, Pegasus.attributes());
-        // Segunda pestaña del inventario creativo, solo para los pegasos.
-        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("pegasus"), FabricItemGroup.builder()
-                .title(Component.translatable("itemGroup.voley.pegasus"))
-                .icon(() -> new ItemStack(PEGASUS_EGG))
-                .displayItems((params, output) -> {
+                    // Línea divisoria: rellena la fila, dibuja una fila de raya y los pegasos empiezan debajo.
+                    for (int pad = (9 - count[0] % 9) % 9; pad > 0; pad--) output.accept(TAB_SPACER, CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
+                    for (int i = 0; i < 9; i++) output.accept(TAB_DIVIDER, CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
                     output.accept(PEGASUS_EGG);
                     output.accept(DNA_SCANNER);
                     output.accept(GENE_EDITOR);
                 })
                 .build());
+        net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(DOLPHIN, VoleyDolphin.attributes());
+        net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(PEGASUS, Pegasus.attributes());
         // De vez en cuando, un caballo salvaje recién cargado resulta ser un pegaso.
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             if (entity instanceof net.minecraft.world.entity.animal.horse.Horse horse) maybeReplaceHorse(horse, Pegasus.REPLACE_CHANCE);

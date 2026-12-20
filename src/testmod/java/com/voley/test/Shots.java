@@ -1162,9 +1162,12 @@ public class Shots implements ClientModInitializer {
         server(6, () -> {
             OK_A = serverPlayer().getVehicle() == PEG;
             Y0 = PEG.getY();
-            PEG.startFlight();
+            PEG.onPlayerJump(50);
+            OK_A = !PEG.isFlying();
+            PEG.onPlayerJump(100);
             OK_B = PEG.isFlying();
         });
+        check(2, "media_barra_de_salto_no_despega", () -> OK_A);
         check(2, "jinete_monta_el_pegaso", () -> OK_A);
         check(1, "pegaso_despega_con_jinete", () -> OK_B);
         then(1, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
@@ -1172,6 +1175,10 @@ public class Shots implements ClientModInitializer {
         then(1, () -> Minecraft.getInstance().gui.getChat().clearMessages(true));
         shot(1, "94_vuelo");
         check(2, "pegaso_asciende_en_vuelo", () -> OK_C);
+        // Al tocar el suelo deja de volar.
+        server(1, () -> PEG.teleportTo(0.5, -60, -4));
+        server(25, () -> OK_A = !PEG.isFlying());
+        check(2, "pegaso_aterriza_al_tocar_el_suelo", () -> OK_A);
         server(1, () -> {
             serverPlayer().stopRiding();
             PEG.endFlight();
