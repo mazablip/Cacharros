@@ -32,6 +32,24 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * suma un punto; con Shift resta; Shift + clic en el centro abre los ajustes.
  */
 public class ScoreboardBlock extends BaseEntityBlock {
+    /** El marcador ocupa dos bloques: LEFT (con los datos) y RIGHT, vistos desde delante. */
+    public enum Part implements net.minecraft.util.StringRepresentable {
+        LEFT("left"), RIGHT("right");
+
+        private final String name;
+
+        Part(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
+    }
+
+    public static final net.minecraft.world.level.block.state.properties.EnumProperty<Part> PART =
+            net.minecraft.world.level.block.state.properties.EnumProperty.create("part", Part.class);
     public static final DirectionProperty FACING = net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING;
     private static final VoxelShape NS = Block_box(0, 0, 5, 16, 12, 11);
     private static final VoxelShape EW = Block_box(5, 0, 0, 11, 12, 16);
@@ -42,7 +60,7 @@ public class ScoreboardBlock extends BaseEntityBlock {
 
     public ScoreboardBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(PART, Part.LEFT));
     }
 
     @Override
@@ -52,12 +70,35 @@ public class ScoreboardBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, PART);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        Direction facing = context.getHorizontalDirection().getOpposite();
+        BlockPos other = context.getClickedPos().relative(facing.getCounterClockWise());
+        if (!context.getLevel().getBlockState(other).canBeReplaced(context)) return null;
+        return defaultBlockState().setValue(FACING, facing).setValue(PART, Part.LEFT);
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.LivingEntity placer, net.minecraft.world.item.ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide) level.setBlock(pos.relative(state.getValue(FACING).getCounterClockWise()), state.setValue(PART, Part.RIGHT), 3);
+    }
+
+    /** Posición de la otra mitad. */
+    private static BlockPos partner(BlockState state, BlockPos pos) {
+        Direction right = state.getValue(FACING).getCounterClockWise();
+        return state.getValue(PART) == Part.LEFT ? pos.relative(right) : pos.relative(right.getOpposite());
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        if (neighborPos.equals(partner(state, pos)) && !(neighbor.is(this) && neighbor.getValue(PART) != state.getValue(PART))) {
+            return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        }
+        return super.updateShape(state, direction, neighbor, level, pos, neighborPos);
     }
 
     @Override
@@ -72,7 +113,7 @@ public class ScoreboardBlock extends BaseEntityBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new ScoreboardBlockEntity(pos, state);
+        return state.getValue(PART) == Part.LEFT ? new ScoreboardBlockEntity(pos, state) : null;
     }
 
     @Override
@@ -80,18 +121,22 @@ public class ScoreboardBlock extends BaseEntityBlock {
         return level.isClientSide ? null : createTickerHelper(type, Voley.SCORE_BE, ScoreboardBlockEntity::serverTick);
     }
 
-    /** 1 = izquierda, 2 = derecha, 0 = centro, vistos desde delante. */
+    /** 1 = izquierda, 2 = derecha, 0 = centro, vistos desde delante. state/pos son los de la mitad izquierda. */
     public static int sideOf(BlockState state, BlockPos pos, Vec3 location) {
         Direction right = state.getValue(FACING).getCounterClockWise();
-        double u = (location.x - pos.getX() - 0.5) * right.getStepX() + (location.z - pos.getZ() - 0.5) * right.getStepZ();
-        return u < -1.0 / 6 ? 1 : u > 1.0 / 6 ? 2 : 0;
+        double cx = pos.getX() + 0.5 + right.getStepX() * 0.5;
+        double cz = pos.getZ() + 0.5 + right.getStepZ() * 0.5;
+        double u = (location.x - cx) * right.getStepX() + (location.z - cz) * right.getStepZ();
+        return u < -0.2 ? 1 : u > 0.2 ? 2 : 0;
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (hit.getDirection() != state.getValue(FACING)) return InteractionResult.PASS;
+    protected InteractionResult useWithoutItem(BlockState clicked, Level level, BlockPos clickedPos, Player player, BlockHitResult hit) {
+        if (hit.getDirection() != clicked.getValue(FACING)) return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        if (!(level.getBlockEntity(pos) instanceof ScoreboardBlockEntity be)) return InteractionResult.PASS;
+        BlockPos pos = clicked.getValue(PART) == Part.LEFT ? clickedPos : partner(clicked, clickedPos);
+        BlockState state = level.getBlockState(pos);
+        if (!state.is(this) || !(level.getBlockEntity(pos) instanceof ScoreboardBlockEntity be)) return InteractionResult.PASS;
         int side = sideOf(state, pos, hit.getLocation());
         if (side == 0) {
             if (player.isShiftKeyDown()) {

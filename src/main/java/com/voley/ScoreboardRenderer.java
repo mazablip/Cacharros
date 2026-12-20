@@ -22,6 +22,11 @@ public class ScoreboardRenderer implements BlockEntityRenderer<ScoreboardBlockEn
     }
 
     @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(ScoreboardBlockEntity be) {
+        return new net.minecraft.world.phys.AABB(be.getBlockPos()).inflate(1.5);
+    }
+
+    @Override
     public void render(ScoreboardBlockEntity be, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         Direction facing = be.getBlockState().getValue(ScoreboardBlock.FACING);
         long time = be.getLevel() == null ? 0 : be.getLevel().getGameTime();
@@ -29,26 +34,26 @@ public class ScoreboardRenderer implements BlockEntityRenderer<ScoreboardBlockEn
         pose.pushPose();
         pose.translate(0.5, 0.375, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
-        pose.translate(0, 0, 0.1875 + 0.003);
+        pose.translate(0.5, 0, 0.1875 + 0.003);
         int[] scores = {be.left, be.right};
         int[] colors = {0xFF000000 | Voley.rgb(DyeColor.byId(be.colorL)), 0xFF000000 | Voley.rgb(DyeColor.byId(be.colorR))};
         for (int i = 0; i < 2; i++) {
             pose.pushPose();
-            float s = scores[i] >= 10 ? 0.034f : 0.044f;
+            float s = scores[i] >= 10 ? 0.06f : 0.08f;
             pose.scale(s, -s, s);
             int color = (be.winner == i + 1 && flash) ? 0xFFFFFFFF : colors[i];
-            text(pose, buffers, String.valueOf(scores[i]), (i == 0 ? -0.25f : 0.25f) / s, -4.5f, color);
+            text(pose, buffers, String.valueOf(scores[i]), (i == 0 ? -0.5f : 0.5f) / s, -4.5f, color);
             pose.popPose();
         }
         pose.pushPose();
-        float m = 0.03f;
+        float m = 0.06f;
         pose.scale(m, -m, m);
         if (be.winner != 0) text(pose, buffers, "*", 0, -4.5f, flash ? 0xFFFFD83D : 0xFFFFFFFF);
         else text(pose, buffers, "-", 0, -4.5f, 0xFF8A93A8);
         pose.popPose();
         pose.pushPose();
-        pose.translate(0, -0.25f, 0);
-        float t = 0.02f;
+        pose.translate(0, -0.27f, 0);
+        float t = 0.035f;
         pose.scale(t, -t, t);
         String info = be.target > 0 ? "/" + be.target + (be.winByTwo ? " +2" : "") : "";
         if (!info.isEmpty()) text(pose, buffers, info, 0, -4.5f, 0xFF8A93A8);

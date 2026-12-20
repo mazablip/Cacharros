@@ -1,6 +1,6 @@
 {
   "textures": {
-    "front": "voley:block/scoreboard_front",
+    "front": "voley:block/scoreboard_front_right",
     "side": "voley:block/scoreboard_side",
     "particle": "voley:block/scoreboard_side"
   },

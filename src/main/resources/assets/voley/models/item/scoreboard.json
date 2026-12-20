@@ -1,3 +1,3 @@
 {
-  "parent": "voley:block/scoreboard"
+  "parent": "voley:block/scoreboard_left"
 }

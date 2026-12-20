@@ -1,19 +1,35 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "voley:block/scoreboard",
+    "facing=north,part=left": {
+      "model": "voley:block/scoreboard_left",
       "y": 0
     },
-    "facing=east": {
-      "model": "voley:block/scoreboard",
+    "facing=north,part=right": {
+      "model": "voley:block/scoreboard_right",
+      "y": 0
+    },
+    "facing=east,part=left": {
+      "model": "voley:block/scoreboard_left",
       "y": 90
     },
-    "facing=south": {
-      "model": "voley:block/scoreboard",
+    "facing=east,part=right": {
+      "model": "voley:block/scoreboard_right",
+      "y": 90
+    },
+    "facing=south,part=left": {
+      "model": "voley:block/scoreboard_left",
       "y": 180
     },
-    "facing=west": {
-      "model": "voley:block/scoreboard",
+    "facing=south,part=right": {
+      "model": "voley:block/scoreboard_right",
+      "y": 180
+    },
+    "facing=west,part=left": {
+      "model": "voley:block/scoreboard_left",
+      "y": 270
+    },
+    "facing=west,part=right": {
+      "model": "voley:block/scoreboard_right",
       "y": 270
     }
   }

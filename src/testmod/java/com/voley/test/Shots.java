@@ -890,9 +890,11 @@ public class Shots implements ClientModInitializer {
     private static void scoreClick(int side, boolean shift) {
         ServerPlayer p = serverPlayer();
         p.setShiftKeyDown(shift);
-        double x = side == 1 ? 0.9 : side == 2 ? 0.1 : 0.5;
-        BlockHitResult hit = new BlockHitResult(new Vec3(SCORE.getX() + x, SCORE.getY() + 0.5, SCORE.getZ() + 5 / 16.0), Direction.NORTH, SCORE, false);
-        p.level().getBlockState(SCORE).useWithoutItem(p.level(), p, hit);
+        // Marcador de dos bloques mirando al norte: izquierda del jugador = +x (bloque 0), derecha = bloque -1.
+        BlockPos clicked = side == 2 ? SCORE.west() : SCORE;
+        double x = side == 1 ? 0.9 : side == 2 ? -0.9 : 0.02;
+        BlockHitResult hit = new BlockHitResult(new Vec3(x, SCORE.getY() + 0.5, SCORE.getZ() + 5 / 16.0), Direction.NORTH, clicked, false);
+        p.level().getBlockState(clicked).useWithoutItem(p.level(), p, hit);
         p.setShiftKeyDown(false);
     }
 
@@ -914,7 +916,8 @@ public class Shots implements ClientModInitializer {
     }
 
     private void scoreScript(Minecraft mc) {
-        cmd(5, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 0 20", "setblock 0 -60 1 voley:scoreboard[facing=north]");
+        cmd(5, "kill @e[type=!player]", "tp @a 0 -60 -0.5 0 20", "setblock 0 -60 1 voley:scoreboard[facing=north,part=left]",
+                "setblock -1 -60 1 voley:scoreboard[facing=north,part=right]");
         server(1, Shots::snap);
         check(12, "marcador_existe", () -> SNAP[4] == 1);
         server(1, () -> {
@@ -971,5 +974,6 @@ public class Shots implements ClientModInitializer {
         });
         shot(14, "81_marcador_confeti");
         cmd(1, "kill @e[type=!player]", "setblock 0 -60 1 minecraft:air");
+        check(12, "marcador_rompe_las_dos_mitades", () -> serverPlayer().level().getBlockState(SCORE.west()).isAir());
     }
 }
