@@ -6,7 +6,9 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.HorseRenderer;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.entity.AbstractHorseRenderer;
+import net.minecraft.client.renderer.entity.layers.HorseArmorLayer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
@@ -14,11 +16,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.horse.Horse;
 
 /** Pegaso: el modelo de caballo de siempre (con su silla y armadura) teñido por sus genes, más unas alas con plumas. */
-public class PegasusRenderer extends HorseRenderer {
+public class PegasusRenderer extends AbstractHorseRenderer<Horse, HorseModel<Horse>> {
     public static final ModelLayerLocation WINGS_LAYER = new ModelLayerLocation(Voley.id("pegasus"), "wings");
 
     public PegasusRenderer(EntityRendererProvider.Context context) {
-        super(context);
+        super(context, new HorseModel<>(context.bakeLayer(ModelLayers.HORSE)), 1.1f);
+        addLayer(new HorseArmorLayer(this, context.getModelSet()));
         addLayer(new WingsLayer(this, new PegasusWingsModel(context.bakeLayer(WINGS_LAYER))));
     }
 
@@ -27,7 +30,7 @@ public class PegasusRenderer extends HorseRenderer {
         if (horse instanceof Pegasus pegasus) {
             return PegasusTextures.body(pegasus.color(PegasusGenes.COAT), pegasus.color(PegasusGenes.MANE), pegasus.color(PegasusGenes.SOCKS));
         }
-        return super.getTextureLocation(horse);
+        return ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_white.png");
     }
 
     private static final class WingsLayer extends RenderLayer<Horse, HorseModel<Horse>> {
