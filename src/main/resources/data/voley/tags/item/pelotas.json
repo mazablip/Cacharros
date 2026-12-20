@@ -3,6 +3,8 @@
     "voley:ball_basic",
     "voley:ball_classic",
     "voley:ball_tournament",
-    "voley:ball_beach"
+    "voley:ball_beach",
+    "voley:ball_portal",
+    "voley:ball_sculk"
   ]
 }

@@ -76,10 +76,10 @@
   "message.voley.whistle.sin_red": "That fence has no net",
   "message.voley.whistle.listo": "The dolphin will send the ball over the net",
   "message.voley.whistle.borrada": "The dolphin no longer aims at any net",
-  "item.voley.pattern_beach": "Beach Ball Pattern",
-  "item.voley.pattern_peculiar": "Peculiar Ball Pattern",
-  "item.voley.pattern_dots": "Dots Ball Pattern",
-  "item.voley.pattern_spiral": "Spiral Ball Pattern",
+  "item.voley.pattern_beach": "Ball Pattern: Beach",
+  "item.voley.pattern_peculiar": "Ball Pattern: Peculiar",
+  "item.voley.pattern_dots": "Ball Pattern: Dots",
+  "item.voley.pattern_spiral": "Ball Pattern: Spiral",
   "item.voley.pattern.ayuda": "Put it in the ball workbench with a basic ball and dyes",
   "item.voley.pattern_peculiar.ayuda": "One dye only: each colour gives a different ball",
   "item.voley.ball.patron": "Pattern: %s",
@@ -104,5 +104,7 @@
   "pattern.voley.23": "peculiar: creeper head",
   "pattern.voley.24": "peculiar: ladybug",
   "pattern.voley.25": "peculiar: coal",
-  "enchantment.voley.racha_ardiente": "Blazing Streak"
+  "enchantment.voley.racha_ardiente": "Blazing Streak",
+  "item.voley.ball_portal": "Ender Portal Ball",
+  "item.voley.ball_sculk": "Sculk Ball"
 }

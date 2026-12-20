@@ -9,7 +9,8 @@ public class VoleyClient implements ClientModInitializer {
         EntityRendererRegistry.register(Voley.NET, NetRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(BallRenderer.LAYER, BallRenderer::createLayer);
         EntityRendererRegistry.register(Voley.BALL, BallRenderer::new);
-        EntityRendererRegistry.register(Voley.DOLPHIN, net.minecraft.client.renderer.entity.DolphinRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(VoleyDolphinRenderer.FIN_LAYER, VoleyDolphinRenderer::createFinLayer);
+        EntityRendererRegistry.register(Voley.DOLPHIN, VoleyDolphinRenderer::new);
         Voley.SHIFT = net.minecraft.client.gui.screens.Screen::hasShiftDown;
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.BENCH_MENU, TuneBenchScreen::new);
         // Las tres franjas del objeto se tiñen con los colores guardados.

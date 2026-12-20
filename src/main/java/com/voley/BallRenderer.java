@@ -23,7 +23,13 @@ public class BallRenderer extends EntityRenderer<BallEntity> {
     private static final ResourceLocation[] TEXTURES = {
             Voley.id("textures/entity/ball_classic.png"),
             Voley.id("textures/entity/ball_tournament.png"),
-            Voley.id("textures/entity/ball_beach.png")};
+            Voley.id("textures/entity/ball_beach.png"),
+            Voley.id("textures/entity/ball_portal.png"),
+            Voley.id("textures/entity/ball_sculk.png")};
+    /** Diseños que brillan: textura de luz A y B que laten una contra otra. */
+    private static final ResourceLocation[][] GLOW = {
+            {Voley.id("textures/entity/ball_portal_glow_a.png"), Voley.id("textures/entity/ball_portal_glow_b.png")},
+            {Voley.id("textures/entity/ball_sculk_glow_a.png"), Voley.id("textures/entity/ball_sculk_glow_b.png")}};
 
     private static final ResourceLocation[] PECULIAR = new ResourceLocation[16];
 
@@ -51,7 +57,7 @@ public class BallRenderer extends EntityRenderer<BallEntity> {
     public ResourceLocation getTextureLocation(BallEntity ball) {
         if (ball.isCustom() && BallPatterns.isPeculiar(ball.pattern())) return PECULIAR[ball.pattern() - BallPatterns.PECULIAR_BASE];
         if (ball.isCustom()) return BallTextures.get(ball.pattern(), ball.stripe(0), ball.stripe(1), ball.stripe(2));
-        return TEXTURES[Math.max(0, Math.min(2, ball.design()))];
+        return TEXTURES[Math.max(0, Math.min(TEXTURES.length - 1, ball.design()))];
     }
 
     @Override
@@ -71,6 +77,17 @@ public class BallRenderer extends EntityRenderer<BallEntity> {
         float[] shape = BallPatterns.scale(ball.pattern());
         pose.scale(-0.8f * k * shape[0], -0.8f * k * shape[1], 0.8f * k * shape[2]);
         root.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(ball))), light, OverlayTexture.NO_OVERLAY);
+        if (!ball.isCustom() && ball.design() >= 3 && ball.design() <= 4) {
+            // Luz que parpadea como los puntos del sculk: dos capas que se alternan.
+            ResourceLocation[] glow = GLOW[ball.design() - 3];
+            float t = (ball.level().getGameTime() + partial) * 0.13f + ball.getId() * 1.7f;
+            float a = 0.5f + 0.5f * Mth.sin(t);
+            float b = 0.5f + 0.5f * Mth.sin(t + 2.4f);
+            root.render(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(glow[0])), light, OverlayTexture.NO_OVERLAY,
+                    ((int) (255 * (0.15f + 0.85f * a)) << 24) | 0xFFFFFF);
+            root.render(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(glow[1])), light, OverlayTexture.NO_OVERLAY,
+                    ((int) (255 * (0.15f + 0.85f * b)) << 24) | 0xFFFFFF);
+        }
         pose.popPose();
         super.render(ball, yaw, partial, pose, buffers, light);
     }

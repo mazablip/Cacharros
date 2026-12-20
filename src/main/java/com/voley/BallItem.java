@@ -24,7 +24,7 @@ public class BallItem extends Item {
     private final int design;
     private final BallTune base;
 
-    /** design: -1 = básica; 0, 1, 2 = diseños fijos. */
+    /** design: -1 = básica; 0 a 4 = diseños fijos. */
     public BallItem(int design, BallTune base) {
         super(props(design, base));
         this.design = design;

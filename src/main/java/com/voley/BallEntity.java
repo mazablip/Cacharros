@@ -168,7 +168,7 @@ public class BallEntity extends Entity {
 
     /** El objeto que se recoge: conserva franjas y ajustes. */
     public ItemStack toStack() {
-        ItemStack stack = new ItemStack(isCustom() ? Voley.BALL_BASIC : Voley.DESIGNS[Mth.clamp(design(), 0, 2)]);
+        ItemStack stack = new ItemStack(isCustom() ? Voley.BALL_BASIC : Voley.DESIGNS[Mth.clamp(design(), 0, Voley.DESIGNS.length - 1)]);
         if (isCustom()) stack.set(Voley.STRIPES, new BallStripes(stripe(0), stripe(1), stripe(2)));
         if (isCustom()) BallPatterns.set(stack, pattern());
         if (rachaLevel > 0) {

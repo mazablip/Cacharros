@@ -88,7 +88,12 @@ public class Voley implements ModInitializer {
             new BallItem(1, BallTune.of(new int[]{68, 35, 32, 78, 30, 28})));
     public static final BallItem BALL_BEACH = Registry.register(BuiltInRegistries.ITEM, id("ball_beach"),
             new BallItem(2, BallTune.of(new int[]{22, 30, 72, 30, 30, 78})));
-    public static final BallItem[] DESIGNS = {BALL_CLASSIC, BALL_TOURNAMENT, BALL_BEACH};
+    /** Del portal del End: ligera y flotante. De sculk: pesada, amortigua y apenas resbala. Ambas brillan. */
+    public static final BallItem BALL_PORTAL = Registry.register(BuiltInRegistries.ITEM, id("ball_portal"),
+            new BallItem(3, BallTune.of(new int[]{35, 38, 55, 45, 35, 55})));
+    public static final BallItem BALL_SCULK = Registry.register(BuiltInRegistries.ITEM, id("ball_sculk"),
+            new BallItem(4, BallTune.of(new int[]{75, 20, 45, 80, 20, 40})));
+    public static final BallItem[] DESIGNS = {BALL_CLASSIC, BALL_TOURNAMENT, BALL_BEACH, BALL_PORTAL, BALL_SCULK};
     public static final PatternItem PATTERN_BEACH = Registry.register(BuiltInRegistries.ITEM, id("pattern_beach"), new PatternItem(BallPatterns.BEACH));
     public static final PatternItem PATTERN_PECULIAR = Registry.register(BuiltInRegistries.ITEM, id("pattern_peculiar"), new PatternItem(BallPatterns.PECULIAR));
     public static final PatternItem PATTERN_DOTS = Registry.register(BuiltInRegistries.ITEM, id("pattern_dots"), new PatternItem(BallPatterns.DOTS));
@@ -129,6 +134,8 @@ public class Voley implements ModInitializer {
                     output.accept(BALL_CLASSIC);
                     output.accept(BALL_TOURNAMENT);
                     output.accept(BALL_BEACH);
+                    output.accept(BALL_PORTAL);
+                    output.accept(BALL_SCULK);
                     output.accept(INFLATOR);
                     output.accept(WHISTLE);
                     output.accept(PATTERN_BEACH);

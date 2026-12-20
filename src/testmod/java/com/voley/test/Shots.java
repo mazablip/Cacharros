@@ -267,6 +267,7 @@ public class Shots implements ClientModInitializer {
         whistleScript(mc);
         patternScript(mc);
         rachaScript(mc);
+        extraScript(mc);
     }
 
     private static List<Entity> balls() {
@@ -852,6 +853,30 @@ public class Shots implements ClientModInitializer {
             fireBall = plain;
         });
         check(4, "sin_encantar_no_arde", () -> fireBall.fire() == 0);
+        cmd(1, "kill @e[type=!player]");
+    }
+
+    // ---------- Pelotas portal y sculk, aleta del delfín ----------
+    private void extraScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 0 -3");
+        server(3, () -> {
+            ServerLevel level = serverPlayer().serverLevel();
+            Voley.spawnBall(level, new Vec3(-0.3, -58.5, 1.8), Vec3.ZERO, Voley.BALL_PORTAL).setNoGravity(true);
+            Voley.spawnBall(level, new Vec3(0.7, -58.5, 1.8), Vec3.ZERO, Voley.BALL_SCULK).setNoGravity(true);
+        });
+        check(2, "pelotas_portal_y_sculk_existen", () -> balls().size() == 2 && balls().stream().allMatch(b -> ((BallEntity) b).design() >= 3));
+        check(1, "pelotas_portal_y_sculk_vuelven_a_objeto", () -> balls().stream().map(b -> ((BallEntity) b).toStack().getItem())
+                .allMatch(it -> it == Voley.BALL_PORTAL || it == Voley.BALL_SCULK));
+        shot(10, "70_portal_y_sculk");
+        shot(12, "71_portal_y_sculk_parpadeo");
+        cmd(1, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 0 -3");
+        server(3, () -> {
+            com.voley.VoleyDolphin d = Voley.DOLPHIN.create(serverPlayer().serverLevel());
+            d.moveTo(0.5, -61, 12.5, 180, 0);
+            serverPlayer().serverLevel().addFreshEntity(d);
+        });
+        cmd(1, "tp @a 0.5 -59 6 0 10");
+        shot(30, "72_delfin_aleta");
         cmd(1, "kill @e[type=!player]");
     }
 }
