@@ -170,5 +170,7 @@
   "pegasus.color.17": "Crimson",
   "pegasus.color.18": "Indigo",
   "pegasus.color.19": "Galaxy",
-  "message.voley.pegasus.stamina": "Stamina"
+  "message.voley.pegasus.stamina": "Stamina",
+  "entity.voley.seal": "Playing Seal",
+  "item.voley.seal_spawn_egg": "Playing Seal Spawn Egg"
 }

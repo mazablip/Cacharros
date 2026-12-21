@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "voley",
-  "version": "1.10.1",
+  "version": "1.11.0",
   "name": "Voley",
   "description": "Redes de vóley en los 16 colores: pincha una valla, pincha otra y la red queda tendida.",
   "license": "MIT",
