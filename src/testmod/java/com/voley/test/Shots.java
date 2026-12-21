@@ -1288,8 +1288,15 @@ public class Shots implements ClientModInitializer {
         check(1, "foca_es_un_delfin_jugador", () -> seal instanceof com.voley.VoleyDolphin && seal.isInWater() && seal.isAlive());
         cmd(1, "tp @a 0.5 -58.9 8.5 0 40");
         then(1, () -> look(mc, 0, 40));
-        server(1, () -> seal.moveTo(0.5, -60.3, 11.5, 0, 0));
-        shot(10, "98_foca");
+        shot(4, "98_foca_en_el_agua");
+        server(1, () -> {
+            seal.setNoAi(true);
+            seal.setNoGravity(true);
+            seal.moveTo(0.5, -57.5, 11.0, 150, 0);
+        });
+        cmd(1, "tp @a 0.5 -58.9 8.5 0 15");
+        then(1, () -> look(mc, 0, 15));
+        shot(8, "98_foca");
         cmd(1, "kill @e[type=!player]");
     }
 }
