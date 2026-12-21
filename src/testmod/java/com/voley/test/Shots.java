@@ -1286,9 +1286,10 @@ public class Shots implements ClientModInitializer {
         server(20, () -> Voley.spawnBall(serverPlayer().level(), new Vec3(0.5, -59, 3), new Vec3(0, 0.55, 0.35), Voley.BALL_CLASSIC));
         check(120, "foca_devuelve_la_pelota", () -> seal.hits >= 1);
         check(1, "foca_es_un_delfin_jugador", () -> seal instanceof com.voley.VoleyDolphin && seal.isInWater() && seal.isAlive());
-        cmd(1, "tp @a 0.5 -59.5 6.5 0 20");
-        then(1, () -> look(mc, 0, 20));
-        shot(8, "98_foca");
+        cmd(1, "tp @a 0.5 -58.9 8.5 0 40");
+        then(1, () -> look(mc, 0, 40));
+        server(1, () -> seal.moveTo(0.5, -60.3, 11.5, 0, 0));
+        shot(10, "98_foca");
         cmd(1, "kill @e[type=!player]");
     }
 }
