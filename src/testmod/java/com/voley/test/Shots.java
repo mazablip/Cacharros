@@ -275,7 +275,7 @@ public class Shots implements ClientModInitializer {
         extraScript(mc);
         scoreScript(mc);
         pegasusScript(mc);
-        sealScript(mc);
+        walrusScript(mc);
     }
 
     private static List<Entity> balls() {
@@ -1272,23 +1272,23 @@ public class Shots implements ClientModInitializer {
         cmd(1, "kill @e[type=!player]");
     }
 
-    private com.voley.Seal seal;
+    private com.voley.Walrus seal;
 
-    private void sealScript(Minecraft mc) {
+    private void walrusScript(Minecraft mc) {
         cmd(5, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 0 0",
                 "fill -4 -63 8 4 -60 16 minecraft:stone",
                 "fill -3 -62 9 3 -60 15 minecraft:water");
         server(3, () -> {
-            seal = Voley.SEAL.create(serverPlayer().serverLevel());
+            seal = Voley.WALRUS.create(serverPlayer().serverLevel());
             seal.moveTo(0.5, -61, 12.5, 0, 0);
             serverPlayer().serverLevel().addFreshEntity(seal);
         });
         server(20, () -> Voley.spawnBall(serverPlayer().level(), new Vec3(0.5, -59, 3), new Vec3(0, 0.55, 0.35), Voley.BALL_CLASSIC));
-        check(120, "foca_devuelve_la_pelota", () -> seal.hits >= 1);
-        check(1, "foca_es_un_delfin_jugador", () -> seal instanceof com.voley.VoleyDolphin && seal.isInWater() && seal.isAlive());
+        check(120, "morsa_devuelve_la_pelota", () -> seal.hits >= 1);
+        check(1, "morsa_es_un_delfin_jugador", () -> seal instanceof com.voley.VoleyDolphin && seal.isInWater() && seal.isAlive());
         cmd(1, "tp @a 0.5 -58.9 8.5 0 40");
         then(1, () -> look(mc, 0, 40));
-        shot(4, "98_foca_en_el_agua");
+        shot(4, "98_morsa_en_el_agua");
         server(1, () -> {
             seal.setNoAi(true);
             seal.setNoGravity(true);
@@ -1296,7 +1296,10 @@ public class Shots implements ClientModInitializer {
         });
         cmd(1, "tp @a 0.5 -58.9 8.5 0 15");
         then(1, () -> look(mc, 0, 15));
-        shot(8, "98_foca");
+        shot(8, "98_morsa");
+        cmd(1, "tp @a -3.2 -57.8 11 -90 5");
+        then(1, () -> look(mc, -90, 5));
+        shot(8, "99_morsa_lado");
         cmd(1, "kill @e[type=!player]");
     }
 }
