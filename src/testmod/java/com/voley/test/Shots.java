@@ -1053,6 +1053,12 @@ public class Shots implements ClientModInitializer {
         cmd(1, "tp @a -3 -59 -6 150 8");
         then(1, () -> look(mc, 150, 8));
         shot(15, "91_pegasos_de_cerca");
+        cmd(1, "tp @a -4.5 -59 -6.5 180 12");
+        then(1, () -> look(mc, 180, 12));
+        shot(12, "96_pegasos_ojos");
+        cmd(1, "tp @a -1 -54 -13.5 0 55");
+        then(1, () -> look(mc, 0, 55));
+        shot(12, "97_pegasos_alas_plegadas");
         // Doma con zanahoria dorada, silla y armadura.
         cmd(1, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 180 0");
         server(2, () -> {

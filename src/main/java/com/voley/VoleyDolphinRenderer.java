@@ -19,10 +19,15 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.Dolphin;
 
-/** Delfín de vóley: el de siempre más una pequeña aleta dorsal naranja que lo distingue. */
+/** Delfín de vóley: el de siempre, con una pequeña aleta dorsal y un parche naranja en la cola. */
 public class VoleyDolphinRenderer extends DolphinRenderer {
     public static final ModelLayerLocation FIN_LAYER = new ModelLayerLocation(Voley.id("dolphin_fin"), "main");
     private static final ResourceLocation FIN_TEXTURE = Voley.id("textures/entity/dolphin_fin.png");
+
+    @Override
+    public ResourceLocation getTextureLocation(Dolphin dolphin) {
+        return dolphin instanceof VoleyDolphin ? DolphinTextures.patched() : super.getTextureLocation(dolphin);
+    }
 
     public VoleyDolphinRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -33,7 +38,7 @@ public class VoleyDolphinRenderer extends DolphinRenderer {
         MeshDefinition mesh = new MeshDefinition();
         // Coordenadas del cuerpo del delfín: sobresale por encima del lomo, hacia la cola.
         mesh.getRoot().addOrReplaceChild("fin", CubeListBuilder.create().texOffs(0, 0).addBox(-0.5f, -9.5f, 8.5f, 1, 3, 4)
-                .texOffs(0, 7).addBox(-0.5f, -11.5f, 10.5f, 1, 2.5f, 2.5f), PartPose.ZERO);
+                .texOffs(0, 8).addBox(-0.5f, -11.5f, 10.5f, 1, 2, 3), PartPose.ZERO);
         return LayerDefinition.create(mesh, 16, 16);
     }
 

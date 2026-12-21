@@ -44,6 +44,12 @@ public final class PegasusTextures {
         return (alpha << 24) | (b << 16) | (gr << 8) | r;
     }
 
+    /** Ojos y fosas nasales conservan siempre su color, sea cual sea el del cuerpo. */
+    private static boolean isEyeOrNostril(int x, int y) {
+        if (y == 21) return x == 3 || x == 4 || x == 15 || x == 16;
+        return (y == 30 || y == 31) && (x == 5 || x == 8);
+    }
+
     private static boolean saturated(int abgr) {
         int r = abgr & 255;
         int g = (abgr >> 8) & 255;
@@ -65,7 +71,7 @@ public final class PegasusTextures {
         for (int y = 0; y < horse.getHeight(); y++) {
             for (int x = 0; x < horse.getWidth(); x++) {
                 int p = horse.getPixelRGBA(x, y);
-                if ((p >>> 24) == 0 || saturated(p) || (y < 22 && x >= 26)) {
+                if ((p >>> 24) == 0 || saturated(p) || (y < 22 && x >= 26) || isEyeOrNostril(x, y)) {
                     img.setPixelRGBA(x, y, p);
                     continue;
                 }

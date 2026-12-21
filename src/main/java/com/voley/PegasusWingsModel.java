@@ -89,16 +89,29 @@ public class PegasusWingsModel extends EntityModel<Horse> {
             arm[side].zRot = armRoll;
             fore[side].yRot = foreYaw;
             fore[side].zRot = foreRoll;
+            boolean folded = spread < 0.35f;
+            fore[side].visible = !folded;
             for (int i = 0; i < FEATHERS; i++) {
                 float open = s * (0.1f + 0.075f * i);
-                float folded = 0.03f * s * (i - 4.5f);
+                float foldedFan = 0.03f * s * (i - 4.5f);
                 float parentYaw = i < 5 ? armYaw : armYaw + foreYaw;
-                feather[side][i].yRot = Mth.lerp(spread, -parentYaw + folded, open);
+                feather[side][i].yRot = Mth.lerp(spread, -parentYaw + foldedFan, open);
+                if (i < 5) {
+                    // Plegadas, las plumas del brazo quedan una al lado de otra y escalonadas en altura (sin solaparse).
+                    feather[side][i].x = Mth.lerp(spread, s * 0.8f, s * (0.6f + STEP * i));
+                    feather[side][i].z = Mth.lerp(spread, -1.5f + i * 0.9f, 1.0f);
+                    feather[side][i].y = Mth.lerp(spread, i * 0.35f, (i % 2) * 0.16f);
+                }
             }
             for (int i = 0; i < COVERTS; i++) {
                 float open = s * (0.08f + 0.08f * i);
                 float parentYaw = i < 4 ? armYaw : armYaw + foreYaw;
                 covert[side][i].yRot = Mth.lerp(spread, -parentYaw + 0.03f * s * (i - 4), open);
+                if (i < 4) {
+                    covert[side][i].x = Mth.lerp(spread, s * 1.2f, s * (1.4f + STEP * i));
+                    covert[side][i].z = Mth.lerp(spread, -1.2f + i * 1.0f, 0.2f);
+                    covert[side][i].y = Mth.lerp(spread, -1.1f - i * 0.35f, -0.75f - (i % 2) * 0.16f);
+                }
             }
         }
     }
