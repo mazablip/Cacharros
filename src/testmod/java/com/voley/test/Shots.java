@@ -995,6 +995,7 @@ public class Shots implements ClientModInitializer {
     private static double Y0;
     private static double NUM2;
     private static net.minecraft.world.phys.Vec3 POS0, LEFT0;
+    private static final java.util.List<Pegasus> ROW = new java.util.ArrayList<>();
 
     private static Pegasus spawnPegasus(double x, double y, double z, float yaw, int coat, int mane, int wings, int markings) {
         ServerPlayer p = serverPlayer();
@@ -1074,25 +1075,28 @@ public class Shots implements ClientModInitializer {
         cmd(1, "tp @a -1 -54 -13.5 0 55");
         then(1, () -> look(mc, 0, 55));
         shot(12, "97_pegasos_alas_plegadas");
-        // Formas de ala (solo con el editor): fila de cuatro abiertas y cuatro plegadas, vistas por detrás y desde arriba.
-        cmd(1, "kill @e[type=!player]", "tp @a 0.5 -58 -16 0 12");
+        // Formas de ala (solo con el editor): cuatro pegasos con alas abiertas, vistos por detrás y de frente, y luego plegadas.
+        cmd(1, "kill @e[type=!player]", "tp @a 0.5 -55.5 -17.5 0 38");
         server(2, () -> {
             int[] wingColors = {11, 13, 10, 12};
-            for (int i = 0; i < 8; i++) {
-                Pegasus p = spawnPegasus(-10.5 + i * 3, -60, -10, 0, 0, i % 4 == 0 ? 0 : 1, wingColors[i % 4], 0);
-                p.setWingType(i % 4);
+            ROW.clear();
+            for (int i = 0; i < 4; i++) {
+                Pegasus p = spawnPegasus(-7.5 + i * 5, -60, -10, 0, 0, i == 0 ? 0 : 1, wingColors[i], 0);
+                p.setWingType(i);
                 p.setNoAi(true);
-                if (i < 4) p.forceFlight(true);
+                p.forceFlight(true);
+                ROW.add(p);
             }
         });
-        then(1, () -> look(mc, 0, 12));
+        then(1, () -> look(mc, 0, 38));
         shot(30, "100_alas_formas_detras");
-        cmd(1, "tp @a -0 -52 -12 0 90");
-        then(1, () -> look(mc, 0, 90));
-        shot(12, "101_alas_formas_arriba");
-        cmd(1, "tp @a -10.5 -59.5 -10 -90 8");
-        then(1, () -> look(mc, -90, 8));
-        shot(12, "101b_alas_formas_costado");
+        cmd(1, "tp @a 0.5 -55.5 -2.5 180 38");
+        then(1, () -> look(mc, 180, 38));
+        shot(12, "100b_alas_formas_frente");
+        server(1, () -> ROW.forEach(p -> p.forceFlight(false)));
+        cmd(1, "tp @a 0.5 -55.5 -17.5 0 38");
+        then(1, () -> look(mc, 0, 38));
+        shot(40, "101_alas_formas_plegadas");
         // Trucos en el aire (sin jinete): tonel, rizo y giro.
         cmd(1, "kill @e[type=!player]", "tp @a 0.5 -58 -2 180 12");
         server(2, () -> {
