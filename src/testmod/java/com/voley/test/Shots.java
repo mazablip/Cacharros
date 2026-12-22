@@ -1124,7 +1124,7 @@ public class Shots implements ClientModInitializer {
                     }
                 }
             } catch (Exception e) {
-                LOG.add("encabritar: " + e);
+                LOG.warn("encabritar: " + e);
             }
         });
         check(1, "se_pudo_encabritar", () -> OK_A);
