@@ -1076,7 +1076,7 @@ public class Shots implements ClientModInitializer {
         then(1, () -> look(mc, 0, 55));
         shot(12, "97_pegasos_alas_plegadas");
         // Formas de ala (solo con el editor): cuatro pegasos con alas abiertas, vistos por detrás y de frente, y luego plegadas.
-        cmd(1, "kill @e[type=!player]", "tp @a 0.5 -55.5 -17.5 0 38");
+        cmd(1, "kill @e[type=!player]", "tp @a 0.5 -58 -17.5 0 18");
         server(2, () -> {
             int[] wingColors = {11, 13, 10, 12};
             ROW.clear();
@@ -1088,14 +1088,14 @@ public class Shots implements ClientModInitializer {
                 ROW.add(p);
             }
         });
-        then(1, () -> look(mc, 0, 38));
+        then(1, () -> look(mc, 0, 18));
         shot(30, "100_alas_formas_detras");
-        cmd(1, "tp @a 0.5 -55.5 -2.5 180 38");
-        then(1, () -> look(mc, 180, 38));
+        cmd(1, "tp @a 0.5 -58 -2.5 180 18");
+        then(1, () -> look(mc, 180, 18));
         shot(12, "100b_alas_formas_frente");
         server(1, () -> ROW.forEach(p -> p.forceFlight(false)));
-        cmd(1, "tp @a 0.5 -55.5 -17.5 0 38");
-        then(1, () -> look(mc, 0, 38));
+        cmd(1, "tp @a 0.5 -58 -17.5 0 18");
+        then(1, () -> look(mc, 0, 18));
         shot(40, "101_alas_formas_plegadas");
         // Trucos en el aire (sin jinete): tonel, rizo y giro.
         cmd(1, "kill @e[type=!player]", "tp @a 0.5 -58 -2 180 12");
