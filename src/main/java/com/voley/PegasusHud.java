@@ -9,7 +9,7 @@ import net.minecraft.util.Mth;
 
 /** Barra de estamina de vuelo que se dibuja sobre la barra de objetos mientras montas un pegaso. */
 public class PegasusHud {
-    private static final int WIDTH = 102;
+    private static final int BAR = 58;
     private static final int HEIGHT = 7;
     /** Pluma de 9x9: 'w' barba, 'q' raquis dorado. */
     private static final String[] FEATHER = {
@@ -36,7 +36,7 @@ public class PegasusHud {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || !(mc.player.getVehicle() instanceof Pegasus pegasus)) return;
         if (!visible(pegasus)) return;
-        draw(g, mc, pegasus, g.guiWidth() / 2 - WIDTH / 2 + 5, g.guiHeight() - 64);
+        draw(g, mc, pegasus, g.guiWidth() / 2 - 78, g.guiHeight() - 60);
     }
 
     static void draw(GuiGraphics g, Minecraft mc, Pegasus pegasus, int x, int y) {
@@ -57,9 +57,9 @@ public class PegasusHud {
             }
         }
         // marco y fondo
-        g.fill(x - 1, y - 1, x + WIDTH - 9 + 1, y + HEIGHT + 1, 0xFF140E20);
-        g.fill(x, y, x + WIDTH - 9, y + HEIGHT, 0xFF2E2442);
-        int inner = WIDTH - 9;
+        g.fill(x - 1, y - 1, x + BAR + 1, y + HEIGHT + 1, 0xFF140E20);
+        g.fill(x, y, x + BAR, y + HEIGHT, 0xFF2E2442);
+        int inner = BAR;
         int filled = Math.round(inner * frac);
         int top;
         int bottom;

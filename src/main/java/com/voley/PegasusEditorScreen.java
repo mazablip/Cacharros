@@ -17,6 +17,8 @@ import net.minecraft.world.entity.player.Inventory;
  */
 public class PegasusEditorScreen extends AbstractContainerScreen<PegasusEditorMenu> {
     private static final String[] PARTS = {"coat", "mane", "wings", "markings"};
+    private static final int[] TAB_X = {0, 42, 84, 126};
+    private static final int[] TAB_W = {40, 40, 40, 58};
     private static final String[] STATS = {"speed", "jump", "flight", "stamina"};
 
     /** Zona pulsable: rectángulo, botón del menú que dispara y texto emergente. */
@@ -78,14 +80,15 @@ public class PegasusEditorScreen extends AbstractContainerScreen<PegasusEditorMe
         // Pestañas de parte
         int selected = menu.selectedPart();
         for (int i = 0; i < 4; i++) {
-            int tx = x + 108 + i * 46;
+            int tx = x + 108 + TAB_X[i];
+            int tw = TAB_W[i];
             boolean on = i == selected;
-            boolean hover = mouseX >= tx && mouseX < tx + 44 && mouseY >= y + 20 && mouseY < y + 38;
-            PegasusUi.panel(g, tx, y + 20, 44, 18, on ? 0xFF7C5CB8 : hover ? 0xFF54407A : 0xFF45346A,
+            boolean hover = mouseX >= tx && mouseX < tx + tw && mouseY >= y + 20 && mouseY < y + 38;
+            PegasusUi.panel(g, tx, y + 20, tw, 18, on ? 0xFF7C5CB8 : hover ? 0xFF54407A : 0xFF45346A,
                     on ? 0xFFA588E0 : 0xFF6A5293, 0xFF2B1F3F, on ? 0xFFD9C4FF : 0xFF1A1228);
             Component name = Component.translatable("gui.voley.editor." + PARTS[i]);
-            g.drawString(font, name, tx + (44 - font.width(name)) / 2, y + 25, on ? 0xFFFFFFFF : PegasusUi.MUTED, false);
-            cells.add(new Cell(tx, y + 20, 44, 18, PegasusEditorMenu.selectButton(i), null));
+            g.drawString(font, name, tx + (tw - font.width(name)) / 2, y + 25, on ? 0xFFFFFFFF : PegasusUi.MUTED, false);
+            cells.add(new Cell(tx, y + 20, tw, 18, PegasusEditorMenu.selectButton(i), null));
         }
 
         // Cuadrícula de colores o lista de marcas
