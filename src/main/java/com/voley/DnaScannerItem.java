@@ -44,12 +44,12 @@ public class DnaScannerItem extends Item {
             player.displayClientMessage(Component.translatable("message.voley.dna." + stats[i]).withStyle(ChatFormatting.GRAY)
                     .append(Component.literal(" ")).append(bar(pegasus.stat(i))), false);
         }
-        String[] parts = {"coat", "mane", "wings", "socks"};
+        String[] parts = {"coat", "mane", "wings", "markings"};
         Component colors = Component.empty();
         for (int i = 0; i < 4; i++) {
             if (i > 0) colors = colors.copy().append(Component.literal(" \u00b7 ").withStyle(ChatFormatting.DARK_GRAY));
             colors = colors.copy().append(Component.translatable("message.voley.dna." + parts[i]).withStyle(ChatFormatting.GRAY))
-                    .append(Component.literal(" ")).append(Component.translatable("pegasus.color." + pegasus.color(i)).withStyle(ChatFormatting.WHITE));
+                    .append(Component.literal(" ")).append(Component.translatable((i == PegasusGenes.MARKINGS ? "pegasus.marking." : "pegasus.color.") + pegasus.color(i)).withStyle(ChatFormatting.WHITE));
         }
         player.displayClientMessage(colors, false);
         return InteractionResult.SUCCESS;

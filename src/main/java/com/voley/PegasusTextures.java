@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Texturas del pegaso. El cuerpo parte de la textura del caballo blanco de siempre y la tiñe por zonas
- * (pelo, crin y cola, tobillos); lo que ya trae color (silla, cascos, bridas) se queda como está.
+ * (pelo, crin y cola); lo que ya trae color (silla, cascos, bridas) se queda como está.
  * Las alas parten de una textura de plumas en grises y se tiñen enteras.
  */
 public final class PegasusTextures {
@@ -59,15 +59,14 @@ public final class PegasusTextures {
         return max > 0 && (max - min) * 100 / max > 14;
     }
 
-    public static ResourceLocation body(int coat, int mane, int socks) {
-        long key = ((long) coat << 16) | ((long) mane << 8) | socks;
+    public static ResourceLocation body(int coat, int mane) {
+        long key = ((long) coat << 8) | mane;
         ResourceLocation found = BODIES.get(key);
         if (found != null) return found;
         if (horse == null) horse = read(HORSE);
         NativeImage img = new NativeImage(horse.getWidth(), horse.getHeight(), true);
         int coatRgb = PegasusGenes.color(coat);
         int maneRgb = PegasusGenes.color(mane);
-        int sockRgb = PegasusGenes.color(socks);
         for (int y = 0; y < horse.getHeight(); y++) {
             for (int x = 0; x < horse.getWidth(); x++) {
                 int p = horse.getPixelRGBA(x, y);
@@ -78,11 +77,10 @@ public final class PegasusTextures {
                 int rgb = coatRgb;
                 boolean maneArea = x >= 42 && (x < 48 ? y >= 36 : y >= 37) && y <= 53;
                 if (maneArea) rgb = maneRgb;
-                else if (x >= 48 && y >= 29 && y <= 33) rgb = sockRgb;
                 img.setPixelRGBA(x, y, tint(p, rgb, 200));
             }
         }
-        ResourceLocation id = Voley.id("dyn/pegasus_body_" + coat + "_" + mane + "_" + socks);
+        ResourceLocation id = Voley.id("dyn/pegasus_body_" + coat + "_" + mane);
         Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(img));
         BODIES.put(key, id);
         return id;

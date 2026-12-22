@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.AbstractHorseRenderer;
 import net.minecraft.client.renderer.entity.layers.HorseArmorLayer;
+import net.minecraft.client.renderer.entity.layers.HorseMarkingLayer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
@@ -21,6 +22,7 @@ public class PegasusRenderer extends AbstractHorseRenderer<Horse, HorseModel<Hor
 
     public PegasusRenderer(EntityRendererProvider.Context context) {
         super(context, new HorseModel<>(context.bakeLayer(ModelLayers.HORSE)), 1.1f);
+        addLayer(new HorseMarkingLayer(this));
         addLayer(new HorseArmorLayer(this, context.getModelSet()));
         addLayer(new WingsLayer(this, new PegasusWingsModel(context.bakeLayer(WINGS_LAYER))));
     }
@@ -28,7 +30,7 @@ public class PegasusRenderer extends AbstractHorseRenderer<Horse, HorseModel<Hor
     @Override
     public ResourceLocation getTextureLocation(Horse horse) {
         if (horse instanceof Pegasus pegasus) {
-            return PegasusTextures.body(pegasus.color(PegasusGenes.COAT), pegasus.color(PegasusGenes.MANE), pegasus.color(PegasusGenes.SOCKS));
+            return PegasusTextures.body(pegasus.color(PegasusGenes.COAT), pegasus.color(PegasusGenes.MANE));
         }
         return ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_white.png");
     }
@@ -47,10 +49,10 @@ public class PegasusRenderer extends AbstractHorseRenderer<Horse, HorseModel<Hor
             if (!(horse instanceof Pegasus pegasus) || horse.isBaby() || horse.isInvisible()) return;
             // Más grandes, escaladas desde el hombro.
             pose.pushPose();
-            pose.translate(0f, 3f / 16f, -5f / 16f);
+            pose.translate(0f, 5f / 16f, -6f / 16f);
             float k = net.minecraft.util.Mth.lerp(pegasus.wingSpread(), 0.8f, 1.3f);
             pose.scale(k, k, k);
-            pose.translate(0f, -3f / 16f, 5f / 16f);
+            pose.translate(0f, -5f / 16f, 6f / 16f);
             model.setupAnim(horse, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
             model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(PegasusTextures.wing(pegasus.color(PegasusGenes.WINGS)))),
                     light, LivingEntityRenderer.getOverlayCoords(horse, 0f), -1);

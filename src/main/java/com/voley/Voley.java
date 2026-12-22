@@ -79,15 +79,9 @@ public class Voley implements ModInitializer {
     public static final Item DOLPHIN_EGG = Registry.register(BuiltInRegistries.ITEM, id("dolphin_spawn_egg"),
             new net.minecraft.world.item.SpawnEggItem(DOLPHIN, 0x2E6FA3, 0xF4E7C5, new Item.Properties()));
 
-    public static final EntityType<Walrus> WALRUS = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("walrus"),
-            EntityType.Builder.<Walrus>of(Walrus::new, MobCategory.WATER_CREATURE).sized(1.4f, 1.0f)
-                    .eyeHeight(0.6f).clientTrackingRange(10).build("walrus"));
-    public static final Item WALRUS_EGG = Registry.register(BuiltInRegistries.ITEM, id("walrus_spawn_egg"),
-            new net.minecraft.world.item.SpawnEggItem(WALRUS, 0xA4745A, 0xF4EEDA, new Item.Properties()));
-
     public static final EntityType<Pegasus> PEGASUS = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("pegasus"),
             EntityType.Builder.<Pegasus>of(Pegasus::new, MobCategory.CREATURE).sized(1.3964844f, 1.6f)
-                    .eyeHeight(1.52f).passengerAttachments(1.1125f).ridingOffset(-0.2f).clientTrackingRange(10).build("pegasus"));
+                    .eyeHeight(1.52f).passengerAttachments(1.44375f).clientTrackingRange(10).build("pegasus"));
     public static final Item PEGASUS_EGG = Registry.register(BuiltInRegistries.ITEM, id("pegasus_spawn_egg"),
             new net.minecraft.world.item.SpawnEggItem(PEGASUS, 0xF4F4F2, 0x8FCBEF, new Item.Properties()));
     /** Huecos de relleno de la pestaña: sin nombre ni descripción, solo separan los apartados. */
@@ -181,7 +175,6 @@ public class Voley implements ModInitializer {
                     output.accept(PATTERN_DOTS);
                     output.accept(PATTERN_SPIRAL);
                     output.accept(DOLPHIN_EGG);
-                    output.accept(WALRUS_EGG);
                     try {
                         var racha = rachaHolder(params.holders());
                         for (int lvl = 1; lvl <= 2; lvl++) {
@@ -204,7 +197,6 @@ public class Voley implements ModInitializer {
                 })
                 .build());
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(DOLPHIN, VoleyDolphin.attributes());
-        net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(WALRUS, VoleyDolphin.attributes());
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(PEGASUS, Pegasus.attributes());
         // De vez en cuando, un caballo salvaje recién cargado resulta ser un pegaso.
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {

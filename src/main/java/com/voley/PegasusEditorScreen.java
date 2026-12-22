@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 /** Editor de genes: color de cada parte con < >, estadísticas con - +, y una vista previa del pegaso. */
 public class PegasusEditorScreen extends AbstractContainerScreen<PegasusEditorMenu> {
-    private static final String[] PARTS = {"coat", "mane", "wings", "socks"};
+    private static final String[] PARTS = {"coat", "mane", "wings", "markings"};
     private static final String[] STATS = {"speed", "jump", "flight", "stamina"};
 
     public PegasusEditorScreen(PegasusEditorMenu menu, Inventory inventory, Component title) {
@@ -58,8 +58,14 @@ public class PegasusEditorScreen extends AbstractContainerScreen<PegasusEditorMe
             int index = menu.value(i);
             g.drawString(font, Component.translatable("gui.voley.editor." + PARTS[i]), x + 10, row + 5, ink, false);
             g.fill(x + 92, row - 1, x + 116, row + 19, 0xFF1F1530);
-            g.fill(x + 93, row, x + 115, row + 18, 0xFF000000 | PegasusGenes.color(index));
-            g.drawString(font, Component.translatable("pegasus.color." + index), x + 140, row + 5, ink, false);
+            if (i == PegasusGenes.MARKINGS) {
+                g.fill(x + 93, row, x + 115, row + 18, 0xFFEDE3F7);
+                g.drawString(font, Integer.toString(index), x + 102, row + 5, 0xFF1F1530, false);
+                g.drawString(font, Component.translatable("pegasus.marking." + index), x + 140, row + 5, ink, false);
+            } else {
+                g.fill(x + 93, row, x + 115, row + 18, 0xFF000000 | PegasusGenes.color(index));
+                g.drawString(font, Component.translatable("pegasus.color." + index), x + 140, row + 5, ink, false);
+            }
         }
         g.drawString(font, Component.translatable("gui.voley.editor.stats"), x + 10, y + 122, 0xFFC9B6E8, false);
         for (int i = 0; i < 4; i++) {

@@ -40,7 +40,7 @@ public class Pegasus extends Horse {
     private static final EntityDataAccessor<Integer> COAT = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> MANE = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> WINGS = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> SOCKS = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> MARKINGS = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> S_SPEED = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> S_JUMP = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> S_FLIGHT = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
@@ -71,7 +71,7 @@ public class Pegasus extends Horse {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(COAT, 0).define(MANE, 0).define(WINGS, 0).define(SOCKS, 0)
+        builder.define(COAT, 0).define(MANE, 0).define(WINGS, 0).define(MARKINGS, 0)
                 .define(S_SPEED, 7).define(S_JUMP, 7).define(S_FLIGHT, 7).define(S_STAMINA, 7).define(FLYING, false).define(SPRINT, 0);
     }
 
@@ -82,18 +82,18 @@ public class Pegasus extends Horse {
             case PegasusGenes.COAT -> entityData.get(COAT);
             case PegasusGenes.MANE -> entityData.get(MANE);
             case PegasusGenes.WINGS -> entityData.get(WINGS);
-            default -> entityData.get(SOCKS);
+            default -> entityData.get(MARKINGS);
         };
     }
 
     public void setColor(int part, int index) {
         genesRolled = true;
-        int value = Math.floorMod(index, PegasusGenes.PALETTE.length);
+        int value = Math.floorMod(index, PegasusGenes.range(part));
         switch (part) {
             case PegasusGenes.COAT -> entityData.set(COAT, value);
             case PegasusGenes.MANE -> entityData.set(MANE, value);
             case PegasusGenes.WINGS -> entityData.set(WINGS, value);
-            default -> entityData.set(SOCKS, value);
+            default -> entityData.set(MARKINGS, value);
         }
     }
 
@@ -162,7 +162,7 @@ public class Pegasus extends Horse {
         tag.putInt("Coat", color(PegasusGenes.COAT));
         tag.putInt("Mane", color(PegasusGenes.MANE));
         tag.putInt("Wings", color(PegasusGenes.WINGS));
-        tag.putInt("Socks", color(PegasusGenes.SOCKS));
+        tag.putInt("Markings", color(PegasusGenes.MARKINGS));
         tag.putInt("StatSpeed", stat(PegasusGenes.SPEED));
         tag.putInt("StatJump", stat(PegasusGenes.JUMP));
         tag.putInt("StatFlight", stat(PegasusGenes.FLIGHT));
@@ -177,7 +177,7 @@ public class Pegasus extends Horse {
         setColor(PegasusGenes.COAT, tag.getInt("Coat"));
         setColor(PegasusGenes.MANE, tag.getInt("Mane"));
         setColor(PegasusGenes.WINGS, tag.getInt("Wings"));
-        setColor(PegasusGenes.SOCKS, tag.getInt("Socks"));
+        setColor(PegasusGenes.MARKINGS, tag.getInt("Markings"));
         entityData.set(S_SPEED, PegasusGenes.clampStat(tag.getInt("StatSpeed")));
         entityData.set(S_JUMP, PegasusGenes.clampStat(tag.getInt("StatJump")));
         entityData.set(S_FLIGHT, PegasusGenes.clampStat(tag.getInt("StatFlight")));
@@ -199,7 +199,7 @@ public class Pegasus extends Horse {
         Pegasus other = partner instanceof Pegasus p ? p : this;
         baby.genesRolled = true;
         for (int i = 0; i < 4; i++) {
-            baby.setColor(i, PegasusGenes.inheritColor(random, color(i), other.color(i)));
+            baby.setColor(i, PegasusGenes.inheritColor(random, i, color(i), other.color(i)));
             baby.entityData.set(statAccessor(i), PegasusGenes.inheritStat(random, stat(i), other.stat(i)));
         }
         var health = baby.getAttribute(Attributes.MAX_HEALTH);
@@ -313,10 +313,10 @@ public class Pegasus extends Horse {
         return false;
     }
 
-    /** Siempre sin marcas: el color lo ponen los genes. */
+    /** Las marcas (calcetines, manchas...) las dan los genes y las dibuja la capa de marcas del caballo. */
     @Override
     public net.minecraft.world.entity.animal.horse.Markings getMarkings() {
-        return net.minecraft.world.entity.animal.horse.Markings.NONE;
+        return net.minecraft.world.entity.animal.horse.Markings.byId(color(PegasusGenes.MARKINGS));
     }
 
     /** Parte horizontal del vuelo: velocidad deseada según mirada y teclas, suavizada hacia la actual. */

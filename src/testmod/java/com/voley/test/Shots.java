@@ -275,7 +275,6 @@ public class Shots implements ClientModInitializer {
         extraScript(mc);
         scoreScript(mc);
         pegasusScript(mc);
-        walrusScript(mc);
     }
 
     private static List<Entity> balls() {
@@ -991,14 +990,14 @@ public class Shots implements ClientModInitializer {
     private static int NUM;
     private static double Y0;
 
-    private static Pegasus spawnPegasus(double x, double y, double z, float yaw, int coat, int mane, int wings, int socks) {
+    private static Pegasus spawnPegasus(double x, double y, double z, float yaw, int coat, int mane, int wings, int markings) {
         ServerPlayer p = serverPlayer();
         Pegasus pegasus = Voley.PEGASUS.create(p.serverLevel());
         pegasus.moveTo(x, y, z, yaw, 0);
         pegasus.setColor(PegasusGenes.COAT, coat);
         pegasus.setColor(PegasusGenes.MANE, mane);
         pegasus.setColor(PegasusGenes.WINGS, wings);
-        pegasus.setColor(PegasusGenes.SOCKS, socks);
+        pegasus.setColor(PegasusGenes.MARKINGS, markings);
         pegasus.setPersistenceRequired();
         p.serverLevel().addFreshEntity(pegasus);
         return pegasus;
@@ -1037,10 +1036,13 @@ public class Shots implements ClientModInitializer {
                 }
                 OK_A &= p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) > 0.1;
             }
+            Pegasus q = Voley.PEGASUS.create(serverPlayer().serverLevel());
+            q.setColor(PegasusGenes.MARKINGS, 7);
+            OK_A &= q.color(PegasusGenes.MARKINGS) == 2 && q.getMarkings() == net.minecraft.world.entity.animal.horse.Markings.WHITE_FIELD;
         });
         check(2, "pegaso_genes_en_rango", () -> OK_A);
         // Fila de pegasos con distintas mezclas de color.
-        int[][] looks = {{0, 0, 0, 0}, {6, 5, 0, 5}, {5, 12, 11, 12}, {8, 15, 15, 8}, {3, 18, 12, 4}, {10, 19, 13, 0}, {4, 16, 17, 16}};
+        int[][] looks = {{0, 0, 0, 1}, {6, 5, 0, 2}, {5, 12, 11, 4}, {8, 15, 15, 0}, {3, 18, 12, 3}, {10, 19, 13, 1}, {4, 16, 17, 2}};
         server(2, () -> {
             for (int i = 0; i < looks.length; i++) {
                 Pegasus p = spawnPegasus(-9 + i * 3, -60, -10, 0, looks[i][0], looks[i][1], looks[i][2], looks[i][3]);
@@ -1269,37 +1271,6 @@ public class Shots implements ClientModInitializer {
             }
         });
         check(1, "pestana_voley_divisor_y_pegasos_debajo", () -> OK_A);
-        cmd(1, "kill @e[type=!player]");
-    }
-
-    private com.voley.Walrus seal;
-
-    private void walrusScript(Minecraft mc) {
-        cmd(5, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 0 0",
-                "fill -4 -63 8 4 -60 16 minecraft:stone",
-                "fill -3 -62 9 3 -60 15 minecraft:water");
-        server(3, () -> {
-            seal = Voley.WALRUS.create(serverPlayer().serverLevel());
-            seal.moveTo(0.5, -61, 12.5, 0, 0);
-            serverPlayer().serverLevel().addFreshEntity(seal);
-        });
-        server(20, () -> Voley.spawnBall(serverPlayer().level(), new Vec3(0.5, -59, 3), new Vec3(0, 0.55, 0.35), Voley.BALL_CLASSIC));
-        check(120, "morsa_devuelve_la_pelota", () -> seal.hits >= 1);
-        check(1, "morsa_es_un_delfin_jugador", () -> seal instanceof com.voley.VoleyDolphin && seal.isInWater() && seal.isAlive());
-        cmd(1, "tp @a 0.5 -58.9 8.5 0 40");
-        then(1, () -> look(mc, 0, 40));
-        shot(4, "98_morsa_en_el_agua");
-        server(1, () -> {
-            seal.setNoAi(true);
-            seal.setNoGravity(true);
-            seal.moveTo(0.5, -57.5, 11.0, 150, 0);
-        });
-        cmd(1, "tp @a 0.5 -58.9 8.5 0 15");
-        then(1, () -> look(mc, 0, 15));
-        shot(8, "98_morsa");
-        cmd(1, "tp @a -3.2 -57.8 11 -90 5");
-        then(1, () -> look(mc, -90, 5));
-        shot(8, "99_morsa_lado");
         cmd(1, "kill @e[type=!player]");
     }
 }

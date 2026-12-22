@@ -8,12 +8,15 @@ public final class PegasusGenes {
     /** Colores RGB. Los diez primeros son los naturales del pelaje. */
     public static final int[] PALETTE = {
             0xF4F4F2, 0xEADBB8, 0xC9CDD3, 0x8E949C, 0x4A4E57, 0x24262B, 0x8A4B2A, 0x6B3E26, 0xD9A84E, 0xB89A6A,
-            0xF2B6C8, 0xB9A3E0, 0x8FCBEF, 0x66D9CF, 0xA6E3A1, 0xF2C230, 0xE8643A, 0xB8243B, 0x3F4AA8, 0x5A2E8C};
+            // Pasteles (los colores de fantasía)
+            0xF6C8D8, 0xD0C2EE, 0xBFE0F5, 0xB5EDE6, 0xC8F0C4, 0xF7E3A0, 0xF7C4A5, 0xEFA9B6, 0xB7BEF0, 0xD9B8EC};
     public static final int NATURAL = 10;
     public static final int MAX_STAT = 15;
 
     /** Partes cuyo color se puede cambiar. */
-    public static final int COAT = 0, MANE = 1, WINGS = 2, SOCKS = 3;
+    public static final int COAT = 0, MANE = 1, WINGS = 2, MARKINGS = 3;
+    /** Marcas de caballo: ninguna, calcetines, manto blanco, moteado blanco, moteado negro. */
+    public static final int MARKING_COUNT = 5;
     /** Estadísticas. */
     public static final int SPEED = 0, JUMP = 1, FLIGHT = 2, STAMINA = 3;
 
@@ -33,26 +36,27 @@ public final class PegasusGenes {
         return clampStat((random.nextInt(MAX_STAT + 1) + random.nextInt(MAX_STAT + 1) + random.nextInt(MAX_STAT + 1)) / 3);
     }
 
-    /** Tira los cuatro colores de un pegaso salvaje: {pelo, crin, alas, tobillos}. */
+    /** Tira los genes de apariencia de un pegaso salvaje: {pelo, crin, alas, marcas}. */
     public static int[] rollColors(RandomSource random) {
+        int marking = random.nextInt(5) < 2 ? 0 : 1 + random.nextInt(MARKING_COUNT - 1);
         if (random.nextInt(20) == 0) {
             // Fantasía total: cualquier color en cualquier parte.
-            return new int[]{random.nextInt(PALETTE.length), random.nextInt(PALETTE.length), random.nextInt(PALETTE.length), random.nextInt(PALETTE.length)};
+            return new int[]{random.nextInt(PALETTE.length), random.nextInt(PALETTE.length), random.nextInt(PALETTE.length), marking};
         }
         int coat = random.nextInt(NATURAL);
         int mane = random.nextInt(3) == 0 ? coat : random.nextInt(PALETTE.length);
         int wings = random.nextInt(10) < 4 ? coat : random.nextInt(10) < 4 ? 0 : random.nextInt(PALETTE.length);
-        int socks = switch (random.nextInt(4)) {
-            case 0, 1 -> coat;
-            case 2 -> mane;
-            default -> random.nextInt(NATURAL);
-        };
-        return new int[]{coat, mane, wings, socks};
+        return new int[]{coat, mane, wings, marking};
+    }
+
+    /** Cuántos valores distintos tiene cada parte. */
+    public static int range(int part) {
+        return part == MARKINGS ? MARKING_COUNT : PALETTE.length;
     }
 
     /** Color de la cría: de uno de los padres, con un 8 % de mutación. */
-    public static int inheritColor(RandomSource random, int a, int b) {
-        if (random.nextInt(100) < 8) return random.nextInt(PALETTE.length);
+    public static int inheritColor(RandomSource random, int part, int a, int b) {
+        if (random.nextInt(100) < 8) return random.nextInt(range(part));
         return random.nextBoolean() ? a : b;
     }
 

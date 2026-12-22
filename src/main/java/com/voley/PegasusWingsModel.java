@@ -50,7 +50,7 @@ public class PegasusWingsModel extends EntityModel<Horse> {
             String n = side == 0 ? "R" : "L";
             float bx = side == 0 ? -8 : 0;
             PartDefinition arm = root.addOrReplaceChild("arm" + n, CubeListBuilder.create().texOffs(0, 16).addBox(bx, -1, -1, 8, 2, 2),
-                    PartPose.offset(s * 3.5f, 3.0f, -5.0f));
+                    PartPose.offset(s * 5.2f, 5.0f, -6.0f));
             PartDefinition fore = arm.addOrReplaceChild("fore" + n, CubeListBuilder.create().texOffs(20, 16).addBox(bx, -1, -1, 8, 2, 2),
                     PartPose.offset(s * 8, 0, 0));
             for (int i = 0; i < FEATHERS; i++) {
@@ -80,7 +80,8 @@ public class PegasusWingsModel extends EntityModel<Horse> {
             float s = side == 0 ? -1 : 1;
             // Plegada: el ala apunta hacia atrás sobre el lomo. Abierta: se barre un poco hacia atrás y bate.
             float armYaw = Mth.lerp(spread, -s * 1.5f, -s * 0.3f);
-            float armRoll = Mth.lerp(spread, -s * 0.2f, -s * (0.25f + flap * 0.65f));
+            // Plegada, el ala queda de canto pegada al costado; abierta, sube y bate.
+            float armRoll = Mth.lerp(spread, -s * 1.5f, -s * (0.25f + flap * 0.65f));
             // Plegada, el antebrazo se dobla hacia atrás sobre el brazo (y un poco más abajo para no solaparse).
             float foreYaw = Mth.lerp(spread, -s * 2.9f, -s * 0.12f);
             float foreRoll = Mth.lerp(spread, 0f, -s * (0.1f + lag * 0.5f));
