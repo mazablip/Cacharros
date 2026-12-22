@@ -65,6 +65,8 @@ public class Pegasus extends Horse {
     private int flightLeft = -1;
     private int flyTicks;
     private float smoothPitch;
+    private float flightYaw;
+    private boolean flightYawSet;
     private float bank;
     private float bankO;
     private float wing;
@@ -368,7 +370,15 @@ public class Pegasus extends Horse {
     public void travel(Vec3 input) {
         if (isFlying()) {
             if (getControllingPassenger() instanceof Player rider && isControlledByLocalInstance()) {
-                setYRot(getYRot() + Mth.clamp(Mth.wrapDegrees(rider.getYRot() - getYRot()), -YAW_RATE, YAW_RATE));
+                // El caballo ya vino orientado como el jinete (lo hace el propio juego al montar), así que el rumbo
+                // suave se lleva aparte y se impone aquí.
+                if (!flightYawSet) {
+                    flightYaw = getYRot();
+                    smoothPitch = 0;
+                    flightYawSet = true;
+                }
+                flightYaw += Mth.clamp(Mth.wrapDegrees(rider.getYRot() - flightYaw), -YAW_RATE, YAW_RATE);
+                setYRot(flightYaw);
                 smoothPitch += Mth.clamp(rider.getXRot() - smoothPitch, -PITCH_RATE, PITCH_RATE);
                 setXRot(Mth.clamp(smoothPitch * 0.5f, -30, 30));
                 yBodyRot = getYRot();
@@ -401,7 +411,10 @@ public class Pegasus extends Horse {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!isFlying()) flyTicks = 0;
+        if (!isFlying()) {
+            flyTicks = 0;
+            flightYawSet = false;
+        }
         float target = isFlying() ? 1f : (!onGround() && getDeltaMovement().y < -0.3 ? 0.6f : REST_SPREAD);
         wing += (target - wing) * 0.2f;
         if (level().isClientSide) {

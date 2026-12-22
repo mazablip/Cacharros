@@ -1385,7 +1385,7 @@ public class Shots implements ClientModInitializer {
         then(3, () -> {
             float moved = Math.abs(net.minecraft.util.Mth.wrapDegrees(clientPeg().getYRot() - (float) NUM2));
             LOG.info("giro tras unos tics: {}", moved);
-            OK_B = moved < 80;
+            OK_B = moved > 3 && moved < 80;
         });
         shot(1, "104c_vuelo_giro");
         check(1, "giro_del_vuelo_es_gradual", () -> OK_B);
