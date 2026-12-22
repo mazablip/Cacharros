@@ -984,6 +984,7 @@ public class Shots implements ClientModInitializer {
     // ---------- Pegaso ----------
     private static Pegasus PEG;
     private static Pegasus PEG2;
+    private static net.minecraft.world.entity.animal.horse.Horse HORSE;
     private static boolean OK_A;
     private static boolean OK_B;
     private static boolean OK_C;
@@ -1059,6 +1060,9 @@ public class Shots implements ClientModInitializer {
         cmd(1, "tp @a -4.5 -59 -6.5 180 12");
         then(1, () -> look(mc, 180, 12));
         shot(12, "96_pegasos_ojos");
+        cmd(1, "tp @a -12.5 -59.2 -10 -90 8");
+        then(1, () -> look(mc, -90, 8));
+        shot(12, "98_alas_plegadas_costado");
         cmd(1, "tp @a -1 -54 -13.5 0 55");
         then(1, () -> look(mc, 0, 55));
         shot(12, "97_pegasos_alas_plegadas");
@@ -1192,6 +1196,32 @@ public class Shots implements ClientModInitializer {
             Y0 = PEG.getY();
         });
         check(1, "jinete_monta_el_pegaso", () -> OK_A);
+        // El jinete se sienta a la misma altura que sobre un caballo normal (no hundido).
+        then(1, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+        then(1, () -> Minecraft.getInstance().gui.getChat().clearMessages(true));
+        shot(4, "95_jinete_sentado");
+        server(1, () -> {
+            Y0 = serverPlayer().getY() - PEG.getY();
+            serverPlayer().stopRiding();
+            net.minecraft.world.entity.animal.horse.Horse h = net.minecraft.world.entity.EntityType.HORSE.create(serverPlayer().serverLevel());
+            h.moveTo(PEG.getX(), PEG.getY(), PEG.getZ(), 180, 0);
+            h.setTamed(true);
+            h.equipSaddle(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE), net.minecraft.sounds.SoundSource.NEUTRAL);
+            serverPlayer().serverLevel().addFreshEntity(h);
+            serverPlayer().startRiding(h, true);
+            HORSE = h;
+        });
+        server(8, () -> {
+            double dyHorse = serverPlayer().getY() - HORSE.getY();
+            LOG.info("SHOTS INFO sentado pegaso={} caballo={}", Y0, dyHorse);
+            OK_A = Math.abs(Y0 - dyHorse) < 0.06;
+            serverPlayer().stopRiding();
+            HORSE.discard();
+            serverPlayer().startRiding(PEG, true);
+        });
+        check(1, "jinete_igual_de_alto_que_en_caballo", () -> OK_A);
+        then(6, () -> OK_A = serverPlayer().getVehicle() == PEG);
+        check(1, "jinete_vuelve_al_pegaso", () -> OK_A);
         // Media barra: salto normal, no despega.
         then(1, () -> TestInput.jump = true);
         then(5, () -> TestInput.jump = false);
