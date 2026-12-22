@@ -194,7 +194,5 @@
   "gui.voley.editor.tab.wings": "Alas",
   "gui.voley.editor.tab.markings": "Marcas",
   "gui.voley.editor.tab.shape": "Forma",
-  "gui.voley.dna.wing_shape": "Alas: %s",
-  "key.voley.trick": "Truco de vuelo",
-  "key.categories.voley": "Voley"
+  "gui.voley.dna.wing_shape": "Alas: %s"
 }

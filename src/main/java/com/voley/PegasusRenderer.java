@@ -36,19 +36,15 @@ public class PegasusRenderer extends AbstractHorseRenderer<Horse, HorseModel<Hor
         addLayer(new WingsLayer(this, wings));
     }
 
-    /** Durante un truco el cuerpo gira entero alrededor de su centro: tonel, rizo o giro. */
+    /** En vuelo el cuerpo se inclina hacia la curva. */
     @Override
     protected void setupRotations(Horse horse, PoseStack pose, float bob, float yBodyRot, float partialTick, float scale) {
         super.setupRotations(horse, pose, bob, yBodyRot, partialTick, scale);
-        if (!(horse instanceof Pegasus pegasus) || pegasus.trickKind() == 0) return;
-        float angle = PegasusTricks.angle(pegasus.trickLeft(), partialTick);
+        if (!(horse instanceof Pegasus pegasus)) return;
+        float bank = pegasus.bank(partialTick);
+        if (Math.abs(bank) < 0.1f) return;
         pose.translate(0f, 0.9f, 0f);
-        switch (pegasus.trickKind()) {
-            case PegasusTricks.ROLL_LEFT -> pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-angle));
-            case PegasusTricks.ROLL_RIGHT -> pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(angle));
-            case PegasusTricks.LOOP -> pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-angle));
-            default -> pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(angle));
-        }
+        pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-bank));
         pose.translate(0f, -0.9f, 0f);
     }
 
@@ -74,6 +70,13 @@ public class PegasusRenderer extends AbstractHorseRenderer<Horse, HorseModel<Hor
             if (!(horse instanceof Pegasus pegasus) || horse.isBaby() || horse.isInvisible()) return;
             // Más grandes, escaladas desde el hombro.
             pose.pushPose();
+            // Al encabritarse (por ejemplo al recibir un golpe) el cuerpo se inclina: las alas lo siguen.
+            float stand = horse.getStandAnim(partialTick);
+            if (stand > 0f) {
+                pose.translate(0f, 11f / 16f, 9f / 16f);
+                pose.mulPose(com.mojang.math.Axis.XP.rotation(-(float) Math.PI / 4f * stand));
+                pose.translate(0f, -11f / 16f, -9f / 16f);
+            }
             pose.translate(0f, 5f / 16f, -6f / 16f);
             float k = net.minecraft.util.Mth.lerp(pegasus.wingSpread(), 0.8f, 1.3f);
             pose.scale(k, k, k);

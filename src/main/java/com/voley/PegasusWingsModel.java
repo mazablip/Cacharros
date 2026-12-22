@@ -94,8 +94,10 @@ public class PegasusWingsModel extends EntityModel<Horse> {
     @Override
     public void setupAnim(Horse horse, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch) {
         float spread = horse instanceof Pegasus p ? p.wingSpread() : 0f;
-        float flap = Mth.sin(age * 0.55f) * spread;
-        float lag = Mth.sin(age * 0.55f - 0.9f) * spread;
+        // En reposo y al caer apenas baten; el aleteo completo es solo en vuelo.
+        float amp = Mth.clamp((spread - 0.55f) / 0.45f, 0f, 1f);
+        float flap = Mth.sin(age * 0.55f) * amp;
+        float lag = Mth.sin(age * 0.55f - 0.9f) * amp;
         WingStyle st = style;
         boolean folded = spread < 0.35f;
         for (int side = 0; side < 2; side++) {

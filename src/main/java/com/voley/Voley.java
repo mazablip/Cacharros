@@ -151,10 +151,6 @@ public class Voley implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playC2S().register(TrickPayload.TYPE, TrickPayload.CODEC);
-        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(TrickPayload.TYPE, (payload, context) -> {
-            if (context.player().getVehicle() instanceof Pegasus pegasus) pegasus.startTrick(payload.kind());
-        });
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("voley"), FabricItemGroup.builder()
                 .title(Component.translatable("itemGroup.voley"))
                 .icon(() -> new ItemStack(NETS.get(DyeColor.WHITE)))

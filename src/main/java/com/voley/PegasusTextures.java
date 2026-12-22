@@ -49,6 +49,30 @@ public final class PegasusTextures {
         return (y == 30 || y == 31) && (x == 5 || x == 8);
     }
 
+    /** Las cuatro patas comparten la zona x 48-63, y 21-36 de la textura del caballo. */
+    private static boolean isLeg(int x, int y) {
+        return x >= 48 && y >= 21 && y <= 36;
+    }
+
+    /**
+     * Patas: el ruido claro/oscuro de la textura original se rebaja (si no, al teñir se ven puntos de otro color)
+     * y los cascos, que en el original son marrones, toman un tono oscuro del propio color del pelo.
+     */
+    private static int legPixel(int abgr, int rgb, int y) {
+        int alpha = abgr >>> 24;
+        int gray = ((abgr & 255) + ((abgr >> 8) & 255) + ((abgr >> 16) & 255)) / 3;
+        if (y == 34 || y == 35) {
+            float k = (y == 34 ? 0.34f : 0.46f) + (gray / 255f - 0.3f) * 0.1f;
+            int r = Math.min(255, (int) (((rgb >> 16) & 255) * k));
+            int g = Math.min(255, (int) (((rgb >> 8) & 255) * k));
+            int b = Math.min(255, (int) ((rgb & 255) * k));
+            return (alpha << 24) | (b << 16) | (g << 8) | r;
+        }
+        // Los tonos claros se aplanan hacia el medio; los oscuros (juntas) se dejan.
+        int flat = gray >= 120 ? 190 + (int) ((gray - 190) * 0.4f) : gray;
+        return tint((alpha << 24) | (flat << 16) | (flat << 8) | flat, rgb, 200);
+    }
+
     private static boolean saturated(int abgr) {
         int r = abgr & 255;
         int g = (abgr >> 8) & 255;
@@ -69,6 +93,10 @@ public final class PegasusTextures {
         for (int y = 0; y < horse.getHeight(); y++) {
             for (int x = 0; x < horse.getWidth(); x++) {
                 int p = horse.getPixelRGBA(x, y);
+                if ((p >>> 24) != 0 && isLeg(x, y)) {
+                    img.setPixelRGBA(x, y, legPixel(p, coatRgb, y));
+                    continue;
+                }
                 if ((p >>> 24) == 0 || saturated(p) || (y < 22 && x >= 26) || isEyeOrNostril(x, y)) {
                     img.setPixelRGBA(x, y, p);
                     continue;

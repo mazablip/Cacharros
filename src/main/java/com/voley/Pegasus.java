@@ -50,22 +50,23 @@ public class Pegasus extends Horse {
     /** Estamina actual en tics, copiada de flightLeft para que el cliente pueda dibujar la barra. */
     /** Forma de las alas (0 plumas; el resto solo se consigue con el editor de genes del creativo). */
     private static final EntityDataAccessor<Integer> WING_TYPE = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
-    /** Truco en curso (0 ninguno) y tics que le quedan; los usa el cliente para animar y empujar. */
-    private static final EntityDataAccessor<Integer> TRICK = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> TRICK_LEFT = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> STAMINA_NOW = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
 
     /** Probabilidad de que un caballo salvaje al cargarse sea sustituido por un pegaso. */
     public static final double REPLACE_CHANCE = 0.002;
     /** Carga mínima del salto (0-100): la barra llena (parte naranja) despega; menos da un salto normal. */
     public static final int TAKEOFF_POWER = 88;
+    /** Apertura de las alas en reposo en el suelo: un poco sacadas, no pegadas al cuerpo. */
+    public static final float REST_SPREAD = 0.5f;
 
     private boolean genesRolled;
     private boolean forced;
     /** Estamina de vuelo en tics: baja al volar (cuatro veces más rápido al correr) y se recupera en el suelo. */
     private int flightLeft = -1;
     private int flyTicks;
-    private int trickCooldown;
+    private float smoothPitch;
+    private float bank;
+    private float bankO;
     private float wing;
 
     public Pegasus(EntityType<? extends Horse> type, Level level) {
@@ -81,7 +82,7 @@ public class Pegasus extends Horse {
         super.defineSynchedData(builder);
         builder.define(COAT, 0).define(MANE, 0).define(WINGS, 0).define(MARKINGS, 0)
                 .define(S_SPEED, 7).define(S_JUMP, 7).define(S_FLIGHT, 7).define(S_STAMINA, 7).define(FLYING, false).define(SPRINT, 0).define(STAMINA_NOW, -1)
-                .define(WING_TYPE, 0).define(TRICK, 0).define(TRICK_LEFT, 0);
+                .define(WING_TYPE, 0);
     }
 
     // ---- genes ----
@@ -276,38 +277,6 @@ public class Pegasus extends Horse {
         return entityData.get(SPRINT);
     }
 
-    public int trickKind() {
-        return entityData.get(TRICK);
-    }
-
-    public int trickLeft() {
-        return entityData.get(TRICK_LEFT);
-    }
-
-    /** Estamina que cuesta un truco. */
-    public int trickCost() {
-        return Math.max(30, maxFlight() / 10);
-    }
-
-    /**
-     * Empieza un truco en vuelo (kind: ver {@link PegasusTricks}). Hace falta jinete (salvo en vuelos forzados de prueba),
-     * que no haya otro truco ni espera, y estamina para pagarlo.
-     */
-    public boolean startTrick(int kind) {
-        if (level().isClientSide || !isFlying() || kind < PegasusTricks.ROLL_LEFT || kind > PegasusTricks.SPIN) return false;
-        if (trickKind() != 0 || trickCooldown > 0) return false;
-        if (!forced) {
-            if (!(getControllingPassenger() instanceof Player) || flightLeft <= trickCost()) return false;
-            flightLeft -= trickCost();
-            entityData.set(STAMINA_NOW, Math.max(flightLeft, 0));
-        }
-        entityData.set(TRICK, kind);
-        entityData.set(TRICK_LEFT, PegasusTricks.LENGTH);
-        playSound(SoundEvents.ENDER_DRAGON_FLAP, 0.9f, 1.8f);
-        playSound(SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.5f, 1.3f);
-        return true;
-    }
-
     public int maxFlight() {
         return PegasusGenes.flightTicks(stat(PegasusGenes.STAMINA));
     }
@@ -326,6 +295,7 @@ public class Pegasus extends Horse {
         entityData.set(FLYING, true);
         entityData.set(SPRINT, 0);
         flyTicks = 0;
+        smoothPitch = 0;
         setNoGravity(true);
         playSound(SoundEvents.ENDER_DRAGON_FLAP, 0.6f, 1.4f);
         return true;
@@ -341,9 +311,6 @@ public class Pegasus extends Horse {
         forced = false;
         entityData.set(FLYING, false);
         entityData.set(SPRINT, 0);
-        entityData.set(TRICK, 0);
-        entityData.set(TRICK_LEFT, 0);
-        trickCooldown = 0;
         setNoGravity(false);
         flyTicks = 0;
     }
@@ -389,30 +356,41 @@ public class Pegasus extends Horse {
         }
         if (flyAge < 15) target = new Vec3(target.x, Math.max(target.y, 0.35 * (1 - flyAge / 15.0)), target.z);
         if (forward == 0 && strafe == 0 && flyAge >= 15) target = new Vec3(0, Math.sin(flyAge * 0.1) * 0.01, 0);
-        return current.lerp(target, 0.12);
+        // Se acelera con suavidad y se frena más despacio todavía.
+        return current.lerp(target, target.lengthSqr() > current.lengthSqr() ? 0.07 : 0.05);
     }
+
+    /** Giro máximo del cuerpo por tic en vuelo y cambio máximo de cabeceo: el pegaso sigue la mirada con retardo. */
+    private static final float YAW_RATE = 7f;
+    private static final float PITCH_RATE = 4f;
 
     @Override
     public void travel(Vec3 input) {
-        if (isFlying() && getControllingPassenger() instanceof Player rider) {
-            if (isControlledByLocalInstance()) {
-                setYRot(rider.getYRot());
-                yRotO = getYRot();
-                setXRot(Mth.clamp(rider.getXRot() * 0.5f, -30, 30));
+        if (isFlying()) {
+            if (getControllingPassenger() instanceof Player rider && isControlledByLocalInstance()) {
+                setYRot(getYRot() + Mth.clamp(Mth.wrapDegrees(rider.getYRot() - getYRot()), -YAW_RATE, YAW_RATE));
+                smoothPitch += Mth.clamp(rider.getXRot() - smoothPitch, -PITCH_RATE, PITCH_RATE);
+                setXRot(Mth.clamp(smoothPitch * 0.5f, -30, 30));
                 yBodyRot = getYRot();
                 yHeadRot = yBodyRot;
-                Vec3 velocity = flightVelocity(getDeltaMovement(), rider.getLookAngle(), rider.zza,
+                // Rumbo del propio pegaso (no el de la cámara), así las curvas son suaves.
+                Vec3 heading = Vec3.directionFromRotation(smoothPitch, getYRot());
+                Vec3 velocity = flightVelocity(getDeltaMovement(), heading, rider.zza,
                         rider.xxa, PegasusGenes.flightSpeed(stat(PegasusGenes.FLIGHT)) * (sprintLeft() > 0 ? 1.8 : 1.0), flyTicks);
                 setDeltaMovement(velocity);
-                // El empujón del truco se suma al movimiento de este tic sin quedarse en la velocidad.
-                Vec3 dash = PegasusTricks.dash(trickKind(), trickLeft(), rider.getLookAngle());
-                move(net.minecraft.world.entity.MoverType.SELF, velocity.add(dash));
+                move(net.minecraft.world.entity.MoverType.SELF, velocity);
                 flyTicks++;
-                calculateEntityAnimation(false);
             }
+            // En el aire las patas no andan: la animación de paso se apaga en todos los clientes.
+            walkAnimation.update(0f, 0.4f);
             return;
         }
         super.travel(input);
+    }
+
+    /** Inclinación (grados, positiva = hacia la derecha) para dibujar el giro. */
+    public float bank(float partialTick) {
+        return Mth.lerp(partialTick, bankO, bank);
     }
 
     /** Apertura de las alas (0 plegadas, 1 abiertas), para el modelo. */
@@ -424,9 +402,13 @@ public class Pegasus extends Horse {
     public void aiStep() {
         super.aiStep();
         if (!isFlying()) flyTicks = 0;
-        float target = isFlying() ? 1f : (!onGround() && getDeltaMovement().y < -0.3 ? 0.6f : 0f);
+        float target = isFlying() ? 1f : (!onGround() && getDeltaMovement().y < -0.3 ? 0.6f : REST_SPREAD);
         wing += (target - wing) * 0.2f;
         if (level().isClientSide) {
+            // Alabeo al girar en vuelo: el cuerpo se inclina hacia la curva.
+            bankO = bank;
+            float turn = Mth.wrapDegrees(getYRot() - yRotO);
+            bank += ((isFlying() ? Mth.clamp(turn * 3f, -26f, 26f) : 0f) - bank) * 0.15f;
             if (isFlying() && tickCount % 6 == 0) {
                 level().addParticle(ParticleTypes.CLOUD, getX(), getY() + 0.2, getZ(), 0, -0.02, 0);
             }
@@ -439,19 +421,6 @@ public class Pegasus extends Horse {
             if (flightLeft < maxFlight() && onGround()) flightLeft = Math.min(maxFlight(), flightLeft + 3);
             if (entityData.get(STAMINA_NOW) != flightLeft) entityData.set(STAMINA_NOW, flightLeft);
             return;
-        }
-        if (trickCooldown > 0) trickCooldown--;
-        int trick = trickLeft();
-        if (trickKind() != 0) {
-            if (level() instanceof ServerLevel server) {
-                server.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 0.9, getZ(), 3, 0.45, 0.3, 0.45, 0.04);
-                server.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 0.9, getZ(), 2, 0.4, 0.2, 0.4, 0.02);
-            }
-            entityData.set(TRICK_LEFT, trick - 1);
-            if (trick <= 1) {
-                entityData.set(TRICK, 0);
-                trickCooldown = PegasusTricks.COOLDOWN;
-            }
         }
         if (forced) return;
         flyTicks++;

@@ -16,8 +16,6 @@ import com.voley.Pegasus;
 import com.voley.PegasusDnaMenu;
 import com.voley.PegasusEditorMenu;
 import com.voley.PegasusGenes;
-import com.voley.PegasusTricks;
-import com.voley.TrickPayload;
 import com.voley.Voley;
 import java.util.ArrayDeque;
 import java.util.List;
@@ -994,8 +992,11 @@ public class Shots implements ClientModInitializer {
     private static int NUM;
     private static double Y0;
     private static double NUM2;
-    private static net.minecraft.world.phys.Vec3 POS0, LEFT0;
     private static final java.util.List<Pegasus> ROW = new java.util.ArrayList<>();
+
+    private static Pegasus clientPeg() {
+        return (Pegasus) Minecraft.getInstance().level.getEntity(PEG.getId());
+    }
 
     private static Pegasus spawnPegasus(double x, double y, double z, float yaw, int coat, int mane, int wings, int markings) {
         ServerPlayer p = serverPlayer();
@@ -1097,29 +1098,38 @@ public class Shots implements ClientModInitializer {
         cmd(1, "tp @a 0.5 -58 -17.5 0 18");
         then(1, () -> look(mc, 0, 18));
         shot(40, "101_alas_formas_plegadas");
-        // Trucos en el aire (sin jinete): tonel, rizo y giro.
+        // Reposo: las alas asoman un poco. Golpe: el caballo se encabrita y las alas siguen al cuerpo.
         cmd(1, "kill @e[type=!player]", "tp @a 0.5 -58 -2 180 12");
-        server(2, () -> {
-            int[] kinds = {PegasusTricks.ROLL_LEFT, PegasusTricks.LOOP, PegasusTricks.SPIN};
-            OK_A = true;
-            for (int i = 0; i < 3; i++) {
-                Pegasus p = spawnPegasus(-4 + i * 4, -58, -10, 0, 0, 1, 11 + i, 0);
-                p.setWingType(i);
-                p.setNoAi(true);
-                p.forceFlight(true);
-                OK_A &= p.startTrick(kinds[i]) && p.trickKind() == kinds[i];
-                OK_A &= !p.startTrick(kinds[i]);
+        server(2, () -> PEG = spawnPegasus(0.5, -60, -6, 0, 0, 1, 11, 0));
+        then(1, () -> look(mc, 180, 12));
+        check(30, "alas_en_reposo_asoman_un_poco", () -> clientPeg().wingSpread() > 0.4f && clientPeg().wingSpread() < 0.6f);
+        shot(1, "104_alas_en_reposo");
+        server(1, () -> {
+            OK_A = false;
+            try {
+                for (java.lang.reflect.Method m : net.minecraft.world.entity.animal.horse.AbstractHorse.class.getDeclaredMethods()) {
+                    if (m.getName().equals("standIfPossible") && m.getParameterCount() == 0) {
+                        m.setAccessible(true);
+                        m.invoke(PEG);
+                        OK_A = true;
+                    }
+                }
+                if (!OK_A) {
+                    for (java.lang.reflect.Method m : net.minecraft.world.entity.animal.horse.AbstractHorse.class.getDeclaredMethods()) {
+                        if (m.getName().equals("setStanding") && m.getParameterCount() == 1) {
+                            m.setAccessible(true);
+                            m.invoke(PEG, true);
+                            OK_A = true;
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                LOG.add("encabritar: " + e);
             }
         });
-        check(1, "truco_empieza_y_no_se_solapa", () -> OK_A);
-        then(1, () -> look(mc, 180, 12));
-        shot(9, "102_trucos_en_el_aire");
-        server(1, () -> {
-            OK_A = PegasusTricks.kindFor(0, 1) == PegasusTricks.ROLL_LEFT && PegasusTricks.kindFor(0, -1) == PegasusTricks.ROLL_RIGHT
-                    && PegasusTricks.kindFor(1, 0) == PegasusTricks.LOOP && PegasusTricks.kindFor(0, 0) == PegasusTricks.SPIN
-                    && PegasusTricks.kindFor(-1, 0) == PegasusTricks.SPIN;
-        });
-        check(1, "truco_segun_teclas", () -> OK_A);
+        check(1, "se_pudo_encabritar", () -> OK_A);
+        check(3, "pegaso_se_encabrita", () -> clientPeg().getStandAnim(1f) > 0.3f);
+        shot(1, "104b_pegaso_encabritado");
         // Doma con zanahoria dorada, silla y armadura.
         cmd(1, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 180 0");
         server(2, () -> {
@@ -1362,6 +1372,24 @@ public class Shots implements ClientModInitializer {
         then(1, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
         then(1, () -> Minecraft.getInstance().gui.getChat().clearMessages(true));
         shot(3, "94_vuelo");
+        // En vuelo las patas no andan, aunque avance.
+        then(1, () -> TestInput.fwd = 1);
+        then(25, () -> OK_A = clientPeg().walkAnimation.speed() < 0.05f && clientPeg().getDeltaMovement().horizontalDistance() > 0.1);
+        check(1, "en_vuelo_las_patas_no_andan", () -> OK_A);
+        then(1, () -> TestInput.fwd = 0);
+        // El giro es gradual: la cámara gira 90 grados de golpe y el pegaso la sigue con retardo.
+        then(1, () -> {
+            NUM2 = clientPeg().getYRot();
+            mc.player.setYRot(mc.player.getYRot() + 90);
+        });
+        then(3, () -> {
+            float moved = Math.abs(net.minecraft.util.Mth.wrapDegrees(clientPeg().getYRot() - (float) NUM2));
+            OK_B = moved > 5 && moved < 24;
+        });
+        shot(1, "104c_vuelo_giro");
+        check(1, "giro_del_vuelo_es_gradual", () -> OK_B);
+        then(20, () -> OK_C = Math.abs(net.minecraft.util.Mth.wrapDegrees(clientPeg().getYRot() - mc.player.getYRot())) < 3);
+        check(1, "giro_alcanza_la_mirada", () -> OK_C);
         // Mantener salto en vuelo carga una carrera y gasta estamina.
         then(1, () -> {
             NUM = PEG.flightLeft();
@@ -1377,35 +1405,6 @@ public class Shots implements ClientModInitializer {
         check(1, "estamina_se_sincroniza_al_cliente", () -> Minecraft.getInstance().player.getVehicle() instanceof com.voley.Pegasus cp
                 && cp.isFlying() && cp.staminaNow() < cp.maxFlight() && cp.sprintLeft() > 0);
         shot(1, "99b_hud_estamina_carrera");
-        // Trucos con jinete: la tecla manda un paquete; tonel a la izquierda desplaza al costado y gasta estamina.
-        then(1, () -> {
-            POS0 = PEG.position();
-            NUM = PEG.flightLeft();
-            net.minecraft.world.phys.Vec3 look = mc.player.getLookAngle();
-            LEFT0 = new net.minecraft.world.phys.Vec3(look.z, 0, -look.x).normalize();
-            net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new TrickPayload(PegasusTricks.kindFor(0, 1)));
-        });
-        then(5, () -> OK_A = PEG.trickKind() == PegasusTricks.ROLL_LEFT && PEG.trickLeft() > 0);
-        check(1, "tecla_de_truco_envia_tonel_al_servidor", () -> OK_A);
-        server(1, () -> OK_A = !PEG.startTrick(PegasusTricks.LOOP));
-        check(1, "no_se_encadenan_trucos", () -> OK_A);
-        shot(1, "103_tonel_con_jinete");
-        then(30, () -> {
-            OK_B = PEG.trickKind() == 0;
-            OK_C = PEG.position().subtract(POS0).dot(LEFT0) > 3.0;
-        });
-        check(1, "tonel_termina", () -> OK_B);
-        check(1, "tonel_desplaza_al_costado_izquierdo", () -> OK_C);
-        check(1, "truco_gasta_estamina", () -> PEG.flightLeft() < NUM - PEG.trickCost() + 1);
-        // Rizo: sube y vuelve a la altura de antes.
-        then(10, () -> {
-            NUM2 = PEG.getY();
-            net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new TrickPayload(PegasusTricks.kindFor(1, 0)));
-        });
-        then(11, () -> OK_A = PEG.trickKind() == PegasusTricks.LOOP && PEG.getY() > NUM2 + 2.0);
-        check(1, "rizo_sube", () -> OK_A);
-        then(24, () -> OK_B = PEG.trickKind() == 0 && Math.abs(PEG.getY() - NUM2) < 1.5);
-        check(1, "rizo_vuelve_a_la_altura", () -> OK_B);
         // En el aire no se puede volver a despegar.
         server(1, () -> {
             PEG.endFlight();
