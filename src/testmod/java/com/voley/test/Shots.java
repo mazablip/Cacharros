@@ -990,6 +990,7 @@ public class Shots implements ClientModInitializer {
     private static boolean OK_C;
     private static int NUM;
     private static double Y0;
+    private static double NUM2;
 
     private static Pegasus spawnPegasus(double x, double y, double z, float yaw, int coat, int mane, int wings, int markings) {
         ServerPlayer p = serverPlayer();
@@ -1201,7 +1202,7 @@ public class Shots implements ClientModInitializer {
         then(1, () -> Minecraft.getInstance().gui.getChat().clearMessages(true));
         shot(4, "95_jinete_sentado");
         server(1, () -> {
-            Y0 = serverPlayer().getY() - PEG.getY();
+            NUM2 = serverPlayer().getY() - PEG.getY();
             serverPlayer().stopRiding();
             net.minecraft.world.entity.animal.horse.Horse h = net.minecraft.world.entity.EntityType.HORSE.create(serverPlayer().serverLevel());
             h.moveTo(PEG.getX(), PEG.getY(), PEG.getZ(), 180, 0);
@@ -1213,8 +1214,8 @@ public class Shots implements ClientModInitializer {
         });
         server(8, () -> {
             double dyHorse = serverPlayer().getY() - HORSE.getY();
-            LOG.info("SHOTS INFO sentado pegaso={} caballo={}", Y0, dyHorse);
-            OK_A = Math.abs(Y0 - dyHorse) < 0.06;
+            LOG.info("SHOTS INFO sentado pegaso={} caballo={}", NUM2, dyHorse);
+            OK_A = Math.abs(NUM2 - dyHorse) < 0.06;
             serverPlayer().stopRiding();
             HORSE.discard();
             serverPlayer().startRiding(PEG, true);
