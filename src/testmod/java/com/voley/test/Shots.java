@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import com.voley.NetEntity;
 import com.voley.Pegasus;
+import com.voley.PegasusDnaMenu;
 import com.voley.PegasusEditorMenu;
 import com.voley.PegasusGenes;
 import com.voley.Voley;
@@ -1095,6 +1096,11 @@ public class Shots implements ClientModInitializer {
                     == net.minecraft.world.InteractionResult.SUCCESS;
         });
         check(4, "analizador_de_adn_lee_al_pegaso", () -> OK_A);
+        check(10, "analizador_abre_su_propia_pantalla", () -> serverPlayer().containerMenu instanceof PegasusDnaMenu
+                && Minecraft.getInstance().screen instanceof com.voley.PegasusDnaScreen);
+        then(1, () -> Minecraft.getInstance().gui.getChat().clearMessages(true));
+        shot(14, "99_adn_pantalla");
+        server(1, () -> serverPlayer().closeContainer());
         // Editor de genes: no funciona en supervivencia; en creativo cambia colores y estadísticas.
         server(1, () -> {
             serverPlayer().setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Voley.GENE_EDITOR));
@@ -1119,8 +1125,43 @@ public class Shots implements ClientModInitializer {
                     && PEG.stat(PegasusGenes.FLIGHT) == 15 && PEG.stat(PegasusGenes.JUMP) == 0;
         });
         check(4, "editor_de_genes_cambia_colores_y_estadisticas", () -> OK_A);
+        server(1, () -> {
+            var m = (PegasusEditorMenu) serverPlayer().containerMenu;
+            var p = serverPlayer();
+            m.clickMenuButton(p, PegasusEditorMenu.selectButton(PegasusGenes.MANE));
+            m.clickMenuButton(p, PegasusEditorMenu.valueButton(14));
+            OK_A = m.selectedPart() == PegasusGenes.MANE && PEG.color(PegasusGenes.MANE) == 14;
+            m.clickMenuButton(p, PegasusEditorMenu.selectButton(PegasusGenes.MARKINGS));
+            OK_B = !m.clickMenuButton(p, PegasusEditorMenu.valueButton(9)) && PEG.color(PegasusGenes.MARKINGS) == 4;
+            m.clickMenuButton(p, PegasusEditorMenu.valueButton(3));
+            OK_B &= PEG.color(PegasusGenes.MARKINGS) == 3;
+            m.clickMenuButton(p, PegasusEditorMenu.statSet(PegasusGenes.SPEED, 12));
+            m.clickMenuButton(p, PegasusEditorMenu.statSet(PegasusGenes.STAMINA, 0));
+            OK_C = PEG.stat(PegasusGenes.SPEED) == 12 && PEG.stat(PegasusGenes.STAMINA) == 0;
+            m.clickMenuButton(p, PegasusEditorMenu.MAX);
+            OK_C &= PEG.stat(PegasusGenes.SPEED) == 15 && PEG.stat(PegasusGenes.STAMINA) == 15 && PEG.stat(PegasusGenes.JUMP) == 15;
+        });
+        check(4, "editor_selecciona_parte_y_fija_color", () -> OK_A);
+        check(1, "editor_marcas_validas_y_rechaza_fuera_de_rango", () -> OK_B);
+        check(1, "editor_fija_estadistica_directa_y_maximo", () -> OK_C);
+        server(1, () -> {
+            var m = (PegasusEditorMenu) serverPlayer().containerMenu;
+            OK_A = m.clickMenuButton(serverPlayer(), PegasusEditorMenu.RANDOM)
+                    && PEG.color(PegasusGenes.COAT) < PegasusGenes.range(PegasusGenes.COAT);
+            // Deja el pegaso con un aspecto reconocible para la captura.
+            for (int i = 0; i < 4; i++) PEG.setStat(i, new int[]{14, 6, 11, 9}[i]);
+            PEG.setColor(PegasusGenes.COAT, 11);
+            PEG.setColor(PegasusGenes.MANE, 13);
+            PEG.setColor(PegasusGenes.WINGS, 10);
+            PEG.setColor(PegasusGenes.MARKINGS, 3);
+            m.clickMenuButton(serverPlayer(), PegasusEditorMenu.selectButton(PegasusGenes.COAT));
+        });
+        check(2, "editor_aleatorio_funciona", () -> OK_A);
+        check(8, "editor_pantalla_abierta_en_cliente", () -> Minecraft.getInstance().screen instanceof com.voley.PegasusEditorScreen);
         then(1, () -> Minecraft.getInstance().gui.getChat().clearMessages(true));
         shot(14, "93_editor_de_genes");
+        server(1, () -> ((PegasusEditorMenu) serverPlayer().containerMenu).clickMenuButton(serverPlayer(), PegasusEditorMenu.selectButton(PegasusGenes.MARKINGS)));
+        shot(12, "93b_editor_marcas");
         server(1, () -> serverPlayer().closeContainer());
         cmd(1, "gamemode survival @a");
         // Cría: hereda de los padres y solo con pegasos.
@@ -1252,6 +1293,9 @@ public class Shots implements ClientModInitializer {
         });
         check(1, "salto_en_vuelo_carga_carrera", () -> OK_A);
         check(1, "carrera_gasta_estamina", () -> OK_B);
+        check(1, "estamina_se_sincroniza_al_cliente", () -> Minecraft.getInstance().player.getVehicle() instanceof com.voley.Pegasus cp
+                && cp.isFlying() && cp.staminaNow() < cp.maxFlight() && cp.sprintLeft() > 0);
+        shot(1, "99b_hud_estamina_carrera");
         // En el aire no se puede volver a despegar.
         server(1, () -> {
             PEG.endFlight();

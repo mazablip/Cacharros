@@ -175,5 +175,14 @@
   "pegasus.marking.1": "Calcetines",
   "pegasus.marking.2": "Manto blanco",
   "pegasus.marking.3": "Moteado blanco",
-  "pegasus.marking.4": "Moteado negro"
+  "pegasus.marking.4": "Moteado negro",
+  "container.voley.pegasus_dna": "ADN del pegaso",
+  "hud.voley.pegasus.seconds": "%s s",
+  "gui.voley.dna.tamed": "Domado",
+  "gui.voley.dna.wild": "Salvaje",
+  "gui.voley.dna.baby": "Cría",
+  "gui.voley.dna.health": "Vida %s/%s",
+  "gui.voley.dna.flight_time": "Vuelo: %s s",
+  "gui.voley.editor.random": "Aleatorio",
+  "gui.voley.editor.max": "Stats al máximo"
 }

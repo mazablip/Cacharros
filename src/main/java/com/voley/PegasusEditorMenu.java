@@ -22,7 +22,28 @@ public class PegasusEditorMenu extends AbstractContainerMenu {
         return 20 + stat * 2 + (plus ? 1 : 0);
     }
 
+    /** Selecciona la parte (0-3) cuyo valor se elige en la cuadrícula: 10 + parte. */
+    public static int selectButton(int part) {
+        return 10 + part;
+    }
+
+    /** Fija el valor de la parte seleccionada (color o marca): 30 + valor. */
+    public static int valueButton(int value) {
+        return 30 + value;
+    }
+
+    /** Fija una estadística directamente: 50 + estadística * 16 + valor (0-15). */
+    public static int statSet(int stat, int value) {
+        return 50 + stat * 16 + value;
+    }
+
+    /** Tira colores, marcas y estadísticas al azar. */
+    public static final int RANDOM = 120;
+    /** Todas las estadísticas al máximo. */
+    public static final int MAX = 121;
+
     private final ContainerData data;
+    private final SimpleContainerData selected = new SimpleContainerData(1);
     private final Pegasus pegasus;
 
     public PegasusEditorMenu(int id, Inventory inventory) {
@@ -38,6 +59,12 @@ public class PegasusEditorMenu extends AbstractContainerMenu {
         this.data = data;
         this.pegasus = pegasus;
         addDataSlots(data);
+        addDataSlots(selected);
+    }
+
+    /** Parte seleccionada en la cuadrícula (0 pelo, 1 crin, 2 alas, 3 marcas). */
+    public int selectedPart() {
+        return selected.get(0);
     }
 
     public int value(int index) {
@@ -57,6 +84,31 @@ public class PegasusEditorMenu extends AbstractContainerMenu {
             int stat = (id - 20) / 2;
             int step = (id - 20) % 2 == 0 ? -1 : 1;
             pegasus.setStat(stat, pegasus.stat(stat) + step);
+            return true;
+        }
+        if (id >= 10 && id <= 13) {
+            selected.set(0, id - 10);
+            return true;
+        }
+        if (id >= 30 && id < 50) {
+            int part = selected.get(0);
+            int value = id - 30;
+            if (value >= PegasusGenes.range(part)) return false;
+            pegasus.setColor(part, value);
+            return true;
+        }
+        if (id >= 50 && id < 114) {
+            pegasus.setStat((id - 50) / 16, (id - 50) % 16);
+            return true;
+        }
+        if (id == RANDOM) {
+            int[] colors = PegasusGenes.rollColors(pegasus.getRandom());
+            for (int i = 0; i < 4; i++) pegasus.setColor(i, colors[i]);
+            for (int i = 0; i < 4; i++) pegasus.setStat(i, PegasusGenes.rollStat(pegasus.getRandom()));
+            return true;
+        }
+        if (id == MAX) {
+            for (int i = 0; i < 4; i++) pegasus.setStat(i, PegasusGenes.MAX_STAT);
             return true;
         }
         return false;

@@ -175,5 +175,14 @@
   "pegasus.marking.1": "Socks",
   "pegasus.marking.2": "White field",
   "pegasus.marking.3": "White spots",
-  "pegasus.marking.4": "Black spots"
+  "pegasus.marking.4": "Black spots",
+  "container.voley.pegasus_dna": "Pegasus DNA",
+  "hud.voley.pegasus.seconds": "%s s",
+  "gui.voley.dna.tamed": "Tamed",
+  "gui.voley.dna.wild": "Wild",
+  "gui.voley.dna.baby": "Foal",
+  "gui.voley.dna.health": "Health %s/%s",
+  "gui.voley.dna.flight_time": "Flight: %s s",
+  "gui.voley.editor.random": "Random",
+  "gui.voley.editor.max": "Max stats"
 }

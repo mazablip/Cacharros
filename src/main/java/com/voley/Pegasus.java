@@ -47,6 +47,8 @@ public class Pegasus extends Horse {
     private static final EntityDataAccessor<Integer> S_STAMINA = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> SPRINT = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
+    /** Estamina actual en tics, copiada de flightLeft para que el cliente pueda dibujar la barra. */
+    private static final EntityDataAccessor<Integer> STAMINA_NOW = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
 
     /** Probabilidad de que un caballo salvaje al cargarse sea sustituido por un pegaso. */
     public static final double REPLACE_CHANCE = 0.002;
@@ -72,7 +74,7 @@ public class Pegasus extends Horse {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(COAT, 0).define(MANE, 0).define(WINGS, 0).define(MARKINGS, 0)
-                .define(S_SPEED, 7).define(S_JUMP, 7).define(S_FLIGHT, 7).define(S_STAMINA, 7).define(FLYING, false).define(SPRINT, 0);
+                .define(S_SPEED, 7).define(S_JUMP, 7).define(S_FLIGHT, 7).define(S_STAMINA, 7).define(FLYING, false).define(SPRINT, 0).define(STAMINA_NOW, -1);
     }
 
     // ---- genes ----
@@ -246,6 +248,12 @@ public class Pegasus extends Horse {
         return flightLeft;
     }
 
+    /** Estamina actual para el cliente (o el máximo mientras el servidor aún no la ha fijado). */
+    public int staminaNow() {
+        int now = entityData.get(STAMINA_NOW);
+        return now < 0 ? maxFlight() : Math.min(now, maxFlight());
+    }
+
     public int sprintLeft() {
         return entityData.get(SPRINT);
     }
@@ -374,6 +382,7 @@ public class Pegasus extends Horse {
         if (!isFlying()) {
             flyTicks = 0;
             if (flightLeft < maxFlight() && onGround()) flightLeft = Math.min(maxFlight(), flightLeft + 3);
+            if (entityData.get(STAMINA_NOW) != flightLeft) entityData.set(STAMINA_NOW, flightLeft);
             return;
         }
         if (forced) return;
@@ -382,14 +391,7 @@ public class Pegasus extends Horse {
         flightLeft -= sprint > 0 ? 4 : 1;
         if (sprint > 0) entityData.set(SPRINT, sprint - 1);
         Entity rider = getControllingPassenger();
-        if (rider instanceof ServerPlayer player && tickCount % 4 == 0) {
-            int bars = 20;
-            int filled = Mth.clamp(Math.round(bars * flightLeft / (float) maxFlight()), 0, bars);
-            player.displayClientMessage(Component.translatable("message.voley.pegasus.stamina")
-                    .append(Component.literal(" "))
-                    .append(Component.literal("\u2588".repeat(filled)).withStyle(sprint > 0 ? ChatFormatting.GOLD : ChatFormatting.AQUA))
-                    .append(Component.literal("\u2591".repeat(bars - filled)).withStyle(ChatFormatting.DARK_GRAY)), true);
-        }
+        if (entityData.get(STAMINA_NOW) != flightLeft) entityData.set(STAMINA_NOW, Math.max(flightLeft, 0));
         boolean landed = flyTicks > 15 && groundWithin(0.2);
         if (!(rider instanceof Player) || flightLeft <= 0 || landed) endFlight();
     }

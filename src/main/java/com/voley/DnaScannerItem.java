@@ -5,6 +5,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -38,20 +39,8 @@ public class DnaScannerItem extends Item {
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         if (!(target instanceof Pegasus pegasus)) return InteractionResult.PASS;
         if (player.level().isClientSide) return InteractionResult.SUCCESS;
-        player.displayClientMessage(Component.translatable("message.voley.dna.titulo").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.BOLD), false);
-        String[] stats = {"speed", "jump", "flight", "stamina"};
-        for (int i = 0; i < 4; i++) {
-            player.displayClientMessage(Component.translatable("message.voley.dna." + stats[i]).withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(" ")).append(bar(pegasus.stat(i))), false);
-        }
-        String[] parts = {"coat", "mane", "wings", "markings"};
-        Component colors = Component.empty();
-        for (int i = 0; i < 4; i++) {
-            if (i > 0) colors = colors.copy().append(Component.literal(" \u00b7 ").withStyle(ChatFormatting.DARK_GRAY));
-            colors = colors.copy().append(Component.translatable("message.voley.dna." + parts[i]).withStyle(ChatFormatting.GRAY))
-                    .append(Component.literal(" ")).append(Component.translatable((i == PegasusGenes.MARKINGS ? "pegasus.marking." : "pegasus.color.") + pegasus.color(i)).withStyle(ChatFormatting.WHITE));
-        }
-        player.displayClientMessage(colors, false);
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new PegasusDnaMenu(id, inventory, pegasus),
+                Component.translatable("container.voley.pegasus_dna")));
         return InteractionResult.SUCCESS;
     }
 }

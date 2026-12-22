@@ -14,6 +14,8 @@ public class VoleyClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(PegasusRenderer.WINGS_LAYER, PegasusWingsModel::createLayer);
         EntityRendererRegistry.register(Voley.PEGASUS, PegasusRenderer::new);
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.EDITOR_MENU, PegasusEditorScreen::new);
+        net.minecraft.client.gui.screens.MenuScreens.register(Voley.DNA_MENU, PegasusDnaScreen::new);
+        PegasusHud.register();
         net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(Voley.SCORE_BE, ScoreboardRenderer::new);
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.SCORE_MENU, ScoreboardScreen::new);
         Voley.SHIFT = net.minecraft.client.gui.screens.Screen::hasShiftDown;
