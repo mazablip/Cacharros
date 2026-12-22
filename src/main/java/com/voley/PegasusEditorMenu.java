@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Menú del editor de genes. Sin ranuras: botones y valores sincronizados. */
 public class PegasusEditorMenu extends AbstractContainerMenu {
-    public static final int COUNT = 9;
+    public static final int COUNT = 10;
     public static final int ENTITY = 8;
 
     /** Botón de color: 1 + parte * 2 + (0 anterior, 1 siguiente). */
@@ -37,6 +37,9 @@ public class PegasusEditorMenu extends AbstractContainerMenu {
         return 50 + stat * 16 + value;
     }
 
+    /** Pestaña de la forma de las alas (se guarda como "parte" 4 en la selección). */
+    public static final int SHAPE = 4;
+
     /** Tira colores, marcas y estadísticas al azar. */
     public static final int RANDOM = 120;
     /** Todas las estadísticas al máximo. */
@@ -62,7 +65,7 @@ public class PegasusEditorMenu extends AbstractContainerMenu {
         addDataSlots(selected);
     }
 
-    /** Parte seleccionada en la cuadrícula (0 pelo, 1 crin, 2 alas, 3 marcas). */
+    /** Parte seleccionada en la cuadrícula (0 pelo, 1 crin, 2 alas, 3 marcas, 4 forma de las alas). */
     public int selectedPart() {
         return selected.get(0);
     }
@@ -86,13 +89,18 @@ public class PegasusEditorMenu extends AbstractContainerMenu {
             pegasus.setStat(stat, pegasus.stat(stat) + step);
             return true;
         }
-        if (id >= 10 && id <= 13) {
+        if (id >= 10 && id <= 14) {
             selected.set(0, id - 10);
             return true;
         }
         if (id >= 30 && id < 50) {
             int part = selected.get(0);
             int value = id - 30;
+            if (part == SHAPE) {
+                if (value >= WingStyle.ALL.length) return false;
+                pegasus.setWingType(value);
+                return true;
+            }
             if (value >= PegasusGenes.range(part)) return false;
             pegasus.setColor(part, value);
             return true;

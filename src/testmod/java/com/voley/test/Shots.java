@@ -16,6 +16,8 @@ import com.voley.Pegasus;
 import com.voley.PegasusDnaMenu;
 import com.voley.PegasusEditorMenu;
 import com.voley.PegasusGenes;
+import com.voley.PegasusTricks;
+import com.voley.TrickPayload;
 import com.voley.Voley;
 import java.util.ArrayDeque;
 import java.util.List;
@@ -992,6 +994,7 @@ public class Shots implements ClientModInitializer {
     private static int NUM;
     private static double Y0;
     private static double NUM2;
+    private static net.minecraft.world.phys.Vec3 POS0, LEFT0;
 
     private static Pegasus spawnPegasus(double x, double y, double z, float yaw, int coat, int mane, int wings, int markings) {
         ServerPlayer p = serverPlayer();
@@ -1030,6 +1033,7 @@ public class Shots implements ClientModInitializer {
         // Genes al azar: todo dentro de rango.
         server(2, () -> {
             OK_A = true;
+            OK_B = true;
             for (int i = 0; i < 60; i++) {
                 Pegasus p = Voley.PEGASUS.create(serverPlayer().serverLevel());
                 p.finalizeSpawn(serverPlayer().serverLevel(), serverPlayer().serverLevel().getCurrentDifficultyAt(serverPlayer().blockPosition()),
@@ -1038,12 +1042,14 @@ public class Shots implements ClientModInitializer {
                     OK_A &= p.stat(k) >= 0 && p.stat(k) <= 15 && p.color(k) >= 0 && p.color(k) < 20;
                 }
                 OK_A &= p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) > 0.1;
+                OK_B &= p.wingType() == 0;
             }
             Pegasus q = Voley.PEGASUS.create(serverPlayer().serverLevel());
             q.setColor(PegasusGenes.MARKINGS, 7);
             OK_A &= q.color(PegasusGenes.MARKINGS) == 2 && q.getMarkings() == net.minecraft.world.entity.animal.horse.Markings.WHITE_FIELD;
         });
         check(2, "pegaso_genes_en_rango", () -> OK_A);
+        check(1, "formas_de_ala_especiales_no_salen_al_azar", () -> OK_B);
         // Fila de pegasos con distintas mezclas de color.
         int[][] looks = {{0, 0, 0, 1}, {6, 5, 0, 2}, {5, 12, 11, 4}, {8, 15, 15, 0}, {3, 18, 12, 3}, {10, 19, 13, 1}, {4, 16, 17, 2}};
         server(2, () -> {
@@ -1068,6 +1074,48 @@ public class Shots implements ClientModInitializer {
         cmd(1, "tp @a -1 -54 -13.5 0 55");
         then(1, () -> look(mc, 0, 55));
         shot(12, "97_pegasos_alas_plegadas");
+        // Formas de ala (solo con el editor): fila de cuatro abiertas y cuatro plegadas, vistas por detrás y desde arriba.
+        cmd(1, "kill @e[type=!player]", "tp @a 0.5 -58 -16 0 12");
+        server(2, () -> {
+            int[] wingColors = {11, 13, 10, 12};
+            for (int i = 0; i < 8; i++) {
+                Pegasus p = spawnPegasus(-10.5 + i * 3, -60, -10, 0, 0, i % 4 == 0 ? 0 : 1, wingColors[i % 4], 0);
+                p.setWingType(i % 4);
+                p.setNoAi(true);
+                if (i < 4) p.forceFlight(true);
+            }
+        });
+        then(1, () -> look(mc, 0, 12));
+        shot(30, "100_alas_formas_detras");
+        cmd(1, "tp @a -0 -52 -12 0 90");
+        then(1, () -> look(mc, 0, 90));
+        shot(12, "101_alas_formas_arriba");
+        cmd(1, "tp @a -10.5 -59.5 -10 -90 8");
+        then(1, () -> look(mc, -90, 8));
+        shot(12, "101b_alas_formas_costado");
+        // Trucos en el aire (sin jinete): tonel, rizo y giro.
+        cmd(1, "kill @e[type=!player]", "tp @a 0.5 -58 -2 180 12");
+        server(2, () -> {
+            int[] kinds = {PegasusTricks.ROLL_LEFT, PegasusTricks.LOOP, PegasusTricks.SPIN};
+            OK_A = true;
+            for (int i = 0; i < 3; i++) {
+                Pegasus p = spawnPegasus(-4 + i * 4, -58, -10, 0, 0, 1, 11 + i, 0);
+                p.setWingType(i);
+                p.setNoAi(true);
+                p.forceFlight(true);
+                OK_A &= p.startTrick(kinds[i]) && p.trickKind() == kinds[i];
+                OK_A &= !p.startTrick(kinds[i]);
+            }
+        });
+        check(1, "truco_empieza_y_no_se_solapa", () -> OK_A);
+        then(1, () -> look(mc, 180, 12));
+        shot(9, "102_trucos_en_el_aire");
+        server(1, () -> {
+            OK_A = PegasusTricks.kindFor(0, 1) == PegasusTricks.ROLL_LEFT && PegasusTricks.kindFor(0, -1) == PegasusTricks.ROLL_RIGHT
+                    && PegasusTricks.kindFor(1, 0) == PegasusTricks.LOOP && PegasusTricks.kindFor(0, 0) == PegasusTricks.SPIN
+                    && PegasusTricks.kindFor(-1, 0) == PegasusTricks.SPIN;
+        });
+        check(1, "truco_segun_teclas", () -> OK_A);
         // Doma con zanahoria dorada, silla y armadura.
         cmd(1, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 180 0");
         server(2, () -> {
@@ -1157,6 +1205,35 @@ public class Shots implements ClientModInitializer {
             m.clickMenuButton(serverPlayer(), PegasusEditorMenu.selectButton(PegasusGenes.COAT));
         });
         check(2, "editor_aleatorio_funciona", () -> OK_A);
+        server(1, () -> {
+            var m = (PegasusEditorMenu) serverPlayer().containerMenu;
+            var p = serverPlayer();
+            OK_A = PEG.wingType() == 0;
+            m.clickMenuButton(p, PegasusEditorMenu.selectButton(PegasusEditorMenu.SHAPE));
+            OK_A &= m.selectedPart() == PegasusEditorMenu.SHAPE;
+            OK_A &= m.clickMenuButton(p, PegasusEditorMenu.valueButton(2)) && PEG.wingType() == 2;
+            OK_B = !m.clickMenuButton(p, PegasusEditorMenu.valueButton(9)) && PEG.wingType() == 2;
+            // La forma se guarda y se recupera, y el aleatorio no la toca.
+            net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+            PEG.addAdditionalSaveData(tag);
+            Pegasus copy = Voley.PEGASUS.create(p.serverLevel());
+            copy.readAdditionalSaveData(tag);
+            OK_B &= copy.wingType() == 2;
+            m.clickMenuButton(p, PegasusEditorMenu.RANDOM);
+            OK_B &= PEG.wingType() == 2;
+            m.clickMenuButton(p, PegasusEditorMenu.selectButton(PegasusEditorMenu.SHAPE));
+            m.clickMenuButton(p, PegasusEditorMenu.valueButton(1));
+            OK_C = PEG.wingType() == 1;
+            // Deja el aspecto de la captura.
+            for (int i = 0; i < 4; i++) PEG.setStat(i, new int[]{14, 6, 11, 9}[i]);
+            PEG.setColor(PegasusGenes.COAT, 11);
+            PEG.setColor(PegasusGenes.MANE, 13);
+            PEG.setColor(PegasusGenes.WINGS, 10);
+            PEG.setColor(PegasusGenes.MARKINGS, 3);
+        });
+        check(2, "editor_cambia_la_forma_de_las_alas", () -> OK_A);
+        check(1, "forma_de_alas_se_guarda_rechaza_fuera_de_rango_y_aleatorio_no_la_toca", () -> OK_B);
+        check(1, "editor_forma_alas_murcielago", () -> OK_C);
         check(8, "editor_pantalla_abierta_en_cliente", () -> Minecraft.getInstance().screen instanceof com.voley.PegasusEditorScreen);
         then(1, () -> Minecraft.getInstance().gui.getChat().clearMessages(true));
         shot(14, "93_editor_de_genes");
@@ -1296,6 +1373,35 @@ public class Shots implements ClientModInitializer {
         check(1, "estamina_se_sincroniza_al_cliente", () -> Minecraft.getInstance().player.getVehicle() instanceof com.voley.Pegasus cp
                 && cp.isFlying() && cp.staminaNow() < cp.maxFlight() && cp.sprintLeft() > 0);
         shot(1, "99b_hud_estamina_carrera");
+        // Trucos con jinete: la tecla manda un paquete; tonel a la izquierda desplaza al costado y gasta estamina.
+        then(1, () -> {
+            POS0 = PEG.position();
+            NUM = PEG.flightLeft();
+            net.minecraft.world.phys.Vec3 look = mc.player.getLookAngle();
+            LEFT0 = new net.minecraft.world.phys.Vec3(look.z, 0, -look.x).normalize();
+            net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new TrickPayload(PegasusTricks.kindFor(0, 1)));
+        });
+        then(5, () -> OK_A = PEG.trickKind() == PegasusTricks.ROLL_LEFT && PEG.trickLeft() > 0);
+        check(1, "tecla_de_truco_envia_tonel_al_servidor", () -> OK_A);
+        server(1, () -> OK_A = !PEG.startTrick(PegasusTricks.LOOP));
+        check(1, "no_se_encadenan_trucos", () -> OK_A);
+        shot(1, "103_tonel_con_jinete");
+        then(30, () -> {
+            OK_B = PEG.trickKind() == 0;
+            OK_C = PEG.position().subtract(POS0).dot(LEFT0) > 3.0;
+        });
+        check(1, "tonel_termina", () -> OK_B);
+        check(1, "tonel_desplaza_al_costado_izquierdo", () -> OK_C);
+        check(1, "truco_gasta_estamina", () -> PEG.flightLeft() < NUM - PEG.trickCost() + 1);
+        // Rizo: sube y vuelve a la altura de antes.
+        then(10, () -> {
+            NUM2 = PEG.getY();
+            net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new TrickPayload(PegasusTricks.kindFor(1, 0)));
+        });
+        then(11, () -> OK_A = PEG.trickKind() == PegasusTricks.LOOP && PEG.getY() > NUM2 + 2.0);
+        check(1, "rizo_sube", () -> OK_A);
+        then(24, () -> OK_B = PEG.trickKind() == 0 && Math.abs(PEG.getY() - NUM2) < 1.5);
+        check(1, "rizo_vuelve_a_la_altura", () -> OK_B);
         // En el aire no se puede volver a despegar.
         server(1, () -> {
             PEG.endFlight();

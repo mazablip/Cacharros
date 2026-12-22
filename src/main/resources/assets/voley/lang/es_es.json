@@ -184,5 +184,17 @@
   "gui.voley.dna.health": "Vida %s/%s",
   "gui.voley.dna.flight_time": "Vuelo: %s s",
   "gui.voley.editor.random": "Aleatorio",
-  "gui.voley.editor.max": "Stats al máximo"
+  "gui.voley.editor.max": "Stats al máximo",
+  "pegasus.wing.0": "Plumas",
+  "pegasus.wing.1": "Murciélago",
+  "pegasus.wing.2": "Mariposa",
+  "pegasus.wing.3": "Libélula",
+  "gui.voley.editor.tab.coat": "Pelo",
+  "gui.voley.editor.tab.mane": "Crin",
+  "gui.voley.editor.tab.wings": "Alas",
+  "gui.voley.editor.tab.markings": "Marcas",
+  "gui.voley.editor.tab.shape": "Forma",
+  "gui.voley.dna.wing_shape": "Alas: %s",
+  "key.voley.trick": "Truco de vuelo",
+  "key.categories.voley": "Voley"
 }

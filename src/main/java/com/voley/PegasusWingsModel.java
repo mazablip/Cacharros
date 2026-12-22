@@ -17,58 +17,78 @@ import net.minecraft.world.entity.animal.horse.Horse;
  * Se dibujan sobre el modelo de caballo de siempre (mismas coordenadas).
  */
 public class PegasusWingsModel extends EntityModel<Horse> {
-    private static final int FEATHERS = 10;
     private static final int COVERTS = 9;
-    /** Largo de cada pluma larga, de dentro hacia fuera; y el desplazamiento de su textura. */
-    private static final int[] LEN = {8, 8, 10, 10, 12, 12, 13, 13, 12, 10};
-    private static final int[] LEN_U = {0, 0, 22, 22, 48, 48, 78, 78, 48, 22};
     private static final float STEP = 1.65f;
 
+    private final WingStyle style;
     private final ModelPart root;
     private final ModelPart[] arm = new ModelPart[2];
     private final ModelPart[] fore = new ModelPart[2];
-    private final ModelPart[][] feather = new ModelPart[2][FEATHERS];
+    private final ModelPart[][] feather;
+    private final ModelPart[][] hind;
     private final ModelPart[][] covert = new ModelPart[2][COVERTS];
 
-    public PegasusWingsModel(ModelPart root) {
+    public PegasusWingsModel(ModelPart root, WingStyle style) {
         super(net.minecraft.client.renderer.RenderType::entityCutoutNoCull);
         this.root = root;
+        this.style = style;
+        feather = new ModelPart[2][style.count];
+        hind = new ModelPart[2][style.count];
         for (int side = 0; side < 2; side++) {
             String n = side == 0 ? "R" : "L";
             arm[side] = root.getChild("arm" + n);
             fore[side] = arm[side].getChild("fore" + n);
-            for (int i = 0; i < FEATHERS; i++) feather[side][i] = (i < 5 ? arm[side] : fore[side]).getChild("f" + n + i);
-            for (int i = 0; i < COVERTS; i++) covert[side][i] = (i < 4 ? arm[side] : fore[side]).getChild("c" + n + i);
+            for (int i = 0; i < style.count; i++) {
+                feather[side][i] = (i < style.split ? arm[side] : fore[side]).getChild("f" + n + i);
+                if (style.len2[i] > 0) hind[side][i] = feather[side][i].getChild("g" + n + i);
+            }
+            if (style.coverts) {
+                for (int i = 0; i < COVERTS; i++) covert[side][i] = (i < 4 ? arm[side] : fore[side]).getChild("c" + n + i);
+            }
         }
     }
 
-    public static LayerDefinition createLayer() {
+    public static LayerDefinition createLayer(WingStyle style) {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
+        float bt = style.boneThick;
         for (int side = 0; side < 2; side++) {
             float s = side == 0 ? -1 : 1;
             String n = side == 0 ? "R" : "L";
             float bx = side == 0 ? -8 : 0;
-            PartDefinition arm = root.addOrReplaceChild("arm" + n, CubeListBuilder.create().texOffs(0, 16).addBox(bx, -1, -1, 8, 2, 2),
-                    PartPose.offset(s * 5.2f, 5.0f, -6.0f));
-            PartDefinition fore = arm.addOrReplaceChild("fore" + n, CubeListBuilder.create().texOffs(20, 16).addBox(bx, -1, -1, 8, 2, 2),
-                    PartPose.offset(s * 8, 0, 0));
-            for (int i = 0; i < FEATHERS; i++) {
-                float x = s * (0.6f + STEP * i);
-                PartDefinition parent = i < 5 ? arm : fore;
-                if (i >= 5) x -= s * 8;
-                parent.addOrReplaceChild("f" + n + i, CubeListBuilder.create().texOffs(LEN_U[i], 0)
-                        .addBox(-1.5f, -0.5f, 0, 3, 1, LEN[i]), PartPose.offset(x, (i % 2) * 0.16f, 1.0f));
+            CubeListBuilder armCubes = CubeListBuilder.create();
+            CubeListBuilder foreCubes = CubeListBuilder.create();
+            if (style.hasBone()) {
+                armCubes.texOffs(style.boneU, style.boneV).addBox(bx, -bt / 2, -bt / 2, 8, bt, bt);
+                foreCubes.texOffs(style.foreU, style.foreV).addBox(bx, -bt / 2, -bt / 2, 8, bt, bt);
             }
-            for (int i = 0; i < COVERTS; i++) {
-                float x = s * (1.4f + STEP * i);
-                PartDefinition parent = i < 4 ? arm : fore;
-                if (i >= 4) x -= s * 8;
-                parent.addOrReplaceChild("c" + n + i, CubeListBuilder.create().texOffs(110, 0)
-                        .addBox(-1.5f, -0.5f, 0, 3, 1, 5), PartPose.offset(x, -0.75f - (i % 2) * 0.16f, 0.2f));
+            PartDefinition arm = root.addOrReplaceChild("arm" + n, armCubes, PartPose.offset(s * 5.2f, 5.0f, -6.0f));
+            PartDefinition fore = arm.addOrReplaceChild("fore" + n, foreCubes, PartPose.offset(s * 8, 0, 0));
+            for (int i = 0; i < style.count; i++) {
+                boolean onArm = i < style.split;
+                float x = s * (style.x0 + style.step * i);
+                if (!onArm) x -= s * 8;
+                PartDefinition parent = onArm ? arm : fore;
+                PartDefinition col = parent.addOrReplaceChild("f" + n + i, CubeListBuilder.create().texOffs(style.u[i], 0)
+                        .addBox(-style.width / 2, -style.thick / 2, style.z0[i], style.width, style.thick, style.len[i]),
+                        PartPose.offset(x, (i % 2) * style.stagger, 1.0f));
+                if (style.len2[i] > 0) {
+                    col.addOrReplaceChild("g" + n + i, CubeListBuilder.create().texOffs(0, 32)
+                            .addBox(-style.width / 2, style.y2 - style.thick / 2, style.z02[i], style.width, style.thick, style.len2[i]),
+                            PartPose.ZERO);
+                }
+            }
+            if (style.coverts) {
+                for (int i = 0; i < COVERTS; i++) {
+                    float x = s * (1.4f + STEP * i);
+                    PartDefinition parent = i < 4 ? arm : fore;
+                    if (i >= 4) x -= s * 8;
+                    parent.addOrReplaceChild("c" + n + i, CubeListBuilder.create().texOffs(110, 0)
+                            .addBox(-1.5f, -0.5f, 0, 3, 1, 5), PartPose.offset(x, -0.75f - (i % 2) * 0.16f, 0.2f));
+                }
             }
         }
-        return LayerDefinition.create(mesh, 128, 32);
+        return LayerDefinition.create(mesh, 128, style.texH);
     }
 
     @Override
@@ -76,6 +96,8 @@ public class PegasusWingsModel extends EntityModel<Horse> {
         float spread = horse instanceof Pegasus p ? p.wingSpread() : 0f;
         float flap = Mth.sin(age * 0.55f) * spread;
         float lag = Mth.sin(age * 0.55f - 0.9f) * spread;
+        WingStyle st = style;
+        boolean folded = spread < 0.35f;
         for (int side = 0; side < 2; side++) {
             float s = side == 0 ? -1 : 1;
             // Plegada: el ala apunta hacia atrás sobre el lomo. Abierta: se barre un poco hacia atrás y bate.
@@ -90,20 +112,21 @@ public class PegasusWingsModel extends EntityModel<Horse> {
             arm[side].zRot = armRoll;
             fore[side].yRot = foreYaw;
             fore[side].zRot = foreRoll;
-            boolean folded = spread < 0.35f;
             fore[side].visible = !folded;
-            for (int i = 0; i < FEATHERS; i++) {
-                float open = s * (0.1f + 0.075f * i);
-                float foldedFan = 0.03f * s * (i - 4.5f);
-                float parentYaw = i < 5 ? armYaw : armYaw + foreYaw;
+            for (int i = 0; i < st.count; i++) {
+                float open = s * (st.openBase + st.openStep * i);
+                float foldedFan = st.foldFan * s * (i - (st.count - 1) / 2f);
+                float parentYaw = i < st.split ? armYaw : armYaw + foreYaw;
                 feather[side][i].yRot = Mth.lerp(spread, -parentYaw + foldedFan, open);
-                if (i < 5) {
-                    // Plegadas, las plumas del brazo quedan una al lado de otra y escalonadas en altura (sin solaparse).
-                    feather[side][i].x = Mth.lerp(spread, s * 0.8f, s * (0.6f + STEP * i));
+                if (hind[side][i] != null) hind[side][i].visible = !folded;
+                if (i < st.split) {
+                    // Plegadas, las columnas del brazo se apilan en niveles distintos (sin compartir plano).
+                    feather[side][i].x = Mth.lerp(spread, s * 0.8f, s * (st.x0 + st.step * i));
                     feather[side][i].z = Mth.lerp(spread, -1.5f + i * 0.9f, 1.0f);
-                    feather[side][i].y = Mth.lerp(spread, i * 0.35f, (i % 2) * 0.16f);
+                    feather[side][i].y = Mth.lerp(spread, i * st.stack, (i % 2) * st.stagger);
                 }
             }
+            if (!st.coverts) continue;
             for (int i = 0; i < COVERTS; i++) {
                 float open = s * (0.08f + 0.08f * i);
                 float parentYaw = i < 4 ? armYaw : armYaw + foreYaw;

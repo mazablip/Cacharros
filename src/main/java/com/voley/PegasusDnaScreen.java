@@ -67,6 +67,10 @@ public class PegasusDnaScreen extends AbstractContainerScreen<PegasusDnaMenu> {
         g.drawString(font, Component.translatable("gui.voley.editor.markings"), x + 8, y + 164, PegasusUi.MUTED, false);
         Component marking = Component.translatable("pegasus.marking." + menu.value(PegasusGenes.MARKINGS));
         g.drawString(font, marking, x + 8 + font.width(Component.translatable("gui.voley.editor.markings")) + 6, y + 164, PegasusUi.INK, false);
+        if (menu.value(9) > 0) {
+            Component shape = Component.translatable("gui.voley.dna.wing_shape", Component.translatable("pegasus.wing." + menu.value(9)));
+            g.drawString(font, shape, x + imageWidth - 8 - font.width(shape), y + 164, 0xFFD9C4FF, false);
+        }
     }
 
     @Override

@@ -15,12 +15,11 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class PegasusTextures {
     private static final ResourceLocation HORSE = ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_white.png");
-    private static final ResourceLocation WING = Voley.id("textures/entity/pegasus_wing.png");
 
     private static final Map<Long, ResourceLocation> BODIES = new HashMap<>();
     private static final Map<Integer, ResourceLocation> WINGS = new HashMap<>();
+    private static final NativeImage[] WING_BASES = new NativeImage[WingStyle.ALL.length];
     private static NativeImage horse;
-    private static NativeImage wing;
 
     private PegasusTextures() {
     }
@@ -86,10 +85,13 @@ public final class PegasusTextures {
         return id;
     }
 
-    public static ResourceLocation wing(int color) {
-        ResourceLocation found = WINGS.get(color);
+    /** Textura de las alas de una forma (0 plumas, 1 murciélago...) teñida con un color de la paleta. */
+    public static ResourceLocation wing(int type, int color) {
+        int key = type * 64 + color;
+        ResourceLocation found = WINGS.get(key);
         if (found != null) return found;
-        if (wing == null) wing = read(WING);
+        if (WING_BASES[type] == null) WING_BASES[type] = read(Voley.id(WingStyle.ALL[type].texture));
+        NativeImage wing = WING_BASES[type];
         NativeImage img = new NativeImage(wing.getWidth(), wing.getHeight(), true);
         int rgb = PegasusGenes.color(color);
         for (int y = 0; y < wing.getHeight(); y++) {
@@ -98,9 +100,9 @@ public final class PegasusTextures {
                 img.setPixelRGBA(x, y, (p >>> 24) == 0 ? 0 : tint(p, rgb, 170));
             }
         }
-        ResourceLocation id = Voley.id("dyn/pegasus_wing_" + color);
+        ResourceLocation id = Voley.id("dyn/pegasus_wing_" + type + "_" + color);
         Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(img));
-        WINGS.put(color, id);
+        WINGS.put(key, id);
         return id;
     }
 }

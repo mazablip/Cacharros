@@ -18,13 +18,38 @@ import net.minecraft.world.entity.animal.horse.Horse;
 
 /** Pegaso: el modelo de caballo de siempre (con su silla y armadura) teñido por sus genes, más unas alas con plumas. */
 public class PegasusRenderer extends AbstractHorseRenderer<Horse, HorseModel<Horse>> {
-    public static final ModelLayerLocation WINGS_LAYER = new ModelLayerLocation(Voley.id("pegasus"), "wings");
+    /** Una capa de modelo por forma de ala. */
+    public static final ModelLayerLocation[] WINGS_LAYERS = new ModelLayerLocation[WingStyle.ALL.length];
+
+    static {
+        for (int i = 0; i < WINGS_LAYERS.length; i++) {
+            WINGS_LAYERS[i] = new ModelLayerLocation(Voley.id("pegasus"), i == 0 ? "wings" : "wings_" + WingStyle.ALL[i].name);
+        }
+    }
 
     public PegasusRenderer(EntityRendererProvider.Context context) {
         super(context, new HorseModel<>(context.bakeLayer(ModelLayers.HORSE)), 1.1f);
         addLayer(new HorseMarkingLayer(this));
         addLayer(new HorseArmorLayer(this, context.getModelSet()));
-        addLayer(new WingsLayer(this, new PegasusWingsModel(context.bakeLayer(WINGS_LAYER))));
+        PegasusWingsModel[] wings = new PegasusWingsModel[WingStyle.ALL.length];
+        for (int i = 0; i < wings.length; i++) wings[i] = new PegasusWingsModel(context.bakeLayer(WINGS_LAYERS[i]), WingStyle.ALL[i]);
+        addLayer(new WingsLayer(this, wings));
+    }
+
+    /** Durante un truco el cuerpo gira entero alrededor de su centro: tonel, rizo o giro. */
+    @Override
+    protected void setupRotations(Horse horse, PoseStack pose, float bob, float yBodyRot, float partialTick, float scale) {
+        super.setupRotations(horse, pose, bob, yBodyRot, partialTick, scale);
+        if (!(horse instanceof Pegasus pegasus) || pegasus.trickKind() == 0) return;
+        float angle = PegasusTricks.angle(pegasus.trickLeft(), partialTick);
+        pose.translate(0f, 0.9f, 0f);
+        switch (pegasus.trickKind()) {
+            case PegasusTricks.ROLL_LEFT -> pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-angle));
+            case PegasusTricks.ROLL_RIGHT -> pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(angle));
+            case PegasusTricks.LOOP -> pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-angle));
+            default -> pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(angle));
+        }
+        pose.translate(0f, -0.9f, 0f);
     }
 
     @Override
@@ -36,11 +61,11 @@ public class PegasusRenderer extends AbstractHorseRenderer<Horse, HorseModel<Hor
     }
 
     private static final class WingsLayer extends RenderLayer<Horse, HorseModel<Horse>> {
-        private final PegasusWingsModel model;
+        private final PegasusWingsModel[] models;
 
-        WingsLayer(RenderLayerParent<Horse, HorseModel<Horse>> parent, PegasusWingsModel model) {
+        WingsLayer(RenderLayerParent<Horse, HorseModel<Horse>> parent, PegasusWingsModel[] models) {
             super(parent);
-            this.model = model;
+            this.models = models;
         }
 
         @Override
@@ -53,8 +78,10 @@ public class PegasusRenderer extends AbstractHorseRenderer<Horse, HorseModel<Hor
             float k = net.minecraft.util.Mth.lerp(pegasus.wingSpread(), 0.8f, 1.3f);
             pose.scale(k, k, k);
             pose.translate(0f, -5f / 16f, 6f / 16f);
+            int type = net.minecraft.util.Mth.clamp(pegasus.wingType(), 0, models.length - 1);
+            PegasusWingsModel model = models[type];
             model.setupAnim(horse, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-            model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(PegasusTextures.wing(pegasus.color(PegasusGenes.WINGS)))),
+            model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(PegasusTextures.wing(type, pegasus.color(PegasusGenes.WINGS)))),
                     light, LivingEntityRenderer.getOverlayCoords(horse, 0f), -1);
             pose.popPose();
         }

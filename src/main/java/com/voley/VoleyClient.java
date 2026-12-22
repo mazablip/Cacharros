@@ -4,6 +4,8 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 
 public class VoleyClient implements ClientModInitializer {
+    public static net.minecraft.client.KeyMapping trickKey;
+
     @Override
     public void onInitializeClient() {
         EntityRendererRegistry.register(Voley.NET, NetRenderer::new);
@@ -11,7 +13,20 @@ public class VoleyClient implements ClientModInitializer {
         EntityRendererRegistry.register(Voley.BALL, BallRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(VoleyDolphinRenderer.FIN_LAYER, VoleyDolphinRenderer::createFinLayer);
         EntityRendererRegistry.register(Voley.DOLPHIN, VoleyDolphinRenderer::new);
-        net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(PegasusRenderer.WINGS_LAYER, PegasusWingsModel::createLayer);
+        for (int i = 0; i < WingStyle.ALL.length; i++) {
+            WingStyle style = WingStyle.ALL[i];
+            net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(PegasusRenderer.WINGS_LAYERS[i], () -> PegasusWingsModel.createLayer(style));
+        }
+        trickKey = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(new net.minecraft.client.KeyMapping(
+                "key.voley.trick", com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM, org.lwjgl.glfw.GLFW.GLFW_KEY_R, "key.categories.voley"));
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (trickKey.consumeClick()) {
+                if (client.player != null && client.player.getVehicle() instanceof Pegasus p && p.isFlying() && p.trickKind() == 0) {
+                    net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new TrickPayload(
+                            PegasusTricks.kindFor(client.player.input.forwardImpulse, client.player.input.leftImpulse)));
+                }
+            }
+        });
         EntityRendererRegistry.register(Voley.PEGASUS, PegasusRenderer::new);
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.EDITOR_MENU, PegasusEditorScreen::new);
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.DNA_MENU, PegasusDnaScreen::new);

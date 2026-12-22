@@ -184,5 +184,17 @@
   "gui.voley.dna.health": "Health %s/%s",
   "gui.voley.dna.flight_time": "Flight: %s s",
   "gui.voley.editor.random": "Random",
-  "gui.voley.editor.max": "Max stats"
+  "gui.voley.editor.max": "Max stats",
+  "pegasus.wing.0": "Feathers",
+  "pegasus.wing.1": "Bat",
+  "pegasus.wing.2": "Butterfly",
+  "pegasus.wing.3": "Dragonfly",
+  "gui.voley.editor.tab.coat": "Coat",
+  "gui.voley.editor.tab.mane": "Mane",
+  "gui.voley.editor.tab.wings": "Wings",
+  "gui.voley.editor.tab.markings": "Marks",
+  "gui.voley.editor.tab.shape": "Shape",
+  "gui.voley.dna.wing_shape": "Wings: %s",
+  "key.voley.trick": "Flight trick",
+  "key.categories.voley": "Voley"
 }
