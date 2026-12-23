@@ -1198,7 +1198,8 @@ public class Shots implements ClientModInitializer {
             PEG.level().addFreshEntity(jinete);
             jinete.startRiding(PEG, true);
         });
-        then(1, () -> look(mc, 180, 12));
+        cmd(10, "tp @a 5.5 -60 -4.5 90 12");
+        then(1, () -> look(mc, 90, 12));
         shot(20, "105b_jinete_en_reposo_costado");
         // Montado en el suelo y, después, bajarse en el aire: el pegaso planea despacio hasta el suelo aleteando.
         cmd(1, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 180 0");
