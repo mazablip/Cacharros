@@ -1553,6 +1553,8 @@ public class Shots implements ClientModInitializer {
                 var tab = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.get(Voley.id("voley"));
                 var select = screen.getClass().getDeclaredMethod("selectTab", net.minecraft.world.item.CreativeModeTab.class);
                 select.setAccessible(true);
+                // Fabric pagina las pestañas: la de vóley está en la segunda página.
+                screen.getClass().getMethod("switchToNextPage").invoke(screen);
                 select.invoke(screen, tab);
                 List<ItemStack> items = new java.util.ArrayList<>(tab.getDisplayItems());
                 int bars = 0;
