@@ -110,8 +110,8 @@ public class PegasusWingsModel extends EntityModel<Horse> {
         float breath = Mth.sin(age * 0.07f);
         float t = (age + horse.getId() * 37) % STRETCH_EVERY;
         float stretch = t < STRETCH_TICKS ? Mth.sin(Mth.PI * t / STRETCH_TICKS) : 0f;
-        float restYaw = 1.15f + breath * 0.04f - stretch * 0.55f;
-        float restRoll = 0.95f + breath * 0.06f + stretch * (0.2f + 0.16f * Mth.sin(t * 0.9f));
+        float restYaw = 1.14f + breath * 0.03f - stretch * 0.55f;
+        float restRoll = 1.03f + breath * 0.04f + stretch * (0.2f + 0.16f * Mth.sin(t * 0.9f));
         float restFold = 0.4f * (1f - stretch) - breath * 0.03f;
         for (int side = 0; side < 2; side++) {
             float s = side == 0 ? -1 : 1;
