@@ -1187,6 +1187,19 @@ public class Shots implements ClientModInitializer {
         check(1, "se_pudo_encabritar", () -> OK_A);
         check(3, "pegaso_se_encabrita", () -> clientPeg().getStandAnim(1f) > 0.3f);
         shot(1, "104b_pegaso_encabritado");
+        cmd(1, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 180 0");
+        server(2, () -> {
+            PEG = spawnPegasus(0.5, -60, -5, 90, 90, 1, 11, 0);
+            PEG.setTamed(true);
+            PEG.equipSaddle(new ItemStack(Items.SADDLE), null);
+            var jinete = net.minecraft.world.entity.EntityType.HUSK.create(PEG.level());
+            jinete.setNoAi(true);
+            jinete.moveTo(0.5, -60, -5, 90, 0);
+            PEG.level().addFreshEntity(jinete);
+            jinete.startRiding(PEG, true);
+        });
+        then(1, () -> look(mc, 180, 12));
+        shot(20, "105b_jinete_en_reposo_costado");
         // Montado en el suelo y, después, bajarse en el aire: el pegaso planea despacio hasta el suelo aleteando.
         cmd(1, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 180 0");
         server(2, () -> {
@@ -1197,15 +1210,6 @@ public class Shots implements ClientModInitializer {
         });
         then(10, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
         shot(10, "105_montado_en_reposo");
-        server(1, () -> {
-            PEG.setYRot(90);
-            PEG.setYBodyRot(90);
-            PEG.setYHeadRot(90);
-            serverPlayer().setYRot(90);
-        });
-        then(5, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
-        then(1, () -> look(mc, 180, 10));
-        shot(10, "105b_montado_en_reposo_costado");
         then(1, () -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
         server(1, () -> {
             OK_A = PEG.startFlight();
