@@ -1,21 +1,21 @@
 	- minecraft 1.21.1
 	- mixinextras 0.4.1
-	- voley 1.16.2
+	- voley 1.16.3
 	- voley-test 1.0.0
-[20:54:21] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.5+mixin.0.8.7/22f9eb729e216a091673a574a5906dc1b9027fb3/sponge-mixin-0.15.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
-[20:54:21] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
-[20:54:21] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_17
-[20:54:21] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_21
-[20:54:22] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
-[20:54:23] [Datafixer Bootstrap/INFO] (Minecraft) 226 Datafixer optimizations took 364 milliseconds
-[20:54:28] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
-[20:54:28] [Render thread/INFO] (Minecraft) Setting user: Player894
-[20:54:28] [Render thread/ERROR] (Minecraft) No data fixer registered for net
-[20:54:28] [Render thread/ERROR] (Minecraft) No data fixer registered for ball
-[20:54:28] [Render thread/ERROR] (Minecraft) No data fixer registered for pegasus
-[20:54:28] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
-[20:54:29] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
-[20:54:31] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+[21:08:33] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.5+mixin.0.8.7/22f9eb729e216a091673a574a5906dc1b9027fb3/sponge-mixin-0.15.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[21:08:33] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
+[21:08:33] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_17
+[21:08:33] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_21
+[21:08:35] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
+[21:08:36] [Datafixer Bootstrap/INFO] (Minecraft) 226 Datafixer optimizations took 433 milliseconds
+[21:08:42] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[21:08:42] [Render thread/INFO] (Minecraft) Setting user: Player417
+[21:08:42] [Render thread/ERROR] (Minecraft) No data fixer registered for net
+[21:08:42] [Render thread/ERROR] (Minecraft) No data fixer registered for ball
+[21:08:42] [Render thread/ERROR] (Minecraft) No data fixer registered for pegasus
+[21:08:43] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
+[21:08:43] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
+[21:08:45] [Render thread/ERROR] (Minecraft) Error while loading the narrator
 com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
 	at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar:?]
 	at knot/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
@@ -47,13 +47,13 @@ libflite.so: cannot open shared object file: No such file or directory
 		at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:74) [fabric-loader-0.16.14.jar:?]
 		at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.16.14.jar:?]
 		at net.fabricmc.devlaunchinjector.Main.main(Main.java:86) [dev-launch-injector-0.2.1+build.8.jar:?]
-[20:54:31] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, fabric, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-blockrenderlayer-v1, fabric-client-tags-api-v1, fabric-command-api-v1, fabric-command-api-v2, fabric-commands-v0, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-keybindings-v0, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-renderer-registries-v1, fabric-rendering-data-attachment-v1, fabric-rendering-fluids-v1, fabric-rendering-v0, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-sound-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, voley
-[20:54:31] [Worker-Main-2/INFO] (Minecraft) Found unifont_all_no_pua-15.1.05.hex, loading
-[20:54:31] [Worker-Main-2/INFO] (Minecraft) Found unifont_jp_patch-15.1.05.hex, loading
-[20:54:31] [Worker-Main-1/WARN] (Minecraft) Texture voley:block/scoreboard_front_right with size 16x12 limits mip level from 4 to 2
-[20:54:31] [Worker-Main-1/WARN] (Minecraft) minecraft:textures/atlas/blocks.png: dropping miplevel from 4 to 2, because of minimum power of two: 4
-[20:54:33] [Render thread/WARN] (Minecraft) Missing sound for event: minecraft:item.goat_horn.play
-[20:54:33] [Render thread/WARN] (Minecraft) Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[21:08:45] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, fabric, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-blockrenderlayer-v1, fabric-client-tags-api-v1, fabric-command-api-v1, fabric-command-api-v2, fabric-commands-v0, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-keybindings-v0, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-renderer-registries-v1, fabric-rendering-data-attachment-v1, fabric-rendering-fluids-v1, fabric-rendering-v0, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-sound-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, voley
+[21:08:45] [Worker-Main-2/INFO] (Minecraft) Found unifont_all_no_pua-15.1.05.hex, loading
+[21:08:46] [Worker-Main-2/INFO] (Minecraft) Found unifont_jp_patch-15.1.05.hex, loading
+[21:08:46] [Worker-Main-3/WARN] (Minecraft) Texture voley:block/scoreboard_front_right with size 16x12 limits mip level from 4 to 2
+[21:08:46] [Worker-Main-3/WARN] (Minecraft) minecraft:textures/atlas/blocks.png: dropping miplevel from 4 to 2, because of minimum power of two: 4
+[21:08:47] [Render thread/WARN] (Minecraft) Missing sound for event: minecraft:item.goat_horn.play
+[21:08:47] [Render thread/WARN] (Minecraft) Missing sound for event: minecraft:entity.goat.screaming.horn_break
 ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
@@ -66,7 +66,7 @@ ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 --
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
 ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-[20:54:33] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+[21:08:47] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
 java.lang.IllegalStateException: Failed to open OpenAL device
 	at knot/com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:302) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
 	at knot/com.mojang.blaze3d.audio.Library.init(Library.java:154) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
@@ -81,321 +81,320 @@ java.lang.IllegalStateException: Failed to open OpenAL device
 	at knot/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:162) [minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
 	at knot/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) [minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
 --
-[20:54:35] [Render thread/INFO] (Minecraft) Found new data pack fabric-convention-tags-v2, loading it automatically
-[20:54:35] [Render thread/INFO] (Minecraft) Found new data pack fabric-gametest-api-v1, loading it automatically
-[20:54:35] [Render thread/INFO] (Minecraft) Found new data pack voley, loading it automatically
-[20:54:36] [Render thread/INFO] (Minecraft) Loaded 1335 recipes
-[20:54:36] [Render thread/INFO] (Minecraft) Loaded 1399 advancements
-[20:54:37] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 64 new biomes in 1.317 ms
-[20:54:37] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.1
-[20:54:37] [Server thread/INFO] (Minecraft) Generating keypair
-[20:54:38] [Server thread/INFO] (Minecraft) Preparing start region for dimension minecraft:overworld
-[20:54:38] [Render thread/INFO] (Minecraft) Preparing spawn area: 2%
-[20:54:38] [Server thread/WARN] (TranslationConventionLogWarnings) 
+[21:08:50] [Render thread/INFO] (Minecraft) Found new data pack fabric-convention-tags-v2, loading it automatically
+[21:08:50] [Render thread/INFO] (Minecraft) Found new data pack fabric-gametest-api-v1, loading it automatically
+[21:08:50] [Render thread/INFO] (Minecraft) Found new data pack voley, loading it automatically
+[21:08:52] [Render thread/INFO] (Minecraft) Loaded 1335 recipes
+[21:08:52] [Render thread/INFO] (Minecraft) Loaded 1399 advancements
+[21:08:53] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 64 new biomes in 2.210 ms
+[21:08:53] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.1
+[21:08:53] [Server thread/INFO] (Minecraft) Generating keypair
+[21:08:54] [Server thread/INFO] (Minecraft) Preparing start region for dimension minecraft:overworld
+[21:08:54] [Render thread/INFO] (Minecraft) Preparing spawn area: 2%
+[21:08:54] [Server thread/WARN] (TranslationConventionLogWarnings) 
 	Dev warning - Untranslated Item Tags detected. Please translate your item tags so other mods such as recipe viewers can properly display your tag's name.
 	The format desired is tag.item.<namespace>.<path> for the translation key with slashes in path turned into periods.
 	To disable this message, set this system property in your runs: `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=SILENCED`.
 	To see individual untranslated item tags found, set the system property to `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=VERBOSE`.
 --
-[20:54:46] [Server thread/INFO] (Minecraft) Changed the block at 5, -60, 4
-[20:54:47] [Server thread/INFO] (Minecraft) Replaced a slot on Player894 with [Red Volleyball Net]
-[20:54:48] [Render thread/INFO] (shots) SHOTS PASS una_seleccion_no_crea_red
-[20:54:48] [Render thread/INFO] (shots) SHOTS PASS red_creada
-[20:54:48] [Render thread/INFO] (shots) SHOTS PASS red_consume_item
-[20:54:49] [Server thread/INFO] (shots) SHOTS INFO red half=2.5 alongX=true box=AABB[0.3799999999999999, -60.0, 4.43] -> [5.62, -59.0, 4.57]
-[20:54:49] [Render thread/INFO] (shots) SHOTS PASS red_tiene_colision
-[20:54:49] [Server thread/INFO] (Minecraft) Changed the block at 8, -60, 7
-[20:54:49] [Server thread/INFO] (Minecraft) Changed the block at 8, -60, 2
-[20:54:50] [Render thread/INFO] (shots) SHOTS PASS no_alineadas_no_crea
-[20:54:50] [Render thread/INFO] (Minecraft) Loaded 12 advancements
-[20:54:50] [Render thread/INFO] (shots) SHOTS PASS red_se_tiñe
-[20:54:51] [Render thread/INFO] (shots) SHOTS PASS red_ignora_golpes
-[20:54:51] [Render thread/INFO] (shots) SHOTS PASS red_se_rompe
-[20:54:51] [Render thread/INFO] (shots) SHOTS PASS red_suelta_objeto
-[20:54:51] [Server thread/INFO] (Minecraft) Killed 20 entities
-[20:54:51] [Server thread/INFO] (Minecraft) Could not set the block
-[20:54:51] [Server thread/INFO] (Minecraft) Changed the block at 5, -60, 4
-[20:54:51] [Server thread/INFO] (Minecraft) Replaced a slot on Player894 with [Red Volleyball Net]
-[20:54:51] [Server thread/INFO] (Minecraft) Teleported Player894 to 2.500000, -60.000000, 0.500000
-[20:54:52] [Render thread/INFO] (shots) SHOTS PASS seleccion_guardada
-[20:54:53] [Render thread/INFO] (shots) SHOTS INFO pick=net.minecraft.world.phys.BlockHitResult@286cd476 yaw=-71.6 pitch=11.0 pos=(2.5, -60.0, 0.5)
-[20:54:53] [Render thread/INFO] (shots) SHOTS PASS apunta_a_valla_invalida
-[20:54:53] [Render thread/INFO] (shots) SHOTS PASS seleccion_cancelada
-[20:54:53] [Server thread/INFO] (Minecraft) No entity was found
-[20:54:53] [Server thread/INFO] (Minecraft) Could not set the block
-[20:54:53] [Server thread/INFO] (Minecraft) Could not set the block
-[20:54:54] [Render thread/INFO] (shots) SHOTS PASS red_creada_por_codigo
-[20:54:54] [Server thread/INFO] (Minecraft) Changed the block at 5, -60, 4
-[20:54:55] [Render thread/INFO] (shots) SHOTS PASS red_cae_sin_valla
-[20:54:55] [Server thread/INFO] (Minecraft) Killed 129 entities
-[20:54:55] [Server thread/INFO] (Minecraft) Changed the block at 0, -60, 4
-[20:54:56] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -58.000000, -2.500000
-[20:54:57] [Server thread/INFO] (Minecraft) Teleported Player894 to -7.500000, -60.000000, 2.500000
-[20:54:59] [Render thread/INFO] (shots) SHOTS PASS dieciseis_redes
-[20:54:59] [Server thread/INFO] (Minecraft) Killed 304 entities
-[20:54:59] [Server thread/INFO] (Minecraft) Successfully filled 33 block(s)
-[20:54:59] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -0.500000
-[20:55:00] [Render thread/INFO] (shots) SHOTS PASS pelotas_traen_ajustes_de_fabrica
-[20:55:01] [Server thread/INFO] (Minecraft) Killed 143 entities
-[20:55:01] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -2.500000
-[20:55:03] [Render thread/INFO] (shots) SHOTS PASS tamanos_cambian_la_hitbox
-[20:55:03] [Server thread/INFO] (Minecraft) Killed 10 entities
-[20:55:03] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -0.500000
-[20:55:03] [Render thread/INFO] (shots) SHOTS PASS inflador_llega_a_un_bloque
-[20:55:03] [Render thread/INFO] (shots) SHOTS PASS inflador_deshincha_con_shift
-[20:55:03] [Render thread/INFO] (shots) SHOTS PASS inflador_con_pelota_en_la_otra_mano
-[20:55:03] [Server thread/INFO] (Minecraft) Killed Volleyball
-[20:55:03] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -0.500000
-[20:55:03] [Server thread/INFO] (Minecraft) No entity was found
-[20:55:03] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -0.500000
-[20:55:07] [Render thread/INFO] (shots) SHOTS PASS pelota_rebota
-[20:55:10] [Render thread/INFO] (shots) SHOTS PASS pelota_se_para
-[20:55:10] [Render thread/INFO] (shots) SHOTS PASS golpe_lanza_hacia_delante
-[20:55:12] [Server thread/INFO] (Minecraft) Killed Volleyball
-[20:55:13] [Render thread/INFO] (shots) SHOTS PASS shift_sube_a_la_cabeza
-[20:55:15] [Server thread/INFO] (Minecraft) Killed Volleyball
-[20:55:15] [Render thread/INFO] (shots) SHOTS PASS toque_de_dedos_sube
-[20:55:17] [Server thread/INFO] (Minecraft) Removed 1 item(s) from player Player894
-[20:55:18] [Render thread/INFO] (shots) SHOTS PASS recoger_pelota
-[20:55:18] [Server thread/INFO] (Minecraft) Replaced a slot on Player894 with [Classic Volleyball]
-[20:55:18] [Server thread/INFO] (Minecraft) Changed the block at 3, -61, -1
-[20:55:18] [Server thread/INFO] (Minecraft) Changed the block at 3, -61, -1
-[20:55:18] [Render thread/INFO] (shots) SHOTS PASS objeto_coloca_pelota
-[20:55:18] [Server thread/INFO] (Minecraft) Killed Volleyball
-[20:55:18] [Server thread/INFO] (Minecraft) Changed the block at -3, -60, 6
-[20:55:18] [Server thread/INFO] (Minecraft) Changed the block at 4, -60, 6
-[20:55:18] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, 3.500000
-[20:55:20] [Render thread/INFO] (shots) SHOTS PASS red_rebota_la_pelota
-[20:55:22] [Render thread/INFO] (shots) SHOTS PASS pelota_alta_cruza_la_red
-[20:55:22] [Server thread/INFO] (Minecraft) Killed 2 entities
-[20:55:22] [Server thread/INFO] (Minecraft) No entity was found
-[20:55:22] [Server thread/INFO] (Minecraft) Removed 2 item(s) from player Player894
-[20:55:22] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, 0.500000
-[20:55:22] [Server thread/INFO] (Minecraft) Changed the block at 0, -60, 3
-[20:55:22] [Render thread/INFO] (Minecraft) Loaded 19 advancements
-[20:55:22] [Render thread/INFO] (shots) SHOTS PASS mesa_franjas_personalizadas
-[20:55:23] [Render thread/INFO] (shots) SHOTS PASS mesa_guarda_ajustes
-[20:55:23] [Render thread/INFO] (shots) SHOTS PASS mesa_entrega_y_consume
-[20:55:23] [Render thread/INFO] (shots) SHOTS PASS mesa_un_tinte_una_franja
-[20:55:24] [Render thread/INFO] (shots) SHOTS PASS mesa_ajustes_normales_son_los_de_fabrica
-[20:55:24] [Render thread/INFO] (shots) SHOTS PASS mesa_sin_cambios_no_da_nada
-[20:55:24] [Render thread/INFO] (shots) SHOTS PASS mesa_carga_ajustes_de_la_pelota
-[20:55:24] [Render thread/INFO] (shots) SHOTS PASS mesa_no_tine_diseno_fijo
-[20:55:25] [Render thread/INFO] (shots) SHOTS PASS mesa_ajusta_diseno_fijo
-[20:55:25] [Render thread/INFO] (shots) SHOTS PASS mesa_devuelve_objetos
-[20:55:25] [Server thread/INFO] (Minecraft) No entity was found
-[20:55:26] [Render thread/INFO] (shots) SHOTS PASS peso_ligera_cae_menos
-[20:55:26] [Server thread/INFO] (Minecraft) Killed 2 entities
-[20:55:27] [Render thread/INFO] (shots) SHOTS PASS suelo_resbala_mas
-[20:55:27] [Server thread/INFO] (Minecraft) Killed 2 entities
-[20:55:28] [Render thread/INFO] (shots) SHOTS PASS aire_frena
-[20:55:28] [Server thread/INFO] (Minecraft) Killed 2 entities
-[20:55:28] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -0.500000
-[20:55:29] [Server thread/INFO] (Minecraft) Killed 5 entities
-[20:55:30] [Render thread/INFO] (shots) SHOTS PASS remate_y_saque_usan_su_perfil
-[20:55:30] [Render thread/INFO] (shots) SHOTS PASS pelota_conserva_ajustes_al_guardar
-[20:55:30] [Server thread/INFO] (Minecraft) Killed 3 entities
-[20:55:30] [Server thread/INFO] (Minecraft) No entity was found
-[20:55:30] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -0.500000
-[20:55:30] [Server thread/INFO] (Minecraft) Successfully filled 324 block(s)
-[20:55:30] [Server thread/INFO] (Minecraft) Successfully filled 147 block(s)
-[20:55:32] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(1.5240229390025757, -60.780013644887156, 13.623405006064882) water=true hits=0 balls=[(0.5, -56.14119380680979, 6.342307181023907) v=(0.0, 0.07578260183259626, 0.3216867887045172)]
-[20:55:32] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(3.550000011920929, -60.05507738821023, 13.068298596077316) water=true hits=0 balls=[(0.5, -57.8109025143664, 9.414238792245705) v=(0.0, -0.3600730323510711, 0.2956639715057849)]
-[20:55:33] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(2.3427896525379777, -59.55204553719079, 10.918628901101716) water=true hits=0 balls=[(0.5, -59.713664850891014, 11.396291978672727) v=(0.0, 0.04733169454066284, 0.0924145686058512)]
-[20:55:33] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(0.20001051578917367, -57.23072926756955, 10.214786073584627) water=false hits=1 balls=[(-0.667658192718913, -57.79499671547277, 7.680332185888744) v=(-0.21113147324048784, 0.015843073241099015, -0.42377162520242917)]
-[20:55:34] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-0.7545832639331946, -59.34440743975885, 10.100070615895843) water=true hits=1 balls=[(-2.683847447438454, -60.0, 3.633546625808026) v=(-0.19405201606053213, 0.2989179067719831, -0.38949066644418195)]
-[20:55:34] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-1.8679520972145447, -61.95532405446057, 9.449999988079071) water=true hits=1 balls=[(-4.179557300281486, -59.36533755439979, 0.631439050645097) v=(-0.16063786068911437, -0.10930744026932089, -0.3224235887168202)]
-[20:55:35] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-1.4254342631477424, -61.56931552247641, 9.476197006433946) water=true hits=1 balls=[(-5.747588367595093, -59.84559649731614, -2.5158277379805263) v=(-0.13075271050796664, -0.11197831749543613, -0.2624397385247729)]
-[20:55:35] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(0.3495004274937634, -61.330103637448026, 10.239358453183295) water=true hits=1 balls=[(-6.725330205110281, -60.0, -4.478298046896857) v=(-0.06098491462635028, 0.0, -0.1224056081615211)]
-[20:55:36] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(1.0291741199714939, -61.2510840994074, 10.586349655593262) water=true hits=1 balls=[(-7.0573392579281125, -60.0, -5.14468858420094) v=(-0.018096662997669263, 0.0, -0.036322639024679235)]
-[20:55:36] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(1.266161682841636, -61.201084099407375, 10.70733800677799) water=true hits=1 balls=[(-7.155859621166003, -60.0, -5.342433306027887) v=(-0.005370003609215693, 0.0, -0.010778379565552379)]
-[20:55:37] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(1.3438789752269928, -61.15608409940735, 10.744226586236028) water=true hits=1 balls=[(-7.160615296362324, -60.0, -5.351978638971141) v=(0.0, 0.0, 0.0)]
-[20:55:37] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(1.364007052509482, -61.10108409940732, 10.744226586236028) water=true hits=1 balls=[(-7.160615296362324, -60.0, -5.351978638971141) v=(0.0, 0.0, 0.0)]
-[20:55:37] [Render thread/INFO] (shots) SHOTS PASS delfin_devuelve_la_pelota
-[20:55:37] [Render thread/INFO] (shots) SHOTS PASS delfin_envia_hacia_el_jugador
-[20:55:37] [Render thread/INFO] (shots) SHOTS PASS delfin_sigue_en_el_agua
-[20:55:37] [Server thread/INFO] (Minecraft) Killed 2 entities
-[20:55:38] [Server thread/INFO] (Minecraft) No entity was found
-[20:55:38] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -0.500000
-[20:55:39] [Render thread/INFO] (shots) SHOTS INFO tamano [(-2.5, -59.55394201222907, -9.443507982874296), (3.5, -59.55394201222907, -9.443507982874296)]
-[20:55:40] [Render thread/INFO] (shots) SHOTS INFO tamano [(-2.5, -59.93859692637528, -13.171333853972603), (3.5, -59.93859692637528, -13.171333853972603)]
-[20:55:41] [Render thread/INFO] (shots) SHOTS INFO tamano [(-2.5, -60.0, -14.529331916611243), (3.5, -60.0, -14.529331916611243)]
-[20:55:41] [Render thread/INFO] (shots) SHOTS INFO tamano small=(-2.5, -60.0, -14.564884147903927) big=(3.5, -60.0, -14.564884147903927)
-[20:55:41] [Render thread/INFO] (shots) SHOTS PASS pelota_grande_vuela_igual
-[20:55:41] [Server thread/INFO] (Minecraft) Killed 2 entities
-[20:55:42] [Render thread/INFO] (shots) SHOTS INFO varado pos=(1.135225258664777, -59.0, 7.683871579303285) water=false ground=false target=null goals=(0.10277742927696576, 0.4215999984741211, -0.026904113839412838)
-[20:55:43] [Render thread/INFO] (shots) SHOTS INFO varado pos=(2.3410345466264286, -59.243631996505734, 7.395208040484323) water=false ground=false target=null goals=(0.15989354862904376, 0.2496726497790528, -0.03015714331843048)
-[20:55:43] [Render thread/INFO] (shots) SHOTS INFO varado pos=(3.2749725968791332, -58.82768014670696, 7.423027173782033) water=false ground=false target=BlockPos{x=3, y=-60, z=9} goals=(-0.024228628361240057, 0.08455361766497141, 0.11454832658880455)
-[20:55:44] [Render thread/INFO] (shots) SHOTS INFO varado pos=(3.715941309382384, -58.862761550584366, 10.228097673784573) water=false ground=false target=BlockPos{x=3, y=-60, z=9} goals=(0.04271881301570222, -0.44354478468124386, -0.09451530905985282)
-[20:55:45] [Render thread/INFO] (shots) SHOTS INFO varado pos=(2.916170880715537, -58.243631996505734, 9.453397986580283) water=false ground=false target=BlockPos{x=3, y=-60, z=9} goals=(-0.13330919631806126, 0.2496726497790528, 0.07427871346763361)
-[20:55:46] [Render thread/INFO] (shots) SHOTS INFO varado pos=(3.784613640564257, -57.74312652904199, 9.2159622967257) water=false ground=false target=BlockPos{x=3, y=-60, z=9} goals=(-0.07488831892782793, 0.004462545398525343, 0.02281379193390554)
-[20:55:46] [Render thread/INFO] (shots) SHOTS INFO varado pos=(3.550000011920929, -61.95694361650093, 9.476489348969624) water=true ground=false target=BlockPos{x=3, y=-60, z=9} goals=(0.0, -0.24801017084991117, -0.023264452433694075)
-[20:55:47] [Render thread/INFO] (shots) SHOTS INFO varado pos=(3.550000011920929, -62.0, 9.449999988079071) water=true ground=false target=BlockPos{x=3, y=-60, z=9} goals=(0.0, -0.005, 0.0)
-[20:55:48] [Render thread/INFO] (shots) SHOTS INFO varado pos=(3.550000011920929, -62.0, 9.449999988079071) water=true ground=false target=BlockPos{x=3, y=-60, z=9} goals=(0.0, -0.005, 0.0)
-[20:55:48] [Render thread/INFO] (shots) SHOTS PASS delfin_vuelve_al_agua
-[20:55:48] [Server thread/INFO] (Minecraft) Killed Playing Dolphin
-[20:55:48] [Server thread/INFO] (Minecraft) No entity was found
-[20:55:48] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -0.500000
-[20:55:49] [Server thread/INFO] (Minecraft) Could not set the block
-[20:55:49] [Server thread/INFO] (Minecraft) Changed the block at 3, -60, 6
-[20:55:49] [Render thread/INFO] (shots) SHOTS PASS silbato_une_delfin_y_red
-[20:55:59] [Render thread/INFO] (shots) SHOTS INFO silbato hits=1 crossY=-54.12240195794626 netTop=-59.0
-[20:55:59] [Render thread/INFO] (shots) SHOTS PASS delfin_pasa_la_red_por_encima
-[20:55:59] [Server thread/INFO] (Minecraft) Killed 3 entities
-[20:55:59] [Server thread/INFO] (Minecraft) Changed the block at -3, -60, 6
-[20:55:59] [Server thread/INFO] (Minecraft) Changed the block at 3, -60, 6
-[20:56:00] [Server thread/INFO] (Minecraft) No entity was found
-[20:56:00] [Server thread/INFO] (Minecraft) Removed 8 item(s) from player Player894
-[20:56:00] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, 0.500000
-[20:56:00] [Server thread/INFO] (Minecraft) Could not set the block
-[20:56:00] [Render thread/INFO] (shots) SHOTS PASS patron_playa_sale_en_resultado
-[20:56:00] [Render thread/INFO] (shots) SHOTS PASS patron_playa_con_franjas
-[20:56:01] [Render thread/INFO] (shots) SHOTS PASS peculiar_amarillo_es_huevo
-[20:56:01] [Render thread/INFO] (shots) SHOTS PASS peculiar_rechaza_dos_tintes
-[20:56:02] [Render thread/INFO] (shots) SHOTS PASS peculiar_verde_es_creeper
-[20:56:02] [Render thread/INFO] (shots) SHOTS PASS peculiar_rechaza_cero_tintes
-[20:56:02] [Render thread/INFO] (shots) SHOTS PASS patron_no_se_gasta
-[20:56:02] [Render thread/INFO] (shots) SHOTS PASS diseno_fijo_rechaza_patron
-[20:56:03] [Render thread/INFO] (shots) SHOTS PASS patron_ida_y_vuelta
-[20:56:03] [Server thread/INFO] (Minecraft) No entity was found
-[20:56:03] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -0.500000
-[20:56:04] [Server thread/INFO] (Minecraft) Killed 24 entities
-[20:56:04] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -0.500000
-[20:56:06] [Server thread/INFO] (Minecraft) Killed 2 entities
-[20:56:06] [Server thread/INFO] (Minecraft) No entity was found
-[20:56:06] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -0.500000
-[20:56:06] [Render thread/INFO] (shots) SHOTS PASS racha_10_arde
-[20:56:07] [Render thread/INFO] (shots) SHOTS PASS racha_20_fuego_azul
-[20:56:09] [Render thread/INFO] (shots) SHOTS PASS racha_se_conserva_al_recoger
-[20:56:09] [Render thread/INFO] (shots) SHOTS PASS sin_encantar_no_arde
-[20:56:09] [Server thread/INFO] (Minecraft) Killed Volleyball
-[20:56:09] [Server thread/INFO] (Minecraft) No entity was found
-[20:56:09] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -0.500000
-[20:56:10] [Render thread/INFO] (shots) SHOTS PASS pelotas_portal_y_sculk_existen
-[20:56:10] [Render thread/INFO] (shots) SHOTS PASS pelotas_portal_y_sculk_vuelven_a_objeto
-[20:56:11] [Server thread/INFO] (Minecraft) Killed 2 entities
-[20:56:11] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -0.500000
-[20:56:11] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -59.500000, -0.500000
-[20:56:12] [Server thread/INFO] (Minecraft) Killed Playing Dolphin
-[20:56:13] [Server thread/INFO] (Minecraft) No entity was found
-[20:56:13] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -0.500000
-[20:56:13] [Server thread/INFO] (Minecraft) Changed the block at 0, -60, 1
-[20:56:13] [Server thread/INFO] (Minecraft) Changed the block at -1, -60, 1
-[20:56:13] [Render thread/INFO] (shots) SHOTS PASS marcador_existe
-[20:56:14] [Render thread/INFO] (shots) SHOTS PASS marcador_suma_izquierda_y_derecha
-[20:56:14] [Render thread/INFO] (shots) SHOTS PASS marcador_shift_resta
-[20:56:14] [Render thread/INFO] (shots) SHOTS PASS marcador_anuncia_ganador
-[20:56:15] [Render thread/INFO] (shots) SHOTS PASS marcador_bloquea_tras_ganar
-[20:56:15] [Render thread/INFO] (shots) SHOTS PASS marcador_ganar_por_2_no_gana_con_1
-[20:56:16] [Render thread/INFO] (shots) SHOTS PASS marcador_ganar_por_2_gana_con_2
-[20:56:19] [Render thread/INFO] (shots) SHOTS PASS marcador_shift_centro_abre_ajustes
-[20:56:20] [Render thread/INFO] (shots) SHOTS PASS marcador_ajustes_reinician
-[20:56:21] [Server thread/INFO] (Minecraft) No entity was found
-[20:56:21] [Server thread/INFO] (Minecraft) Changed the block at 0, -60, 1
-[20:56:21] [Render thread/INFO] (shots) SHOTS PASS marcador_rompe_las_dos_mitades
-[20:56:22] [Server thread/INFO] (Minecraft) Killed Scoreboard
-[20:56:22] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -0.500000
-[20:56:22] [Server thread/INFO] (Minecraft) Successfully filled 1566 block(s)
-[20:56:22] [Server thread/INFO] (Minecraft) No blocks were filled
-[20:56:22] [Render thread/INFO] (shots) SHOTS PASS pegaso_genes_en_rango
-[20:56:22] [Render thread/INFO] (shots) SHOTS PASS formas_de_ala_especiales_no_salen_al_azar
-[20:56:22] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -58.000000, -1.500000
-[20:56:24] [Server thread/INFO] (Minecraft) Teleported Player894 to -2.500000, -59.000000, -5.500000
-[20:56:25] [Server thread/INFO] (Minecraft) Teleported Player894 to -4.500000, -59.000000, -6.500000
-[20:56:25] [Server thread/INFO] (Minecraft) Teleported Player894 to -12.500000, -59.200000, -9.500000
-[20:56:26] [Server thread/INFO] (Minecraft) Teleported Player894 to -0.500000, -54.000000, -13.500000
-[20:56:27] [Server thread/INFO] (Minecraft) Killed 7 entities
-[20:56:27] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -58.000000, -17.500000
-[20:56:28] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -58.000000, -2.500000
-[20:56:29] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -58.000000, -17.500000
-[20:56:31] [Server thread/INFO] (Minecraft) Killed 14 entities
-[20:56:31] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -58.000000, -1.500000
-[20:56:33] [Render thread/INFO] (shots) SHOTS PASS alas_en_reposo_asoman_un_poco
-[20:56:33] [Render thread/INFO] (shots) SHOTS INFO tronco (px) x -5.0 5.0 y 3.0 13.0 z -12.0 10.0
-[20:56:33] [Render thread/INFO] (shots) SHOTS INFO ala 0 puntos dentro del tronco: 0
-[20:56:33] [Render thread/INFO] (shots) SHOTS INFO ala 1 puntos dentro del tronco: 0
-[20:56:33] [Render thread/INFO] (shots) SHOTS INFO ala 2 puntos dentro del tronco: 0
-[20:56:33] [Render thread/INFO] (shots) SHOTS INFO ala 3 puntos dentro del tronco: 0
-[20:56:33] [Render thread/INFO] (shots) SHOTS PASS alas_en_reposo_no_atraviesan_el_cuerpo
-[20:56:33] [Render thread/INFO] (shots) SHOTS PASS se_pudo_encabritar
-[20:56:33] [Render thread/INFO] (shots) SHOTS PASS pegaso_se_encabrita
-[20:56:33] [Server thread/INFO] (Minecraft) Killed 9 entities
-[20:56:33] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -0.500000
-[20:56:34] [Server thread/INFO] (Minecraft) Teleported Player894 to 5.500000, -60.000000, -4.500000
-[20:56:35] [Server thread/INFO] (Minecraft) Killed 4 entities
-[20:56:35] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -0.500000
-[20:56:36] [Render thread/INFO] (Minecraft) Loaded 26 advancements
-[20:56:36] [Render thread/INFO] (shots) SHOTS PASS despega_para_la_prueba_de_bajarse
-[20:56:36] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, 1.500000
-[20:56:37] [Render thread/INFO] (shots) SHOTS PASS sin_jinete_sigue_aleteando_y_baja_despacio
-[20:56:42] [Render thread/INFO] (shots) SHOTS PASS sin_jinete_aterriza_sin_hacerse_dano
-[20:56:42] [Server thread/INFO] (Minecraft) Killed 2 entities
-[20:56:42] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -0.500000
-[20:56:43] [Server thread/INFO] (Minecraft) Player894 has made the advancement [Best Friends Forever]
-[20:56:43] [Render thread/INFO] (Minecraft) [System] [CHAT] Player894 has made the advancement [Best Friends Forever]
-[20:56:43] [Render thread/INFO] (Minecraft) Loaded 32 advancements
-[20:56:43] [Render thread/INFO] (shots) SHOTS PASS pegaso_se_doma_con_zanahoria_dorada
-[20:56:43] [Render thread/INFO] (shots) SHOTS PASS pegaso_admite_silla_y_armadura
-[20:56:43] [Server thread/INFO] (Minecraft) Teleported Player894 to -2.500000, -59.000000, -0.500000
-[20:56:44] [Render thread/INFO] (shots) SHOTS PASS analizador_de_adn_lee_al_pegaso
-[20:56:45] [Render thread/INFO] (shots) SHOTS PASS analizador_abre_su_propia_pantalla
-[20:56:46] [Render thread/INFO] (shots) SHOTS PASS editor_de_genes_rechaza_supervivencia
-[20:56:46] [Server thread/INFO] (Minecraft) Set Player894's game mode to Creative Mode
-[20:56:47] [Render thread/INFO] (shots) SHOTS PASS editor_de_genes_abre_menu
-[20:56:47] [Render thread/INFO] (shots) SHOTS PASS editor_de_genes_cambia_colores_y_estadisticas
-[20:56:47] [Render thread/INFO] (shots) SHOTS PASS editor_selecciona_parte_y_fija_color
-[20:56:47] [Render thread/INFO] (shots) SHOTS PASS editor_marcas_validas_y_rechaza_fuera_de_rango
-[20:56:48] [Render thread/INFO] (shots) SHOTS PASS editor_fija_estadistica_directa_y_maximo
-[20:56:48] [Render thread/INFO] (shots) SHOTS PASS editor_aleatorio_funciona
-[20:56:48] [Render thread/INFO] (shots) SHOTS PASS editor_cambia_la_forma_de_las_alas
-[20:56:48] [Render thread/INFO] (shots) SHOTS PASS forma_de_alas_se_guarda_rechaza_fuera_de_rango_y_aleatorio_no_la_toca
-[20:56:48] [Render thread/INFO] (shots) SHOTS PASS editor_forma_alas_murcielago
-[20:56:48] [Render thread/INFO] (shots) SHOTS PASS editor_pantalla_abierta_en_cliente
-[20:56:50] [Server thread/INFO] (Minecraft) Set Player894's game mode to Survival Mode
-[20:56:50] [Server thread/INFO] (Minecraft) Killed 3 entities
-[20:56:50] [Render thread/INFO] (shots) SHOTS PASS pegasos_se_cruzan_entre_si
-[20:56:50] [Render thread/INFO] (shots) SHOTS PASS pegaso_no_se_cruza_con_caballo
-[20:56:50] [Render thread/INFO] (shots) SHOTS PASS cria_es_pegaso_y_hereda_estadisticas
-[20:56:50] [Server thread/INFO] (Minecraft) Killed 4 entities
-[20:56:51] [Render thread/INFO] (shots) SHOTS PASS caballo_se_sustituye_por_pegaso
-[20:56:51] [Render thread/INFO] (shots) SHOTS PASS vuelo_asciende_mirando_arriba
-[20:56:51] [Render thread/INFO] (shots) SHOTS PASS vuelo_se_frena_sin_teclas
-[20:56:51] [Server thread/INFO] (Minecraft) Killed 4 entities
-[20:56:51] [Server thread/INFO] (Minecraft) Teleported Player894 to 0.500000, -60.000000, -0.500000
-[20:56:52] [Render thread/INFO] (shots) SHOTS PASS jinete_monta_el_pegaso
-[20:56:53] [Server thread/INFO] (shots) SHOTS INFO sentado pegaso=0.8437500238418565 caballo=0.8437500238418565
-[20:56:53] [Render thread/INFO] (shots) SHOTS PASS jinete_igual_de_alto_que_en_caballo
-[20:56:53] [Render thread/INFO] (shots) SHOTS PASS jinete_vuelve_al_pegaso
-[20:56:54] [Render thread/INFO] (shots) SHOTS PASS media_barra_de_salto_no_despega
-[20:56:56] [Render thread/INFO] (shots) SHOTS PASS pegaso_vuelve_al_suelo_tras_el_salto
-[20:56:57] [Render thread/INFO] (shots) SHOTS PASS barra_llena_despega
-[20:56:59] [Render thread/INFO] (shots) SHOTS PASS pegaso_asciende_en_vuelo
-[20:57:00] [Render thread/INFO] (shots) SHOTS PASS en_vuelo_las_patas_no_andan
-[20:57:01] [Render thread/INFO] (shots) giro tras unos tics: 21.0
-[20:57:01] [Render thread/INFO] (shots) SHOTS PASS giro_del_vuelo_es_gradual
-[20:57:02] [Render thread/INFO] (shots) SHOTS PASS giro_alcanza_la_mirada
-[20:57:03] [Render thread/INFO] (shots) SHOTS PASS salto_en_vuelo_carga_carrera
-[20:57:03] [Render thread/INFO] (shots) SHOTS PASS carrera_gasta_estamina
-[20:57:03] [Render thread/INFO] (shots) SHOTS PASS estamina_se_sincroniza_al_cliente
-[20:57:03] [Render thread/INFO] (shots) SHOTS PASS el_aceleron_se_nota
-[20:57:05] [Render thread/INFO] (shots) SHOTS PASS jinete_dibujado_sobre_el_pegaso
-[20:57:05] [Render thread/INFO] (shots) SHOTS PASS barra_de_alas_cuenta_como_las_burbujas
-[20:57:05] [Render thread/INFO] (shots) SHOTS PASS no_se_despega_en_el_aire
-[20:57:09] [Render thread/INFO] (shots) SHOTS PASS pegaso_cae_y_no_vuela
-[20:57:12] [Render thread/INFO] (shots) SHOTS PASS vuelve_a_despegar_con_estamina
-[20:57:15] [Render thread/INFO] (shots) SHOTS PASS aterriza_al_tocar_el_suelo
-[20:57:16] [Server thread/INFO] (Minecraft) Killed 2 entities
-[20:57:16] [Render thread/INFO] (shots) SHOTS INFO pestana egg=45 total=48
-[20:57:16] [Render thread/INFO] (shots) SHOTS PASS pestana_voley_divisor_y_pegasos_debajo
-[20:57:16] [Server thread/INFO] (Minecraft) Killed 3 entities
-[20:57:16] [Render thread/INFO] (Minecraft) Stopping!
-[20:57:16] [Server thread/INFO] (Minecraft) Player894 lost connection: Disconnected
-[20:57:16] [Server thread/INFO] (Minecraft) Player894 left the game
-[20:57:16] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
-[20:57:16] [Server thread/INFO] (Minecraft) Stopping server
-[20:57:16] [Server thread/INFO] (Minecraft) Saving players
-[20:57:16] [Server thread/INFO] (Minecraft) Saving worlds
-[20:57:16] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[shots]'/minecraft:overworld
-[20:57:17] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[shots]'/minecraft:the_end
-[20:57:17] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[shots]'/minecraft:the_nether
-[20:57:17] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (shots): All chunks are saved
+[21:09:04] [Server thread/INFO] (Minecraft) Changed the block at 5, -60, 4
+[21:09:04] [Server thread/INFO] (Minecraft) Replaced a slot on Player417 with [Red Volleyball Net]
+[21:09:05] [Render thread/INFO] (shots) SHOTS PASS una_seleccion_no_crea_red
+[21:09:06] [Render thread/INFO] (shots) SHOTS PASS red_creada
+[21:09:06] [Render thread/INFO] (shots) SHOTS PASS red_consume_item
+[21:09:06] [Server thread/INFO] (shots) SHOTS INFO red half=2.5 alongX=true box=AABB[0.3799999999999999, -60.0, 4.43] -> [5.62, -59.0, 4.57]
+[21:09:06] [Render thread/INFO] (shots) SHOTS PASS red_tiene_colision
+[21:09:07] [Server thread/INFO] (Minecraft) Changed the block at 8, -60, 7
+[21:09:07] [Server thread/INFO] (Minecraft) Changed the block at 8, -60, 2
+[21:09:07] [Render thread/INFO] (shots) SHOTS PASS no_alineadas_no_crea
+[21:09:07] [Render thread/INFO] (Minecraft) Loaded 12 advancements
+[21:09:08] [Render thread/INFO] (shots) SHOTS PASS red_se_tiñe
+[21:09:08] [Render thread/INFO] (shots) SHOTS PASS red_ignora_golpes
+[21:09:08] [Render thread/INFO] (shots) SHOTS PASS red_se_rompe
+[21:09:08] [Render thread/INFO] (shots) SHOTS PASS red_suelta_objeto
+[21:09:09] [Server thread/INFO] (Minecraft) Killed 14 entities
+[21:09:09] [Server thread/INFO] (Minecraft) Could not set the block
+[21:09:09] [Server thread/INFO] (Minecraft) Changed the block at 5, -60, 4
+[21:09:09] [Server thread/INFO] (Minecraft) Replaced a slot on Player417 with [Red Volleyball Net]
+[21:09:09] [Server thread/INFO] (Minecraft) Teleported Player417 to 2.500000, -60.000000, 0.500000
+[21:09:09] [Render thread/INFO] (shots) SHOTS PASS seleccion_guardada
+[21:09:11] [Render thread/INFO] (shots) SHOTS INFO pick=net.minecraft.world.phys.BlockHitResult@4ff69566 yaw=-71.6 pitch=11.0 pos=(2.5, -60.0, 0.5)
+[21:09:11] [Render thread/INFO] (shots) SHOTS PASS apunta_a_valla_invalida
+[21:09:11] [Render thread/INFO] (shots) SHOTS PASS seleccion_cancelada
+[21:09:11] [Server thread/INFO] (Minecraft) No entity was found
+[21:09:11] [Server thread/INFO] (Minecraft) Could not set the block
+[21:09:11] [Server thread/INFO] (Minecraft) Could not set the block
+[21:09:11] [Render thread/INFO] (shots) SHOTS PASS red_creada_por_codigo
+[21:09:11] [Server thread/INFO] (Minecraft) Changed the block at 5, -60, 4
+[21:09:13] [Render thread/INFO] (shots) SHOTS PASS red_cae_sin_valla
+[21:09:13] [Server thread/INFO] (Minecraft) Killed 169 entities
+[21:09:13] [Server thread/INFO] (Minecraft) Changed the block at 0, -60, 4
+[21:09:13] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -58.000000, -2.500000
+[21:09:15] [Server thread/INFO] (Minecraft) Teleported Player417 to -7.500000, -60.000000, 2.500000
+[21:09:16] [Render thread/INFO] (shots) SHOTS PASS dieciseis_redes
+[21:09:16] [Server thread/INFO] (Minecraft) Killed 282 entities
+[21:09:16] [Server thread/INFO] (Minecraft) Successfully filled 33 block(s)
+[21:09:16] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -0.500000
+[21:09:17] [Render thread/INFO] (shots) SHOTS PASS pelotas_traen_ajustes_de_fabrica
+[21:09:19] [Server thread/INFO] (Minecraft) Killed 113 entities
+[21:09:19] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -2.500000
+[21:09:20] [Render thread/INFO] (shots) SHOTS PASS tamanos_cambian_la_hitbox
+[21:09:20] [Server thread/INFO] (Minecraft) Killed 5 entities
+[21:09:20] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -0.500000
+[21:09:20] [Render thread/INFO] (shots) SHOTS PASS inflador_llega_a_un_bloque
+[21:09:20] [Render thread/INFO] (shots) SHOTS PASS inflador_deshincha_con_shift
+[21:09:21] [Render thread/INFO] (shots) SHOTS PASS inflador_con_pelota_en_la_otra_mano
+[21:09:21] [Server thread/INFO] (Minecraft) Killed Volleyball
+[21:09:21] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -0.500000
+[21:09:21] [Server thread/INFO] (Minecraft) No entity was found
+[21:09:21] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -0.500000
+[21:09:24] [Render thread/INFO] (shots) SHOTS PASS pelota_rebota
+[21:09:27] [Render thread/INFO] (shots) SHOTS PASS pelota_se_para
+[21:09:27] [Render thread/INFO] (shots) SHOTS PASS golpe_lanza_hacia_delante
+[21:09:29] [Server thread/INFO] (Minecraft) Killed Volleyball
+[21:09:30] [Render thread/INFO] (shots) SHOTS PASS shift_sube_a_la_cabeza
+[21:09:32] [Server thread/INFO] (Minecraft) Killed Volleyball
+[21:09:33] [Render thread/INFO] (shots) SHOTS PASS toque_de_dedos_sube
+[21:09:35] [Server thread/INFO] (Minecraft) Removed 1 item(s) from player Player417
+[21:09:35] [Render thread/INFO] (shots) SHOTS PASS recoger_pelota
+[21:09:35] [Server thread/INFO] (Minecraft) Replaced a slot on Player417 with [Classic Volleyball]
+[21:09:35] [Server thread/INFO] (Minecraft) Changed the block at 3, -61, -1
+[21:09:35] [Server thread/INFO] (Minecraft) Changed the block at 3, -61, -1
+[21:09:35] [Render thread/INFO] (shots) SHOTS PASS objeto_coloca_pelota
+[21:09:35] [Server thread/INFO] (Minecraft) Killed Volleyball
+[21:09:35] [Server thread/INFO] (Minecraft) Changed the block at -3, -60, 6
+[21:09:35] [Server thread/INFO] (Minecraft) Changed the block at 4, -60, 6
+[21:09:35] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, 3.500000
+[21:09:37] [Render thread/INFO] (shots) SHOTS PASS red_rebota_la_pelota
+[21:09:39] [Render thread/INFO] (shots) SHOTS PASS pelota_alta_cruza_la_red
+[21:09:39] [Server thread/INFO] (Minecraft) Killed 2 entities
+[21:09:39] [Server thread/INFO] (Minecraft) No entity was found
+[21:09:39] [Server thread/INFO] (Minecraft) Removed 2 item(s) from player Player417
+[21:09:39] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, 0.500000
+[21:09:39] [Server thread/INFO] (Minecraft) Changed the block at 0, -60, 3
+[21:09:39] [Render thread/INFO] (Minecraft) Loaded 19 advancements
+[21:09:40] [Render thread/INFO] (shots) SHOTS PASS mesa_franjas_personalizadas
+[21:09:40] [Render thread/INFO] (shots) SHOTS PASS mesa_guarda_ajustes
+[21:09:41] [Render thread/INFO] (shots) SHOTS PASS mesa_entrega_y_consume
+[21:09:41] [Render thread/INFO] (shots) SHOTS PASS mesa_un_tinte_una_franja
+[21:09:41] [Render thread/INFO] (shots) SHOTS PASS mesa_ajustes_normales_son_los_de_fabrica
+[21:09:41] [Render thread/INFO] (shots) SHOTS PASS mesa_sin_cambios_no_da_nada
+[21:09:41] [Render thread/INFO] (shots) SHOTS PASS mesa_carga_ajustes_de_la_pelota
+[21:09:42] [Render thread/INFO] (shots) SHOTS PASS mesa_no_tine_diseno_fijo
+[21:09:42] [Render thread/INFO] (shots) SHOTS PASS mesa_ajusta_diseno_fijo
+[21:09:43] [Render thread/INFO] (shots) SHOTS PASS mesa_devuelve_objetos
+[21:09:43] [Server thread/INFO] (Minecraft) No entity was found
+[21:09:43] [Render thread/INFO] (shots) SHOTS PASS peso_ligera_cae_menos
+[21:09:43] [Server thread/INFO] (Minecraft) Killed 2 entities
+[21:09:45] [Render thread/INFO] (shots) SHOTS PASS suelo_resbala_mas
+[21:09:45] [Server thread/INFO] (Minecraft) Killed 2 entities
+[21:09:45] [Render thread/INFO] (shots) SHOTS PASS aire_frena
+[21:09:45] [Server thread/INFO] (Minecraft) Killed 2 entities
+[21:09:45] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -0.500000
+[21:09:47] [Server thread/INFO] (Minecraft) Killed 5 entities
+[21:09:47] [Render thread/INFO] (shots) SHOTS PASS remate_y_saque_usan_su_perfil
+[21:09:47] [Render thread/INFO] (shots) SHOTS PASS pelota_conserva_ajustes_al_guardar
+[21:09:47] [Server thread/INFO] (Minecraft) Killed 3 entities
+[21:09:47] [Server thread/INFO] (Minecraft) No entity was found
+[21:09:47] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -0.500000
+[21:09:47] [Server thread/INFO] (Minecraft) Successfully filled 324 block(s)
+[21:09:47] [Server thread/INFO] (Minecraft) Successfully filled 147 block(s)
+[21:09:49] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(2.4917393942866566, -60.77961867479012, 14.055136172092872) water=true hits=0 balls=[(0.5, -56.14119380680979, 6.342307181023907) v=(0.0, 0.07578260183259626, 0.3216867887045172)]
+[21:09:49] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(3.4291783950910175, -60.13555765761544, 12.819900154108677) water=true hits=0 balls=[(0.5, -57.8109025143664, 9.414238792245705) v=(0.0, -0.3600730323510711, 0.2956639715057849)]
+[21:09:50] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(1.6534547663139005, -59.599479771352364, 10.759628237216603) water=true hits=1 balls=[(0.5057520348550402, -58.996013232855354, 10.322408098575531) v=(0.002642826825288751, 0.3428353019671092, -0.40099153846583313)]
+[21:09:50] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(0.34904436543948214, -57.27174651638473, 9.370015296891541) water=false hits=1 balls=[(0.5309895750732265, -58.11551577649366, 6.493159817020735) v=(0.0024290356415122643, -0.11462353086209431, -0.36855337230502216)]
+[21:09:51] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-0.34100275277084563, -57.99395934672668, 9.077923382536717) water=false hits=1 balls=[(0.5534634836161353, -59.383517264649036, 4.886472213749693) v=(0.0019938852380793066, 0.15901632171144503, 0.22689656625185226)]
+[21:09:51] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-1.1278814805753379, -58.57840000152588, 9.384848640152628) water=false hits=1 balls=[(0.5725039891857638, -60.0, 7.053209421558928) v=(0.0018325901122373542, 0.20417219642698287, 0.20854179361611455)]
+[21:09:52] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-2.1580953744049247, -58.862761550584366, 9.790517529016045) water=false hits=1 balls=[(0.5879726714873199, -59.90253337382067, 7.160821522638158) v=(0.0013434846213572335, 0.09746662617933612, -0.1146625849784746)]
+[21:09:52] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-1.9135015903139372, -61.96965856616617, 10.824924398312701) water=true hits=1 balls=[(0.6000130551359468, -60.0, 6.13320908008604) v=(9.84917967073269E-4, 0.0, -0.08405994255615383)]
+[21:09:53] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(0.15394597623701323, -61.461352916862964, 10.833707563022585) water=true hits=1 balls=[(0.6053750644681688, -60.0, 5.675576859413368) v=(2.92264548367068E-4, 0.0, -0.024943946570433882)]
+[21:09:53] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(0.18149793933840086, -60.81373032305542, 9.452934180454074) water=true hits=1 balls=[(0.6066709506403012, -60.0, 5.564976666472961) v=(0.0, 0.0, 0.0)]
+[21:09:54] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-1.6516698847281122, -60.41108979391736, 9.716014676533735) water=true hits=1 balls=[(0.6066709506403012, -60.0, 5.564976666472961) v=(0.0, 0.0, 0.0)]
+[21:09:54] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-2.291261283350764, -60.32607296451516, 11.804706939485826) water=true hits=1 balls=[(0.6066709506403012, -60.0, 5.564976666472961) v=(0.0, 0.0, 0.0)]
+[21:09:55] [Render thread/INFO] (shots) SHOTS PASS delfin_devuelve_la_pelota
+[21:09:55] [Render thread/INFO] (shots) SHOTS PASS delfin_envia_hacia_el_jugador
+[21:09:55] [Render thread/INFO] (shots) SHOTS PASS delfin_sigue_en_el_agua
+[21:09:55] [Server thread/INFO] (Minecraft) Killed 2 entities
+[21:09:55] [Server thread/INFO] (Minecraft) No entity was found
+[21:09:55] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -0.500000
+[21:09:56] [Render thread/INFO] (shots) SHOTS INFO tamano [(-2.5, -59.55394201222907, -9.443507982874296), (3.5, -59.55394201222907, -9.443507982874296)]
+[21:09:57] [Render thread/INFO] (shots) SHOTS INFO tamano [(-2.5, -59.975120583641456, -13.323839263161922), (3.5, -59.975120583641456, -13.323839263161922)]
+[21:09:58] [Render thread/INFO] (shots) SHOTS INFO tamano [(-2.5, -60.0, -14.529331916611243), (3.5, -60.0, -14.529331916611243)]
+[21:09:58] [Render thread/INFO] (shots) SHOTS INFO tamano small=(-2.5, -60.0, -14.564884147903927) big=(3.5, -60.0, -14.564884147903927)
+[21:09:58] [Render thread/INFO] (shots) SHOTS PASS pelota_grande_vuela_igual
+[21:09:58] [Server thread/INFO] (Minecraft) Killed 2 entities
+[21:09:59] [Render thread/INFO] (shots) SHOTS INFO varado pos=(1.5833236149201502, -58.57840000152588, 7.885126258784889) water=false ground=false target=null goals=(0.17787160521596276, 0.3347680050201416, -0.1583291372255078)
+[21:10:00] [Render thread/INFO] (shots) SHOTS INFO varado pos=(3.195335761310623, -59.243631996505734, 6.7723238126616305) water=false ground=false target=null goals=(0.09348701462416577, 0.2496726497790528, 0.05643422492715022)
+[21:10:01] [Render thread/INFO] (shots) SHOTS INFO varado pos=(4.483338094148956, -58.74312652904199, 7.8116833900090725) water=false ground=false target=BlockPos{x=3, y=-60, z=9} goals=(0.06272681039915526, 0.004462545398525343, 0.11426445921190054)
+[21:10:02] [Render thread/INFO] (shots) SHOTS INFO varado pos=(3.133524800265339, -58.862761550584366, 9.999425409635752) water=false ground=false target=BlockPos{x=3, y=-60, z=9} goals=(-0.1311635466793121, -0.44354478468124386, -0.06871231319163885)
+[21:10:02] [Render thread/INFO] (shots) SHOTS INFO varado pos=(2.377176538538612, -62.0, 9.449999988079071) water=true ground=false target=BlockPos{x=3, y=-60, z=9} goals=(-0.008559340004503172, -0.005, 0.0)
+[21:10:03] [Render thread/INFO] (shots) SHOTS INFO varado pos=(0.9356972885196346, -62.0, 9.661199331058834) water=true ground=false target=BlockPos{x=3, y=-60, z=9} goals=(-0.13524480258589328, -0.005, 0.06073191341243823)
+[21:10:04] [Render thread/INFO] (shots) SHOTS INFO varado pos=(-1.2001057228110736, -62.0, 11.696980027497329) water=true ground=false target=BlockPos{x=3, y=-60, z=9} goals=(-0.1154543118874628, -0.005, 0.15936382354546533)
+[21:10:05] [Render thread/INFO] (shots) SHOTS INFO varado pos=(-2.2340603020842758, -62.0, 13.319134951469122) water=true ground=false target=BlockPos{x=3, y=-60, z=9} goals=(-0.026996158348329375, -0.005, 0.04272333278421589)
+[21:10:05] [Render thread/INFO] (shots) SHOTS INFO varado pos=(-2.2351030014406716, -62.0, 14.270014289586797) water=true ground=false target=BlockPos{x=3, y=-60, z=9} goals=(0.05940575444921726, -0.005, 0.1021754746642139)
+[21:10:06] [Render thread/INFO] (shots) SHOTS PASS delfin_vuelve_al_agua
+[21:10:06] [Server thread/INFO] (Minecraft) Killed Playing Dolphin
+[21:10:06] [Server thread/INFO] (Minecraft) No entity was found
+[21:10:06] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -0.500000
+[21:10:06] [Server thread/INFO] (Minecraft) Could not set the block
+[21:10:06] [Server thread/INFO] (Minecraft) Changed the block at 3, -60, 6
+[21:10:06] [Render thread/INFO] (shots) SHOTS PASS silbato_une_delfin_y_red
+[21:10:17] [Render thread/INFO] (shots) SHOTS INFO silbato hits=1 crossY=-58.71352274018393 netTop=-59.0
+[21:10:17] [Render thread/INFO] (shots) SHOTS PASS delfin_pasa_la_red_por_encima
+[21:10:17] [Server thread/INFO] (Minecraft) Killed 3 entities
+[21:10:17] [Server thread/INFO] (Minecraft) Changed the block at -3, -60, 6
+[21:10:17] [Server thread/INFO] (Minecraft) Changed the block at 3, -60, 6
+[21:10:17] [Server thread/INFO] (Minecraft) No entity was found
+[21:10:17] [Server thread/INFO] (Minecraft) Removed 8 item(s) from player Player417
+[21:10:17] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, 0.500000
+[21:10:17] [Server thread/INFO] (Minecraft) Could not set the block
+[21:10:18] [Render thread/INFO] (shots) SHOTS PASS patron_playa_sale_en_resultado
+[21:10:18] [Render thread/INFO] (shots) SHOTS PASS patron_playa_con_franjas
+[21:10:18] [Render thread/INFO] (shots) SHOTS PASS peculiar_amarillo_es_huevo
+[21:10:18] [Render thread/INFO] (shots) SHOTS PASS peculiar_rechaza_dos_tintes
+[21:10:19] [Render thread/INFO] (shots) SHOTS PASS peculiar_verde_es_creeper
+[21:10:19] [Render thread/INFO] (shots) SHOTS PASS peculiar_rechaza_cero_tintes
+[21:10:20] [Render thread/INFO] (shots) SHOTS PASS patron_no_se_gasta
+[21:10:20] [Render thread/INFO] (shots) SHOTS PASS diseno_fijo_rechaza_patron
+[21:10:20] [Render thread/INFO] (shots) SHOTS PASS patron_ida_y_vuelta
+[21:10:20] [Server thread/INFO] (Minecraft) No entity was found
+[21:10:20] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -0.500000
+[21:10:22] [Server thread/INFO] (Minecraft) Killed 24 entities
+[21:10:22] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -0.500000
+[21:10:23] [Server thread/INFO] (Minecraft) Killed 2 entities
+[21:10:23] [Server thread/INFO] (Minecraft) No entity was found
+[21:10:23] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -0.500000
+[21:10:24] [Render thread/INFO] (shots) SHOTS PASS racha_10_arde
+[21:10:24] [Render thread/INFO] (shots) SHOTS PASS racha_20_fuego_azul
+[21:10:26] [Render thread/INFO] (shots) SHOTS PASS racha_se_conserva_al_recoger
+[21:10:27] [Render thread/INFO] (shots) SHOTS PASS sin_encantar_no_arde
+[21:10:27] [Server thread/INFO] (Minecraft) Killed Volleyball
+[21:10:27] [Server thread/INFO] (Minecraft) No entity was found
+[21:10:27] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -0.500000
+[21:10:27] [Render thread/INFO] (shots) SHOTS PASS pelotas_portal_y_sculk_existen
+[21:10:27] [Render thread/INFO] (shots) SHOTS PASS pelotas_portal_y_sculk_vuelven_a_objeto
+[21:10:28] [Server thread/INFO] (Minecraft) Killed 2 entities
+[21:10:28] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -0.500000
+[21:10:28] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -59.500000, -0.500000
+[21:10:30] [Server thread/INFO] (Minecraft) Killed Playing Dolphin
+[21:10:30] [Server thread/INFO] (Minecraft) No entity was found
+[21:10:30] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -0.500000
+[21:10:30] [Server thread/INFO] (Minecraft) Changed the block at 0, -60, 1
+[21:10:30] [Server thread/INFO] (Minecraft) Changed the block at -1, -60, 1
+[21:10:31] [Render thread/INFO] (shots) SHOTS PASS marcador_existe
+[21:10:31] [Render thread/INFO] (shots) SHOTS PASS marcador_suma_izquierda_y_derecha
+[21:10:31] [Render thread/INFO] (shots) SHOTS PASS marcador_shift_resta
+[21:10:32] [Render thread/INFO] (shots) SHOTS PASS marcador_anuncia_ganador
+[21:10:32] [Render thread/INFO] (shots) SHOTS PASS marcador_bloquea_tras_ganar
+[21:10:33] [Render thread/INFO] (shots) SHOTS PASS marcador_ganar_por_2_no_gana_con_1
+[21:10:33] [Render thread/INFO] (shots) SHOTS PASS marcador_ganar_por_2_gana_con_2
+[21:10:37] [Render thread/INFO] (shots) SHOTS PASS marcador_shift_centro_abre_ajustes
+[21:10:37] [Render thread/INFO] (shots) SHOTS PASS marcador_ajustes_reinician
+[21:10:38] [Server thread/INFO] (Minecraft) No entity was found
+[21:10:38] [Server thread/INFO] (Minecraft) Changed the block at 0, -60, 1
+[21:10:39] [Render thread/INFO] (shots) SHOTS PASS marcador_rompe_las_dos_mitades
+[21:10:39] [Server thread/INFO] (Minecraft) Killed Scoreboard
+[21:10:39] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -0.500000
+[21:10:39] [Server thread/INFO] (Minecraft) Successfully filled 1566 block(s)
+[21:10:39] [Server thread/INFO] (Minecraft) No blocks were filled
+[21:10:39] [Render thread/INFO] (shots) SHOTS PASS pegaso_genes_en_rango
+[21:10:39] [Render thread/INFO] (shots) SHOTS PASS formas_de_ala_especiales_no_salen_al_azar
+[21:10:40] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -58.000000, -1.500000
+[21:10:41] [Server thread/INFO] (Minecraft) Teleported Player417 to -2.500000, -59.000000, -5.500000
+[21:10:42] [Server thread/INFO] (Minecraft) Teleported Player417 to -4.500000, -59.000000, -6.500000
+[21:10:43] [Server thread/INFO] (Minecraft) Teleported Player417 to -12.500000, -59.200000, -9.500000
+[21:10:43] [Server thread/INFO] (Minecraft) Teleported Player417 to -0.500000, -54.000000, -13.500000
+[21:10:44] [Server thread/INFO] (Minecraft) Killed 7 entities
+[21:10:44] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -58.000000, -17.500000
+[21:10:46] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -58.000000, -2.500000
+[21:10:47] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -58.000000, -17.500000
+[21:10:49] [Server thread/INFO] (Minecraft) Killed 13 entities
+[21:10:49] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -58.000000, -1.500000
+[21:10:50] [Render thread/INFO] (shots) SHOTS PASS alas_en_reposo_asoman_un_poco
+[21:10:50] [Render thread/INFO] (shots) SHOTS INFO tronco (px) x -5.0 5.0 y 3.0 13.0 z -12.0 10.0
+[21:10:50] [Render thread/INFO] (shots) SHOTS INFO ala 0 puntos dentro del tronco: 238
+[21:10:50] [Render thread/INFO] (shots) SHOTS INFO ala 1 puntos dentro del tronco: 0
+[21:10:50] [Render thread/INFO] (shots) SHOTS INFO ala 2 puntos dentro del tronco: 0
+[21:10:50] [Render thread/INFO] (shots) SHOTS INFO ala 3 puntos dentro del tronco: 0
+[21:10:50] [Render thread/INFO] (shots) SHOTS FAIL alas_en_reposo_no_atraviesan_el_cuerpo
+[21:10:50] [Render thread/INFO] (shots) SHOTS PASS se_pudo_encabritar
+[21:10:51] [Render thread/INFO] (shots) SHOTS PASS pegaso_se_encabrita
+[21:10:51] [Server thread/INFO] (Minecraft) Killed 8 entities
+[21:10:51] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -0.500000
+[21:10:51] [Server thread/INFO] (Minecraft) Teleported Player417 to 5.500000, -60.000000, -4.500000
+[21:10:52] [Server thread/INFO] (Minecraft) Killed 3 entities
+[21:10:52] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -0.500000
+[21:10:54] [Render thread/INFO] (shots) SHOTS PASS despega_para_la_prueba_de_bajarse
+[21:10:54] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, 1.500000
+[21:10:55] [Render thread/INFO] (shots) SHOTS PASS sin_jinete_sigue_aleteando_y_baja_despacio
+[21:11:00] [Render thread/INFO] (shots) SHOTS PASS sin_jinete_aterriza_sin_hacerse_dano
+[21:11:00] [Server thread/INFO] (Minecraft) Killed 3 entities
+[21:11:00] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -0.500000
+[21:11:00] [Server thread/INFO] (Minecraft) Player417 has made the advancement [Best Friends Forever]
+[21:11:00] [Render thread/INFO] (Minecraft) [System] [CHAT] Player417 has made the advancement [Best Friends Forever]
+[21:11:00] [Render thread/INFO] (Minecraft) Loaded 25 advancements
+[21:11:00] [Render thread/INFO] (shots) SHOTS PASS pegaso_se_doma_con_zanahoria_dorada
+[21:11:00] [Render thread/INFO] (shots) SHOTS PASS pegaso_admite_silla_y_armadura
+[21:11:00] [Server thread/INFO] (Minecraft) Teleported Player417 to -2.500000, -59.000000, -0.500000
+[21:11:02] [Render thread/INFO] (shots) SHOTS PASS analizador_de_adn_lee_al_pegaso
+[21:11:02] [Render thread/INFO] (shots) SHOTS PASS analizador_abre_su_propia_pantalla
+[21:11:03] [Render thread/INFO] (shots) SHOTS PASS editor_de_genes_rechaza_supervivencia
+[21:11:03] [Server thread/INFO] (Minecraft) Set Player417's game mode to Creative Mode
+[21:11:04] [Render thread/INFO] (shots) SHOTS PASS editor_de_genes_abre_menu
+[21:11:05] [Render thread/INFO] (shots) SHOTS PASS editor_de_genes_cambia_colores_y_estadisticas
+[21:11:05] [Render thread/INFO] (shots) SHOTS PASS editor_selecciona_parte_y_fija_color
+[21:11:05] [Render thread/INFO] (shots) SHOTS PASS editor_marcas_validas_y_rechaza_fuera_de_rango
+[21:11:05] [Render thread/INFO] (shots) SHOTS PASS editor_fija_estadistica_directa_y_maximo
+[21:11:05] [Render thread/INFO] (shots) SHOTS PASS editor_aleatorio_funciona
+[21:11:05] [Render thread/INFO] (shots) SHOTS PASS editor_cambia_la_forma_de_las_alas
+[21:11:05] [Render thread/INFO] (shots) SHOTS PASS forma_de_alas_se_guarda_rechaza_fuera_de_rango_y_aleatorio_no_la_toca
+[21:11:05] [Render thread/INFO] (shots) SHOTS PASS editor_forma_alas_murcielago
+[21:11:06] [Render thread/INFO] (shots) SHOTS PASS editor_pantalla_abierta_en_cliente
+[21:11:07] [Server thread/INFO] (Minecraft) Set Player417's game mode to Survival Mode
+[21:11:07] [Server thread/INFO] (Minecraft) Killed 4 entities
+[21:11:08] [Render thread/INFO] (shots) SHOTS PASS pegasos_se_cruzan_entre_si
+[21:11:08] [Render thread/INFO] (shots) SHOTS PASS pegaso_no_se_cruza_con_caballo
+[21:11:08] [Render thread/INFO] (shots) SHOTS PASS cria_es_pegaso_y_hereda_estadisticas
+[21:11:08] [Server thread/INFO] (Minecraft) Killed 5 entities
+[21:11:08] [Render thread/INFO] (shots) SHOTS PASS caballo_se_sustituye_por_pegaso
+[21:11:08] [Render thread/INFO] (shots) SHOTS PASS vuelo_asciende_mirando_arriba
+[21:11:09] [Render thread/INFO] (shots) SHOTS PASS vuelo_se_frena_sin_teclas
+[21:11:09] [Server thread/INFO] (Minecraft) Killed 5 entities
+[21:11:09] [Server thread/INFO] (Minecraft) Teleported Player417 to 0.500000, -60.000000, -0.500000
+[21:11:09] [Render thread/INFO] (shots) SHOTS PASS jinete_monta_el_pegaso
+[21:11:10] [Server thread/INFO] (shots) SHOTS INFO sentado pegaso=0.8437500238418565 caballo=0.8437500238418565
+[21:11:10] [Render thread/INFO] (shots) SHOTS PASS jinete_igual_de_alto_que_en_caballo
+[21:11:10] [Render thread/INFO] (shots) SHOTS PASS jinete_vuelve_al_pegaso
+[21:11:11] [Render thread/INFO] (shots) SHOTS PASS media_barra_de_salto_no_despega
+[21:11:13] [Render thread/INFO] (shots) SHOTS PASS pegaso_vuelve_al_suelo_tras_el_salto
+[21:11:15] [Render thread/INFO] (shots) SHOTS PASS barra_llena_despega
+[21:11:16] [Render thread/INFO] (shots) SHOTS PASS pegaso_asciende_en_vuelo
+[21:11:18] [Render thread/INFO] (shots) SHOTS PASS en_vuelo_las_patas_no_andan
+[21:11:18] [Render thread/INFO] (shots) giro tras unos tics: 21.0
+[21:11:18] [Render thread/INFO] (shots) SHOTS PASS giro_del_vuelo_es_gradual
+[21:11:19] [Render thread/INFO] (shots) SHOTS PASS giro_alcanza_la_mirada
+[21:11:20] [Render thread/INFO] (shots) SHOTS PASS salto_en_vuelo_carga_carrera
+[21:11:20] [Render thread/INFO] (shots) SHOTS PASS carrera_gasta_estamina
+[21:11:20] [Render thread/INFO] (shots) SHOTS PASS estamina_se_sincroniza_al_cliente
+[21:11:20] [Render thread/INFO] (shots) SHOTS PASS el_aceleron_se_nota
+[21:11:22] [Render thread/INFO] (shots) SHOTS PASS jinete_dibujado_sobre_el_pegaso
+[21:11:22] [Render thread/INFO] (shots) SHOTS PASS barra_de_alas_cuenta_como_las_burbujas
+[21:11:22] [Render thread/INFO] (shots) SHOTS PASS no_se_despega_en_el_aire
+[21:11:26] [Render thread/INFO] (shots) SHOTS PASS pegaso_cae_y_no_vuela
+[21:11:29] [Render thread/INFO] (shots) SHOTS PASS vuelve_a_despegar_con_estamina
+[21:11:33] [Render thread/INFO] (shots) SHOTS PASS aterriza_al_tocar_el_suelo
+[21:11:33] [Server thread/INFO] (Minecraft) Killed 3 entities
+[21:11:33] [Render thread/INFO] (shots) SHOTS INFO pestana egg=45 total=48
+[21:11:33] [Render thread/INFO] (shots) SHOTS PASS pestana_voley_divisor_y_pegasos_debajo
+[21:11:33] [Server thread/INFO] (Minecraft) Killed 3 entities
+[21:11:33] [Render thread/INFO] (Minecraft) Stopping!
+[21:11:33] [Server thread/INFO] (Minecraft) Player417 lost connection: Disconnected
+[21:11:33] [Server thread/INFO] (Minecraft) Player417 left the game
+[21:11:33] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[21:11:33] [Server thread/INFO] (Minecraft) Stopping server
+[21:11:33] [Server thread/INFO] (Minecraft) Saving players
+[21:11:33] [Server thread/INFO] (Minecraft) Saving worlds
+[21:11:34] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[shots]'/minecraft:overworld
+[21:11:34] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[shots]'/minecraft:the_nether
+[21:11:34] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[shots]'/minecraft:the_end
+[21:11:34] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (shots): All chunks are saved
