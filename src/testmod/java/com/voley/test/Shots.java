@@ -1543,25 +1543,50 @@ public class Shots implements ClientModInitializer {
             mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
         });
         cmd(1, "kill @e[type=!player]");
-        // Pestaña de voley: los pegasos empiezan en fila nueva, justo tras una fila entera de divisor.
-        then(2, () -> {
+        // Pestaña de voley: cada sección empieza con una fila de barra que no se puede coger.
+        cmd(1, "gamemode creative @a");
+        then(10, () -> {
+            var screen = new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(
+                    mc.player, mc.player.connection.enabledFeatures(), true);
+            mc.setScreen(screen);
             try {
                 var tab = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.get(Voley.id("voley"));
-                tab.buildContents(new net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters(mc.player.connection.enabledFeatures(), true,
-                        mc.player.connection.registryAccess()));
-                List<net.minecraft.world.item.ItemStack> items = new java.util.ArrayList<>(tab.getDisplayItems());
-                int egg = -1;
-                for (int k = 0; k < items.size(); k++) if (items.get(k).is(Voley.PEGASUS_EGG)) egg = k;
-                boolean ok = egg > 9 && egg % 9 == 0;
-                for (int k = egg - 9; ok && k < egg; k++) ok = items.get(k).is(Voley.TAB_DIVIDER);
-                OK_A = ok && items.get(items.size() - 1).is(Voley.GENE_EDITOR);
-                LOG.info("SHOTS INFO pestana egg={} total={}", egg, items.size());
+                var select = screen.getClass().getDeclaredMethod("selectTab", net.minecraft.world.item.CreativeModeTab.class);
+                select.setAccessible(true);
+                select.invoke(screen, tab);
+                List<ItemStack> items = new java.util.ArrayList<>(tab.getDisplayItems());
+                int bars = 0;
+                boolean ok = true;
+                for (int k = 0; k < items.size(); k++) {
+                    if (com.voley.TabSections.sectionOf(items.get(k)) != null) {
+                        ok &= k % 9 == bars % 9;
+                        bars++;
+                    }
+                }
+                ok &= bars == 9 * com.voley.TabSections.SECTIONS.size() && items.get(items.size() - 1).is(Voley.GENE_EDITOR);
+                var click = screen.getClass().getDeclaredMethod("slotClicked", net.minecraft.world.inventory.Slot.class,
+                        int.class, int.class, ClickType.class);
+                click.setAccessible(true);
+                var menu = screen.getMenu();
+                for (ClickType type : new ClickType[]{ClickType.PICKUP, ClickType.QUICK_MOVE, ClickType.CLONE}) {
+                    click.invoke(screen, menu.slots.get(0), 0, 0, type);
+                    ok &= menu.getCarried().isEmpty();
+                }
+                click.invoke(screen, menu.slots.get(9), 9, 0, ClickType.PICKUP);
+                ok &= !menu.getCarried().isEmpty();
+                menu.setCarried(ItemStack.EMPTY);
+                OK_A = ok;
+                LOG.info("SHOTS INFO pestana barras={} total={}", bars, items.size());
             } catch (Exception e) {
                 LOG.error("SHOTS FAIL pestana", e);
                 OK_A = false;
             }
         });
-        check(1, "pestana_voley_divisor_y_pegasos_debajo", () -> OK_A);
+        check(1, "pestana_secciones_con_barra_no_recogible", () -> OK_A);
+        shot(10, "110_secciones_arriba");
+        then(2, () -> mc.screen.mouseScrolled(0, 0, 0, -100));
+        shot(10, "111_secciones_abajo");
+        then(2, () -> mc.setScreen(null));
         cmd(1, "kill @e[type=!player]");
     }
 }

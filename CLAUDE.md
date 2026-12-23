@@ -5,6 +5,8 @@ Java 21, mapeos Mojang, paquete `com.voley`, mod id `voley`. Rama `voley` del re
 ## Contenido
 Redes, pelotas (hinchables, de portal, de sculk, patrones), banco de pelotas, inflador, silbato, encantamiento "Racha ardiente", marcador de 2 bloques, delfín jugador (`VoleyDolphin`) y pegaso.
 
+Pestaña creativa: secciones en `TabSections.SECTIONS`; cada una tiene título `itemGroup.voley.section.<id>` y barra `textures/gui/section/<id>.png` (162x18, generadas por `tools/banners.py`). El dibujo y el bloqueo de clics están en `mixin/CreativeSectionsMixin`.
+
 Pegaso (`Pegasus extends Horse`, todo en `src/main/java/com/voley/`):
 - Cuerpo = `HorseModel` vanilla teñido en runtime (`PegasusTextures`). Alas propias: `PegasusWingsModel` + `WingStyle` (0 plumas natural; 1-3 murciélago/mariposa/libélula solo con el editor creativo, nunca salen al azar).
 - Genes: pelo, crin, alas (paleta de 20, la mitad pastel), marcas (0-4), forma de ala, stats 0-15 (velocidad, salto, vuelo, estamina).

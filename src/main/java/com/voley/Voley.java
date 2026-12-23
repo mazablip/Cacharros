@@ -84,11 +84,9 @@ public class Voley implements ModInitializer {
                     .eyeHeight(1.52f).passengerAttachments(1.44375f).clientTrackingRange(10).build("pegasus"));
     public static final Item PEGASUS_EGG = Registry.register(BuiltInRegistries.ITEM, id("pegasus_spawn_egg"),
             new net.minecraft.world.item.SpawnEggItem(PEGASUS, 0xF4F4F2, 0x8FCBEF, new Item.Properties()));
-    /** Huecos de relleno de la pestaña: sin nombre ni descripción, solo separan los apartados. */
+    /** Hueco de relleno de la pestaña (fila de la barra y final de sección): invisible y no se puede coger. */
     public static final Item TAB_SPACER = Registry.register(BuiltInRegistries.ITEM, id("tab_spacer"),
-            new Item(new Item.Properties().component(net.minecraft.core.component.DataComponents.HIDE_TOOLTIP, net.minecraft.util.Unit.INSTANCE)));
-    public static final Item TAB_DIVIDER = Registry.register(BuiltInRegistries.ITEM, id("tab_divider"),
-            new Item(new Item.Properties().component(net.minecraft.core.component.DataComponents.HIDE_TOOLTIP, net.minecraft.util.Unit.INSTANCE)));
+            new Item(new Item.Properties()));
     public static final Item DNA_SCANNER = Registry.register(BuiltInRegistries.ITEM, id("dna_scanner"), new DnaScannerItem());
     public static final Item GENE_EDITOR = Registry.register(BuiltInRegistries.ITEM, id("gene_editor"), new GeneEditorItem());
     public static final MenuType<PegasusEditorMenu> EDITOR_MENU = Registry.register(BuiltInRegistries.MENU, id("pegasus_editor"),
@@ -154,49 +152,7 @@ public class Voley implements ModInitializer {
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("voley"), FabricItemGroup.builder()
                 .title(Component.translatable("itemGroup.voley"))
                 .icon(() -> new ItemStack(NETS.get(DyeColor.WHITE)))
-                .displayItems((params, generated) -> {
-                    int[] count = {0};
-                    CreativeModeTab.Output output = new CreativeModeTab.Output() {
-                        @Override
-                        public void accept(ItemStack stack, CreativeModeTab.TabVisibility visibility) {
-                            count[0]++;
-                            generated.accept(stack, visibility);
-                        }
-                    };
-                    NETS.values().forEach(output::accept);
-                    output.accept(BALL_BASIC);
-                    output.accept(BALL_CLASSIC);
-                    output.accept(BALL_TOURNAMENT);
-                    output.accept(BALL_BEACH);
-                    output.accept(BALL_PORTAL);
-                    output.accept(BALL_SCULK);
-                    output.accept(INFLATOR);
-                    output.accept(WHISTLE);
-                    output.accept(PATTERN_BEACH);
-                    output.accept(PATTERN_PECULIAR);
-                    output.accept(PATTERN_DOTS);
-                    output.accept(PATTERN_SPIRAL);
-                    output.accept(DOLPHIN_EGG);
-                    try {
-                        var racha = rachaHolder(params.holders());
-                        for (int lvl = 1; lvl <= 2; lvl++) {
-                            output.accept(net.minecraft.world.item.EnchantedBookItem.createForEnchantment(
-                                    new net.minecraft.world.item.enchantment.EnchantmentInstance(racha, lvl)));
-                        }
-                    } catch (RuntimeException ignored) {
-                        // sin datos del encantamiento (datapack quitado): no se ofrecen libros
-                    }
-                    output.accept(BENCH_ITEM);
-                    output.accept(SCOREBOARD_ITEM);
-                    // Línea divisoria: rellena la fila, dibuja una fila de raya y los pegasos empiezan debajo.
-                    // La pestaña no admite dos pilas iguales: cada hueco lleva un número distinto.
-                    int slot = 0;
-                    for (int pad = (9 - count[0] % 9) % 9; pad > 0; pad--) output.accept(filler(TAB_SPACER, slot++), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
-                    for (int i = 0; i < 9; i++) output.accept(filler(TAB_DIVIDER, slot++), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
-                    output.accept(PEGASUS_EGG);
-                    output.accept(DNA_SCANNER);
-                    output.accept(GENE_EDITOR);
-                })
+                .displayItems(TabSections::fill)
                 .build());
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(DOLPHIN, VoleyDolphin.attributes());
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(PEGASUS, Pegasus.attributes());
@@ -211,14 +167,6 @@ public class Voley implements ModInitializer {
             if (world instanceof ServerLevel level && NetItem.isPost(state)) NetEntity.postBroken(level, pos, player);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> SELECTIONS.clear());
-    }
-
-    private static ItemStack filler(Item item, int slot) {
-        ItemStack stack = new ItemStack(item);
-        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
-        tag.putInt("slot", slot);
-        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
-        return stack;
     }
 
     private static final String CHECKED = "voley_checked";
