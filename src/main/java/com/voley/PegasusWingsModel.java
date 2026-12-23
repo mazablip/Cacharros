@@ -19,6 +19,8 @@ import net.minecraft.world.entity.animal.horse.Horse;
 public class PegasusWingsModel extends EntityModel<Horse> {
     private static final int COVERTS = 9;
     private static final float STEP = 1.65f;
+    private static final int STRETCH_EVERY = 140;
+    private static final int STRETCH_TICKS = 36;
 
     private final WingStyle style;
     private final ModelPart root;
@@ -104,12 +106,19 @@ public class PegasusWingsModel extends EntityModel<Horse> {
         float flap = Mth.sin(age * 0.55f) * amp * (1f - rush * 0.7f);
         float lag = Mth.sin(age * 0.55f - 0.9f) * amp * (1f - rush * 0.7f);
         WingStyle st = style;
+        // En reposo no se quedan quietas: respiran despacio y cada pocos segundos se estiran y dan un par de aleteos.
+        float breath = Mth.sin(age * 0.07f);
+        float t = (age + horse.getId() * 37) % STRETCH_EVERY;
+        float stretch = t < STRETCH_TICKS ? Mth.sin(Mth.PI * t / STRETCH_TICKS) : 0f;
+        float restYaw = 1.15f + breath * 0.04f - stretch * 0.55f;
+        float restRoll = 0.95f + breath * 0.06f + stretch * (0.2f + 0.16f * Mth.sin(t * 0.9f));
+        float restFold = 0.4f * (1f - stretch) - breath * 0.03f;
         for (int side = 0; side < 2; side++) {
             float s = side == 0 ? -1 : 1;
             // Abierta: barrida un poco hacia atrás; en el acelerón, mucho más (en flecha).
-            float armYaw = Mth.lerp(open, -s * 0.9f, -s * (0.3f + rush * 0.5f));
-            float armRoll = Mth.lerp(open, -s * 1.0f, -s * (0.25f + flap * 0.65f));
-            float foreYaw = Mth.lerp(open, 0f, -s * (0.12f + rush * 0.35f));
+            float armYaw = Mth.lerp(open, -s * restYaw, -s * (0.3f + rush * 0.5f));
+            float armRoll = Mth.lerp(open, -s * restRoll, -s * (0.25f + flap * 0.65f));
+            float foreYaw = Mth.lerp(open, -s * restFold, -s * (0.12f + rush * 0.35f));
             float foreRoll = Mth.lerp(open, 0f, -s * (0.1f + lag * 0.5f));
             arm[side].x = s * Mth.lerp(open, 6.4f, 5.2f);
             arm[side].y = Mth.lerp(open, 6f, 5f);

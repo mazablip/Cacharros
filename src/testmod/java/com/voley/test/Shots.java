@@ -1026,13 +1026,14 @@ public class Shots implements ClientModInitializer {
         for (int type = 0; type < com.voley.WingStyle.ALL.length; type++) {
             var model = new com.voley.PegasusWingsModel(mc.getEntityModels().bakeLayer(com.voley.PegasusRenderer.WINGS_LAYERS[type]),
                     com.voley.WingStyle.ALL[type]);
-            model.setupAnim(pegasus, 0, 0, pegasus.tickCount, 0, 0);
+            int[] hits = {0};
+            for (int edad = 0; edad <= 140; edad += 3) {
+            model.setupAnim(pegasus, 0, 0, pegasus.tickCount + edad, 0, 0);
             var stack = new com.mojang.blaze3d.vertex.PoseStack();
             float k = net.minecraft.util.Mth.lerp(pegasus.wingSpread(), 0.8f, 1.3f);
             stack.translate(0f, 5f / 16f, -6f / 16f);
             stack.scale(k, k, k);
             stack.translate(0f, -5f / 16f, 6f / 16f);
-            int[] hits = {0};
             model.root().visit(stack, (pose, path, index, cube) -> {
                 for (float x = cube.minX; x <= cube.maxX; x += 0.5f) {
                     for (float y = cube.minY; y <= cube.maxY; y += 0.5f) {
@@ -1044,6 +1045,7 @@ public class Shots implements ClientModInitializer {
                     }
                 }
             });
+            }
             LOG.info("SHOTS INFO ala {} puntos dentro del tronco: {}", type, hits[0]);
             total += hits[0];
         }
