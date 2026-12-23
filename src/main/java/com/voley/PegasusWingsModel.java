@@ -104,16 +104,22 @@ public class PegasusWingsModel extends EntityModel<Horse> {
         float flap = Mth.sin(age * 0.55f) * amp * (1f - rush * 0.7f);
         float lag = Mth.sin(age * 0.55f - 0.9f) * amp * (1f - rush * 0.7f);
         WingStyle st = style;
+        // En reposo las alas nacen en la cruz. Con jinete se separan y retrasan un poco para dejar sitio a sus piernas.
+        boolean ridden = horse.isVehicle();
+        float restX = ridden ? 9f : 6.4f;
+        float restZ = ridden ? -4f : -5f;
+        float restYaw = ridden ? 0.7f : 0.9f;
+        float restRoll = ridden ? 1.2f : 1.0f;
         for (int side = 0; side < 2; side++) {
             float s = side == 0 ? -1 : 1;
             // Abierta: barrida un poco hacia atrás; en el acelerón, mucho más (en flecha).
-            float armYaw = Mth.lerp(open, -s * 0.9f, -s * (0.3f + rush * 0.5f));
-            float armRoll = Mth.lerp(open, -s * 1.0f, -s * (0.25f + flap * 0.65f));
+            float armYaw = Mth.lerp(open, -s * restYaw, -s * (0.3f + rush * 0.5f));
+            float armRoll = Mth.lerp(open, -s * restRoll, -s * (0.25f + flap * 0.65f));
             float foreYaw = Mth.lerp(open, 0f, -s * (0.12f + rush * 0.35f));
             float foreRoll = Mth.lerp(open, 0f, -s * (0.1f + lag * 0.5f));
-            arm[side].x = s * Mth.lerp(open, 6.4f, 5.2f);
+            arm[side].x = s * Mth.lerp(open, restX, 5.2f);
             arm[side].y = Mth.lerp(open, 6f, 5f);
-            arm[side].z = Mth.lerp(open, 2f, -6f);
+            arm[side].z = Mth.lerp(open, restZ, -6f);
             arm[side].yRot = armYaw;
             arm[side].zRot = armRoll;
             fore[side].yRot = foreYaw;

@@ -1197,6 +1197,15 @@ public class Shots implements ClientModInitializer {
         });
         then(10, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
         shot(10, "105_montado_en_reposo");
+        server(1, () -> {
+            PEG.setYRot(90);
+            PEG.setYBodyRot(90);
+            PEG.setYHeadRot(90);
+            serverPlayer().setYRot(90);
+        });
+        then(5, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        then(1, () -> look(mc, 180, 10));
+        shot(10, "105b_montado_en_reposo_costado");
         then(1, () -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
         server(1, () -> {
             OK_A = PEG.startFlight();
