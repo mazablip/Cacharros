@@ -91,55 +91,51 @@ public class PegasusWingsModel extends EntityModel<Horse> {
         return LayerDefinition.create(mesh, 128, style.texH);
     }
 
+    /**
+     * Dos posturas: en reposo (suelo) el ala va medio levantada hacia atrás, con las plumas rectas, sin tocar el
+     * cuerpo ni las piernas del jinete; en vuelo se abre del todo y bate. Entre medias se interpola.
+     */
     @Override
     public void setupAnim(Horse horse, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch) {
-        float spread = horse instanceof Pegasus p ? p.wingSpread() : 0f;
-        // En reposo y al caer apenas baten; el aleteo completo es solo en vuelo.
-        float amp = Mth.clamp((spread - 0.55f) / 0.45f, 0f, 1f);
-        float flap = Mth.sin(age * 0.55f) * amp;
-        float lag = Mth.sin(age * 0.55f - 0.9f) * amp;
+        float spread = horse instanceof Pegasus p ? p.wingSpread() : Pegasus.REST_SPREAD;
+        float rush = horse instanceof Pegasus p ? p.boost(age - horse.tickCount) : 0f;
+        float open = Mth.clamp((spread - Pegasus.REST_SPREAD) / (1f - Pegasus.REST_SPREAD), 0f, 1f);
+        float amp = Mth.clamp((open - 0.1f) / 0.9f, 0f, 1f);
+        float flap = Mth.sin(age * 0.55f) * amp * (1f - rush * 0.7f);
+        float lag = Mth.sin(age * 0.55f - 0.9f) * amp * (1f - rush * 0.7f);
         WingStyle st = style;
-        boolean folded = spread < 0.35f;
         for (int side = 0; side < 2; side++) {
             float s = side == 0 ? -1 : 1;
-            // Plegada: el ala apunta hacia atrás sobre el lomo. Abierta: se barre un poco hacia atrás y bate.
-            float armYaw = Mth.lerp(spread, -s * 1.5f, -s * 0.3f);
-            // Plegada, el ala queda de canto pegada al costado; abierta, sube y bate.
-            float armRoll = Mth.lerp(spread, -s * 1.5f, -s * (0.25f + flap * 0.65f));
-            // Plegada, el antebrazo se dobla hacia atrás sobre el brazo (y un poco más abajo para no solaparse).
-            float foreYaw = Mth.lerp(spread, -s * 2.9f, -s * 0.12f);
-            float foreRoll = Mth.lerp(spread, 0f, -s * (0.1f + lag * 0.5f));
-            fore[side].y = Mth.lerp(spread, 1.2f, 0f);
+            // Abierta: barrida un poco hacia atrás; en el acelerón, mucho más (en flecha).
+            float armYaw = Mth.lerp(open, -s * 0.9f, -s * (0.3f + rush * 0.5f));
+            float armRoll = Mth.lerp(open, -s * 1.0f, -s * (0.25f + flap * 0.65f));
+            float foreYaw = Mth.lerp(open, 0f, -s * (0.12f + rush * 0.35f));
+            float foreRoll = Mth.lerp(open, 0f, -s * (0.1f + lag * 0.5f));
+            arm[side].x = s * Mth.lerp(open, 6.4f, 5.2f);
+            arm[side].y = Mth.lerp(open, 6f, 5f);
+            arm[side].z = Mth.lerp(open, 2f, -6f);
             arm[side].yRot = armYaw;
             arm[side].zRot = armRoll;
             fore[side].yRot = foreYaw;
             fore[side].zRot = foreRoll;
-            fore[side].visible = !folded;
             for (int i = 0; i < st.count; i++) {
-                float open = s * (st.openBase + st.openStep * i);
-                float foldedFan = st.foldFan * s * (i - (st.count - 1) / 2f);
                 float parentYaw = i < st.split ? armYaw : armYaw + foreYaw;
-                feather[side][i].yRot = Mth.lerp(spread, -parentYaw + foldedFan, open);
-                if (hind[side][i] != null) hind[side][i].visible = !folded;
-                if (i < st.split) {
-                    // Plegadas, las columnas del brazo se apilan en niveles distintos (sin compartir plano).
-                    feather[side][i].x = Mth.lerp(spread, s * 0.8f, s * (st.x0 + st.step * i));
-                    feather[side][i].z = Mth.lerp(spread, -1.5f + i * 0.9f, 1.0f);
-                    feather[side][i].y = Mth.lerp(spread, i * st.stack, (i % 2) * st.stagger);
-                }
+                // En reposo cada columna apunta recta hacia atrás y va en su propio nivel de altura.
+                feather[side][i].yRot = Mth.lerp(open, -parentYaw + 0.02f * s * i, s * (st.openBase + st.openStep * i));
+                feather[side][i].y = Mth.lerp(open, i * 0.35f, (i % 2) * st.stagger);
             }
             if (!st.coverts) continue;
             for (int i = 0; i < COVERTS; i++) {
-                float open = s * (0.08f + 0.08f * i);
                 float parentYaw = i < 4 ? armYaw : armYaw + foreYaw;
-                covert[side][i].yRot = Mth.lerp(spread, -parentYaw + 0.03f * s * (i - 4), open);
-                if (i < 4) {
-                    covert[side][i].x = Mth.lerp(spread, s * 1.2f, s * (1.4f + STEP * i));
-                    covert[side][i].z = Mth.lerp(spread, -1.2f + i * 1.0f, 0.2f);
-                    covert[side][i].y = Mth.lerp(spread, -1.1f - i * 0.35f, -0.75f - (i % 2) * 0.16f);
-                }
+                covert[side][i].yRot = Mth.lerp(open, -parentYaw + 0.02f * s * i, s * (0.08f + 0.08f * i));
+                covert[side][i].y = Mth.lerp(open, i * 0.35f - 0.75f, -0.75f - (i % 2) * 0.16f);
             }
         }
+    }
+
+    /** Raíz del modelo (las pruebas la recorren para comprobar que las alas no atraviesan el cuerpo). */
+    public ModelPart root() {
+        return root;
     }
 
     @Override

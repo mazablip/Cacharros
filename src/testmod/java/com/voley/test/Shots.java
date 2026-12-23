@@ -994,6 +994,62 @@ public class Shots implements ClientModInitializer {
     private static double NUM2;
     private static final java.util.List<Pegasus> ROW = new java.util.ArrayList<>();
 
+    private static void setFlightLeft(int ticks) {
+        try {
+            java.lang.reflect.Field field = Pegasus.class.getDeclaredField("flightLeft");
+            field.setAccessible(true);
+            field.setInt(PEG, ticks);
+        } catch (ReflectiveOperationException e) {
+            LOG.error("SHOTS FAIL estamina de prueba", e);
+        }
+    }
+
+    /** Puntos de las alas (en las cuatro formas, con la postura actual) que caen dentro del tronco del caballo. */
+    private static int wingsInsideBody(Minecraft mc, Pegasus pegasus) {
+        float[] box = {1e9f, 1e9f, 1e9f, -1e9f, -1e9f, -1e9f};
+        mc.getEntityModels().bakeLayer(net.minecraft.client.model.geom.ModelLayers.HORSE).getChild("body")
+                .visit(new com.mojang.blaze3d.vertex.PoseStack(), (pose, path, index, cube) -> {
+                    if (!path.isEmpty()) return;
+                    for (int c = 0; c < 8; c++) {
+                        org.joml.Vector3f v = pose.pose().transformPosition(new org.joml.Vector3f(
+                                ((c & 1) == 0 ? cube.minX : cube.maxX) / 16f,
+                                ((c & 2) == 0 ? cube.minY : cube.maxY) / 16f,
+                                ((c & 4) == 0 ? cube.minZ : cube.maxZ) / 16f));
+                        for (int a = 0; a < 3; a++) {
+                            box[a] = Math.min(box[a], v.get(a));
+                            box[a + 3] = Math.max(box[a + 3], v.get(a));
+                        }
+                    }
+                });
+        LOG.info("SHOTS INFO tronco (px) x {} {} y {} {} z {} {}", box[0] * 16, box[3] * 16, box[1] * 16, box[4] * 16, box[2] * 16, box[5] * 16);
+        int total = 0;
+        for (int type = 0; type < com.voley.WingStyle.ALL.length; type++) {
+            var model = new com.voley.PegasusWingsModel(mc.getEntityModels().bakeLayer(com.voley.PegasusRenderer.WINGS_LAYERS[type]),
+                    com.voley.WingStyle.ALL[type]);
+            model.setupAnim(pegasus, 0, 0, pegasus.tickCount, 0, 0);
+            var stack = new com.mojang.blaze3d.vertex.PoseStack();
+            float k = net.minecraft.util.Mth.lerp(pegasus.wingSpread(), 0.8f, 1.3f);
+            stack.translate(0f, 5f / 16f, -6f / 16f);
+            stack.scale(k, k, k);
+            stack.translate(0f, -5f / 16f, 6f / 16f);
+            int[] hits = {0};
+            model.root().visit(stack, (pose, path, index, cube) -> {
+                for (float x = cube.minX; x <= cube.maxX; x += 0.5f) {
+                    for (float y = cube.minY; y <= cube.maxY; y += 0.5f) {
+                        for (float z = cube.minZ; z <= cube.maxZ; z += 0.5f) {
+                            org.joml.Vector3f v = pose.pose().transformPosition(new org.joml.Vector3f(x / 16f, y / 16f, z / 16f));
+                            if (v.x > box[0] + 0.005f && v.x < box[3] - 0.005f && v.y > box[1] + 0.005f && v.y < box[4] - 0.005f
+                                    && v.z > box[2] + 0.005f && v.z < box[5] - 0.005f) hits[0]++;
+                        }
+                    }
+                }
+            });
+            LOG.info("SHOTS INFO ala {} puntos dentro del tronco: {}", type, hits[0]);
+            total += hits[0];
+        }
+        return total;
+    }
+
     private static Pegasus clientPeg() {
         return (Pegasus) Minecraft.getInstance().level.getEntity(PEG.getId());
     }
@@ -1103,6 +1159,7 @@ public class Shots implements ClientModInitializer {
         server(2, () -> PEG = spawnPegasus(0.5, -60, -6, 0, 0, 1, 11, 0));
         then(1, () -> look(mc, 180, 12));
         check(30, "alas_en_reposo_asoman_un_poco", () -> clientPeg().wingSpread() > 0.4f && clientPeg().wingSpread() < 0.6f);
+        check(1, "alas_en_reposo_no_atraviesan_el_cuerpo", () -> wingsInsideBody(mc, clientPeg()) == 0);
         shot(1, "104_alas_en_reposo");
         server(1, () -> {
             OK_A = false;
@@ -1130,6 +1187,29 @@ public class Shots implements ClientModInitializer {
         check(1, "se_pudo_encabritar", () -> OK_A);
         check(3, "pegaso_se_encabrita", () -> clientPeg().getStandAnim(1f) > 0.3f);
         shot(1, "104b_pegaso_encabritado");
+        // Montado en el suelo y, después, bajarse en el aire: el pegaso planea despacio hasta el suelo aleteando.
+        cmd(1, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 180 0");
+        server(2, () -> {
+            PEG = spawnPegasus(0.5, -60, -7, 0, 0, 1, 11, 0);
+            PEG.setTamed(true);
+            PEG.equipSaddle(new ItemStack(Items.SADDLE), null);
+            serverPlayer().startRiding(PEG, true);
+        });
+        then(10, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+        shot(10, "105_montado_en_reposo");
+        then(1, () -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+        server(1, () -> {
+            OK_A = PEG.startFlight();
+            serverPlayer().stopRiding();
+            PEG.moveTo(0.5, -50, -7);
+        });
+        check(1, "despega_para_la_prueba_de_bajarse", () -> OK_A);
+        cmd(1, "tp @a 0.5 -60 1.5 180 -40");
+        then(1, () -> look(mc, 180, -40));
+        check(20, "sin_jinete_sigue_aleteando_y_baja_despacio", () -> PEG.isFlying() && PEG.getY() < -50.5 && PEG.getY() > -55
+                && clientPeg().wingSpread() > 0.9f);
+        shot(1, "106_bajando_sin_jinete");
+        check(100, "sin_jinete_aterriza_sin_hacerse_dano", () -> !PEG.isFlying() && PEG.onGround() && PEG.getHealth() >= PEG.getMaxHealth());
         // Doma con zanahoria dorada, silla y armadura.
         cmd(1, "kill @e[type=!player]", "tp @a 0.5 -60 -0.5 180 0");
         server(2, () -> {
@@ -1405,7 +1485,17 @@ public class Shots implements ClientModInitializer {
         check(1, "carrera_gasta_estamina", () -> OK_B);
         check(1, "estamina_se_sincroniza_al_cliente", () -> Minecraft.getInstance().player.getVehicle() instanceof com.voley.Pegasus cp
                 && cp.isFlying() && cp.staminaNow() < cp.maxFlight() && cp.sprintLeft() > 0);
+        check(1, "el_aceleron_se_nota", () -> clientPeg().boost(1f) > 0.5f && clientPeg().getDeltaMovement().length()
+                > PegasusGenes.flightSpeed(clientPeg().stat(PegasusGenes.FLIGHT)) * 2.0);
         shot(1, "99b_hud_estamina_carrera");
+        // La barra de alitas a medio gastar: quedan alitas, una reventando y puntos.
+        server(30, () -> setFlightLeft(PEG.maxFlight() * 45 / 100));
+        shot(6, "99c_barra_de_alas_a_medias");
+        check(1, "jinete_dibujado_sobre_el_pegaso", () -> com.voley.PegasusSeat.applied > 0);
+        check(1, "barra_de_alas_cuenta_como_las_burbujas", () -> com.voley.PegasusHud.full(100, 100) == 10
+                && com.voley.PegasusHud.full(0, 100) == 0 && com.voley.PegasusHud.popping(0, 100) == 0
+                && com.voley.PegasusHud.full(51, 100) == 5 && com.voley.PegasusHud.popping(51, 100) == 1);
+        server(1, () -> setFlightLeft(PEG.maxFlight()));
         // En el aire no se puede volver a despegar.
         server(1, () -> {
             PEG.endFlight();

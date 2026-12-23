@@ -9,7 +9,9 @@ Pegaso (`Pegasus extends Horse`, todo en `src/main/java/com/voley/`):
 - Cuerpo = `HorseModel` vanilla teñido en runtime (`PegasusTextures`). Alas propias: `PegasusWingsModel` + `WingStyle` (0 plumas natural; 1-3 murciélago/mariposa/libélula solo con el editor creativo, nunca salen al azar).
 - Genes: pelo, crin, alas (paleta de 20, la mitad pastel), marcas (0-4), forma de ala, stats 0-15 (velocidad, salto, vuelo, estamina).
 - Vuelo autoritativo en servidor: `handleStartJump` despega; el cliente mueve en `travel`. Estamina = `flightLeft`, sincronizada en `STAMINA_NOW`. Rumbo suave (`YAW_RATE`, `PITCH_RATE`, campo `flightYaw` porque el juego reescribe la rotación al montar).
-- UI: `PegasusHud` (barra de estamina), `PegasusDnaMenu/Screen` (analizador), `PegasusEditorMenu/Screen` (editor creativo, ids de botón < 127), `PegasusUi` (dibujo común).
+- Jinete: `PegasusSeat` + mixins en `com.voley.mixin` (`voley.mixins.json`) giran el dibujo del jinete con el pegaso y abren la vista en el acelerón.
+- Sin jinete en el aire planea despacio hasta el suelo. Alas: postura de reposo y abierta en `PegasusWingsModel`.
+- UI: `PegasusHud` (alitas de estamina como las burbujas), `PegasusDnaMenu/Screen` (analizador), `PegasusEditorMenu/Screen` (editor creativo, ids de botón < 127), `PegasusUi` (dibujo común).
 
 ## Flujo de trabajo (IMPORTANTE)
 El sandbox NO compila Minecraft. Se compila y prueba en GitHub Actions (`.github/workflows/build.yml`):
