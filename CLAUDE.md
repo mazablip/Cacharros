@@ -1,0 +1,47 @@
+# Voley (mod Fabric 1.21.1)
+
+Java 21, mapeos Mojang, paquete `com.voley`, mod id `voley`. Rama `voley` del repo `mazablip/Cacharros` (rama huérfana). Versión actual: ver `build.gradle`.
+
+## Contenido
+Redes, pelotas (hinchables, de portal, de sculk, patrones), banco de pelotas, inflador, silbato, encantamiento "Racha ardiente", marcador de 2 bloques, delfín jugador (`VoleyDolphin`) y pegaso.
+
+Pegaso (`Pegasus extends Horse`, todo en `src/main/java/com/voley/`):
+- Cuerpo = `HorseModel` vanilla teñido en runtime (`PegasusTextures`). Alas propias: `PegasusWingsModel` + `WingStyle` (0 plumas natural; 1-3 murciélago/mariposa/libélula solo con el editor creativo, nunca salen al azar).
+- Genes: pelo, crin, alas (paleta de 20, la mitad pastel), marcas (0-4), forma de ala, stats 0-15 (velocidad, salto, vuelo, estamina).
+- Vuelo autoritativo en servidor: `handleStartJump` despega; el cliente mueve en `travel`. Estamina = `flightLeft`, sincronizada en `STAMINA_NOW`. Rumbo suave (`YAW_RATE`, `PITCH_RATE`, campo `flightYaw` porque el juego reescribe la rotación al montar).
+- UI: `PegasusHud` (barra de estamina), `PegasusDnaMenu/Screen` (analizador), `PegasusEditorMenu/Screen` (editor creativo, ids de botón < 127), `PegasusUi` (dibujo común).
+
+## Flujo de trabajo (IMPORTANTE)
+El sandbox NO compila Minecraft. Se compila y prueba en GitHub Actions (`.github/workflows/build.yml`):
+1. Subir versión en `build.gradle` y `src/main/resources/fabric.mod.json`.
+2. `git add -A && git commit && git pull --rebase origin voley && git push origin voley`.
+3. CI compila, ejecuta `./gradlew runShots` (cliente real bajo xvfb + `src/testmod/java/com/voley/test/Shots.java`) y vuelve a commitear `dist/` (jar, `build.log`, `test.log`, `shots/*.png`).
+4. Esperar con `sh tools/wait_voley.sh` (hay que ajustar la ruta `cd` a tu clon). Mirar `dist/test.log` (`SHOTS PASS/FAIL`) y las capturas.
+5. Entregar `dist/voley-<ver>.jar` más las capturas útiles.
+
+Notas:
+- `gh` no tiene login, pero `git push` funciona.
+- El CI solo se dispara si cambian archivos fuera de `dist/`: un commit vacío no lo lanza.
+- Un `429` de Maven es temporal: cambiar un archivo trivial y volver a subir.
+- Si falla el test pero compila el main, el error está en `Shots.java`.
+- No se pueden ver las capturas sin pedirlas con `Read` sobre el PNG: gastan contexto; leer solo las necesarias.
+
+## Tests (`Shots.java`)
+Helpers: `then(delay, Runnable)` hilo de render, `server(delay, Runnable)` hilo de servidor, `cmd(delay, comandos...)` (usar selectores `@a`), `shot(delay, nombre)`, `check(delay, nombre, BooleanSupplier)`. Estáticos para pasar valores entre pasos: `PEG`, `OK_A/B/C`, `NUM`, `NUM2`. Jugador en `0.5 -60 -0.5`. `TestInput` simula teclas de jinete. Los guiones se encadenan al final del script principal (`pegasusScript`).
+
+## Datos de la API 1.21.1 ya aprendidos
+- `HorseRenderer` es final: extender `AbstractHorseRenderer`.
+- El servidor llama a `handleStartJump(int)` al soltar el salto; `onPlayerJump` es solo cliente.
+- Las pestañas creativas rechazan stacks duplicados (se distinguen con CUSTOM_DATA).
+- Ids de botón de menú viajan como byte.
+- En `setupRotations` +x es la derecha de la entidad y el frente es -z; en capas (`render` de `RenderLayer`) ya está volteado (y hacia abajo).
+- `Entity#getBlockEntity` es null fuera del hilo del servidor.
+- Textura del caballo vanilla: patas en x>=48, y 21-36; ojos fijos; silla en `y<22 && x>=26`.
+
+## Herramientas (`tools/`)
+- `wait_voley.sh`: espera el commit del CI y resume resultados.
+- `sheet_voley.py`: hoja de contacto de capturas.
+- `wings.py`, `wings_thin.py`: generan las texturas de alas.
+
+## Preferencias del usuario
+Hispanohablante. Responde en español, muy breve ("modo caveman"): respuesta primero, sin relleno; lo que se guarda en archivos o commits va en español normal. Sé honesto sobre qué se probó y qué no. Entrega cada versión como jar más capturas. Si el usuario aporta modelos o texturas, úsalos tal cual para gastar menos tokens.
