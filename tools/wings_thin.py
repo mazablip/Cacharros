@@ -13,7 +13,7 @@ R = 'src/main/resources/assets/voley/textures/entity/'
 
 #                  x0   paso ancho  delanteras: largos y comienzo        traseras: largos y comienzo
 STYLES = {
-    'bat':       (1.0, 2.0, 2.4, [12, 9, 13, 9, 13, 8, 12, 5], [0] * 8,
+    'bat':       (1.0, 2.0, 2.4, [12, 9, 13, 9, 13, 8, 12, 5], [-1] * 8,
                   [0] * 8, [0] * 8),
     'butterfly': (1.0, 2.0, 2.4, [5, 6, 8, 9, 9, 8, 7, 4],     [0, -1, -2, -3, -4, -4, -4, -2],
                   [5, 7, 7, 5, 2, 0, 0, 0],                     [5, 5, 6, 6, 5, 0, 0, 0]),
@@ -80,6 +80,7 @@ def seg_dist(p, a, b):
 
 
 def bat(part, i, tx, s, z, z0, z1, edge):
+    z, z1, z0 = z - z0, z1 - z0, 0          # medido desde el hueso
     if i % 2 == 0 and tx == 1:               # hueso del dedo, con nudillos y garra
         if z > z1 - 1.6:
             return 252, 255

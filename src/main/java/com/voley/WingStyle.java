@@ -10,7 +10,7 @@ public final class WingStyle {
             new float[]{8, 8, 10, 10, 12, 12, 13, 13, 12, 10}, new float[10],
             new int[]{0, 0, 22, 22, 48, 48, 78, 78, 48, 22}, null, null, 0, 0.16f, 0.35f, 0.1f, 0.075f, 0.03f, true, 2f, 0, 16, 20, 16);
     public static final WingStyle BAT = new WingStyle("bat", "textures/entity/pegasus_wing_bat.png", 80, 8, 2.4f, 2f, 1f, 0.6f,
-            new float[]{12, 9, 13, 9, 13, 8, 12, 5}, new float[]{0, 0, 0, 0, 0, 0, 0, 0},
+            new float[]{12, 9, 13, 9, 13, 8, 12, 5}, new float[]{-1, -1, -1, -1, -1, -1, -1, -1},
             new int[8], null, null, 0, 0.7f, 0.8f, 0.04f, 0.05f, 0.02f, false, 1f, 0, 64, 20, 64);
     public static final WingStyle BUTTERFLY = new WingStyle("butterfly", "textures/entity/pegasus_wing_butterfly.png", 64, 8, 2.4f, 2f, 1f, 0.6f,
             new float[]{5, 6, 8, 9, 9, 8, 7, 4}, new float[]{0, -1, -2, -3, -4, -4, -4, -2},
