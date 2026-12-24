@@ -84,6 +84,11 @@ public class Voley implements ModInitializer {
                     .eyeHeight(1.52f).passengerAttachments(1.44375f).clientTrackingRange(10).build("pegasus"));
     public static final Item PEGASUS_EGG = Registry.register(BuiltInRegistries.ITEM, id("pegasus_spawn_egg"),
             new net.minecraft.world.item.SpawnEggItem(PEGASUS, 0xF4F4F2, 0x8FCBEF, new Item.Properties()));
+    public static final EntityType<Crow> CROW = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("crow"),
+            EntityType.Builder.<Crow>of(Crow::new, MobCategory.CREATURE).sized(0.4f, 0.45f)
+                    .eyeHeight(0.38f).clientTrackingRange(10).updateInterval(1).build("crow"));
+    public static final Item CROW_EGG = Registry.register(BuiltInRegistries.ITEM, id("crow_spawn_egg"),
+            new net.minecraft.world.item.SpawnEggItem(CROW, 0x1A1A24, 0x4A5080, new Item.Properties()));
     /** Hueco de relleno de la pestaña (fila de la barra y final de sección): invisible y no se puede coger. */
     public static final Item TAB_SPACER = Registry.register(BuiltInRegistries.ITEM, id("tab_spacer"),
             new Item(new Item.Properties()));
@@ -156,6 +161,7 @@ public class Voley implements ModInitializer {
                 .build());
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(DOLPHIN, VoleyDolphin.attributes());
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(PEGASUS, Pegasus.attributes());
+        net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(CROW, Crow.attributes());
         // De vez en cuando, un caballo salvaje recién cargado resulta ser un pegaso.
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             if (entity instanceof net.minecraft.world.entity.animal.horse.Horse horse) maybeReplaceHorse(horse, Pegasus.REPLACE_CHANCE);

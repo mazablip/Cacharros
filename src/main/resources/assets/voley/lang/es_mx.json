@@ -1,4 +1,7 @@
 {
+  "itemGroup.voley.section.nature": "Naturaleza",
+  "entity.voley.crow": "Cuervo",
+  "item.voley.crow_spawn_egg": "Huevo generador de cuervo",
   "itemGroup.voley.section.voley": "Vóley",
   "itemGroup.voley.section.fantasia": "Fantasía",
   "itemGroup.voley": "Vóley",

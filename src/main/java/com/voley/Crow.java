@@ -1,0 +1,327 @@
+package com.voley;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Cuervo: en el suelo camina a saltitos y picotea; cada cierto tiempo (o si se asusta) echa a volar, recorre unos
+ * cuantos puntos del aire trazando curvas y baja planeando hasta posarse en otro sitio.
+ */
+public class Crow extends PathfinderMob {
+    public static final int GROUND = 0;
+    public static final int FLYING = 1;
+    public static final int LANDING = 2;
+    private static final EntityDataAccessor<Byte> STATE = SynchedEntityData.defineId(Crow.class, EntityDataSerializers.BYTE);
+    private static final double CRUISE = 0.26;
+
+    // Vuelo (servidor).
+    private final ArrayDeque<Vec3> route = new ArrayDeque<>();
+    private Vec3 perch;
+    private int rest;
+    private int legTime;
+    private int airTime;
+
+    // Animación (cliente).
+    private float flapPhase, oFlapPhase, flapAmp, oFlapAmp, bank, oBank, climb, oClimb;
+
+    public Crow(EntityType<? extends Crow> type, Level level) {
+        super(type, level);
+        rest = 60 + random.nextInt(160);
+    }
+
+    public static AttributeSupplier.Builder attributes() {
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 6).add(Attributes.MOVEMENT_SPEED, 0.2);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(STATE, (byte) GROUND);
+    }
+
+    public int state() {
+        return entityData.get(STATE);
+    }
+
+    /** Fija la postura sin pasar por la IA (lo usan el vuelo y las pruebas). */
+    public void setState(int state) {
+        entityData.set(STATE, (byte) state);
+    }
+
+    public boolean airborne() {
+        return state() != GROUND;
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(1, new WaterAvoidingRandomStrollGoal(this, 1.0, 0.02f) {
+            @Override
+            public boolean canUse() {
+                return !airborne() && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return !airborne() && super.canContinueToUse();
+            }
+        });
+        goalSelector.addGoal(2, new LookAtPlayerGoal(this, Player.class, 8f) {
+            @Override
+            public boolean canUse() {
+                return !airborne() && super.canUse();
+            }
+        });
+        goalSelector.addGoal(3, new RandomLookAroundGoal(this) {
+            @Override
+            public boolean canUse() {
+                return !airborne() && super.canUse();
+            }
+        });
+    }
+
+    /** Vuelo al azar: de 2 a 5 puntos en el aire y después un sitio donde posarse. */
+    public void takeOff() {
+        List<Vec3> points = new ArrayList<>();
+        Vec3 at = position();
+        for (int i = 2 + random.nextInt(4); i > 0; i--) {
+            Vec3 next = airPoint(at);
+            if (next == null) continue;
+            points.add(next);
+            at = next;
+        }
+        takeOff(points, null);
+    }
+
+    /** Vuelo por los puntos dados hasta posarse en {@code landing} (null: que lo busque al llegar). */
+    public void takeOff(List<Vec3> points, Vec3 landing) {
+        route.clear();
+        route.addAll(points);
+        perch = landing;
+        legTime = 0;
+        airTime = 0;
+        getNavigation().stop();
+        setState(FLYING);
+        setNoGravity(true);
+        setOnGround(false);
+        float yaw = getYRot() * Mth.DEG_TO_RAD;
+        setDeltaMovement(-Mth.sin(yaw) * 0.08, 0.3, Mth.cos(yaw) * 0.08);
+    }
+
+    private void setDown() {
+        setState(GROUND);
+        setNoGravity(false);
+        route.clear();
+        perch = null;
+        rest = 100 + random.nextInt(220);
+        Vec3 v = getDeltaMovement();
+        setDeltaMovement(v.x * 0.3, Math.min(v.y, 0), v.z * 0.3);
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (airborne()) {
+            fly();
+            return;
+        }
+        boolean scared = tickCount % 5 == 0 && level().getNearestPlayer(getX(), getY(), getZ(), 3.5,
+                EntitySelector.NO_CREATIVE_OR_SPECTATOR.and(p -> !p.isShiftKeyDown())) != null;
+        if (scared || isInWater() || (!onGround() && fallDistance > 1.5f) || --rest <= 0) takeOff();
+    }
+
+    private void fly() {
+        airTime++;
+        legTime++;
+        fallDistance = 0;
+        boolean landing = route.isEmpty();
+        if (landing && perch == null) {
+            perch = findPerch(position());
+            legTime = 0;
+            if (perch == null) {
+                setDown();
+                return;
+            }
+        }
+        Vec3 target = landing ? perch : route.peekFirst();
+        double dx = target.x - getX();
+        double dz = target.z - getZ();
+        double flat = Math.hypot(dx, dz);
+        // Al aterrizar baja en rampa hacia el sitio en vez de dejarse caer encima.
+        double dy = target.y - getY() + (landing ? Math.min(flat * 0.45, 3.0) : 0);
+        float want = flat > 0.3 ? (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90f : getYRot();
+        float yaw = Mth.approachDegrees(getYRot(), want, flat < 3 ? 14f : 6f);
+        double speed = landing ? Mth.clamp(flat * 0.07, 0.05, CRUISE) : CRUISE;
+        Vec3 v = getDeltaMovement();
+        double forward = v.horizontalDistance();
+        forward += (speed - forward) * 0.15;
+        double up = v.y + (Mth.clamp(dy * 0.1, -0.16, 0.18) - v.y) * 0.18;
+        if (horizontalCollision) up = 0.2;
+        if (isInWater()) up = 0.25;
+        float rad = yaw * Mth.DEG_TO_RAD;
+        setDeltaMovement(-Mth.sin(rad) * forward, up, Mth.cos(rad) * forward);
+        setYRot(yaw);
+        yBodyRot = yaw;
+        yHeadRot = yaw;
+        setState(landing && flat < 1.5 ? LANDING : FLYING);
+
+        if (!landing) {
+            if (position().distanceTo(target) < 1.5 || legTime > 120 || (horizontalCollision && legTime > 10)) {
+                route.pollFirst();
+                legTime = 0;
+            }
+        } else if (airTime > 10 && (onGround() || (flat < 0.35 && Math.abs(target.y - getY()) < 0.35))) {
+            setDown();
+        } else if (legTime > 200) {
+            setDown();
+        }
+    }
+
+    /** Un punto despejado del aire a unos 6-14 bloques, unos bloques por encima del terreno. */
+    private Vec3 airPoint(Vec3 from) {
+        for (int i = 0; i < 10; i++) {
+            double angle = random.nextDouble() * Math.PI * 2;
+            double radius = 6 + random.nextDouble() * 8;
+            double x = from.x + Math.cos(angle) * radius;
+            double z = from.z + Math.sin(angle) * radius;
+            if (!level().hasChunkAt(BlockPos.containing(x, from.y, z))) continue;
+            double ground = level().getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
+            double y = Mth.clamp(ground + 3 + random.nextDouble() * 5, from.y - 6, from.y + 6);
+            Vec3 point = new Vec3(x, y, z);
+            if (clear(from, point)) return point;
+        }
+        return null;
+    }
+
+    /** Sitio donde posarse: lo más alto de una columna cercana (suelo, tejado o copa de árbol), a la vista. */
+    private Vec3 findPerch(Vec3 from) {
+        for (int i = 0; i < 16; i++) {
+            int x = Mth.floor(from.x) + random.nextInt(17) - 8;
+            int z = Mth.floor(from.z) + random.nextInt(17) - 8;
+            if (!level().hasChunkAt(BlockPos.containing(x, from.y, z))) continue;
+            int y = level().getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+            if (Math.abs(y - from.y) > 12 || !level().getFluidState(new BlockPos(x, y - 1, z)).isEmpty()) continue;
+            Vec3 spot = new Vec3(x + 0.5, y, z + 0.5);
+            if (level().noCollision(this, getBoundingBox().move(spot.subtract(position()))) && clear(from, spot.add(0, 0.5, 0))) {
+                return spot;
+            }
+        }
+        // Bajo techo: el primer suelo que haya debajo.
+        BlockPos.MutableBlockPos pos = BlockPos.containing(from).mutable();
+        for (int i = 0; i < 24; i++, pos.move(0, -1, 0)) {
+            if (level().getBlockState(pos.below()).blocksMotion()) return new Vec3(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        }
+        return null;
+    }
+
+    private boolean clear(Vec3 from, Vec3 to) {
+        return level().clip(new ClipContext(from.add(0, 0.2, 0), to, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this))
+                .getType() == HitResult.Type.MISS;
+    }
+
+    @Override
+    public void travel(Vec3 input) {
+        if (airborne() && !level().isClientSide) {
+            move(MoverType.SELF, getDeltaMovement());
+            return;
+        }
+        super.travel(input);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide) animate();
+    }
+
+    private void animate() {
+        double dx = getX() - xo;
+        double dy = getY() - yo;
+        double dz = getZ() - zo;
+        boolean air = airborne();
+        float wantBank = air ? Mth.clamp(Mth.wrapDegrees(yBodyRot - yBodyRotO) * 6f, -40f, 40f) : 0f;
+        float wantClimb = air ? Mth.clamp((float) Math.toDegrees(Math.atan2(dy, Math.max(Math.hypot(dx, dz), 0.1))), -30f, 35f) : 0f;
+        oBank = bank;
+        bank += (wantBank - bank) * 0.2f;
+        oClimb = climb;
+        climb += (wantClimb - climb) * 0.2f;
+        float amp = 0f;
+        float speed = 0.8f;
+        if (state() == LANDING) {
+            amp = 1.15f;
+            speed = 1.3f;
+        } else if (air) {
+            // Subiendo bate sin parar; en llano alterna aleteos y planeo.
+            boolean climbing = dy > 0.03;
+            amp = climbing || (tickCount + getId() * 7) % 44 < 26 ? 1f : 0f;
+            speed = climbing ? 1.1f : 0.8f;
+        }
+        oFlapAmp = flapAmp;
+        flapAmp += (amp - flapAmp) * 0.25f;
+        oFlapPhase = flapPhase;
+        if (air) flapPhase += speed;
+    }
+
+    public float flapPhase(float partial) {
+        return Mth.lerp(partial, oFlapPhase, flapPhase);
+    }
+
+    public float flapAmp(float partial) {
+        return Mth.lerp(partial, oFlapAmp, flapAmp);
+    }
+
+    public float bank(float partial) {
+        return Mth.lerp(partial, oBank, bank);
+    }
+
+    public float climb(float partial) {
+        return Mth.lerp(partial, oClimb, climb);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && !level().isClientSide && !airborne() && isAlive() && !isNoAi()) takeOff();
+        return hurt;
+    }
+
+    @Override
+    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+        return false;
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceSqr) {
+        return false;
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        // Si se guardó en pleno vuelo, que no se quede flotando.
+        setNoGravity(false);
+    }
+}

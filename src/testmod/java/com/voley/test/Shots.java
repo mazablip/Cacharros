@@ -1565,7 +1565,7 @@ public class Shots implements ClientModInitializer {
                         bars++;
                     }
                 }
-                ok &= bars == 9 * com.voley.TabSections.SECTIONS.size() && items.get(items.size() - 1).is(Voley.GENE_EDITOR);
+                ok &= bars == 9 * com.voley.TabSections.SECTIONS.size() && items.get(items.size() - 1).is(Voley.CROW_EGG);
                 var click = screen.getClass().getDeclaredMethod("slotClicked", net.minecraft.world.inventory.Slot.class,
                         int.class, int.class, ClickType.class);
                 click.setAccessible(true);
@@ -1608,6 +1608,85 @@ public class Shots implements ClientModInitializer {
             shot(50, "112_" + (n + 1) + "_alas_" + names[n]);
         }
         then(2, () -> mc.options.hideGui = false);
+        cmd(1, "kill @e[type=!player]", "gamemode creative @a");
+        crowScript(mc);
+    }
+
+    private static com.voley.Crow CROW;
+
+    private static com.voley.Crow spawnCrow(double x, double y, double z, float yaw) {
+        ServerPlayer p = serverPlayer();
+        com.voley.Crow crow = Voley.CROW.create(p.serverLevel());
+        crow.moveTo(x, y, z, yaw, 0);
+        crow.yBodyRot = yaw;
+        crow.yHeadRot = yaw;
+        p.serverLevel().addFreshEntity(crow);
+        return crow;
+    }
+
+    /** Coloca al jugador (en espectador) con los ojos en un punto, mirando a otro. */
+    private void camera(Minecraft mc, double x, double y, double z, double tx, double ty, double tz) {
+        double dx = tx - x, dy = ty - y, dz = tz - z;
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
+        cmd(1, String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", x, y - 1.62, z, yaw, pitch));
+        then(2, () -> look(mc, yaw, pitch));
+    }
+
+    private void crowScript(Minecraft mc) {
+        double z = 40.5;
+        cmd(1, "gamemode spectator @a");
+        then(1, () -> {
+            mc.options.hideGui = true;
+            mc.options.fov().set(30);
+        });
+        // Posado: de tres cuartos y de perfil.
+        camera(mc, -0.45, -59.35, z + 1.05, 0.5, -59.75, z);
+        server(5, () -> {
+            CROW = spawnCrow(0.5, -60, z, 0);
+            CROW.setNoAi(true);
+        });
+        check(5, "cuervo_es_mas_pequeno_que_un_bloque", () -> CROW.getBbWidth() < 1 && CROW.getBbHeight() < 1);
+        shot(20, "120_cuervo_posado");
+        camera(mc, -1.0, -59.55, z, 0.5, -59.75, z);
+        shot(10, "120b_cuervo_perfil");
+        // En el aire (postura de vuelo, quieto) visto desde delante y arriba.
+        camera(mc, -0.7, -57.7, z + 1.5, 0.5, -58.75, z);
+        server(1, () -> {
+            CROW.teleportTo(0.5, -59, z);
+            CROW.setNoGravity(true);
+            CROW.setState(com.voley.Crow.FLYING);
+        });
+        shot(20, "120c_cuervo_volando");
+        shot(3, "120d_cuervo_volando");
+        cmd(1, "kill @e[type=!player]");
+        // Vuelo completo por una ruta fija, en fotogramas.
+        then(1, () -> mc.options.fov().set(50));
+        camera(mc, 0.5, -56.8, z + 9.5, 0.5, -58.0, z);
+        server(10, () -> CROW = spawnCrow(-4.5, -60, z, -90));
+        then(20, () -> {
+        });
+        server(1, () -> CROW.takeOff(List.of(new Vec3(-0.5, -57.5, z + 1), new Vec3(4.5, -57, z - 1),
+                new Vec3(1, -56.2, z - 4), new Vec3(-3.5, -57.5, z - 1)), new Vec3(2.5, -60, z + 1.5)));
+        for (int i = 0; i < 45; i++) {
+            shot(3, String.format(java.util.Locale.ROOT, "121_vuelo_%02d", i));
+            if (i == 8) check(0, "cuervo_despega_y_vuela", () -> CROW.airborne() && CROW.getY() > -59);
+        }
+        then(100, () -> {
+        });
+        check(1, "cuervo_aterriza_donde_se_le_manda", () -> !CROW.airborne() && CROW.onGround()
+                && CROW.position().distanceTo(new Vec3(2.5, -60, z + 1.5)) < 1.5);
+        // Con su propia IA: elige la ruta, vuela y termina posado.
+        server(1, () -> CROW.takeOff());
+        then(20, () -> OK_A = CROW.airborne());
+        check(1, "cuervo_echa_a_volar_solo", () -> OK_A);
+        then(1, () -> OK_B = false);
+        for (int i = 0; i < 100; i++) then(10, () -> OK_B |= !CROW.airborne() && CROW.onGround());
+        check(1, "cuervo_vuelve_a_posarse", () -> OK_B && CROW.isAlive());
+        then(1, () -> {
+            mc.options.fov().set(70);
+            mc.options.hideGui = false;
+        });
         cmd(1, "kill @e[type=!player]", "gamemode creative @a");
     }
 }

@@ -24,7 +24,8 @@ public final class TabSections {
 
     public static final List<Section> SECTIONS = List.of(
             new Section("voley", TabSections::voley),
-            new Section("fantasia", TabSections::fantasia));
+            new Section("fantasia", TabSections::fantasia),
+            new Section("nature", TabSections::nature));
 
     private static final String TAG = "section";
 
@@ -46,6 +47,10 @@ public final class TabSections {
 
     private static void fantasia(CreativeModeTab.ItemDisplayParameters params, List<ItemStack> out) {
         add(out, Voley.PEGASUS_EGG, Voley.DNA_SCANNER, Voley.GENE_EDITOR);
+    }
+
+    private static void nature(CreativeModeTab.ItemDisplayParameters params, List<ItemStack> out) {
+        add(out, Voley.CROW_EGG);
     }
 
     private static void add(List<ItemStack> out, ItemLike... items) {

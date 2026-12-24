@@ -145,7 +145,62 @@ def fantasia():
     img.save(OUT + 'fantasia.png')
 
 
+CROW = ['....kkk....',       # cuervo posado mirando a la derecha
+        '...kkkwk...',
+        '...kkkkkggg',
+        '..kkkkkk...',
+        '.kksskkk...',
+        'kkksssk....',
+        'kk.kkk.....',
+        '....y.y....']
+
+PINE = ['...a...',
+        '..aab..',
+        '..abb..',
+        '.aaabb.',
+        '.aabbb.',
+        'aaaabbb',
+        '...t...']
+
+LEAF = ['..ll.',
+        '.llhl',
+        'llhll',
+        'lhll.',
+        'h....']
+
+
+def nature():
+    img = Image.new('RGBA', (W, H))
+    d = ImageDraw.Draw(img)
+    for y in range(3, 15):                                   # cielo de atardecer
+        d.line((3, y, W - 4, y), fill=mix('#6fb7c9', '#f5d9a0', (y - 3) / 11))
+    pine = {'a': '#2f7a45', 'b': '#1f5a35', 't': '#5a3a1e'}
+    for x, y in ((19, 7), (26, 5), (33, 8), (122, 8), (129, 5), (136, 7)):
+        sprite(img, x, y, PINE, pine)
+    random.seed(12)
+    for x in range(3, W - 3):                                # hierba
+        top = random.choice([12, 13, 13, 14])
+        for y in range(top, 15):
+            img.putpixel((x, y), rgb('#7cc25a' if y == top else '#4c8f3a'))
+    for x in (41, 58, 99, 115):
+        img.putpixel((x, 12), rgb('#ffffff'))
+    frame(img, '#14240f', '#c6e88a', '#6f9e3c', '#46692a')
+    bird = {'k': '#17171f', 's': '#343b66', 'w': '#e8eeff', 'g': '#8a8a96', 'y': '#5a4a44'}
+    sprite(img, 6, 5, CROW, bird)
+    sprite(img, W - 17, 5, [r[::-1] for r in CROW], bird)
+    for x, flip in ((PLATE[0] - 4, False), (PLATE[1] - 1, True)):
+        rows = [r[::-1] for r in LEAF] if flip else LEAF
+        sprite(img, x, 2, rows, {'l': '#57a83f', 'h': '#a6dd6c'})
+        sprite(img, x, 11, rows, {'l': '#3f8a35', 'h': '#7cc25a'})
+    plate(img, '#10200c', '#b7df7a', '#557d30', '#3c6130', '#21391c', '#f0ffd0')
+    for x, flip in ((PLATE[0] - 3, False), (PLATE[1] - 1, True)):
+        rows = [r[::-1] for r in LEAF] if flip else LEAF
+        sprite(img, x, 1, rows, {'l': '#57a83f', 'h': '#a6dd6c'})
+    img.save(OUT + 'nature.png')
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     voley()
     fantasia()
+    nature()
