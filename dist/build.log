@@ -24,6 +24,8 @@ Please make sure to read and understand the following license:
 :remapping 50 mods from modImplementation (java-api)
 
 > Task :compileJava
+Note: /home/runner/work/Cacharros/Cacharros/src/main/java/com/voley/Crow.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
 Note: /home/runner/work/Cacharros/Cacharros/src/main/java/com/voley/NetEffects.java uses unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
 
@@ -45,5 +47,5 @@ Note: Recompile with -Xlint:unchecked for details.
 
 [Incubating] Problems report is available at: file:///home/runner/work/Cacharros/Cacharros/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 51s
+BUILD SUCCESSFUL in 55s
 6 actionable tasks: 6 executed
