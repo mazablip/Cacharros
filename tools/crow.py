@@ -17,8 +17,12 @@ CLAW = (44, 38, 42)
 random.seed(4)
 img = Image.new('RGBA', (64, 32), (0, 0, 0, 0))
 
+# Cada letra es un color de la paleta; '.' es transparente.
+PAL = {'k': DARK, 'b': BLACK, 's': SHEEN, 'p': PURPLE, 'l': LIGHT, 'B': BEAK, 'r': RIDGE, 'd': (40, 40, 47),
+       'g': LEG, 'c': CLAW, 'e': (232, 238, 255)}
 
-def put(x, y, c, noise=3):
+
+def put(x, y, c, noise=2):
     n = random.randint(-noise, noise)
     img.putpixel((x, y), tuple(max(0, min(255, v + n)) for v in c) + (255,))
 
@@ -43,129 +47,48 @@ def box(u, v, w, h, d, paint):
                     put(x0 + i, y0 + j, c)
 
 
-def scales(x, y):
-    """Dibujo de plumas pequeñas en filas alternas."""
-    k = (x + 2 * (y // 2)) % 4
-    if y % 2 == 1:
-        return DARK if k == 0 else BLACK
-    return SHEEN if k == 2 else BLACK
-
-
-def body(face, x, y, w, h):
-    if face == 'bottom':
-        return DARK
-    if face == 'top':
-        return PURPLE if (x == 2 and y % 3 == 1) else (SHEEN if (x + y) % 3 == 0 else BLACK)
-    if y == 0:
-        return SHEEN
-    if y >= h - 1:
-        return DARK
-    return scales(x, y)
-
-
-def head(face, x, y, w, h):
-    if face == 'side':
-        if y == 1 and x == 1:
-            return (232, 238, 255)                      # ojo
-        if (y == 1 and x in (0, 2)) or (y == 2 and x == 1):
-            return DARK
-    if face == 'top':
-        return SHEEN if x in (1, 2) and y in (1, 2) else BLACK
-    if y == h - 1:
-        return DARK
-    return SHEEN if (x + y) % 5 == 0 else BLACK
-
-
-def beak_up(face, x, y, w, h):
-    if face == 'top':
-        return RIDGE if y > 0 else BEAK
-    return BEAK
-
-
-def beak_down(face, x, y, w, h):
-    return (40, 40, 47)
-
-
-def tail(face, x, y, w, d):
-    if face in ('top', 'bottom'):
-        if y == 0 and x in (0, 3):
-            return None                                 # punta redondeada
-        if y <= 1:
-            return PURPLE if x in (1, 2) else DARK
-        return SHEEN if x % 2 == 0 else BLACK
-    return None if face in ('side', 'back') else BLACK
-
-
-def folded(face, x, y, w, h):
-    if face == 'side':                                  # 8 de largo (0 = delante) x 4 de alto
-        if (y == 3 and x >= 5) or (y == 2 and x >= 7) or (y == 0 and x >= 7):
-            return None                                 # las remeras acaban en punta
-        if y == 0:
-            return LIGHT if x < 3 else SHEEN
-        if y == 1:
-            return PURPLE if x % 2 else SHEEN
-        return SHEEN if (x >= 3 and (x + y) % 3 == 0) else (DARK if y == 3 else BLACK)
-    if face == 'top':                                   # canto superior: 1 de ancho x 8 (fila 0 = atrás)
-        return None if y == 0 else SHEEN
-    if face == 'bottom':
-        return None if y <= 2 else DARK
-    return BLACK if face == 'front' else None
-
-
-def leg(face, x, y, w, h):
-    return LEG
-
-
-def foot(face, x, y, w, d):
-    if face in ('top', 'bottom'):                       # fila d-1 = delante: tres dedos y uno atrás
-        toes = [(1,), (0, 1, 2), (0, 2)]
-        if x not in toes[y]:
-            return None
-        return CLAW if (y == 2 or y == 0) else LEG
-    return None
-
-
-# Siluetas de las alas abiertas (fila 0 = borde trasero, última = borde delantero; columna final = punta).
-INNER = ['X.XX',
-         'XXXX',
-         'XXXX',
-         'XXXX',
-         'XXXX']
-OUTER = ['X.X...',
-         'XXX...',
-         'XXXXXX',
-         'XXXX..',
-         'XXXXX.']
-
-
-def wing(shape, outer):
+def art(shade=1.0, **faces):
+    """Pintor a partir de dibujos: top/bottom (fila 0 = atrás), side (columna 0 = delante), front y back."""
     def paint(face, x, y, w, h):
-        if face in ('top', 'bottom'):
-            if shape[y][x] == '.':
-                return None
-            if y == 4:
-                c = LIGHT if (x + outer) % 2 == 0 else SHEEN      # borde delantero con brillo
-            elif y == 3:
-                c = SHEEN if x % 2 == 0 else PURPLE
-            else:
-                c = DARK if (x % 2 == 1 or (outer and y in (1, 3))) else BLACK
-                if y == 2 and x % 2 == 0:
-                    c = SHEEN
-            return c if face == 'top' else tuple(int(v * 0.75) for v in c)
-        if face == 'front':
-            return SHEEN if shape[4][x] == 'X' else None
-        return None
+        rows = faces.get(face)
+        if rows is None and face == 'bottom' and 'top' in faces:
+            rows = faces['top']
+        if rows is None or rows[y][x] == '.':
+            return None
+        c = PAL[rows[y][x]]
+        return tuple(int(v * shade) for v in c) if face == 'bottom' and shade != 1.0 else c
     return paint
 
 
-box(0, 0, 5, 5, 7, body)
-box(24, 0, 4, 4, 4, head)
-box(40, 12, 2, 1, 4, beak_up)
-box(40, 18, 2, 1, 3, beak_down)
-box(52, 0, 1, 3, 1, leg)
-box(48, 8, 3, 1, 3, foot)
-box(0, 12, 4, 1, 6, tail)
-box(20, 12, 1, 4, 8, folded)
-box(0, 24, 4, 1, 5, wing(INNER, 0))
-box(20, 24, 6, 1, 5, wing(OUTER, 1))
+# Cuerpo: plumas en escamas sobre el lomo y el pecho, vientre oscuro.
+box(0, 0, 5, 5, 7, art(
+    top=['kbbbk', 'bsbsb', 'pbpbp', 'bsbsb', 'sbsbs', 'bpspb', 'bbsbb'],
+    bottom=['kkkkk', 'kbkbk', 'kkbkk', 'kbkbk', 'kkbkk', 'kbkbk', 'bkbkb'],
+    side=['ssslsbk', 'pbspbsb', 'bsbbsbk', 'kbkbkbk', 'kkkkkkk'],
+    front=['bsssb', 'sbsbs', 'bsbsb', 'kbpbk', 'kkbkk'],
+    back=['bpppb', 'bbbbb', 'bkbkb', 'kbkbk', 'kkkkk']))
+# Cabeza: brillo en la coronilla y la nuca; el ojo es el de siempre.
+box(24, 0, 4, 4, 4, art(
+    top=['bppb', 'bssb', 'slsb', 'bbbb'],
+    bottom=['kkkk', 'kbbk', 'kbbk', 'kkkk'],
+    side=['bssp', 'kekb', 'bkps', 'kkkk'],
+    front=['bssb', 'kbbk', 'kbbk', 'kkkk'],
+    back=['bssb', 'pbbp', 'bsbb', 'kkkk']))
+# Pico: caballete claro, base con cerdas oscuras y mandíbula inferior más apagada.
+box(40, 12, 2, 1, 3, art(top=['BB', 'rr', 'dB'], bottom=['dd', 'dd', 'dd'], side=['BBd'], front=['BB'], back=['kk']))
+box(40, 18, 2, 1, 2, art(top=['dd', 'kk'], side=['dk'], front=['dd'], back=['kk']))
+# Patas escamosas y tres dedos delante, uno detrás.
+box(52, 0, 1, 3, 1, art(top=['g'], bottom=['c'], side=['g', 'c', 'g'], front=['g', 'c', 'g'], back=['g', 'c', 'g']))
+box(48, 8, 3, 1, 3, art(top=['.c.', 'ggg', 'c.c']))
+# Cola: plumas largas con su raquis y las coberteras montadas en la base.
+box(0, 12, 4, 1, 6, art(top=['.pp.', 'psbp', 'bsks', 'bsks', 'kpsk', 'sbsb'], shade=0.8, front=['bbbb']))
+# Ala plegada: hombro, fila de coberteras y remeras largas que acaban en punta.
+box(20, 12, 1, 4, 8, art(
+    side=['sllsssp.', 'bsbsbsss', 'kpkplll.', 'kkbkk...'],
+    top=['.', 's', 'l', 's', 's', 'l', 's', 'p'],
+    bottom=['.', '.', '.', 'k', 'k', 'k', 'k', 'k'],
+    front=['s', 'b', 'k', 'k']))
+# Alas abiertas (fila 0 = borde trasero, última = borde delantero; columna final = punta).
+box(0, 24, 4, 1, 5, art(top=['p.pk', 'bkbk', 'lbls', 'ssps', 'lsls'], shade=0.75, front=['ssss']))
+box(20, 24, 6, 1, 5, art(top=['p.s...', 'kbk...', 'bksksp', 'pssp..', 'slsls.'], shade=0.75, front=['sssss.']))
 img.save(OUT)
