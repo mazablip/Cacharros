@@ -1815,7 +1815,7 @@ public class Shots implements ClientModInitializer {
             VULTURE = spawnVulture(0.5, -60, z, 0);
             VULTURE.setNoAi(true);
         });
-        shot(20, "124_buitre_posado");
+        shot(70, "124_buitre_posado");
         camera(mc, -2.5, -59.0, z, 0.5, -59.4, z);
         shot(10, "124b_buitre_perfil");
         // En el aire, quieto: desde arriba y desde abajo.
