@@ -1579,7 +1579,7 @@ public class Shots implements ClientModInitializer {
                         bars++;
                     }
                 }
-                ok &= bars == 9 * com.voley.TabSections.SECTIONS.size() && items.get(items.size() - 1).is(Voley.CROW_EGG);
+                ok &= bars == 9 * com.voley.TabSections.SECTIONS.size() && items.get(items.size() - 1).is(Voley.VULTURE_EGG);
                 var click = screen.getClass().getDeclaredMethod("slotClicked", net.minecraft.world.inventory.Slot.class,
                         int.class, int.class, ClickType.class);
                 click.setAccessible(true);
@@ -1754,7 +1754,100 @@ public class Shots implements ClientModInitializer {
             mc.options.fov().set(70);
             mc.options.hideGui = false;
         });
+        vultureScript(mc);
         cmd(1, "kill @e[type=!player]", "gamemode creative @a");
+    }
+
+    private static com.voley.Vulture VULTURE;
+
+    private static com.voley.Vulture spawnVulture(double x, double y, double z, float yaw) {
+        ServerPlayer p = serverPlayer();
+        com.voley.Vulture bird = Voley.VULTURE.create(p.serverLevel());
+        bird.moveTo(x, y, z, yaw, 0);
+        bird.yBodyRot = yaw;
+        bird.yHeadRot = yaw;
+        p.serverLevel().addFreshEntity(bird);
+        return bird;
+    }
+
+    private void vultureScript(Minecraft mc) {
+        double z = 40.5;
+        cmd(1, "kill @e[type=!player]", "gamemode spectator @a");
+        then(1, () -> {
+            mc.options.hideGui = true;
+            mc.options.fov().set(30);
+        });
+        // Cuervo blanco: la probabilidad, el guardado y su aspecto.
+        check(1, "cuervo_blanco_uno_de_cada_mil", () -> {
+            var random = net.minecraft.util.RandomSource.create(1);
+            int white = 0;
+            for (int i = 0; i < 1_000_000; i++) if (com.voley.Crow.rollsWhite(random)) white++;
+            LOG.info("SHOTS INFO blancos por millon={}", white);
+            return white > 850 && white < 1150;
+        });
+        camera(mc, -0.45, -59.35, z + 1.05, 0.5, -59.75, z);
+        server(5, () -> {
+            CROW = spawnCrow(0.5, -60, z, 0);
+            CROW.setNoAi(true);
+            CROW.setWhite(true);
+        });
+        check(5, "cuervo_blanco_se_guarda", () -> {
+            var tag = new net.minecraft.nbt.CompoundTag();
+            CROW.saveWithoutId(tag);
+            var copy = Voley.CROW.create(serverPlayer().serverLevel());
+            copy.load(tag);
+            return copy.isWhite();
+        });
+        shot(15, "123_cuervo_blanco");
+        cmd(1, "kill @e[type=!player]");
+        // Buitre posado: de tres cuartos y de perfil.
+        then(1, () -> mc.options.fov().set(45));
+        camera(mc, -1.5, -58.6, z + 2.2, 0.5, -59.4, z);
+        server(5, () -> {
+            VULTURE = spawnVulture(0.5, -60, z, 0);
+            VULTURE.setNoAi(true);
+        });
+        shot(20, "124_buitre_posado");
+        camera(mc, -2.5, -59.0, z, 0.5, -59.4, z);
+        shot(10, "124b_buitre_perfil");
+        // En el aire, quieto: desde arriba y desde abajo.
+        camera(mc, -1.0, -53.0, z + 3.0, 0.5, -56.4, z);
+        server(1, () -> {
+            VULTURE.teleportTo(0.5, -57, z);
+            VULTURE.setNoGravity(true);
+            VULTURE.setState(com.voley.Vulture.FLYING);
+        });
+        then(50, () -> mc.options.fov().set(60));
+        shot(5, "124c_buitre_volando");
+        camera(mc, -0.5, -60.0, z + 2.0, 0.5, -56.5, z);
+        shot(10, "124d_buitre_desde_abajo");
+        cmd(1, "kill @e[type=!player]");
+        // Con su IA: sube en círculos y vuelve a posarse.
+        then(1, () -> mc.options.fov().set(70));
+        camera(mc, 0.5, -52, z + 24, 0.5, -54, z);
+        server(10, () -> VULTURE = spawnVulture(0.5, -60, z, -90));
+        server(10, () -> VULTURE.takeOff());
+        then(1, () -> NUM = 0);
+        for (int i = 0; i < 30; i++) {
+            shot(4, String.format(java.util.Locale.ROOT, "125_buitre_%02d", i));
+            then(0, () -> NUM = Math.max(NUM, (int) (VULTURE.getY() + 60)));
+        }
+        then(1, () -> OK_B = false);
+        for (int i = 0; i < 160; i++) {
+            then(10, () -> {
+                NUM = Math.max(NUM, (int) (VULTURE.getY() + 60));
+                OK_B |= !VULTURE.airborne() && VULTURE.onGround();
+            });
+        }
+        check(1, "buitre_sube_alto", () -> {
+            LOG.info("SHOTS INFO buitre altura={} pos={} volando={}", NUM, VULTURE.position(), VULTURE.airborne());
+            return NUM >= 6;
+        });
+        check(1, "buitre_vuelve_a_posarse", () -> OK_B && VULTURE.isAlive());
+        then(1, () -> {
+            mc.options.fov().set(70);
+            mc.options.hideGui = false;
+        });
     }
 
     private static void dropSeeds(double x, double z, int count) {

@@ -89,6 +89,11 @@ public class Voley implements ModInitializer {
                     .eyeHeight(0.38f).clientTrackingRange(10).updateInterval(1).build("crow"));
     public static final Item CROW_EGG = Registry.register(BuiltInRegistries.ITEM, id("crow_spawn_egg"),
             new net.minecraft.world.item.SpawnEggItem(CROW, 0x1A1A24, 0x4A5080, new Item.Properties()));
+    public static final EntityType<Vulture> VULTURE = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("vulture"),
+            EntityType.Builder.<Vulture>of(Vulture::new, MobCategory.CREATURE).sized(0.8f, 1.0f)
+                    .eyeHeight(0.9f).clientTrackingRange(10).updateInterval(1).build("vulture"));
+    public static final Item VULTURE_EGG = Registry.register(BuiltInRegistries.ITEM, id("vulture_spawn_egg"),
+            new net.minecraft.world.item.SpawnEggItem(VULTURE, 0x3C2C23, 0xC67064, new Item.Properties()));
     public static final net.minecraft.sounds.SoundEvent CROW_AMBIENT = sound("entity.crow.ambient");
     public static final net.minecraft.sounds.SoundEvent CROW_HURT = sound("entity.crow.hurt");
     public static final net.minecraft.sounds.SoundEvent CROW_DEATH = sound("entity.crow.death");
@@ -172,6 +177,7 @@ public class Voley implements ModInitializer {
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(DOLPHIN, VoleyDolphin.attributes());
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(PEGASUS, Pegasus.attributes());
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(CROW, Crow.attributes());
+        net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(VULTURE, Vulture.attributes());
         // De vez en cuando, un caballo salvaje recién cargado resulta ser un pegaso.
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             if (entity instanceof net.minecraft.world.entity.animal.horse.Horse horse) maybeReplaceHorse(horse, Pegasus.REPLACE_CHANCE);

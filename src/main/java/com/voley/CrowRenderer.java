@@ -41,9 +41,11 @@ public class CrowRenderer extends MobRenderer<Crow, CrowModel> {
         });
     }
 
+    private static final ResourceLocation WHITE = Voley.id("textures/entity/crow_white.png");
+
     @Override
     public ResourceLocation getTextureLocation(Crow crow) {
-        return TEXTURE;
+        return crow.isWhite() ? WHITE : TEXTURE;
     }
 
     @Override

@@ -1,4 +1,6 @@
 {
+  "entity.voley.vulture": "Vulture",
+  "item.voley.vulture_spawn_egg": "Vulture Spawn Egg",
   "subtitles.voley.crow.ambient": "Crow caws",
   "subtitles.voley.crow.hurt": "Crow hurts",
   "subtitles.voley.crow.death": "Crow dies",

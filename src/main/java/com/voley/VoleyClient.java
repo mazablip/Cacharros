@@ -18,6 +18,8 @@ public class VoleyClient implements ClientModInitializer {
         EntityRendererRegistry.register(Voley.PEGASUS, PegasusRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(CrowRenderer.LAYER, CrowModel::createLayer);
         EntityRendererRegistry.register(Voley.CROW, CrowRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(VultureRenderer.LAYER, VultureModel::createLayer);
+        EntityRendererRegistry.register(Voley.VULTURE, VultureRenderer::new);
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.EDITOR_MENU, PegasusEditorScreen::new);
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.DNA_MENU, PegasusDnaScreen::new);
         PegasusHud.register();
