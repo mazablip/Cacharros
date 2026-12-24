@@ -1728,13 +1728,21 @@ public class Shots implements ClientModInitializer {
             CROW = spawnCrow(4.5, -60, z, 90);
             dropSeeds(2.5, z, 3);
         });
-        then(200, () -> OK_A = true);
+        then(200, () -> {
+            OK_A = true;
+            NUM2 = 999;
+        });
         for (int i = 0; i < 80; i++) {
             then(10, () -> {
                 double d = CROW.position().distanceTo(new Vec3(0.5, -59.5, 40.5));
                 OK_A &= d > 11;
+                if (d < NUM2) {
+                    NUM2 = d;
+                    OK_C = CROW.airborne();
+                }
             });
         }
+        then(1, () -> LOG.info("SHOTS INFO calabaza distancia_minima={} volando={}", NUM2, OK_C));
         check(1, "cuervo_no_se_acerca_a_la_calabaza", () -> OK_A && CROW.isAlive());
         check(1, "cuervo_deja_las_semillas_junto_a_la_calabaza", () -> seeds() == 3);
         cmd(1, "setblock 0 -60 40 minecraft:air");
