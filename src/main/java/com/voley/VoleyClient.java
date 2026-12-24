@@ -9,7 +9,7 @@ public class VoleyClient implements ClientModInitializer {
         EntityRendererRegistry.register(Voley.NET, NetRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(BallRenderer.LAYER, BallRenderer::createLayer);
         EntityRendererRegistry.register(Voley.BALL, BallRenderer::new);
-        net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(VoleyDolphinRenderer.FIN_LAYER, VoleyDolphinRenderer::createFinLayer);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(VoleyDolphinRenderer.RIBBON_LAYER, VoleyDolphinRenderer::createRibbonLayer);
         EntityRendererRegistry.register(Voley.DOLPHIN, VoleyDolphinRenderer::new);
         for (int i = 0; i < WingStyle.ALL.length; i++) {
             WingStyle style = WingStyle.ALL[i];

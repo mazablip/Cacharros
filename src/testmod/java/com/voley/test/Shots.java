@@ -886,7 +886,21 @@ public class Shots implements ClientModInitializer {
         });
         cmd(1, "tp @a 0.5 -59.5 -0.5 0 12");
         shot(25, "72_delfin_aleta");
-        cmd(1, "kill @e[type=!player]");
+        // Primeros planos de la cinta de la aleta derecha.
+        cmd(1, "gamemode spectator @a");
+        then(1, () -> {
+            mc.options.hideGui = true;
+            mc.options.fov().set(40);
+        });
+        camera(mc, 0.5, -59.2, 0.3, 0.5, -59.75, 2.2);
+        shot(15, "72b_delfin_cinta");
+        camera(mc, -1.2, -58.7, 0.8, 0.5, -59.75, 2.2);
+        shot(10, "72c_delfin_cinta");
+        then(2, () -> {
+            mc.options.hideGui = false;
+            mc.options.fov().set(70);
+        });
+        cmd(1, "kill @e[type=!player]", "gamemode creative @a");
     }
 
     // ---------- Marcador ----------

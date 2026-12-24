@@ -6,6 +6,7 @@ import net.minecraft.client.model.DolphinModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -14,38 +15,31 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.DolphinRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.world.entity.animal.Dolphin;
 
-/** Delfín de vóley: el de siempre, con una pequeña aleta dorsal y un parche naranja en la cola. */
+/** Delfín de vóley: el de siempre, con una cinta naranja alrededor de la aleta derecha. */
 public class VoleyDolphinRenderer extends DolphinRenderer {
-    public static final ModelLayerLocation FIN_LAYER = new ModelLayerLocation(Voley.id("dolphin_fin"), "main");
-    private static final ResourceLocation FIN_TEXTURE = Voley.id("textures/entity/dolphin_fin.png");
-
-    @Override
-    public ResourceLocation getTextureLocation(Dolphin dolphin) {
-        return dolphin instanceof VoleyDolphin ? DolphinTextures.patched() : super.getTextureLocation(dolphin);
-    }
+    public static final ModelLayerLocation RIBBON_LAYER = new ModelLayerLocation(Voley.id("dolphin_ribbon"), "main");
 
     public VoleyDolphinRenderer(EntityRendererProvider.Context context) {
         super(context);
-        addLayer(new FinLayer(this, context.bakeLayer(FIN_LAYER)));
+        addLayer(new RibbonLayer(this, context.bakeLayer(RIBBON_LAYER)));
     }
 
-    public static LayerDefinition createFinLayer() {
+    /** La aleta derecha del delfín, apenas más gruesa. Las dos aletas comparten textura, por eso va en capa aparte. */
+    public static LayerDefinition createRibbonLayer() {
         MeshDefinition mesh = new MeshDefinition();
-        // Coordenadas del cuerpo del delfín: sobresale por encima del lomo, hacia la cola.
-        mesh.getRoot().addOrReplaceChild("fin", CubeListBuilder.create().texOffs(0, 0).addBox(-0.5f, -9.5f, 8.5f, 1, 3, 4)
-                .texOffs(0, 8).addBox(-0.5f, -11.5f, 10.5f, 1, 2, 3), PartPose.ZERO);
-        return LayerDefinition.create(mesh, 16, 16);
+        mesh.getRoot().addOrReplaceChild("fin", CubeListBuilder.create().texOffs(48, 20)
+                .addBox(-0.5f, -4f, 0, 1, 4, 7, new CubeDeformation(0.03f)), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 64, 64);
     }
 
-    private static final class FinLayer extends RenderLayer<Dolphin, DolphinModel<Dolphin>> {
+    private static final class RibbonLayer extends RenderLayer<Dolphin, DolphinModel<Dolphin>> {
         private final ModelPart fin;
 
-        FinLayer(RenderLayerParent<Dolphin, DolphinModel<Dolphin>> parent, ModelPart root) {
+        RibbonLayer(RenderLayerParent<Dolphin, DolphinModel<Dolphin>> parent, ModelPart root) {
             super(parent);
             this.fin = root.getChild("fin");
         }
@@ -54,10 +48,13 @@ public class VoleyDolphinRenderer extends DolphinRenderer {
         public void render(PoseStack pose, MultiBufferSource buffers, int light, Dolphin dolphin, float limbSwing,
                 float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
             if (!(dolphin instanceof VoleyDolphin) || dolphin.isInvisible()) return;
-            // Sigue la inclinación del cuerpo del delfín.
-            fin.copyFrom(getParentModel().root().getChild("body"));
-            VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(FIN_TEXTURE));
+            ModelPart body = getParentModel().root().getChild("body");
+            fin.copyFrom(body.getChild("right_fin"));
+            pose.pushPose();
+            body.translateAndRotate(pose);
+            VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(DolphinTextures.ribbon()));
             fin.render(pose, consumer, light, LivingEntityRenderer.getOverlayCoords(dolphin, 0f));
+            pose.popPose();
         }
     }
 }
