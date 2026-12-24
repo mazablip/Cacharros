@@ -3,6 +3,12 @@ package com.voley;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
@@ -16,6 +22,23 @@ public class CrowRenderer extends MobRenderer<Crow, CrowModel> {
 
     public CrowRenderer(EntityRendererProvider.Context context) {
         super(context, new CrowModel(context.bakeLayer(LAYER)), 0.2f);
+        ItemRenderer items = context.getItemRenderer();
+        // La semilla que está comiendo, sujeta en el pico.
+        addLayer(new RenderLayer<Crow, CrowModel>(this) {
+            @Override
+            public void render(PoseStack pose, MultiBufferSource buffers, int light, Crow crow, float limbSwing,
+                    float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
+                ItemStack seed = crow.getMainHandItem();
+                if (seed.isEmpty()) return;
+                pose.pushPose();
+                getParentModel().toBeak(pose);
+                pose.mulPose(Axis.XP.rotationDegrees(90));
+                pose.scale(0.4f, 0.4f, 0.4f);
+                items.renderStatic(seed, ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, pose, buffers,
+                        crow.level(), crow.getId());
+                pose.popPose();
+            }
+        });
     }
 
     @Override

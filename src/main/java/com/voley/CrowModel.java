@@ -1,5 +1,6 @@
 package com.voley;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -61,6 +62,13 @@ public class CrowModel extends HierarchicalModel<Crow> {
         return LayerDefinition.create(mesh, 64, 32);
     }
 
+    /** Lleva la matriz hasta la punta del pico (para dibujar la semilla). */
+    public void toBeak(PoseStack pose) {
+        root.translateAndRotate(pose);
+        head.translateAndRotate(pose);
+        pose.translate(0f, -0.4f / 16f, -5.8f / 16f);
+    }
+
     @Override
     public ModelPart root() {
         return root;
@@ -117,8 +125,10 @@ public class CrowModel extends HierarchicalModel<Crow> {
         legL.xRot = legR.xRot = Mth.sin(limbSwing * 3.2f) * 0.5f * walk;
         // De vez en cuando picotea dos veces el suelo.
         float t = (age + crow.getId() * 29) % 110;
-        if (walk < 0.05f && t < 24) {
-            float peck = Math.abs(Mth.sin(t / 24f * Mth.TWO_PI));
+        boolean eating = crow.isEating();
+        if (eating || (walk < 0.05f && t < 24)) {
+            // Comiendo mastica con la cabeza a media altura, para que se vea la semilla en el pico.
+            float peck = eating ? 0.25f + 0.35f * Math.abs(Mth.sin(age * 0.4f)) : Math.abs(Mth.sin(t / 24f * Mth.TWO_PI));
             head.xRot = head.xRot * (1 - peck) + 1.1f * peck;
             head.y += 3.2f * peck;
             head.z -= 1.2f * peck;

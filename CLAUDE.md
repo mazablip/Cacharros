@@ -3,7 +3,7 @@
 Java 21, mapeos Mojang, paquete `com.voley`, mod id `voley`. Rama `voley` del repo `mazablip/Cacharros` (rama huérfana). Versión actual: ver `build.gradle`.
 
 ## Contenido
-Redes, pelotas (hinchables, de portal, de sculk, patrones), banco de pelotas, inflador, silbato, encantamiento "Racha ardiente", marcador de 2 bloques, delfín jugador (`VoleyDolphin`), pegaso y cuervo (`Crow`, `CrowModel`; textura con `tools/crow.py`; vuelo propio en `Crow.fly`, aún sin aparición natural ni sonidos).
+Redes, pelotas (hinchables, de portal, de sculk, patrones), banco de pelotas, inflador, silbato, encantamiento "Racha ardiente", marcador de 2 bloques, delfín jugador (`VoleyDolphin`), pegaso y cuervo (`Crow`, `CrowModel`; textura con `tools/crow.py`; vuelo propio en `Crow.fly`; come semillas y huye de calabazas talladas y jack o'lantern a 12 bloques; sonidos con `tools/crow_sounds.py`; aún sin aparición natural).
 
 Pestaña creativa: secciones en `TabSections.SECTIONS`; cada una tiene título `itemGroup.voley.section.<id>` y barra `textures/gui/section/<id>.png` (162x18, generadas por `tools/banners.py`). El dibujo y el bloqueo de clics están en `mixin/CreativeSectionsMixin`.
 

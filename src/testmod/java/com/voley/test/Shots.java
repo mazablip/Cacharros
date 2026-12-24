@@ -1697,10 +1697,66 @@ public class Shots implements ClientModInitializer {
         then(1, () -> OK_B = false);
         for (int i = 0; i < 100; i++) then(10, () -> OK_B |= !CROW.airborne() && CROW.onGround());
         check(1, "cuervo_vuelve_a_posarse", () -> OK_B && CROW.isAlive());
+        cmd(1, "kill @e[type=!player]");
+        check(10, "cuervo_tiene_sonidos", () -> List.of("ambient", "hurt", "death", "flap").stream()
+                .allMatch(s -> mc.getSoundManager().getSoundEvent(Voley.id("entity.crow." + s)) != null));
+        // Semilla en el pico, de cerca.
+        then(1, () -> mc.options.fov().set(30));
+        camera(mc, -0.45, -59.35, z + 1.05, 0.5, -59.75, z);
+        server(5, () -> {
+            CROW = spawnCrow(0.5, -60, z, 0);
+            CROW.setNoAi(true);
+            CROW.hold(new ItemStack(Items.WHEAT_SEEDS));
+        });
+        shot(20, "122_cuervo_comiendo");
+        cmd(1, "kill @e[type=!player]");
+        // Con su IA: recoge las semillas del suelo y se las come.
+        then(1, () -> mc.options.fov().set(70));
+        camera(mc, 0.5, -55, z + 8, 0.5, -60, z);
+        server(5, () -> {
+            CROW = spawnCrow(-2.5, -60, z, -90);
+            dropSeeds(1.5, z, 3);
+        });
+        then(40, () -> {
+        });
+        then(1, () -> OK_B = false);
+        for (int i = 0; i < 60; i++) then(10, () -> OK_B |= seeds() == 0 && !CROW.isEating());
+        check(1, "cuervo_se_come_las_semillas", () -> OK_B && CROW.getMainHandItem().isEmpty());
+        // Con una calabaza tallada: huye a más de 12 bloques y no vuelve a por las semillas.
+        cmd(1, "kill @e[type=!player]", "setblock 0 -60 40 minecraft:carved_pumpkin");
+        server(5, () -> {
+            CROW = spawnCrow(4.5, -60, z, 90);
+            dropSeeds(2.5, z, 3);
+        });
+        then(200, () -> OK_A = true);
+        for (int i = 0; i < 80; i++) {
+            then(10, () -> {
+                double d = CROW.position().distanceTo(new Vec3(0.5, -59.5, 40.5));
+                OK_A &= d > 11;
+            });
+        }
+        check(1, "cuervo_no_se_acerca_a_la_calabaza", () -> OK_A && CROW.isAlive());
+        check(1, "cuervo_deja_las_semillas_junto_a_la_calabaza", () -> seeds() == 3);
+        cmd(1, "setblock 0 -60 40 minecraft:air");
+        then(1, () -> OK_B = false);
+        for (int i = 0; i < 90; i++) then(10, () -> OK_B |= seeds() < 3);
+        check(1, "cuervo_vuelve_sin_calabaza", () -> OK_B);
         then(1, () -> {
             mc.options.fov().set(70);
             mc.options.hideGui = false;
         });
         cmd(1, "kill @e[type=!player]", "gamemode creative @a");
+    }
+
+    private static void dropSeeds(double x, double z, int count) {
+        ServerLevel level = serverPlayer().serverLevel();
+        ItemEntity item = new ItemEntity(level, x, -60, z, new ItemStack(Items.WHEAT_SEEDS, count), 0, 0, 0);
+        level.addFreshEntity(item);
+    }
+
+    /** Semillas sueltas en el suelo de la zona de prueba. */
+    private static int seeds() {
+        return serverPlayer().serverLevel().getEntitiesOfClass(ItemEntity.class, new AABB(-20, -62, 20, 20, -55, 60),
+                e -> e.isAlive() && e.getItem().is(Items.WHEAT_SEEDS)).stream().mapToInt(e -> e.getItem().getCount()).sum();
     }
 }

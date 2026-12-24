@@ -1,6 +1,22 @@
 package com.voley;
 
 import java.util.ArrayDeque;
+import java.util.Comparator;
+import net.minecraft.core.SectionPos;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerChunkCache;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -29,14 +45,25 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Cuervo: en el suelo camina a saltitos y picotea; cada cierto tiempo (o si se asusta) echa a volar, recorre unos
- * cuantos puntos del aire trazando curvas y baja planeando hasta posarse en otro sitio.
+ * cuantos puntos del aire trazando curvas y baja planeando hasta posarse en otro sitio. Recoge semillas del suelo y
+ * se las come. No se acerca a menos de {@link #SCARE_RADIUS} bloques de una calabaza tallada.
  */
 public class Crow extends PathfinderMob {
     public static final int GROUND = 0;
     public static final int FLYING = 1;
     public static final int LANDING = 2;
     private static final EntityDataAccessor<Byte> STATE = SynchedEntityData.defineId(Crow.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Boolean> EATING = SynchedEntityData.defineId(Crow.class, EntityDataSerializers.BOOLEAN);
     private static final double CRUISE = 0.26;
+    public static final double SCARE_RADIUS = 12;
+    private static final int EAT_TICKS = 40;
+
+    // Comida y espantapájaros (servidor).
+    private ItemEntity seed;
+    private int seedTime;
+    private int eating;
+    private final List<Vec3> pumpkins = new ArrayList<>();
+    private long nextScan;
 
     // Vuelo (servidor).
     private final ArrayDeque<Vec3> route = new ArrayDeque<>();
@@ -51,6 +78,8 @@ public class Crow extends PathfinderMob {
     public Crow(EntityType<? extends Crow> type, Level level) {
         super(type, level);
         rest = 60 + random.nextInt(160);
+        // La semilla que lleve en el pico se cae siempre si muere.
+        setDropChance(EquipmentSlot.MAINHAND, 2f);
     }
 
     public static AttributeSupplier.Builder attributes() {
@@ -61,6 +90,7 @@ public class Crow extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(STATE, (byte) GROUND);
+        builder.define(EATING, false);
     }
 
     public int state() {
@@ -76,17 +106,34 @@ public class Crow extends PathfinderMob {
         return state() != GROUND;
     }
 
+    public boolean isEating() {
+        return entityData.get(EATING);
+    }
+
+    /** Pone una semilla en el pico y la postura de comer (la IA lo usa al recogerla; las pruebas, para posar). */
+    public void hold(ItemStack stack) {
+        setItemSlot(EquipmentSlot.MAINHAND, stack);
+        eating = stack.isEmpty() ? 0 : EAT_TICKS;
+        entityData.set(EATING, !stack.isEmpty());
+    }
+
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(1, new WaterAvoidingRandomStrollGoal(this, 1.0, 0.02f) {
             @Override
             public boolean canUse() {
-                return !airborne() && super.canUse();
+                return !airborne() && !busy() && super.canUse();
             }
 
             @Override
             public boolean canContinueToUse() {
-                return !airborne() && super.canContinueToUse();
+                return !airborne() && !busy() && super.canContinueToUse();
+            }
+
+            @Override
+            protected Vec3 getPosition() {
+                Vec3 spot = super.getPosition();
+                return spot == null || nearPumpkin(spot) ? null : spot;
             }
         });
         goalSelector.addGoal(2, new LookAtPlayerGoal(this, Player.class, 8f) {
@@ -118,6 +165,13 @@ public class Crow extends PathfinderMob {
 
     /** Vuelo por los puntos dados hasta posarse en {@code landing} (null: que lo busque al llegar). */
     public void takeOff(List<Vec3> points, Vec3 landing) {
+        // Si le pilla comiendo, suelta la semilla.
+        if (!level().isClientSide && !getMainHandItem().isEmpty()) {
+            spawnAtLocation(getMainHandItem().copy());
+            hold(ItemStack.EMPTY);
+        }
+        seed = null;
+        playSound(Voley.CROW_FLAP, 0.4f, 1f);
         route.clear();
         route.addAll(points);
         perch = landing;
@@ -141,22 +195,175 @@ public class Crow extends PathfinderMob {
         setDeltaMovement(v.x * 0.3, Math.min(v.y, 0), v.z * 0.3);
     }
 
+    private boolean busy() {
+        return seed != null || eating > 0;
+    }
+
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (level().getGameTime() >= nextScan) scanPumpkins();
         if (airborne()) {
             fly();
             return;
         }
+        if (nearPumpkin(position())) {
+            flee();
+            return;
+        }
         boolean scared = tickCount % 5 == 0 && level().getNearestPlayer(getX(), getY(), getZ(), 3.5,
                 EntitySelector.NO_CREATIVE_OR_SPECTATOR.and(p -> !p.isShiftKeyDown())) != null;
-        if (scared || isInWater() || (!onGround() && fallDistance > 1.5f) || --rest <= 0) takeOff();
+        if (scared || isInWater() || (!onGround() && fallDistance > 1.5f)) {
+            takeOff();
+            return;
+        }
+        if (eating > 0) {
+            eat();
+            return;
+        }
+        if (!getMainHandItem().isEmpty()) hold(getMainHandItem());   // recién cargado con una semilla en el pico
+        if (seed != null && !wanted(seed)) seed = null;
+        if (seed == null && tickCount % 10 == 0) {
+            seed = findSeed();
+            seedTime = 0;
+        }
+        if (seed != null) {
+            fetch();
+        } else if (--rest <= 0) {
+            takeOff();
+        }
+    }
+
+    // ---------- Semillas ----------
+
+    private boolean wanted(ItemEntity item) {
+        return item.isAlive() && item.getItem().is(ItemTags.CHICKEN_FOOD) && distanceToSqr(item) < 24 * 24
+                && !nearPumpkin(item.position());
+    }
+
+    private ItemEntity findSeed() {
+        ItemEntity best = null;
+        for (ItemEntity item : level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(12, 6, 12),
+                e -> wanted(e) && e.onGround())) {
+            if (clear(position(), item.position().add(0, 0.3, 0)) && (best == null || distanceToSqr(item) < distanceToSqr(best))) {
+                best = item;
+            }
+        }
+        return best;
+    }
+
+    /** Va a por la semilla: a saltitos si está cerca, volando si está lejos o no hay forma de llegar andando. */
+    private void fetch() {
+        double flat = Math.hypot(seed.getX() - getX(), seed.getZ() - getZ());
+        double dy = Math.abs(seed.getY() - getY());
+        seedTime++;
+        if (flat < 0.7 && dy < 1) {
+            ItemStack stack = seed.getItem().copy();
+            ItemStack one = stack.split(1);
+            if (stack.isEmpty()) seed.discard();
+            else seed.setItem(stack);
+            seed = null;
+            getNavigation().stop();
+            hold(one);
+        } else if (flat > 7 || dy > 1.5 || seedTime > 80) {
+            Vec3 spot = seed.position();
+            seedTime = 0;
+            takeOff(List.of(), spot);
+        } else {
+            getLookControl().setLookAt(seed);
+            if (flat < 1.2) getMoveControl().setWantedPosition(seed.getX(), seed.getY(), seed.getZ(), 0.8);
+            else if (seedTime % 10 == 1) getNavigation().moveTo(seed.getX(), seed.getY(), seed.getZ(), 1.2);
+        }
+    }
+
+    private void eat() {
+        getNavigation().stop();
+        ItemStack food = getMainHandItem();
+        if (--eating <= 0) {
+            hold(ItemStack.EMPTY);
+            heal(1);
+        } else if (eating % 8 == 0) {
+            playSound(SoundEvents.PARROT_EAT, 0.6f, 1.1f + random.nextFloat() * 0.2f);
+            ((ServerLevel) level()).sendParticles(new ItemParticleOption(ParticleTypes.ITEM, food),
+                    getX(), getY() + 0.15, getZ(), 3, 0.1, 0.05, 0.1, 0.02);
+        }
+    }
+
+    // ---------- Calabazas ----------
+
+    private static boolean isPumpkin(BlockState state) {
+        return state.is(Blocks.CARVED_PUMPKIN) || state.is(Blocks.JACK_O_LANTERN);
+    }
+
+    /** Apunta las calabazas talladas de alrededor. Las secciones sin ninguna en su paleta se saltan enteras. */
+    private void scanPumpkins() {
+        nextScan = level().getGameTime() + 20;
+        pumpkins.clear();
+        BlockPos at = blockPosition();
+        ServerChunkCache chunks = ((ServerLevel) level()).getChunkSource();
+        for (int cx = (at.getX() - 28) >> 4; cx <= (at.getX() + 28) >> 4; cx++) {
+            for (int cz = (at.getZ() - 28) >> 4; cz <= (at.getZ() + 28) >> 4; cz++) {
+                LevelChunk chunk = chunks.getChunkNow(cx, cz);
+                if (chunk == null) continue;
+                for (int sy = SectionPos.blockToSectionCoord(at.getY() - 20); sy <= SectionPos.blockToSectionCoord(at.getY() + 20); sy++) {
+                    int index = chunk.getSectionIndexFromSectionY(sy);
+                    if (index < 0 || index >= chunk.getSectionsCount()) continue;
+                    LevelChunkSection section = chunk.getSection(index);
+                    if (section.hasOnlyAir() || !section.maybeHas(Crow::isPumpkin)) continue;
+                    for (int i = 0; i < 4096; i++) {
+                        int x = i & 15, z = (i >> 4) & 15, y = i >> 8;
+                        if (isPumpkin(section.getBlockState(x, y, z))) {
+                            pumpkins.add(new Vec3((cx << 4) + x + 0.5, (sy << 4) + y + 0.5, (cz << 4) + z + 0.5));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public boolean nearPumpkin(Vec3 point) {
+        for (Vec3 p : pumpkins) {
+            if (p.distanceToSqr(point) < SCARE_RADIUS * SCARE_RADIUS) return true;
+        }
+        return false;
+    }
+
+    /** ¿El tramo recto entre los dos puntos se mete en la zona de alguna calabaza? */
+    private boolean crossesPumpkin(Vec3 from, Vec3 to) {
+        Vec3 line = to.subtract(from);
+        for (Vec3 p : pumpkins) {
+            double t = Mth.clamp(p.subtract(from).dot(line) / Math.max(line.lengthSqr(), 1e-4), 0, 1);
+            if (from.add(line.scale(t)).distanceToSqr(p) < SCARE_RADIUS * SCARE_RADIUS) return true;
+        }
+        return false;
+    }
+
+    /** Dentro de la zona: sale volando en dirección contraria a la calabaza más cercana. */
+    private void flee() {
+        Vec3 worst = pumpkins.stream().min(Comparator.comparingDouble(p -> p.distanceToSqr(position()))).orElse(position());
+        double away = Math.atan2(getZ() - worst.z, getX() - worst.x);
+        for (int i = 0; i < 24; i++) {
+            double angle = away + (random.nextDouble() - 0.5) * (0.3 + i * 0.25);
+            double radius = SCARE_RADIUS + 3 + random.nextDouble() * 5;
+            double x = worst.x + Math.cos(angle) * radius;
+            double z = worst.z + Math.sin(angle) * radius;
+            if (!level().hasChunkAt(BlockPos.containing(x, getY(), z))) continue;
+            Vec3 spot = new Vec3(x, level().getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z)), z);
+            if (nearPumpkin(spot) || Math.abs(spot.y - getY()) > 12) continue;
+            Vec3 middle = position().add(spot).scale(0.5).add(0, 3, 0);
+            takeOff(clear(position(), middle) ? List.of(middle) : List.of(), spot);
+            return;
+        }
+        takeOff();
     }
 
     private void fly() {
         airTime++;
         legTime++;
         fallDistance = 0;
+        // Una calabaza puesta en pleno vuelo anula lo que caiga dentro de su zona.
+        route.removeIf(this::nearPumpkin);
+        if (perch != null && nearPumpkin(perch)) perch = null;
         boolean landing = route.isEmpty();
         if (landing && perch == null) {
             perch = findPerch(position());
@@ -187,6 +394,7 @@ public class Crow extends PathfinderMob {
         yBodyRot = yaw;
         yHeadRot = yaw;
         setState(landing && flat < 1.5 ? LANDING : FLYING);
+        if (airTime % (landing && flat < 1.5 ? 5 : 8) == 0 && up > -0.03) playSound(Voley.CROW_FLAP, 0.25f, 0.9f + random.nextFloat() * 0.2f);
 
         if (!landing) {
             if (position().distanceTo(target) < 1.5 || legTime > 120 || (horizontalCollision && legTime > 10)) {
@@ -202,7 +410,7 @@ public class Crow extends PathfinderMob {
 
     /** Un punto despejado del aire a unos 6-14 bloques, unos bloques por encima del terreno. */
     private Vec3 airPoint(Vec3 from) {
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 20; i++) {
             double angle = random.nextDouble() * Math.PI * 2;
             double radius = 6 + random.nextDouble() * 8;
             double x = from.x + Math.cos(angle) * radius;
@@ -211,6 +419,7 @@ public class Crow extends PathfinderMob {
             double ground = level().getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
             double y = Mth.clamp(ground + 3 + random.nextDouble() * 5, from.y - 6, from.y + 6);
             Vec3 point = new Vec3(x, y, z);
+            if (nearPumpkin(point) || (!nearPumpkin(from) && crossesPumpkin(from, point))) continue;
             if (clear(from, point)) return point;
         }
         return null;
@@ -225,6 +434,7 @@ public class Crow extends PathfinderMob {
             int y = level().getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
             if (Math.abs(y - from.y) > 12 || !level().getFluidState(new BlockPos(x, y - 1, z)).isEmpty()) continue;
             Vec3 spot = new Vec3(x + 0.5, y, z + 0.5);
+            if (nearPumpkin(spot) || (!nearPumpkin(from) && crossesPumpkin(from, spot))) continue;
             if (level().noCollision(this, getBoundingBox().move(spot.subtract(position()))) && clear(from, spot.add(0, 0.5, 0))) {
                 return spot;
             }
@@ -232,7 +442,9 @@ public class Crow extends PathfinderMob {
         // Bajo techo: el primer suelo que haya debajo.
         BlockPos.MutableBlockPos pos = BlockPos.containing(from).mutable();
         for (int i = 0; i < 24; i++, pos.move(0, -1, 0)) {
-            if (level().getBlockState(pos.below()).blocksMotion()) return new Vec3(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+            if (!level().getBlockState(pos.below()).blocksMotion()) continue;
+            Vec3 floor = new Vec3(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+            return nearPumpkin(floor) ? null : floor;
         }
         return null;
     }
@@ -306,6 +518,31 @@ public class Crow extends PathfinderMob {
         boolean hurt = super.hurt(source, amount);
         if (hurt && !level().isClientSide && !airborne() && isAlive() && !isNoAi()) takeOff();
         return hurt;
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return Voley.CROW_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return Voley.CROW_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return Voley.CROW_DEATH;
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 200;
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.7f;
     }
 
     @Override

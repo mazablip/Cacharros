@@ -89,6 +89,16 @@ public class Voley implements ModInitializer {
                     .eyeHeight(0.38f).clientTrackingRange(10).updateInterval(1).build("crow"));
     public static final Item CROW_EGG = Registry.register(BuiltInRegistries.ITEM, id("crow_spawn_egg"),
             new net.minecraft.world.item.SpawnEggItem(CROW, 0x1A1A24, 0x4A5080, new Item.Properties()));
+    public static final net.minecraft.sounds.SoundEvent CROW_AMBIENT = sound("entity.crow.ambient");
+    public static final net.minecraft.sounds.SoundEvent CROW_HURT = sound("entity.crow.hurt");
+    public static final net.minecraft.sounds.SoundEvent CROW_DEATH = sound("entity.crow.death");
+    public static final net.minecraft.sounds.SoundEvent CROW_FLAP = sound("entity.crow.flap");
+
+    private static net.minecraft.sounds.SoundEvent sound(String name) {
+        return Registry.register(BuiltInRegistries.SOUND_EVENT, id(name),
+                net.minecraft.sounds.SoundEvent.createVariableRangeEvent(id(name)));
+    }
+
     /** Hueco de relleno de la pestaña (fila de la barra y final de sección): invisible y no se puede coger. */
     public static final Item TAB_SPACER = Registry.register(BuiltInRegistries.ITEM, id("tab_spacer"),
             new Item(new Item.Properties()));

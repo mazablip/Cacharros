@@ -1,0 +1,28 @@
+{
+  "entity.crow.ambient": {
+    "subtitle": "subtitles.voley.crow.ambient",
+    "sounds": [
+      "voley:crow/ambient1",
+      "voley:crow/ambient2",
+      "voley:crow/ambient3"
+    ]
+  },
+  "entity.crow.hurt": {
+    "subtitle": "subtitles.voley.crow.hurt",
+    "sounds": [
+      "voley:crow/hurt"
+    ]
+  },
+  "entity.crow.death": {
+    "subtitle": "subtitles.voley.crow.death",
+    "sounds": [
+      "voley:crow/death"
+    ]
+  },
+  "entity.crow.flap": {
+    "subtitle": "subtitles.voley.crow.flap",
+    "sounds": [
+      "voley:crow/flap"
+    ]
+  }
+}

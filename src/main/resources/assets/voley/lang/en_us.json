@@ -1,4 +1,8 @@
 {
+  "subtitles.voley.crow.ambient": "Crow caws",
+  "subtitles.voley.crow.hurt": "Crow hurts",
+  "subtitles.voley.crow.death": "Crow dies",
+  "subtitles.voley.crow.flap": "Crow flaps",
   "itemGroup.voley.section.nature": "Nature",
   "entity.voley.crow": "Crow",
   "item.voley.crow_spawn_egg": "Crow Spawn Egg",

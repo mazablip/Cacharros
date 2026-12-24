@@ -1,4 +1,8 @@
 {
+  "subtitles.voley.crow.ambient": "Un cuervo grazna",
+  "subtitles.voley.crow.hurt": "Un cuervo se queja",
+  "subtitles.voley.crow.death": "Muere un cuervo",
+  "subtitles.voley.crow.flap": "Un cuervo aletea",
   "itemGroup.voley.section.nature": "Naturaleza",
   "entity.voley.crow": "Cuervo",
   "item.voley.crow_spawn_egg": "Huevo generador de cuervo",
