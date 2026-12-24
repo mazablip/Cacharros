@@ -43,9 +43,9 @@ public class CrowModel extends HierarchicalModel<Crow> {
         body.addOrReplaceChild("foldR", CubeListBuilder.create().mirror().texOffs(20, 12).addBox(-3.5f, -2f, -2.5f, 1, 4, 8), PartPose.ZERO);
         PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(24, 0)
                 .addBox(-2f, -3f, -2.5f, 4, 4, 4), PartPose.offset(0, 16.5f, -2.8f));
-        head.addOrReplaceChild("beak", CubeListBuilder.create().texOffs(40, 0).addBox(-1f, -1.5f, -4.5f, 2, 1, 2)
-                .texOffs(56, 0).addBox(-0.5f, -1.3f, -6f, 1, 1, 2)          // punta afilada
-                .texOffs(40, 4).addBox(-0.5f, -0.5f, -4.5f, 1, 1, 2), PartPose.ZERO);
+        // Pico largo y rectangular, igual de ancho hasta la punta.
+        head.addOrReplaceChild("beak", CubeListBuilder.create().texOffs(40, 12).addBox(-1f, -1.5f, -6.5f, 2, 1, 4)
+                .texOffs(40, 18).addBox(-1f, -0.5f, -5.5f, 2, 1, 3), PartPose.ZERO);
         root.addOrReplaceChild("tail", CubeListBuilder.create().texOffs(0, 12).addBox(-2f, -0.5f, 0, 4, 1, 6),
                 PartPose.offset(0, 19.2f, 3f));
         for (int side = 0; side < 2; side++) {
@@ -66,7 +66,7 @@ public class CrowModel extends HierarchicalModel<Crow> {
     public void toBeak(PoseStack pose) {
         root.translateAndRotate(pose);
         head.translateAndRotate(pose);
-        pose.translate(0f, -0.4f / 16f, -5.8f / 16f);
+        pose.translate(0f, -0.4f / 16f, -6.2f / 16f);
     }
 
     @Override

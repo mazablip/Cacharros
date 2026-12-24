@@ -160,9 +160,8 @@ def wing(shape, outer):
 
 box(0, 0, 5, 5, 7, body)
 box(24, 0, 4, 4, 4, head)
-box(40, 0, 2, 1, 2, beak_up)
-box(40, 4, 1, 1, 2, beak_down)
-box(56, 0, 1, 1, 2, beak_up)                             # punta
+box(40, 12, 2, 1, 4, beak_up)
+box(40, 18, 2, 1, 3, beak_down)
 box(52, 0, 1, 3, 1, leg)
 box(48, 8, 3, 1, 3, foot)
 box(0, 12, 4, 1, 6, tail)

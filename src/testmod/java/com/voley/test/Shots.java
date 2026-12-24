@@ -1738,6 +1738,8 @@ public class Shots implements ClientModInitializer {
         check(1, "cuervo_no_se_acerca_a_la_calabaza", () -> OK_A && CROW.isAlive());
         check(1, "cuervo_deja_las_semillas_junto_a_la_calabaza", () -> seeds() == 3);
         cmd(1, "setblock 0 -60 40 minecraft:air");
+        // Solo ve semillas a 12 bloques: tras huir hay que devolverlo cerca.
+        server(30, () -> CROW.teleportTo(5.5, -60, z));
         then(1, () -> OK_B = false);
         for (int i = 0; i < 90; i++) then(10, () -> OK_B |= seeds() < 3);
         check(1, "cuervo_vuelve_sin_calabaza", () -> OK_B);
