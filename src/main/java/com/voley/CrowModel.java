@@ -66,7 +66,7 @@ public class CrowModel extends HierarchicalModel<Crow> {
     public void toBeak(PoseStack pose) {
         root.translateAndRotate(pose);
         head.translateAndRotate(pose);
-        pose.translate(0f, -0.4f / 16f, -6.2f / 16f);
+        pose.translate(0f, 0.2f / 16f, -7.4f / 16f);
     }
 
     @Override
