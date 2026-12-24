@@ -45,7 +45,8 @@ Helpers: `then(delay, Runnable)` hilo de render, `server(delay, Runnable)` hilo 
 ## Herramientas (`tools/`)
 - `wait_voley.sh`: espera el commit del CI y resume resultados.
 - `sheet_voley.py`: hoja de contacto de capturas.
-- `wings.py`, `wings_thin.py`: generan las texturas de alas.
+- `wings.py` (alas de plumas), `wings_thin.py` (murciélago, mariposa, libélula: dibujo continuo, una celda UV por columna; `python3 tools/wings_thin.py vista.png` da una vista cenital).
+- `banners.py`: barras de sección de la pestaña creativa.
 
 ## Preferencias del usuario
 Hispanohablante. Responde en español, muy breve ("modo caveman"): respuesta primero, sin relleno; lo que se guarda en archivos o commits va en español normal. Sé honesto sobre qué se probó y qué no. Entrega cada versión como jar más capturas. Si el usuario aporta modelos o texturas, úsalos tal cual para gastar menos tokens.

@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -71,6 +72,11 @@ public class PegasusWingsModel extends EntityModel<Horse> {
                 float x = s * (style.x0 + style.step * i);
                 if (!onArm) x -= s * 8;
                 PartDefinition parent = onArm ? arm : fore;
+                if (style != WingStyle.FEATHERS) {
+                    sheetColumn(parent, style, i, "f" + n + i, "g" + n + i, side == 0,
+                            PartPose.offset(x, (i % 2) * style.stagger, 1.0f));
+                    continue;
+                }
                 PartDefinition col = parent.addOrReplaceChild("f" + n + i, CubeListBuilder.create().texOffs(style.u[i], 0)
                         .addBox(-style.width / 2, -style.thick / 2, style.z0[i], style.width, style.thick, style.len[i]),
                         PartPose.offset(x, (i % 2) * style.stagger, 1.0f));
@@ -91,6 +97,25 @@ public class PegasusWingsModel extends EntityModel<Horse> {
             }
         }
         return LayerDefinition.create(mesh, 128, style.texH);
+    }
+
+    /**
+     * Columna de las alas dibujadas como lámina (todas menos las de plumas): cada una tiene su celda de 32x16
+     * en la textura (ver tools/wings_thin.py). La caja mide 3 texeles y se estrecha hasta el ancho de la columna;
+     * el ala derecha va en espejo para que el dibujo sea simétrico.
+     */
+    private static void sheetColumn(PartDefinition parent, WingStyle style, int i, String name, String hindName,
+            boolean mirror, PartPose pose) {
+        CubeDeformation narrow = new CubeDeformation((style.width - 3) / 2, 0, 0);
+        PartDefinition col = parent.addOrReplaceChild(name, CubeListBuilder.create().mirror(mirror)
+                .texOffs((i % 4) * 32, (i / 4) * 16)
+                .addBox(-1.5f, -style.thick / 2, style.z0[i], 3, style.thick, style.len[i], narrow), pose);
+        if (style.len2[i] > 0) {
+            col.addOrReplaceChild(hindName, CubeListBuilder.create().mirror(mirror)
+                    .texOffs((i % 4) * 32, 32 + (i / 4) * 16)
+                    .addBox(-1.5f, style.y2 - style.thick / 2, style.z02[i], 3, style.thick, style.len2[i], narrow),
+                    PartPose.ZERO);
+        }
     }
 
     /**

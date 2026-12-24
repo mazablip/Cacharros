@@ -1590,5 +1590,24 @@ public class Shots implements ClientModInitializer {
         shot(10, "111_secciones_abajo");
         then(2, () -> mc.setScreen(null));
         cmd(1, "kill @e[type=!player]");
+        // Primeros planos cenitales de las alas de murciélago, mariposa y libélula.
+        cmd(1, "gamemode spectator @a");
+        then(1, () -> mc.options.hideGui = true);
+        String[] names = {"murcielago", "mariposa", "libelula"};
+        int[] colors = {13, 11, 12};
+        for (int i = 0; i < names.length; i++) {
+            int n = i;
+            cmd(1, "kill @e[type=!player]", "tp @a 0.5 -57.4 -6 0 90");
+            server(2, () -> {
+                Pegasus p = spawnPegasus(0.5, -60, -6, 0, 0, 1, colors[n], 0);
+                p.setWingType(n + 1);
+                p.setNoAi(true);
+                p.forceFlight(true);
+            });
+            then(1, () -> look(mc, 0, 90));
+            shot(50, "112_" + (n + 1) + "_alas_" + names[n]);
+        }
+        then(2, () -> mc.options.hideGui = false);
+        cmd(1, "kill @e[type=!player]", "gamemode creative @a");
     }
 }

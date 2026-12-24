@@ -113,7 +113,11 @@ public class PegasusRenderer extends AbstractHorseRenderer<Horse, HorseModel<Hor
             int type = net.minecraft.util.Mth.clamp(pegasus.wingType(), 0, models.length - 1);
             PegasusWingsModel model = models[type];
             model.setupAnim(horse, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-            model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(PegasusTextures.wing(type, pegasus.color(PegasusGenes.WINGS)))),
+            var texture = PegasusTextures.wing(type, pegasus.color(PegasusGenes.WINGS));
+            // Las de libélula dejan ver a través de la membrana.
+            RenderType render = WingStyle.ALL[type] == WingStyle.DRAGONFLY
+                    ? RenderType.entityTranslucent(texture) : RenderType.entityCutoutNoCull(texture);
+            model.renderToBuffer(pose, buffers.getBuffer(render),
                     light, LivingEntityRenderer.getOverlayCoords(horse, 0f), -1);
             pose.popPose();
         }
