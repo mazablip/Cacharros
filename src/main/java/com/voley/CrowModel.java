@@ -42,8 +42,9 @@ public class CrowModel extends HierarchicalModel<Crow> {
         body.addOrReplaceChild("foldR", CubeListBuilder.create().mirror().texOffs(20, 12).addBox(-3.5f, -2f, -2.5f, 1, 4, 8), PartPose.ZERO);
         PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(24, 0)
                 .addBox(-2f, -3f, -2.5f, 4, 4, 4), PartPose.offset(0, 16.5f, -2.8f));
-        head.addOrReplaceChild("beak", CubeListBuilder.create().texOffs(40, 0).addBox(-1f, -1.5f, -5.5f, 2, 1, 3)
-                .texOffs(40, 4).addBox(-1f, -0.5f, -4.5f, 2, 1, 2), PartPose.ZERO);
+        head.addOrReplaceChild("beak", CubeListBuilder.create().texOffs(40, 0).addBox(-1f, -1.5f, -4.5f, 2, 1, 2)
+                .texOffs(56, 0).addBox(-0.5f, -1.3f, -6f, 1, 1, 2)          // punta afilada
+                .texOffs(40, 4).addBox(-0.5f, -0.5f, -4.5f, 1, 1, 2), PartPose.ZERO);
         root.addOrReplaceChild("tail", CubeListBuilder.create().texOffs(0, 12).addBox(-2f, -0.5f, 0, 4, 1, 6),
                 PartPose.offset(0, 19.2f, 3f));
         for (int side = 0; side < 2; side++) {
@@ -51,7 +52,7 @@ public class CrowModel extends HierarchicalModel<Crow> {
             float s = right ? -1 : 1;
             String n = right ? "R" : "L";
             root.addOrReplaceChild("leg" + n, CubeListBuilder.create().mirror(right).texOffs(52, 0).addBox(-0.5f, 0, -0.5f, 1, 3, 1)
-                    .texOffs(48, 8).addBox(-1.5f, 2f, -2f, 3, 1, 3), PartPose.offset(s * 1.3f, 21f, 0.5f));
+                    .texOffs(48, 8).addBox(-1.5f, 2f, -2f, 3, 1, 3), PartPose.offset(s * 1.7f, 21f, 0.5f));
             PartDefinition wing = root.addOrReplaceChild("wing" + n, CubeListBuilder.create().mirror(right).texOffs(0, 24)
                     .addBox(right ? -4 : 0, -0.5f, -1f, 4, 1, 5), PartPose.offset(s * 2.2f, 17f, -1.5f));
             wing.addOrReplaceChild("tip", CubeListBuilder.create().mirror(right).texOffs(20, 24)
