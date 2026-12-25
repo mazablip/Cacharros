@@ -156,6 +156,18 @@ public class Voley implements ModInitializer {
                     .replaceable().sound(SoundType.CALCITE).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
     public static final ChalkItem CHALK = Registry.register(BuiltInRegistries.ITEM, id("chalk"), new ChalkItem());
 
+    public static final Block CHALK_RUNE = Registry.register(BuiltInRegistries.BLOCK, id("chalk_rune"),
+            new ChalkRuneBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).noCollission().instabreak().noLootTable()
+                    .replaceable().sound(SoundType.CALCITE).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+
+    /** Encantamiento "Rúnico" de la tiza (datos en data/voley/enchantment). */
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> RUNICO =
+            net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, id("runico"));
+
+    public static net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> runicoHolder(net.minecraft.core.HolderLookup.Provider access) {
+        return access.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(RUNICO);
+    }
+
     /** Vallas elegidas como primer poste por cada jugador. */
     public record Selection(ResourceKey<Level> level, BlockPos pos) {
     }
@@ -189,15 +201,17 @@ public class Voley implements ModInitializer {
         });
         // Efectos de la selección de postes (anillo, previsualización de la red).
         ServerTickEvents.END_SERVER_TICK.register(NetEffects::tick);
+        ServerTickEvents.END_SERVER_TICK.register(RuneCircle::tick);
         // Picar un poste rompe al instante las redes que cuelgan de él.
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, be) -> {
             if (world instanceof ServerLevel level && NetItem.isPost(state)) NetEntity.postBroken(level, pos, player);
         });
-        // Shift + clic con la mano vacía borra la línea de tiza. Como evento, vale aunque se lleve algo en la otra mano.
+        // Shift + clic con la mano vacía borra la línea o la runa de tiza. Como evento, vale aunque se lleve algo en la otra mano.
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             BlockPos pos = hit.getBlockPos();
             if (hand != net.minecraft.world.InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || player.isSpectator()
-                    || !player.getMainHandItem().isEmpty() || !level.getBlockState(pos).is(CHALK_LINE)
+                    || !player.getMainHandItem().isEmpty()
+                    || !(level.getBlockState(pos).is(CHALK_LINE) || level.getBlockState(pos).is(CHALK_RUNE))
                     || !player.mayUseItemAt(pos, hit.getDirection(), player.getMainHandItem())) {
                 return net.minecraft.world.InteractionResult.PASS;
             }

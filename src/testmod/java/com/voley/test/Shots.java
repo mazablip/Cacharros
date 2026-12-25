@@ -277,6 +277,7 @@ public class Shots implements ClientModInitializer {
         scoreScript(mc);
         pegasusScript(mc);
         chalkScript(mc);
+        runeScript(mc);
     }
 
     // ---------- Tiza ----------
@@ -292,6 +293,56 @@ public class Shots implements ClientModInitializer {
         var state = Minecraft.getInstance().level.getBlockState(new BlockPos(x, -60, z));
         return state.is(Voley.CHALK_LINE) && state.getValue(com.voley.ChalkLineBlock.AXIS) == axis
                 && state.getValue(com.voley.ChalkLineBlock.SIDE) == side;
+    }
+
+    private static boolean isRune(int x, int z) {
+        return Minecraft.getInstance().level.getBlockState(new BlockPos(x, -60, z)).is(Voley.CHALK_RUNE);
+    }
+
+    private static <T extends Entity> List<T> around(Class<T> type) {
+        return serverPlayer().serverLevel().getEntitiesOfClass(type, new AABB(30, -62, 50, 52, -55, 72), Entity::isAlive);
+    }
+
+    /** Cerco de runas alrededor de un caballo: abierto no hace nada; al cerrarlo sale un pegaso. */
+    private void runeScript(Minecraft mc) {
+        String rune = " voley:chalk_rune[glyph=";
+        cmd(5, "kill @e[type=!player]", "gamemode creative @a", "clear @a", "tp @a 40.5 -60 64.5 180 45",
+                "item replace entity @a weapon.mainhand with voley:chalk[minecraft:enchantments={levels:{\"voley:runico\":1}}]");
+        then(10, () -> look(mc, 180, 45));
+        then(5, () -> clickTop(mc, 37, -61, 63, 0.5, 0.5));
+        check(5, "tiza_runica_pinta_runas", () -> isRune(37, 63));
+        cmd(1, "setblock 37 -60 63 minecraft:air",
+                "summon minecraft:horse 40.5 -60 60.5 {NoAI:1b,Tame:1b,SaddleItem:{id:\"minecraft:saddle\",count:1},CustomName:'\"Canela\"',Tags:[\"voley_checked\"]}");
+        // Cerco de 3x3 de hueco, con una esquina de cada tipo y sin la runa de delante.
+        cmd(5, "fill 39 -60 58 41 -60 58" + rune + "0]", "fill 38 -60 59 38 -60 61" + rune + "1]",
+                "fill 42 -60 59 42 -60 61" + rune + "2]", "setblock 39 -60 62" + rune + "3]",
+                "setblock 41 -60 62" + rune + "3]", "setblock 38 -60 58" + rune + "1]", "setblock 42 -60 58" + rune + "2]");
+        check(40, "cerco_abierto_no_transforma", () -> around(net.minecraft.world.entity.animal.horse.Horse.class).stream()
+                .anyMatch(h -> h.getType() == net.minecraft.world.entity.EntityType.HORSE));
+        cmd(1, "gamemode spectator @a");
+        then(1, () -> {
+            mc.options.hideGui = true;
+            mc.options.fov().set(60);
+        });
+        camera(mc, 40.5, -55.5, 66, 40.5, -60, 60.5);
+        shot(20, "132_cerco_de_runas");
+        cmd(1, "gamemode creative @a", "tp @a 40.5 -60 64.5 180 45");
+        then(10, () -> look(mc, 180, 45));
+        then(5, () -> clickTop(mc, 40, -61, 62, 0.5, 0.5));
+        check(30, "caballo_rodeado_se_vuelve_pegaso", () -> around(Pegasus.class).size() == 1
+                && around(net.minecraft.world.entity.animal.horse.Horse.class).stream()
+                        .noneMatch(h -> h.getType() == net.minecraft.world.entity.EntityType.HORSE));
+        check(1, "pegaso_conserva_doma_montura_y_nombre", () -> around(Pegasus.class).stream().allMatch(p -> p.isTamed()
+                && p.isSaddled() && p.hasCustomName() && p.getCustomName().getString().equals("Canela")));
+        check(1, "las_runas_se_gastan", () -> !isRune(40, 62) && !isRune(39, 58) && !isRune(38, 58) && !isRune(42, 61));
+        cmd(1, "gamemode spectator @a");
+        camera(mc, 40.5, -56.5, 66, 40.5, -59, 60.5);
+        shot(40, "133_pegaso_de_runas");
+        then(2, () -> {
+            mc.options.hideGui = false;
+            mc.options.fov().set(70);
+        });
+        cmd(1, "kill @e[type=!player]", "gamemode creative @a");
     }
 
     private static com.voley.ChalkLineBlock.Arm armPos(int x, int z) {

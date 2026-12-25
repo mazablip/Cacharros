@@ -39,6 +39,8 @@ public final class TabSections {
             for (int lvl = 1; lvl <= 2; lvl++) {
                 out.add(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(racha, lvl)));
             }
+            out.add(EnchantedBookItem.createForEnchantment(
+                    new EnchantmentInstance(Voley.runicoHolder(params.holders()), 1)));
         } catch (RuntimeException ignored) {
             // sin datos del encantamiento (datapack quitado): no se ofrecen libros
         }

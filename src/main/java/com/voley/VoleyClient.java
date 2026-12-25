@@ -9,6 +9,8 @@ public class VoleyClient implements ClientModInitializer {
         EntityRendererRegistry.register(Voley.NET, NetRenderer::new);
         net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(Voley.CHALK_LINE,
                 net.minecraft.client.renderer.RenderType.cutout());
+        net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(Voley.CHALK_RUNE,
+                net.minecraft.client.renderer.RenderType.cutout());
         net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(BallRenderer.LAYER, BallRenderer::createLayer);
         EntityRendererRegistry.register(Voley.BALL, BallRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(VoleyDolphinRenderer.RIBBON_LAYER, VoleyDolphinRenderer::createRibbonLayer);
