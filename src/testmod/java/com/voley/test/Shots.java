@@ -400,6 +400,13 @@ public class Shots implements ClientModInitializer {
 
     private static final java.util.List<com.voley.Crow> CROWS = new java.util.ArrayList<>();
 
+    /** Mira hacia ahí con el torso alineado, sin el retraso normal respecto a la cabeza. */
+    private static void square(Minecraft mc, float yaw, float pitch) {
+        look(mc, yaw, pitch);
+        mc.player.yHeadRot = mc.player.yHeadRotO = yaw;
+        mc.player.yBodyRot = mc.player.yBodyRotO = yaw;
+    }
+
     private void petCrowScript(Minecraft mc) {
         // Brillantes: solo los de la lista y cada vez más raros.
         check(1, "brillantes_por_rareza", () -> {
@@ -531,10 +538,15 @@ public class Shots implements ClientModInitializer {
             mc.options.hideGui = true;
             mc.options.fov().set(45);
             mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
-            look(mc, 0, 0);
+            square(mc, 0, 0);
         });
-        shot(30, "138_cuervos_encima");
-        then(1, () -> look(mc, 35, 10));
+        then(10, () -> {
+            square(mc, 0, 0);
+            LOG.info("SHOTS INFO giros jugador {} {}, cuervos {}", mc.player.yBodyRot, mc.player.yHeadRot, CROWS.subList(0, 3)
+                    .stream().map(c -> ((com.voley.Crow) mc.level.getEntity(c.getId())).yBodyRot).toList());
+        });
+        shot(20, "138_cuervos_encima");
+        then(1, () -> square(mc, 35, 10));
         shot(20, "139_cuervos_encima_de_lado");
         then(1, () -> {
             mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);

@@ -294,7 +294,7 @@ public class Crow extends FlyingBird {
         double size = host.getScale();
         Vec3 at = host.getPosition(partial);
         if (perchSlot() == 2) return at.add(0, (low ? 1.55 : 1.87) * size, 0);
-        double side = (perchSlot() == 0 ? -0.34 : 0.34) * size;
+        double side = (perchSlot() == 0 ? -0.39 : 0.39) * size;
         return at.add(right(perchYaw(host, partial)).scale(side)).add(0, (low ? 1.18 : 1.41) * size, 0);
     }
 
