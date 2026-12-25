@@ -4,29 +4,30 @@ from PIL import Image
 
 OUT = 'src/main/resources/assets/voley/textures/entity/vulture.png'
 
-DARK = (38, 28, 24)
-BROWN = (60, 44, 35)
-MID = (84, 62, 46)
-TAN = (124, 98, 70)
-SILVER = (138, 126, 116)
-WHITE = (232, 226, 212)
-CREAM = (198, 188, 170)
-SKIN = (198, 112, 100)
-WRINKLE = (158, 80, 76)
-BONE = (218, 200, 154)
-HORN = (86, 72, 56)
-LEG = (156, 144, 130)
-SCALE_ = (112, 102, 92)
-EYE = (244, 198, 56)
-PUPIL = (16, 10, 8)
+# Rampas de plumaje: (junta, sombra, base, canto).
+BODY = ((24, 16, 14), (40, 28, 22), (58, 40, 29), (100, 70, 42))
+COVERT = ((30, 20, 16), (52, 36, 26), (78, 53, 33), (150, 108, 62))
+FLIGHT = ((12, 9, 10), (24, 18, 18), (36, 27, 25), (58, 44, 38))
+SILVER = ((78, 70, 68), (112, 103, 98), (146, 137, 128), (176, 167, 154))
+DOWN = ((164, 150, 134), (200, 188, 168), (230, 222, 204), (248, 244, 232))
+SKIN = ((112, 40, 44), (150, 60, 58), (188, 84, 74), (220, 122, 104))
+BONE = ((128, 104, 70), (178, 150, 102), (222, 198, 142), (244, 228, 186))
+HORN = ((28, 22, 20), (52, 42, 34), (78, 64, 48), (108, 92, 70))
+LEG = ((92, 80, 74), (128, 114, 102), (164, 150, 134), (192, 180, 162))
+EYE = (255, 196, 40)
+PUPIL = (14, 8, 6)
 
 random.seed(9)
 img = Image.new('RGBA', (128, 64), (0, 0, 0, 0))
 
 
-def put(x, y, c, noise=4):
+def put(x, y, c, noise=2):
     n = random.randint(-noise, noise)
     img.putpixel((x, y), tuple(max(0, min(255, v + n)) for v in c) + (255,))
+
+
+def light(c, k):
+    return tuple(max(0, min(255, int(v * k))) for v in c)
 
 
 def box(u, v, w, h, d, paint):
@@ -49,86 +50,108 @@ def box(u, v, w, h, d, paint):
                     put(x0 + i, y0 + j, c)
 
 
-def feather(x, y, base, tip, edge=DARK, rows=3):
-    """Plumas en escamas: filas de tres píxeles con la punta clara y la separación oscura."""
-    k = (x + 2 * (y // rows)) % 4
-    if k == 0:
-        return edge
-    if y % rows == 0 and k in (1, 2, 3):
-        return tip if k == 2 else base
-    return base
+def scale(x, y, ramp, wide=3, tall=3):
+    """Plumas imbricadas: cada una con su canto claro en la punta (abajo) y la junta oscura, al tresbolillo."""
+    seam, shade, base, tip = ramp
+    row = y // tall
+    cx = (x + (row % 2) * (wide // 2 + 1)) % wide
+    cy = y % tall
+    if cy == tall - 1:
+        return tip if cx == 1 else (base if cx == 2 else seam)
+    if cx == 0:
+        return shade if cy else seam
+    return base if cy else shade
 
 
 def body(face, x, y, w, h):
     if face == 'bottom':
-        return feather(x, y, DARK, BROWN, DARK)
-    if face == 'top':
-        return feather(x, y, BROWN, TAN)
-    if y >= h - 2:
-        return DARK if (x + y) % 3 else BROWN
-    return feather(x, h - 1 - y, BROWN, MID)
+        return scale(x, y, FLIGHT)
+    if face == 'top':                                    # las puntas miran hacia atrás (fila 0)
+        c = scale(x, h - 1 - y, BODY)
+        return light(c, 1.12) if x in (w // 2 - 1, w // 2) else c
+    ramp = FLIGHT if y >= h - 2 else BODY
+    return light(scale(x, y, ramp), 1.14 - 0.3 * y / h)
 
 
 def ruff(face, x, y, w, h):
-    if face in ('side', 'front', 'back') and y == h - 1 and x % 2 == 1:
-        return None                                      # borde inferior en mechones
-    c = WHITE if (x + 2 * y) % 3 else CREAM
+    seam, shade, base, tip = DOWN
     if face == 'bottom':
-        return CREAM
-    return c
+        return shade if (x + y) % 2 else seam
+    if face == 'top':
+        return tip if (x + 2 * y) % 5 < 2 else base
+    if y == h - 1:
+        return None if x % 2 else shade                  # mechones
+    if y == h - 2:
+        return seam if x % 2 else base
+    if y == 0:
+        return tip
+    return base if (x + y) % 3 else shade
 
 
 def neck(face, x, y, w, h):
+    seam, shade, base, tip = SKIN
     if face == 'bottom':
-        return WRINKLE
-    if face == 'side' and x % 2 == 1 and y > 0:
-        return WRINKLE                                   # pliegues de la piel
-    if face == 'top' and y % 2 == 0:
-        return WRINKLE
-    return SKIN
+        return seam if y % 2 else shade
+    if face == 'top':
+        return shade if y % 2 == 0 else (tip if x == 1 else base)
+    if face == 'side':
+        if y == 0:
+            return tip if x % 2 == 0 else base
+        if y == h - 1:
+            return seam if x % 2 else shade
+        return shade if x % 2 else base                  # pliegues de la piel
+    return base
+
+
+# Cara (columna 0 = delante): ceja oscura, ojo amarillo con pupila y piel clara junto al pico.
+HEAD_SIDE = ['sssS', 'pebs', 'tbbS', 'SssS']
 
 
 def head(face, x, y, w, h):
+    seam, shade, base, tip = SKIN
     if face == 'side':
-        if (x, y) == (1, 1):
-            return EYE
-        if (x, y) in ((0, 1), (1, 2)):
-            return PUPIL
-        if y == 0:
-            return WRINKLE
-    if face == 'top' and (x + y) % 3 == 0:
-        return WRINKLE
+        return {'s': shade, 'S': seam, 'p': PUPIL, 'e': EYE, 'b': base, 't': tip}[HEAD_SIDE[y][x]]
+    if face == 'top':
+        return tip if (y in (1, 2) and x in (1, 2)) else (shade if y == 0 else base)
+    if face == 'front':
+        return [base, tip, base, shade][y]
     if face == 'bottom':
-        return WRINKLE
-    return SKIN
+        return seam if x in (0, w - 1) else shade
+    return shade if y > 1 else base
 
 
 def beak_up(face, x, y, w, h):
-    if face == 'top':
-        return HORN if y == 0 else BONE                  # fila 0 = punta
+    seam, shade, base, tip = BONE
+    if face == 'top':                                    # fila 0 = punta, última = cera
+        return [HORN[2], tip, SKIN[3]][y]
     if face == 'front':
-        return HORN
+        return HORN[1] if y else HORN[2]
     if face == 'side':
-        return HORN if x == 0 else (WRINKLE if (x, y) == (2, 0) else BONE)
-    return BONE
+        if y == 0:
+            return [HORN[2], tip, SKIN[3]][x]
+        return [HORN[0], base, SKIN[0]][x]               # filo y fosa nasal
+    return shade
 
 
 def hook(face, x, y, w, h):
-    return HORN
+    return HORN[0] if face in ('front', 'bottom') else HORN[1]
 
 
 def beak_down(face, x, y, w, h):
-    return CREAM if face != 'bottom' else BONE
+    return BONE[0] if face == 'bottom' else BONE[1]
 
 
 def tail(face, x, y, w, d):
-    if face in ('top', 'bottom'):
-        if y == 0 and x % 2 == 1:
-            return None
-        if x % 2 == 0:
-            return DARK if face == 'top' else SILVER
-        return BROWN if y < d - 2 else MID
-    return DARK
+    if face not in ('top', 'bottom'):
+        return FLIGHT[1]
+    if y == 0 and x % 2 == 1:
+        return None
+    ramp = FLIGHT if face == 'top' else SILVER
+    if y == 1:
+        return light(ramp[3], 1.15)                      # banda clara cerca de la punta
+    if y >= d - 2:
+        return scale(x, d - 1 - y, BODY if face == 'top' else FLIGHT, 2, 2)
+    return ramp[2] if x % 2 else ramp[1]
 
 
 def folded(face, x, y, w, h):
@@ -136,33 +159,40 @@ def folded(face, x, y, w, h):
         if (y == 6 and x >= 7) or (y == 5 and x >= 10) or (y == 4 and x >= 12) or (y == 0 and x >= 11):
             return None
         if y <= 1:
-            return feather(x, y + 1, MID, TAN)           # hombro
+            return light(scale(x, y + 1, COVERT), 1.08)  # hombro
         if y == 2:
-            return TAN if x % 2 == 0 else MID            # barra de las coberteras
-        if y in (3, 5):
-            return DARK
-        return BROWN if x % 5 else DARK                  # remeras largas
+            return COVERT[3] if x % 3 else COVERT[1]     # barra de las coberteras
+        if y == 3:
+            return SILVER[1] if 3 <= x <= 9 and x % 2 else FLIGHT[0]
+        # Remeras largas: rayas finas y la punta de cada una algo más clara.
+        if (y == 4 and x == 11) or (y == 5 and x == 9) or (y == 6 and x == 6):
+            return FLIGHT[3]
+        return FLIGHT[2] if y == 5 else FLIGHT[0] if y == 4 else FLIGHT[1]
     if face == 'top':
-        return None if y < 3 else MID
+        return None if y < 3 else COVERT[2]
     if face == 'bottom':
-        return None if y < 7 else DARK
-    return BROWN if face == 'front' else None
+        return None if y < 7 else FLIGHT[1]
+    return COVERT[1] if face == 'front' else None
 
 
 def leg(face, x, y, w, h):
-    return SCALE_ if y % 2 else LEG
+    seam, shade, base, tip = LEG
+    if y == 0:
+        return FLIGHT[2]                                 # plumón de la pata
+    return shade if y % 2 else (tip if x == 0 else base)
 
 
 def foot(face, x, y, w, d):
+    seam, shade, base, tip = LEG
     if face in ('top', 'bottom'):                        # fila d-1 = delante
-        if y >= 2 and x not in (0, 3) and y == d - 1:
-            return None
+        if y == d - 1:
+            return None if x % 2 else HORN[0]            # tres garras
         if y == 0 and x in (0, 3):
             return None
-        if y == d - 1:
-            return HORN                                  # garras
-        return LEG if (x + y) % 2 else SCALE_
-    return SCALE_
+        if y == d - 2:
+            return tip if x % 2 == 0 else seam           # dedos
+        return base if y % 2 else shade
+    return shade
 
 
 # Alas abiertas: fila 0 = borde trasero, última = borde delantero; la columna crece hacia la punta.
@@ -172,14 +202,20 @@ def inner(face, x, y, w, d):
             return None
         if face == 'bottom':
             if y >= 6:
-                return DARK if (x + y) % 3 else BROWN     # coberteras oscuras
-            return SILVER if x % 2 else CREAM if y == 5 else SILVER if y else HORN
-        if y >= 7:
-            return feather(x, y, MID, TAN)
-        if y >= 5:
-            return TAN if (x % 2 == 0 and y == 5) else MID
-        return DARK if x % 2 == 0 else BROWN
-    return MID if face == 'front' else None
+                return scale(x, d - 1 - y, BODY, 3, 2)    # coberteras oscuras
+            if y == 0:
+                return SILVER[0]
+            return SILVER[0] if x % 3 == 2 else SILVER[2 + (y > 3)]
+        if y == d - 1:
+            return COVERT[3] if x % 2 else COVERT[2]     # borde de ataque
+        if y >= 6:
+            return scale(x, d - 2 - y, BODY, 3, 2)
+        if y >= 4:
+            return scale(x, 5 - y, COVERT, 3, 2)          # franja de coberteras claras
+        if y == 0:
+            return FLIGHT[3]
+        return (FLIGHT[0], FLIGHT[2], FLIGHT[1])[(x + 1) % 3]
+    return COVERT[2] if face == 'front' else None
 
 
 def finger_gap(x, y):
@@ -196,15 +232,25 @@ def outer(face, x, y, w, d):
             return None
         if face == 'bottom':
             if x >= 9:
-                return DARK
-            return (DARK if y >= 7 else SILVER) if (y or x % 2) else HORN
-        if y >= 7 and x < 7:
-            return feather(x, y, BROWN, MID)
-        if x >= 9:
-            return DARK
-        return DARK if (x + y // 2) % 2 == 0 else BROWN
+                return FLIGHT[0]
+            if y >= 7:
+                return scale(x, d - 1 - y, BODY, 3, 2)
+            if y == 0:
+                return SILVER[0]
+            return SILVER[0] if x % 3 == 2 else SILVER[2 + (y > 3)]
+        if x >= 9:                                       # dedos casi negros
+            return FLIGHT[2] if y == 8 else FLIGHT[0]
+        if y == d - 1:
+            return COVERT[2] if x % 2 else COVERT[1]
+        if y >= 6 and x < 7:
+            return scale(x, d - 2 - y, BODY, 3, 2)
+        if y == 5 and x < 6:
+            return COVERT[3] if x % 3 else COVERT[1]
+        if y == 0:
+            return FLIGHT[3]
+        return (FLIGHT[0], FLIGHT[2], FLIGHT[1])[(x + 1) % 3]
     if face == 'front':
-        return BROWN if x < 12 else None
+        return COVERT[1] if x < 12 else None
     return None
 
 

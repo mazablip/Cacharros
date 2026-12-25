@@ -52,6 +52,7 @@ public class Crow extends FlyingBird {
     private static final Flight FLIGHT = new Flight(0.26, 6f, 14f, 1.5, 120, 900, 0.18, 0.16, 6f, 40f);
     public static final double SCARE_RADIUS = 12;
     private static final int EAT_TICKS = 40;
+    private static final double FLOCK_RADIUS = 16;
 
     // Comida y espantapájaros (servidor).
     private ItemEntity seed;
@@ -182,7 +183,40 @@ public class Crow extends FlyingBird {
             points.add(next);
             at = next;
         }
-        takeOff(points, null);
+        flockTakeOff(points, null);
+    }
+
+    /** Despega llevándose a los cuervos posados de alrededor: misma ruta, cada uno a un lado, y bajan juntos. */
+    private void flockTakeOff(List<Vec3> points, Vec3 landing) {
+        List<Crow> flock = level().getEntitiesOfClass(Crow.class, getBoundingBox().inflate(FLOCK_RADIUS, 6, FLOCK_RADIUS),
+                c -> c != this && c.isAlive() && !c.airborne() && !c.isNoAi() && c.eating == 0);
+        if (landing == null && !flock.isEmpty()) landing = findPerch(points.isEmpty() ? position() : points.get(points.size() - 1));
+        for (Crow mate : flock) {
+            Vec3 side = new Vec3(random.nextDouble() * 3 - 1.5, random.nextDouble() - 0.5, random.nextDouble() * 3 - 1.5);
+            List<Vec3> own = new ArrayList<>();
+            Vec3 at = mate.position();
+            for (Vec3 point : points) {
+                Vec3 beside = point.add(side);
+                own.add(clear(at, beside) && !forbidden(beside) ? beside : point);
+                at = point;
+            }
+            mate.takeOff(own, landing == null ? null : mate.spotNear(landing));
+        }
+        takeOff(points, landing);
+    }
+
+    /** Un hueco en el suelo junto al sitio elegido, para que la manada no se amontone. */
+    private Vec3 spotNear(Vec3 center) {
+        for (int i = 0; i < 12; i++) {
+            int x = Mth.floor(center.x) + random.nextInt(7) - 3;
+            int z = Mth.floor(center.z) + random.nextInt(7) - 3;
+            if (!loaded(x, z)) continue;
+            double y = surface(x, z);
+            if (Math.abs(y - center.y) > 1.5 || !level().getFluidState(BlockPos.containing(x, y - 1, z)).isEmpty()) continue;
+            Vec3 spot = new Vec3(x + 0.5, y, z + 0.5);
+            if (!forbidden(spot) && level().noCollision(this, getBoundingBox().move(spot.subtract(position())))) return spot;
+        }
+        return center;
     }
 
     @Override
@@ -259,7 +293,7 @@ public class Crow extends FlyingBird {
         } else if (flat > 7 || dy > 1.5 || seedTime > 80) {
             Vec3 spot = seed.position();
             seedTime = 0;
-            takeOff(List.of(), spot);
+            flockTakeOff(List.of(), spot);
         } else {
             getLookControl().setLookAt(seed);
             if (flat < 1.2) getMoveControl().setWantedPosition(seed.getX(), seed.getY(), seed.getZ(), 0.8);

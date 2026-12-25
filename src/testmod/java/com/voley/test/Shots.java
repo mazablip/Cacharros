@@ -1767,6 +1767,9 @@ public class Shots implements ClientModInitializer {
     }
 
     private static com.voley.Vulture VULTURE;
+    private static com.voley.Vulture VULTURE2;
+    private static net.minecraft.world.entity.animal.Pig PIG;
+    private static final List<com.voley.Crow> FLOCK = new java.util.ArrayList<>();
 
     private static com.voley.Vulture spawnVulture(double x, double y, double z, float yaw) {
         ServerPlayer p = serverPlayer();
@@ -1832,7 +1835,7 @@ public class Shots implements ClientModInitializer {
         cmd(1, "kill @e[type=!player]");
         // Con su IA: sube en círculos y vuelve a posarse.
         then(1, () -> mc.options.fov().set(70));
-        camera(mc, 0.5, -52, z + 24, 0.5, -54, z);
+        camera(mc, 0.5, -52, z + 36, 0.5, -48, z);
         server(10, () -> VULTURE = spawnVulture(0.5, -60, z, -90));
         server(10, () -> VULTURE.takeOff());
         then(1, () -> NUM = 0);
@@ -1849,13 +1852,93 @@ public class Shots implements ClientModInitializer {
         }
         check(1, "buitre_sube_alto", () -> {
             LOG.info("SHOTS INFO buitre altura={} pos={} volando={}", NUM, VULTURE.position(), VULTURE.airborne());
-            return NUM >= 6;
+            return NUM >= 14;
         });
         check(1, "buitre_vuelve_a_posarse", () -> OK_B && VULTURE.isAlive());
+        flockSteps(mc, z);
+        solitaryAndHuntSteps(mc, z);
         then(1, () -> {
             mc.options.fov().set(70);
             mc.options.hideGui = false;
         });
+    }
+
+    private void flockSteps(Minecraft mc, double z) {
+        cmd(1, "kill @e[type=!player]");
+        then(1, () -> mc.options.fov().set(70));
+        camera(mc, 0.5, -55, z + 16, 0.5, -56, z);
+        server(10, () -> {
+            FLOCK.clear();
+            for (int i = 0; i < 5; i++) FLOCK.add(spawnCrow(-4.5 + i * 1.5, -60, z + (i % 2), -90));
+        });
+        server(10, () -> FLOCK.get(0).takeOff());
+        check(3, "cuervos_despegan_en_manada", () -> FLOCK.stream().allMatch(com.voley.Crow::airborne));
+        for (int i = 0; i < 4; i++) shot(8, "126_manada_" + i);
+        then(1, () -> OK_B = false);
+        for (int i = 0; i < 120; i++) {
+            then(10, () -> OK_B |= FLOCK.stream().noneMatch(com.voley.Crow::airborne) && spread() < 9);
+        }
+        check(1, "cuervos_se_posan_juntos", () -> {
+            LOG.info("SHOTS INFO manada separacion={}", spread());
+            return OK_B;
+        });
+    }
+
+    /** Distancia máxima de un cuervo de la manada al primero. */
+    private static double spread() {
+        return FLOCK.stream().mapToDouble(c -> Math.sqrt(c.distanceToSqr(FLOCK.get(0)))).max().orElse(99);
+    }
+
+    private void solitaryAndHuntSteps(Minecraft mc, double z) {
+        cmd(1, "kill @e[type=!player]", "difficulty normal");
+        server(10, () -> {
+            VULTURE = spawnVulture(-0.5, -60, z, 0);
+            VULTURE2 = spawnVulture(1.5, -60, z, 0);
+        });
+        then(1, () -> OK_B = false);
+        for (int i = 0; i < 60; i++) then(10, () -> OK_B |= VULTURE.distanceTo(VULTURE2) > 12);
+        check(1, "buitres_no_se_juntan", () -> OK_B);
+        // Con un cerdo sano no hace nada; herido (2 de 10), baja a por él.
+        cmd(1, "kill @e[type=!player]");
+        camera(mc, 0.5, -55, z + 11, 0.5, -58, z);
+        server(10, () -> {
+            PIG = net.minecraft.world.entity.EntityType.PIG.create(serverPlayer().serverLevel());
+            PIG.moveTo(0.5, -60, z);
+            PIG.setNoAi(true);
+            serverPlayer().serverLevel().addFreshEntity(PIG);
+            VULTURE = spawnVulture(8.5, -60, z, 90);
+        });
+        server(2, () -> VULTURE.takeOff());
+        then(1, () -> OK_A = true);
+        for (int i = 0; i < 20; i++) then(10, () -> OK_A &= VULTURE.prey() == null && PIG.getHealth() == PIG.getMaxHealth());
+        check(1, "buitre_ignora_al_sano", () -> OK_A);
+        server(1, () -> PIG.setHealth(2));
+        then(1, () -> OK_B = false);
+        // Capturas del picado.
+        for (int i = 0; i < 12; i++) {
+            shot(10, String.format(java.util.Locale.ROOT, "127_caza_%02d", i));
+            then(0, () -> OK_B |= PIG.getHealth() < 2 || !PIG.isAlive());
+        }
+        for (int i = 0; i < 40; i++) then(10, () -> OK_B |= PIG.getHealth() < 2 || !PIG.isAlive());
+        check(1, "buitre_ataca_al_mob_herido", () -> OK_B);
+        // Jugador en supervivencia a 4 de vida (el 25% son 5), sin regeneración.
+        cmd(1, "kill @e[type=!player]", "gamerule naturalRegeneration false", "gamemode survival @a", "tp @a 0.5 -60 40.5");
+        server(10, () -> {
+            serverPlayer().setHealth(4);
+            VULTURE = spawnVulture(10.5, -60, z, 90);
+        });
+        then(1, () -> OK_B = false);
+        for (int i = 0; i < 40; i++) {
+            server(10, () -> {
+                if (!OK_B && serverPlayer().getHealth() < 4) {
+                    OK_B = true;
+                    VULTURE.discard();
+                    serverPlayer().setHealth(20);
+                }
+            });
+        }
+        check(2, "buitre_ataca_al_jugador_herido", () -> OK_B);
+        cmd(1, "kill @e[type=!player]", "gamerule naturalRegeneration true", "gamemode spectator @a");
     }
 
     private static void dropSeeds(double x, double z, int count) {

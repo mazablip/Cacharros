@@ -99,7 +99,7 @@ def paint_crow(palette, out):
 
 
 paint_crow({}, OUT)
-# El cuervo blanco: plumas claras, pico y patas rosados y el ojo oscuro.
+# El cuervo blanco: plumas claras, pico y patas rosados y el ojo azul.
 paint_crow({'k': (188, 190, 204), 'b': (226, 226, 234), 's': (242, 243, 250), 'p': (214, 208, 228), 'l': (255, 255, 255),
             'B': (214, 176, 164), 'r': (236, 204, 190), 'd': (176, 140, 132), 'g': (204, 156, 150), 'c': (150, 112, 112),
-            'e': (44, 26, 40)}, OUT.replace('crow.png', 'crow_white.png'))
+            'e': (40, 124, 255)}, OUT.replace('crow.png', 'crow_white.png'))

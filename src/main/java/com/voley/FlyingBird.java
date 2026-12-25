@@ -190,20 +190,8 @@ public abstract class FlyingBird extends PathfinderMob {
         double flat = Math.hypot(dx, dz);
         // Al aterrizar baja en rampa hacia el sitio en vez de dejarse caer encima.
         double dy = target.y - getY() + (landing ? Math.min(flat * 0.45, 3.0) : 0);
-        float want = flat > 0.3 ? (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90f : getYRot();
-        float yaw = Mth.approachDegrees(getYRot(), want, flat < 3 ? f.turnNear() : f.turnFar());
         double speed = landing ? Mth.clamp(flat * 0.07, 0.05, f.cruise()) : f.cruise();
-        Vec3 v = getDeltaMovement();
-        double forward = v.horizontalDistance();
-        forward += (speed - forward) * 0.15;
-        double up = v.y + (Mth.clamp(dy * 0.1, -f.sink(), f.rise()) - v.y) * 0.18;
-        if (horizontalCollision) up = 0.2;
-        if (isInWater()) up = 0.25;
-        float rad = yaw * Mth.DEG_TO_RAD;
-        setDeltaMovement(-Mth.sin(rad) * forward, up, Mth.cos(rad) * forward);
-        setYRot(yaw);
-        yBodyRot = yaw;
-        yHeadRot = yaw;
+        double up = steer(target, dy, flat < 3 ? f.turnNear() : f.turnFar(), speed, f.rise(), f.sink());
         boolean braking = landing && flat < 1.5;
         setState(braking ? LANDING : FLYING);
         flapNoise(braking, up);
@@ -219,6 +207,26 @@ public abstract class FlyingBird extends PathfinderMob {
         } else if (legTime > 200) {
             setDown();
         }
+    }
+
+    /** Gira poco a poco hacia el punto y ajusta la velocidad. Devuelve la velocidad vertical resultante. */
+    protected double steer(Vec3 target, double dy, float turn, double speed, double rise, double sink) {
+        double dx = target.x - getX();
+        double dz = target.z - getZ();
+        float want = Math.hypot(dx, dz) > 0.3 ? (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90f : getYRot();
+        float yaw = Mth.approachDegrees(getYRot(), want, turn);
+        Vec3 v = getDeltaMovement();
+        double forward = v.horizontalDistance();
+        forward += (speed - forward) * 0.15;
+        double up = v.y + (Mth.clamp(dy * 0.1, -sink, rise) - v.y) * 0.18;
+        if (horizontalCollision) up = 0.2;
+        if (isInWater()) up = 0.25;
+        float rad = yaw * Mth.DEG_TO_RAD;
+        setDeltaMovement(-Mth.sin(rad) * forward, up, Mth.cos(rad) * forward);
+        setYRot(yaw);
+        yBodyRot = yaw;
+        yHeadRot = yaw;
+        return up;
     }
 
     protected double surface(double x, double z) {
