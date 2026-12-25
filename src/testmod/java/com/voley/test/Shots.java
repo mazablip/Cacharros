@@ -484,6 +484,8 @@ public class Shots implements ClientModInitializer {
         shot(30, "137_cuervo_lingote_en_el_pico");
         // Recoge un brillante del suelo.
         cmd(3, "kill @e[type=!player]");
+        // Al morir, el anterior suelta su lingote: se quita también.
+        cmd(3, "kill @e[type=item]");
         server(5, () -> {
             PET = spawnCrow(60.5, -60, 70.5, -90);
             var level = serverPlayer().serverLevel();
@@ -493,6 +495,7 @@ public class Shots implements ClientModInitializer {
         });
         then(1, () -> OK_C = false);
         for (int i = 0; i < 40; i++) then(5, () -> OK_C |= PET.loot().is(Items.DIAMOND));
+        then(1, () -> LOG.info("SHOTS INFO pico {}", PET.loot()));
         check(1, "cuervo_recoge_brillantes", () -> OK_C);
         // Agachado y con la mano vacía: dos a los hombros, el tercero a la cabeza y el cuarto se queda en el suelo.
         cmd(3, "kill @e[type=!player]", "gamemode survival @a", "clear @a", "tp @a 60.5 -60 92.5 0 40");
