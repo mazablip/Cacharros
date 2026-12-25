@@ -398,6 +398,8 @@ public class Shots implements ClientModInitializer {
         if (seen != null) mc.gameMode.interact(mc.player, seen, InteractionHand.MAIN_HAND);
     }
 
+    private static final java.util.List<com.voley.Crow> CROWS = new java.util.ArrayList<>();
+
     private void petCrowScript(Minecraft mc) {
         // Brillantes: solo los de la lista y cada vez más raros.
         check(1, "brillantes_por_rareza", () -> {
@@ -471,6 +473,77 @@ public class Shots implements ClientModInitializer {
                     e -> e.getItem().is(Items.EMERALD)).isEmpty());
         }
         check(1, "cuervo_suelta_el_brillante", () -> OK_C);
+        // De cerca, con un lingote cruzado en el pico.
+        cmd(3, "kill @e[type=!player]");
+        server(5, () -> {
+            PET = spawnCrow(60.5, -60, 70.5, 40);
+            PET.setNoAi(true);
+            PET.setLoot(new ItemStack(Items.GOLD_INGOT));
+        });
+        camera(mc, 60.5, -58.9, 72.2, 60.5, -59.75, 70.5);
+        shot(30, "137_cuervo_lingote_en_el_pico");
+        // Recoge un brillante del suelo.
+        cmd(3, "kill @e[type=!player]");
+        server(5, () -> {
+            PET = spawnCrow(60.5, -60, 70.5, -90);
+            var level = serverPlayer().serverLevel();
+            var diamond = new net.minecraft.world.entity.item.ItemEntity(level, 62.5, -59.9, 70.5, new ItemStack(Items.DIAMOND));
+            diamond.setDeltaMovement(Vec3.ZERO);
+            level.addFreshEntity(diamond);
+        });
+        then(1, () -> OK_C = false);
+        for (int i = 0; i < 40; i++) then(5, () -> OK_C |= PET.loot().is(Items.DIAMOND));
+        check(1, "cuervo_recoge_brillantes", () -> OK_C);
+        // Agachado y con la mano vacía: dos a los hombros, el tercero a la cabeza y el cuarto se queda en el suelo.
+        cmd(3, "kill @e[type=!player]", "gamemode survival @a", "clear @a", "tp @a 60.5 -60 92.5 0 40");
+        server(10, () -> {
+            CROWS.clear();
+            for (int i = 0; i < 4; i++) {
+                com.voley.Crow crow = spawnCrow(59.6 + i * 0.6, -60, 94.0, 180);
+                crow.tame(serverPlayer().getUUID());
+                crow.setNoAi(true);
+                CROWS.add(crow);
+            }
+        });
+        then(5, () -> mc.options.keyShift.setDown(true));
+        for (int i = 0; i < 4; i++) {
+            int n = i;
+            then(8, () -> {
+                PET = CROWS.get(n);
+                useOnPet(mc);
+            });
+        }
+        then(8, () -> mc.options.keyShift.setDown(false));
+        check(5, "cuervos_hombros_y_cabeza", () -> CROWS.get(0).perchSlot() == 0 && CROWS.get(1).perchSlot() == 1
+                && CROWS.get(2).perchSlot() == 2 && CROWS.get(0).perched() && CROWS.get(1).perched()
+                && CROWS.get(2).perched() && !CROWS.get(3).perched());
+        server(1, () -> {
+            CROWS.forEach(c -> c.setNoAi(false));
+            CROWS.get(3).discard();
+        });
+        cmd(5, "tp @a 60.5 -60 100.5 0 0");
+        check(20, "cuervos_encima_te_acompanan", () -> CROWS.subList(0, 3).stream()
+                .allMatch(c -> c.perched() && c.position().distanceTo(c.perchPoint(serverPlayer(), 1f)) < 0.2));
+        then(1, () -> {
+            mc.options.hideGui = true;
+            mc.options.fov().set(45);
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+            look(mc, 0, 0);
+        });
+        shot(30, "138_cuervos_encima");
+        then(1, () -> look(mc, 35, 10));
+        shot(20, "139_cuervos_encima_de_lado");
+        then(1, () -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.options.hideGui = false;
+            mc.options.fov().set(70);
+            look(mc, 0, 60);
+        });
+        then(5, () -> mc.options.keyShift.setDown(true));
+        then(8, () -> clickTop(mc, 60, -61, 101, 0.5, 0.5));
+        check(10, "cuervo_baja_el_de_la_cabeza", () -> !CROWS.get(2).perched() && CROWS.get(0).perched()
+                && CROWS.get(1).perched() && CROWS.get(2).getY() < -59.5);
+        then(1, () -> mc.options.keyShift.setDown(false));
         then(2, () -> {
             mc.options.hideGui = false;
             mc.options.fov().set(70);

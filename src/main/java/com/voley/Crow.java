@@ -43,6 +43,8 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -55,7 +57,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Cuervo: en el suelo camina a saltitos y picotea; cada cierto tiempo (o si se asusta) echa a volar, recorre unos
  * cuantos puntos del aire trazando curvas y baja planeando hasta posarse en otro sitio. Recoge semillas del suelo y
- * se las come. Algunos llevan algo brillante en el pico y lo sueltan al coger una semilla. Con pipas de calabaza
+ * se las come. Algunos llevan algo brillante en el pico (también lo recogen del suelo) y lo sueltan al coger una semilla.
+ * Al manso, agachado y con la mano vacía, se le sube a los hombros o a la cabeza. Con pipas de calabaza
  * dadas en la mano se domestica: sigue a su dueño y con la mano vacía se le manda quedarse. No se acerca a menos de {@link #SCARE_RADIUS} bloques de una calabaza tallada.
  */
 public class Crow extends FlyingBird {
@@ -63,6 +66,12 @@ public class Crow extends FlyingBird {
     private static final EntityDataAccessor<Boolean> WHITE = SynchedEntityData.defineId(Crow.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> TAMED = SynchedEntityData.defineId(Crow.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ItemStack> LOOT = SynchedEntityData.defineId(Crow.class, EntityDataSerializers.ITEM_STACK);
+    /** Jugador en el que va posado (id de entidad; -1: en ninguno) y sitio: 0 hombro izquierdo, 1 derecho, 2 cabeza. */
+    private static final EntityDataAccessor<Integer> PERCH_ON = SynchedEntityData.defineId(Crow.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Byte> PERCH_SLOT = SynchedEntityData.defineId(Crow.class, EntityDataSerializers.BYTE);
+    private static final int PERCH_SLOTS = 3;
+    /** Ticks sin coger brillantes del suelo después de soltar uno. */
+    private static final int SHINY_REST = 600;
     /** Probabilidad de nacer con algo brillante en el pico. */
     public static final float LOOT_CHANCE = 0.2f;
     /** Un cuervo de cada mil nace blanco. */
@@ -78,6 +87,8 @@ public class Crow extends FlyingBird {
     private int eating;
     private final List<Vec3> pumpkins = new ArrayList<>();
     private long nextScan;
+
+    private long noShinyUntil;
 
     // Doma (servidor).
     private UUID owner;
@@ -100,6 +111,8 @@ public class Crow extends FlyingBird {
         builder.define(WHITE, false);
         builder.define(TAMED, false);
         builder.define(LOOT, ItemStack.EMPTY);
+        builder.define(PERCH_ON, -1);
+        builder.define(PERCH_SLOT, (byte) 0);
     }
 
     public boolean isWhite() {
@@ -182,6 +195,11 @@ public class Crow extends FlyingBird {
         }
         if (isTamed() && hand == InteractionHand.MAIN_HAND && stack.isEmpty()) {
             if (!level().isClientSide && player.getUUID().equals(owner)) {
+                // Agachado se sube al hombro; si no, se le manda quedarse o seguir.
+                if (player.isShiftKeyDown()) {
+                    perchOn(player);
+                    return InteractionResult.CONSUME;
+                }
                 sitting = !sitting;
                 getNavigation().stop();
                 player.displayClientMessage(Component.translatable(sitting ? "entity.voley.crow.sit" : "entity.voley.crow.follow"), true);
@@ -193,8 +211,146 @@ public class Crow extends FlyingBird {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (!level().isClientSide) sitting = false;
+        if (!level().isClientSide) {
+            sitting = false;
+            if (perched()) getDown();
+        }
         return super.hurt(source, amount);
+    }
+
+    // ---------- Hombros y cabeza ----------
+
+    public boolean perched() {
+        return entityData.get(PERCH_ON) >= 0;
+    }
+
+    /** Id del jugador que lo lleva, o -1. */
+    public int perchedOn() {
+        return entityData.get(PERCH_ON);
+    }
+
+    public int perchSlot() {
+        return entityData.get(PERCH_SLOT);
+    }
+
+    /** Los cuervos que lleva encima un jugador. */
+    public static List<Crow> riding(Player player) {
+        return player.level().getEntitiesOfClass(Crow.class, player.getBoundingBox().inflate(4),
+                c -> c.isAlive() && c.perchedOn() == player.getId());
+    }
+
+    /** Sube al primer sitio libre: hombro izquierdo, derecho y, con los dos llenos, la cabeza. */
+    private void perchOn(Player player) {
+        List<Crow> others = riding(player);
+        for (int slot = 0; slot < PERCH_SLOTS; slot++) {
+            int free = slot;
+            if (others.stream().anyMatch(c -> c.perchSlot() == free)) continue;
+            getNavigation().stop();
+            seed = null;
+            sitting = false;
+            if (!getMainHandItem().isEmpty()) {
+                spawnAtLocation(getMainHandItem().copy());
+                hold(ItemStack.EMPTY);
+            }
+            setState(GROUND);
+            entityData.set(PERCH_SLOT, (byte) slot);
+            entityData.set(PERCH_ON, player.getId());
+            setNoGravity(true);
+            followHost(player);
+            playSound(Voley.CROW_FLAP, 0.4f, 1.1f);
+            return;
+        }
+    }
+
+    /** Baja al suelo junto a quien lo llevaba. */
+    public void getDown() {
+        Entity host = level().getEntity(perchedOn());
+        entityData.set(PERCH_ON, -1);
+        noPhysics = false;
+        setNoGravity(false);
+        setDeltaMovement(Vec3.ZERO);
+        if (host != null && host.level() == level()) {
+            Vec3 side = right(host.getYRot()).scale(perchSlot() == 0 ? -0.8 : 0.8);
+            Vec3 spot = host.position().add(side);
+            if (!level().noCollision(this, getBoundingBox().move(spot.subtract(position())))) spot = host.position();
+            setPos(spot.x, spot.y, spot.z);
+        }
+        rest = nextRest();
+    }
+
+    private static Vec3 right(float yaw) {
+        float rad = yaw * Mth.DEG_TO_RAD;
+        return new Vec3(-Mth.cos(rad), 0, -Mth.sin(rad));
+    }
+
+    private float perchYaw(Player host, float partial) {
+        return perchSlot() == 2 ? Mth.rotLerp(partial, host.yHeadRotO, host.yHeadRot)
+                : Mth.rotLerp(partial, host.yBodyRotO, host.yBodyRot);
+    }
+
+    /** Punto donde van las patas: encima del hombro o de la cabeza. */
+    public Vec3 perchPoint(Player host, float partial) {
+        boolean low = host.isCrouching();
+        double size = host.getScale();
+        Vec3 at = host.getPosition(partial);
+        if (perchSlot() == 2) return at.add(0, (low ? 1.55 : 1.87) * size, 0);
+        double side = (perchSlot() == 0 ? -0.34 : 0.34) * size;
+        return at.add(right(perchYaw(host, partial)).scale(side)).add(0, (low ? 1.18 : 1.41) * size, 0);
+    }
+
+    private void followHost(Player host) {
+        Vec3 at = perchPoint(host, 1f);
+        noPhysics = true;
+        setPos(at.x, at.y, at.z);
+        setDeltaMovement(Vec3.ZERO);
+        float yaw = perchYaw(host, 1f);
+        setYRot(yaw);
+        yBodyRot = yaw;
+        yHeadRot = yaw;
+        setOnGround(true);
+        fallDistance = 0;
+        walkAnimation.setSpeed(0);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!perched()) {
+            if (level().isClientSide) noPhysics = false;
+            return;
+        }
+        Player host = level().getEntity(perchedOn()) instanceof Player player ? player : null;
+        if (!level().isClientSide && (host == null || !host.isAlive() || host.isSpectator() || host.isInWater()
+                || host.isFallFlying() || host.isSleeping())) {
+            getDown();
+        } else if (host != null) {
+            followHost(host);
+        }
+    }
+
+    @Override
+    public void travel(Vec3 input) {
+        if (!perched()) super.travel(input);
+    }
+
+    @Override
+    public boolean isPickable() {
+        return !perched() && super.isPickable();
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !perched() && super.isPushable();
+    }
+
+    @Override
+    protected void doPush(Entity entity) {
+        if (!perched()) super.doPush(entity);
+    }
+
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        return (perched() && source.is(DamageTypes.IN_WALL)) || super.isInvulnerableTo(source);
     }
 
     /** El cuervo manso vuela hasta su dueño cuando se le aleja; si está muy lejos, aparece a su lado. */
@@ -227,6 +383,14 @@ public class Crow extends FlyingBird {
         if (loot().isEmpty()) return;
         spawnAtLocation(loot().copy());
         setLoot(ItemStack.EMPTY);
+        // Que no vuelva a cogerlo enseguida.
+        noShinyUntil = level().getGameTime() + SHINY_REST;
+    }
+
+    public static boolean isShiny(ItemStack stack) {
+        return stack.is(Items.GOLD_NUGGET) || stack.is(Items.IRON_NUGGET) || stack.is(Items.COPPER_INGOT)
+                || stack.is(Items.GOLD_INGOT) || stack.is(Items.EMERALD) || stack.is(Items.DIAMOND)
+                || stack.is(Items.ENCHANTED_BOOK);
     }
 
     /** Algo brillante, de lo más corriente a lo más raro. */
@@ -330,7 +494,7 @@ public class Crow extends FlyingBird {
     /** Despega llevándose a los cuervos posados de alrededor: misma ruta, cada uno a un lado, y bajan juntos. */
     private void flockTakeOff(List<Vec3> points, Vec3 landing) {
         List<Crow> flock = level().getEntitiesOfClass(Crow.class, getBoundingBox().inflate(FLOCK_RADIUS, 6, FLOCK_RADIUS),
-                c -> c != this && c.isAlive() && !c.airborne() && !c.isNoAi() && c.eating == 0 && !c.sitting
+                c -> c != this && c.isAlive() && !c.airborne() && !c.isNoAi() && c.eating == 0 && !c.sitting && !c.perched()
                         && Objects.equals(c.owner, owner));
         if (landing == null && !flock.isEmpty()) landing = findPerch(points.isEmpty() ? position() : points.get(points.size() - 1));
         for (Crow mate : flock) {
@@ -363,12 +527,13 @@ public class Crow extends FlyingBird {
 
     @Override
     protected boolean busy() {
-        return seed != null || eating > 0 || sitting;
+        return seed != null || eating > 0 || sitting || perched();
     }
 
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (perched()) return;
         if (level().getGameTime() >= nextScan) scanPumpkins();
         if (airborne()) {
             fly();
@@ -411,15 +576,28 @@ public class Crow extends FlyingBird {
     // ---------- Semillas ----------
 
     private boolean wanted(ItemEntity item) {
-        return item.isAlive() && item.getItem().is(ItemTags.CHICKEN_FOOD) && distanceToSqr(item) < 24 * 24
+        return item.isAlive() && (isFood(item) || wantsShiny(item)) && distanceToSqr(item) < 24 * 24
                 && !nearPumpkin(item.position());
+    }
+
+    private static boolean isFood(ItemEntity item) {
+        return item.getItem().is(ItemTags.CHICKEN_FOOD);
+    }
+
+    /** Coge brillantes del suelo como los zorros: con el pico libre y si los mobs pueden recoger cosas. */
+    private boolean wantsShiny(ItemEntity item) {
+        return loot().isEmpty() && level().getGameTime() >= noShinyUntil && !item.hasPickUpDelay()
+                && isShiny(item.getItem()) && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
     }
 
     private ItemEntity findSeed() {
         ItemEntity best = null;
         for (ItemEntity item : level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(12, 6, 12),
                 e -> wanted(e) && e.onGround())) {
-            if (clear(position(), item.position().add(0, 0.3, 0)) && (best == null || distanceToSqr(item) < distanceToSqr(best))) {
+            // La comida va antes que lo brillante.
+            boolean better = best == null || (isFood(item) != isFood(best) ? isFood(item)
+                    : distanceToSqr(item) < distanceToSqr(best));
+            if (better && clear(position(), item.position().add(0, 0.3, 0))) {
                 best = item;
             }
         }
@@ -432,15 +610,21 @@ public class Crow extends FlyingBird {
         double dy = Math.abs(seed.getY() - getY());
         seedTime++;
         if (flat < 0.7 && dy < 1) {
+            boolean food = isFood(seed);
             ItemStack stack = seed.getItem().copy();
             ItemStack one = stack.split(1);
             if (stack.isEmpty()) seed.discard();
             else seed.setItem(stack);
             seed = null;
             getNavigation().stop();
-            // Suelta lo que brillaba para coger la semilla.
-            dropLoot();
-            hold(one);
+            if (food) {
+                // Suelta lo que brillaba para coger la semilla.
+                dropLoot();
+                hold(one);
+            } else {
+                setLoot(one);
+                playSound(SoundEvents.ITEM_PICKUP, 0.4f, 1.4f);
+            }
         } else if (flat > 7 || dy > 1.5 || seedTime > 80) {
             Vec3 spot = seed.position();
             seedTime = 0;

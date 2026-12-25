@@ -62,11 +62,11 @@ public class CrowModel extends HierarchicalModel<Crow> {
         return LayerDefinition.create(mesh, 64, 32);
     }
 
-    /** Lleva la matriz hasta la punta del pico (para dibujar la semilla). */
+    /** Lleva la matriz hasta donde muerde el pico (para dibujar lo que lleve). */
     public void toBeak(PoseStack pose) {
         root.translateAndRotate(pose);
         head.translateAndRotate(pose);
-        pose.translate(0f, 0.2f / 16f, -6.4f / 16f);
+        pose.translate(0f, -0.5f / 16f, -5.2f / 16f);
     }
 
     @Override

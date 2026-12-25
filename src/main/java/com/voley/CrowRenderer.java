@@ -7,6 +7,10 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -32,16 +36,13 @@ public class CrowRenderer extends MobRenderer<Crow, CrowModel> {
                 if (seed.isEmpty()) return;
                 pose.pushPose();
                 getParentModel().toBeak(pose);
-                if (crow.getMainHandItem().isEmpty()) {
-                    // Lo brillante cuelga de lado, para que se vea qué es.
-                    pose.translate(0f, 1.2f / 16f, 0f);
-                    pose.mulPose(Axis.YP.rotationDegrees(90));
-                    pose.mulPose(Axis.ZP.rotationDegrees(180));
-                    pose.scale(0.55f, 0.55f, 0.55f);
-                } else {
-                    pose.mulPose(Axis.XP.rotationDegrees(90));
-                    pose.scale(0.4f, 0.4f, 0.4f);
-                }
+                // Tumbado y cruzado en el pico, algo ladeado para que se vea también de perfil.
+                float size = crow.getMainHandItem().isEmpty() ? 0.5f : 0.4f;
+                pose.mulPose(Axis.ZP.rotationDegrees(25));
+                pose.mulPose(Axis.XP.rotationDegrees(90));
+                pose.scale(size, size, size);
+                // La vista de objeto en el suelo lo sube 2/16: se deshace para que quede justo en el pico.
+                pose.translate(0f, -2f / 16f, 0f);
                 items.renderStatic(seed, ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, pose, buffers,
                         crow.level(), crow.getId());
                 pose.popPose();
@@ -50,6 +51,31 @@ public class CrowRenderer extends MobRenderer<Crow, CrowModel> {
     }
 
     private static final ResourceLocation WHITE = Voley.id("textures/entity/crow_white.png");
+
+    @Override
+    public Vec3 getRenderOffset(Crow crow, float partialTick) {
+        // Posado en un jugador se dibuja donde esté él en este fotograma, sin ir un tick por detrás.
+        if (crow.perched() && crow.level().getEntity(crow.perchedOn()) instanceof Player host) {
+            return crow.perchPoint(host, partialTick).subtract(crow.getPosition(partialTick));
+        }
+        return super.getRenderOffset(crow, partialTick);
+    }
+
+    @Override
+    public boolean shouldRender(Crow crow, Frustum frustum, double x, double y, double z) {
+        Minecraft mc = Minecraft.getInstance();
+        // En primera persona los propios no tapan la vista.
+        if (crow.perched() && mc.player != null && crow.perchedOn() == mc.player.getId() && mc.getCameraEntity() == mc.player
+                && mc.options.getCameraType().isFirstPerson()) {
+            return false;
+        }
+        return super.shouldRender(crow, frustum, x, y, z);
+    }
+
+    @Override
+    protected float getShadowRadius(Crow crow) {
+        return crow.perched() ? 0f : super.getShadowRadius(crow);
+    }
 
     @Override
     public ResourceLocation getTextureLocation(Crow crow) {
