@@ -3,7 +3,9 @@ package com.voley;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
@@ -82,6 +84,39 @@ public class Vulture extends FlyingBird {
     public void tick() {
         if (level().isClientSide) airTicksSeen = airborne() ? airTicksSeen + 1 : 0;
         super.tick();
+    }
+
+    /** Un golpe de ala por batida: al despegar, al trepar y al frenar. Planeando no suena. */
+    @Override
+    protected void flapNoise(boolean braking, double up) {
+        if (airTime % (braking ? 18 : 31) == 1 && (braking || airTime < 50 || up > 0.07)) {
+            playSound(Voley.VULTURE_FLAP, 0.6f, 0.9f + random.nextFloat() * 0.2f);
+        }
+    }
+
+    @Override
+    protected void leaveGround() {
+        playSound(Voley.VULTURE_FLAP, 0.7f, 1f);
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return Voley.VULTURE_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return Voley.VULTURE_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return Voley.VULTURE_DEATH;
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 260;
     }
 
     /** Las alas abiertas sobresalen mucho de la caja: que no desaparezcan al salir su centro de la pantalla. */
@@ -195,7 +230,8 @@ public class Vulture extends FlyingBird {
             target = pullUp;
         }
         double flat = Math.hypot(target.x - getX(), target.z - getZ());
-        steer(target, (target.y - getY() - 0.3) * 1.5, 12f, Mth.clamp(flat * 0.12, 0.08, 0.36), 0.22, 0.34);
+        double up = steer(target, (target.y - getY() - 0.3) * 1.5, 12f, Mth.clamp(flat * 0.12, 0.08, 0.36), 0.22, 0.34);
+        flapNoise(false, up);
         setState(FLYING);
         if (climbing == 0 && getBoundingBox().inflate(0.4).intersects(prey.getBoundingBox())) {
             doHurtTarget(prey);

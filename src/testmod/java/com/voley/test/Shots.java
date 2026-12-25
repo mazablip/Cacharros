@@ -408,6 +408,9 @@ public class Shots implements ClientModInitializer {
     }
 
     private void petCrowScript(Minecraft mc) {
+        check(1, "sonidos_de_las_aves", () -> java.util.stream.Stream.of("crow", "vulture")
+                .allMatch(bird -> java.util.stream.Stream.of("ambient", "hurt", "death", "flap")
+                        .allMatch(k -> mc.getSoundManager().getSoundEvent(Voley.id("entity." + bird + "." + k)) != null)));
         // Brillantes: solo los de la lista y cada vez más raros.
         check(1, "brillantes_por_rareza", () -> {
             var random = net.minecraft.util.RandomSource.create(3);

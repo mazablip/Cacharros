@@ -24,5 +24,31 @@
     "sounds": [
       "voley:crow/flap"
     ]
+  },
+  "entity.vulture.ambient": {
+    "subtitle": "subtitles.voley.vulture.ambient",
+    "sounds": [
+      "voley:vulture/ambient1",
+      "voley:vulture/ambient2",
+      "voley:vulture/ambient3"
+    ]
+  },
+  "entity.vulture.hurt": {
+    "subtitle": "subtitles.voley.vulture.hurt",
+    "sounds": [
+      "voley:vulture/hurt"
+    ]
+  },
+  "entity.vulture.death": {
+    "subtitle": "subtitles.voley.vulture.death",
+    "sounds": [
+      "voley:vulture/death"
+    ]
+  },
+  "entity.vulture.flap": {
+    "subtitle": "subtitles.voley.vulture.flap",
+    "sounds": [
+      "voley:vulture/flap"
+    ]
   }
 }

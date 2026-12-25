@@ -99,6 +99,11 @@ public class Voley implements ModInitializer {
     public static final net.minecraft.sounds.SoundEvent CROW_DEATH = sound("entity.crow.death");
     public static final net.minecraft.sounds.SoundEvent CROW_FLAP = sound("entity.crow.flap");
 
+    public static final net.minecraft.sounds.SoundEvent VULTURE_AMBIENT = sound("entity.vulture.ambient");
+    public static final net.minecraft.sounds.SoundEvent VULTURE_HURT = sound("entity.vulture.hurt");
+    public static final net.minecraft.sounds.SoundEvent VULTURE_DEATH = sound("entity.vulture.death");
+    public static final net.minecraft.sounds.SoundEvent VULTURE_FLAP = sound("entity.vulture.flap");
+
     private static net.minecraft.sounds.SoundEvent sound(String name) {
         return Registry.register(BuiltInRegistries.SOUND_EVENT, id(name),
                 net.minecraft.sounds.SoundEvent.createVariableRangeEvent(id(name)));

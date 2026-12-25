@@ -1,6 +1,7 @@
 plugins { id 'fabric-loom' version '1.10-SNAPSHOT' }
 
-version = "1.29.0"
+version = "1.30.0"
+base.archivesName = 'pandora'
 group = 'com.voley'
 
 dependencies {
