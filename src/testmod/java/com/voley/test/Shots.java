@@ -294,6 +294,14 @@ public class Shots implements ClientModInitializer {
                 && state.getValue(com.voley.ChalkLineBlock.SIDE) == side;
     }
 
+    private static com.voley.ChalkLineBlock.Arm armPos(int x, int z) {
+        return Minecraft.getInstance().level.getBlockState(new BlockPos(x, -60, z)).getValue(com.voley.ChalkLineBlock.ARM_POS);
+    }
+
+    private static boolean joined(int x, int z) {
+        return Minecraft.getInstance().level.getBlockState(new BlockPos(x, -60, z)).getValue(com.voley.ChalkLineBlock.JOINED);
+    }
+
     private static boolean noLine(int x, int z) {
         return Minecraft.getInstance().level.getBlockState(new BlockPos(x, -60, z)).isAir();
     }
@@ -336,6 +344,25 @@ public class Shots implements ClientModInitializer {
         then(1, () -> mc.options.keyShift.setDown(true));
         then(5, () -> clickTop(mc, 20, -60, 18, 0.5, 0.5));
         check(5, "tiza_shift_borra", () -> noLine(20, 18));
+        then(1, () -> mc.options.keyShift.setDown(false));
+        // Uniones: una línea que llega de lado (mirando al este) se une sola; con shift, no.
+        then(1, () -> mc.options.keyShift.setDown(false));
+        cmd(1, "clear @a", "item replace entity @a weapon.mainhand with voley:chalk",
+                "setblock 20 -60 18 voley:chalk_line[axis=z,side=min]", "tp @a 20.5 -60 20.5 -90 45");
+        then(10, () -> look(mc, -90, 45));
+        then(5, () -> clickTop(mc, 21, -61, 18, 0.5, 0.5));
+        check(5, "tiza_se_une", () -> armPos(20, 18) == com.voley.ChalkLineBlock.Arm.CENTER);
+        shot(5, "131_tiza_union");
+        then(1, () -> mc.options.keyShift.setDown(true));
+        then(5, () -> clickTop(mc, 21, -60, 18, 0.5, 0.5));
+        check(5, "tiza_shift_separa", () -> armPos(20, 18) == com.voley.ChalkLineBlock.Arm.NONE && !joined(21, 18));
+        then(1, () -> clickTop(mc, 21, -60, 18, 0.5, 0.5));
+        check(5, "tiza_shift_vuelve_a_unir", () -> armPos(20, 18) == com.voley.ChalkLineBlock.Arm.CENTER);
+        cmd(1, "setblock 21 -60 18 minecraft:air");
+        check(5, "tiza_al_borrar_se_quita_el_tramo", () -> armPos(20, 18) == com.voley.ChalkLineBlock.Arm.NONE);
+        then(3, () -> clickTop(mc, 21, -61, 18, 0.5, 0.5));
+        check(5, "tiza_pintada_con_shift_no_se_une", () -> !joined(21, 18)
+                && armPos(20, 18) == com.voley.ChalkLineBlock.Arm.NONE);
         then(1, () -> mc.options.keyShift.setDown(false));
         // Sin suelo, la línea desaparece.
         cmd(3, "setblock 20 -61 17 minecraft:air");

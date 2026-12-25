@@ -1,25 +1,313 @@
 {
-  "variants": {
-    "axis=z,side=min": {
-      "model": "voley:block/chalk_line_min"
+  "multipart": [
+    {
+      "when": {
+        "axis": "z",
+        "side": "min"
+      },
+      "apply": {
+        "model": "voley:block/chalk_line_min"
+      }
     },
-    "axis=x,side=min": {
-      "model": "voley:block/chalk_line_min",
-      "y": 90
+    {
+      "when": {
+        "axis": "z",
+        "side": "min",
+        "arm_pos": "min"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_min_pos_min"
+      }
     },
-    "axis=z,side=center": {
-      "model": "voley:block/chalk_line_center"
+    {
+      "when": {
+        "axis": "z",
+        "side": "min",
+        "arm_pos": "center"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_min_pos_center"
+      }
     },
-    "axis=x,side=center": {
-      "model": "voley:block/chalk_line_center",
-      "y": 90
+    {
+      "when": {
+        "axis": "z",
+        "side": "min",
+        "arm_pos": "max"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_min_pos_max"
+      }
     },
-    "axis=z,side=max": {
-      "model": "voley:block/chalk_line_max"
+    {
+      "when": {
+        "axis": "z",
+        "side": "center"
+      },
+      "apply": {
+        "model": "voley:block/chalk_line_center"
+      }
     },
-    "axis=x,side=max": {
-      "model": "voley:block/chalk_line_max",
-      "y": 90
+    {
+      "when": {
+        "axis": "z",
+        "side": "center",
+        "arm_neg": "min"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_center_neg_min"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "side": "center",
+        "arm_neg": "center"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_center_neg_center"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "side": "center",
+        "arm_neg": "max"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_center_neg_max"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "side": "center",
+        "arm_pos": "min"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_center_pos_min"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "side": "center",
+        "arm_pos": "center"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_center_pos_center"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "side": "center",
+        "arm_pos": "max"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_center_pos_max"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "side": "max"
+      },
+      "apply": {
+        "model": "voley:block/chalk_line_max"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "side": "max",
+        "arm_neg": "min"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_max_neg_min"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "side": "max",
+        "arm_neg": "center"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_max_neg_center"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "side": "max",
+        "arm_neg": "max"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_max_neg_max"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "side": "min"
+      },
+      "apply": {
+        "model": "voley:block/chalk_line_min",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "side": "min",
+        "arm_pos": "max"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_min_pos_min",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "side": "min",
+        "arm_pos": "center"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_min_pos_center",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "side": "min",
+        "arm_pos": "min"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_min_pos_max",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "side": "center"
+      },
+      "apply": {
+        "model": "voley:block/chalk_line_center",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "side": "center",
+        "arm_neg": "max"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_center_neg_min",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "side": "center",
+        "arm_neg": "center"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_center_neg_center",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "side": "center",
+        "arm_neg": "min"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_center_neg_max",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "side": "center",
+        "arm_pos": "max"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_center_pos_min",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "side": "center",
+        "arm_pos": "center"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_center_pos_center",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "side": "center",
+        "arm_pos": "min"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_center_pos_max",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "side": "max"
+      },
+      "apply": {
+        "model": "voley:block/chalk_line_max",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "side": "max",
+        "arm_neg": "max"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_max_neg_min",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "side": "max",
+        "arm_neg": "center"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_max_neg_center",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "side": "max",
+        "arm_neg": "min"
+      },
+      "apply": {
+        "model": "voley:block/chalk_arm_max_neg_max",
+        "y": 90
+      }
     }
-  }
+  ]
 }

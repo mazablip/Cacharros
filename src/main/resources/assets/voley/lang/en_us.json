@@ -209,5 +209,6 @@
   "block.voley.chalk_line": "Chalk Line",
   "item.voley.chalk.ayuda1": "Click the floor: a line in the direction you are facing",
   "item.voley.chalk.ayuda2": "Aim at the left, middle or right of the block",
-  "item.voley.chalk.ayuda3": "Sneak + click with an empty hand: erase the line"
+  "item.voley.chalk.ayuda3": "Sneak + click with an empty hand: erase the line",
+  "item.voley.chalk.ayuda4": "Touching lines join up; sneak to keep them apart (sneak + click to toggle)"
 }

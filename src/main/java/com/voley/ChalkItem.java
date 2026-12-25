@@ -19,7 +19,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Tiza: clic derecho en el suelo pinta una línea en la dirección en la que mira el jugador, en el borde izquierdo,
- * en el medio o en el borde derecho según dónde apunte. Con shift y la mano vacía se borra.
+ * en el medio o en el borde derecho según dónde apunte. Las líneas que se tocan en un borde se unen solas, salvo que
+ * se pinten con shift; shift + clic sobre una línea la separa o la vuelve a unir. Con shift y la mano vacía se borra.
  */
 public class ChalkItem extends Item {
     public ChalkItem() {
@@ -32,7 +33,7 @@ public class ChalkItem extends Item {
             lines.add(Component.translatable("item.voley.shift").withStyle(ChatFormatting.DARK_GRAY));
             return;
         }
-        for (int i = 1; i <= 3; i++) lines.add(Component.translatable("item.voley.chalk.ayuda" + i).withStyle(ChatFormatting.GRAY));
+        for (int i = 1; i <= 4; i++) lines.add(Component.translatable("item.voley.chalk.ayuda" + i).withStyle(ChatFormatting.GRAY));
     }
 
     @Override
@@ -40,8 +41,20 @@ public class ChalkItem extends Item {
         Level level = context.getLevel();
         Player player = context.getPlayer();
         if (player == null) return InteractionResult.PASS;
-        // Ese bloque ya tiene su línea.
-        if (level.getBlockState(context.getClickedPos()).is(Voley.CHALK_LINE)) return InteractionResult.FAIL;
+        // Ese bloque ya tiene su línea: con shift se separa de las vecinas o se vuelve a unir.
+        BlockPos clicked = context.getClickedPos();
+        BlockState existing = level.getBlockState(clicked);
+        if (existing.is(Voley.CHALK_LINE)) {
+            if (!player.isShiftKeyDown() || !player.mayUseItemAt(clicked, Direction.UP, context.getItemInHand())) {
+                return InteractionResult.FAIL;
+            }
+            if (!level.isClientSide) {
+                BlockState toggled = existing.cycle(ChalkLineBlock.JOINED);
+                level.setBlockAndUpdate(clicked, ChalkLineBlock.connect(toggled, level, clicked));
+                level.playSound(null, clicked, SoundEvents.CALCITE_HIT, SoundSource.BLOCKS, 0.8f, 1.7f);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         BlockPlaceContext place = new BlockPlaceContext(context);
         if (!place.replacingClickedOnBlock() && context.getClickedFace() != Direction.UP) return InteractionResult.PASS;
         BlockPos pos = place.getClickedPos();
@@ -50,7 +63,9 @@ public class ChalkItem extends Item {
         Direction facing = player.getDirection();
         BlockState state = Voley.CHALK_LINE.defaultBlockState()
                 .setValue(ChalkLineBlock.AXIS, facing.getAxis())
-                .setValue(ChalkLineBlock.SIDE, ChalkLineBlock.sideFor(facing, context.getClickLocation(), pos));
+                .setValue(ChalkLineBlock.SIDE, ChalkLineBlock.sideFor(facing, context.getClickLocation(), pos))
+                .setValue(ChalkLineBlock.JOINED, !player.isShiftKeyDown());
+        state = ChalkLineBlock.connect(state, level, pos);
         if (!state.canSurvive(level, pos)) return InteractionResult.FAIL;
         if (!level.isClientSide) {
             level.setBlockAndUpdate(pos, state);

@@ -209,5 +209,6 @@
   "block.voley.chalk_line": "Línea de tiza",
   "item.voley.chalk.ayuda1": "Clic en el suelo: línea en la dirección en la que miras",
   "item.voley.chalk.ayuda2": "Apunta a la izquierda, al medio o a la derecha del bloque",
-  "item.voley.chalk.ayuda3": "Shift + clic con la mano vacía: borra la línea"
+  "item.voley.chalk.ayuda3": "Shift + clic con la mano vacía: borra la línea",
+  "item.voley.chalk.ayuda4": "Las líneas que se tocan se unen; con shift no (o sepáralas con shift + clic)"
 }
