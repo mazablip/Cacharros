@@ -32,8 +32,16 @@ public class CrowRenderer extends MobRenderer<Crow, CrowModel> {
                 if (seed.isEmpty()) return;
                 pose.pushPose();
                 getParentModel().toBeak(pose);
-                pose.mulPose(Axis.XP.rotationDegrees(90));
-                pose.scale(0.4f, 0.4f, 0.4f);
+                if (crow.getMainHandItem().isEmpty()) {
+                    // Lo brillante cuelga de lado, para que se vea qué es.
+                    pose.translate(0f, 1.2f / 16f, 0f);
+                    pose.mulPose(Axis.YP.rotationDegrees(90));
+                    pose.mulPose(Axis.ZP.rotationDegrees(180));
+                    pose.scale(0.55f, 0.55f, 0.55f);
+                } else {
+                    pose.mulPose(Axis.XP.rotationDegrees(90));
+                    pose.scale(0.4f, 0.4f, 0.4f);
+                }
                 items.renderStatic(seed, ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, pose, buffers,
                         crow.level(), crow.getId());
                 pose.popPose();
