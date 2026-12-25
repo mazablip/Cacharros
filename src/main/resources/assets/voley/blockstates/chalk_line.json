@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "axis=z,side=min": {
+      "model": "voley:block/chalk_line_min"
+    },
+    "axis=x,side=min": {
+      "model": "voley:block/chalk_line_min",
+      "y": 90
+    },
+    "axis=z,side=center": {
+      "model": "voley:block/chalk_line_center"
+    },
+    "axis=x,side=center": {
+      "model": "voley:block/chalk_line_center",
+      "y": 90
+    },
+    "axis=z,side=max": {
+      "model": "voley:block/chalk_line_max"
+    },
+    "axis=x,side=max": {
+      "model": "voley:block/chalk_line_max",
+      "y": 90
+    }
+  }
+}

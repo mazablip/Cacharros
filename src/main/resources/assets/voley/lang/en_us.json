@@ -204,5 +204,10 @@
   "gui.voley.editor.tab.wings": "Wings",
   "gui.voley.editor.tab.markings": "Marks",
   "gui.voley.editor.tab.shape": "Shape",
-  "gui.voley.dna.wing_shape": "Wings: %s"
+  "gui.voley.dna.wing_shape": "Wings: %s",
+  "item.voley.chalk": "Chalk",
+  "block.voley.chalk_line": "Chalk Line",
+  "item.voley.chalk.ayuda1": "Click the floor: a line in the direction you are facing",
+  "item.voley.chalk.ayuda2": "Aim at the left, middle or right of the block",
+  "item.voley.chalk.ayuda3": "Sneak + click with an empty hand: erase the line"
 }

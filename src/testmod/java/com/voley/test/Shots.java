@@ -276,6 +276,91 @@ public class Shots implements ClientModInitializer {
         extraScript(mc);
         scoreScript(mc);
         pegasusScript(mc);
+        chalkScript(mc);
+    }
+
+    // ---------- Tiza ----------
+
+    /** Clic con lo que se lleve en la mano sobre la cara de arriba, en el punto (fx, fz) del bloque. */
+    private static void clickTop(Minecraft mc, int x, int y, int z, double fx, double fz) {
+        BlockPos pos = new BlockPos(x, y, z);
+        mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(new Vec3(x + fx, y == -61 ? -60 : y + 0.06, z + fz), Direction.UP, pos, false));
+    }
+
+    private static boolean lineIs(int x, int z, Direction.Axis axis, com.voley.ChalkLineBlock.Side side) {
+        var state = Minecraft.getInstance().level.getBlockState(new BlockPos(x, -60, z));
+        return state.is(Voley.CHALK_LINE) && state.getValue(com.voley.ChalkLineBlock.AXIS) == axis
+                && state.getValue(com.voley.ChalkLineBlock.SIDE) == side;
+    }
+
+    private static boolean noLine(int x, int z) {
+        return Minecraft.getInstance().level.getBlockState(new BlockPos(x, -60, z)).isAir();
+    }
+
+    private void chalkScript(Minecraft mc) {
+        var min = com.voley.ChalkLineBlock.Side.MIN;
+        var mid = com.voley.ChalkLineBlock.Side.CENTER;
+        var max = com.voley.ChalkLineBlock.Side.MAX;
+        cmd(5, "kill @e[type=!player]", "gamemode survival @a", "clear @a", "tp @a 20.5 -60 20.5 180 45",
+                "item replace entity @a weapon.mainhand with voley:chalk");
+        // Mirando al norte: la derecha del jugador es +x.
+        then(10, () -> look(mc, 180, 45));
+        then(5, () -> clickTop(mc, 20, -61, 18, 0.9, 0.5));
+        then(3, () -> clickTop(mc, 20, -61, 17, 0.1, 0.5));
+        then(3, () -> clickTop(mc, 20, -61, 19, 0.5, 0.5));
+        check(5, "tiza_norte_derecha", () -> lineIs(20, 18, Direction.Axis.Z, max));
+        check(1, "tiza_norte_izquierda", () -> lineIs(20, 17, Direction.Axis.Z, min));
+        check(1, "tiza_norte_medio", () -> lineIs(20, 19, Direction.Axis.Z, mid));
+        // Segundo clic sobre la línea, por el otro lado: no cambia ni apila otra encima.
+        then(1, () -> clickTop(mc, 20, -60, 18, 0.1, 0.5));
+        check(5, "tiza_una_por_bloque", () -> lineIs(20, 18, Direction.Axis.Z, max)
+                && Minecraft.getInstance().level.getBlockState(new BlockPos(20, -59, 18)).isAir());
+        // Mirando al este (derecha = +z) y al sur (derecha = -x).
+        cmd(1, "tp @a 20.5 -60 20.5 -90 45");
+        then(5, () -> look(mc, -90, 45));
+        then(5, () -> clickTop(mc, 22, -61, 20, 0.5, 0.9));
+        check(5, "tiza_este_derecha", () -> lineIs(22, 20, Direction.Axis.X, max));
+        cmd(1, "tp @a 20.5 -60 20.5 0 45");
+        then(5, () -> look(mc, 0, 45));
+        then(5, () -> clickTop(mc, 20, -61, 22, 0.1, 0.5));
+        check(5, "tiza_sur_derecha", () -> lineIs(20, 22, Direction.Axis.Z, min));
+        cmd(1, "tp @a 20.5 -60 20.5 180 45");
+        then(5, () -> look(mc, 180, 45));
+        shot(10, "128_tiza_en_mano");
+        // Borrar: con la mano vacía y sin shift no; con shift sí, aunque se lleve un escudo en la otra mano.
+        cmd(2, "item replace entity @a weapon.mainhand with minecraft:air",
+                "item replace entity @a weapon.offhand with minecraft:shield");
+        then(10, () -> clickTop(mc, 20, -60, 18, 0.5, 0.5));
+        check(5, "tiza_sin_shift_no_borra", () -> lineIs(20, 18, Direction.Axis.Z, max));
+        then(1, () -> mc.options.keyShift.setDown(true));
+        then(5, () -> clickTop(mc, 20, -60, 18, 0.5, 0.5));
+        check(5, "tiza_shift_borra", () -> noLine(20, 18));
+        then(1, () -> mc.options.keyShift.setDown(false));
+        // Sin suelo, la línea desaparece.
+        cmd(3, "setblock 20 -61 17 minecraft:air");
+        check(5, "tiza_sin_suelo_cae", () -> noLine(20, 17));
+        // Una pista dibujada, para verla.
+        cmd(1, "setblock 20 -61 17 minecraft:grass_block", "clear @a", "gamemode spectator @a",
+                "fill 30 -61 14 36 -61 24 minecraft:sand",
+                "fill 30 -60 14 30 -60 24 voley:chalk_line[axis=z,side=min]",
+                "fill 36 -60 14 36 -60 24 voley:chalk_line[axis=z,side=max]",
+                "fill 31 -60 14 35 -60 14 voley:chalk_line[axis=x,side=min]",
+                "fill 31 -60 19 35 -60 19 voley:chalk_line[axis=x,side=center]",
+                "fill 31 -60 24 35 -60 24 voley:chalk_line[axis=x,side=max]");
+        then(1, () -> {
+            mc.options.hideGui = true;
+            mc.options.fov().set(60);
+        });
+        camera(mc, 33.5, -51, 29, 33.5, -60, 19);
+        shot(30, "129_tiza_pista");
+        camera(mc, 29, -57.5, 26, 32, -60, 22);
+        shot(20, "130_tiza_de_cerca");
+        then(2, () -> {
+            mc.options.hideGui = false;
+            mc.options.fov().set(70);
+        });
+        cmd(1, "gamemode creative @a");
     }
 
     private static List<Entity> balls() {

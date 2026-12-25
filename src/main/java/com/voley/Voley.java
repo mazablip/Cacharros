@@ -151,6 +151,11 @@ public class Voley implements ModInitializer {
     public static final MenuType<ScoreboardMenu> SCORE_MENU = Registry.register(BuiltInRegistries.MENU, id("scoreboard"),
             new MenuType<>(ScoreboardMenu::new, FeatureFlags.VANILLA_SET));
 
+    public static final Block CHALK_LINE = Registry.register(BuiltInRegistries.BLOCK, id("chalk_line"),
+            new ChalkLineBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).noCollission().instabreak().noLootTable()
+                    .replaceable().sound(SoundType.CALCITE).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+    public static final ChalkItem CHALK = Registry.register(BuiltInRegistries.ITEM, id("chalk"), new ChalkItem());
+
     /** Vallas elegidas como primer poste por cada jugador. */
     public record Selection(ResourceKey<Level> level, BlockPos pos) {
     }
@@ -187,6 +192,21 @@ public class Voley implements ModInitializer {
         // Picar un poste rompe al instante las redes que cuelgan de él.
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, be) -> {
             if (world instanceof ServerLevel level && NetItem.isPost(state)) NetEntity.postBroken(level, pos, player);
+        });
+        // Shift + clic con la mano vacía borra la línea de tiza. Como evento, vale aunque se lleve algo en la otra mano.
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            BlockPos pos = hit.getBlockPos();
+            if (hand != net.minecraft.world.InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || player.isSpectator()
+                    || !player.getMainHandItem().isEmpty() || !level.getBlockState(pos).is(CHALK_LINE)
+                    || !player.mayUseItemAt(pos, hit.getDirection(), player.getMainHandItem())) {
+                return net.minecraft.world.InteractionResult.PASS;
+            }
+            if (!level.isClientSide) {
+                level.removeBlock(pos, false);
+                level.playSound(null, pos, net.minecraft.sounds.SoundEvents.CALCITE_BREAK,
+                        net.minecraft.sounds.SoundSource.BLOCKS, 0.6f, 1.7f);
+            }
+            return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> SELECTIONS.clear());
     }
