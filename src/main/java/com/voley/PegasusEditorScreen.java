@@ -108,7 +108,7 @@ public class PegasusEditorScreen extends AbstractContainerScreen<PegasusEditorMe
                 cells.add(new Cell(x + 111, ry, 178, 20, PegasusEditorMenu.valueButton(i), Component.translatable(key + i)));
             }
         } else {
-            for (int i = 0; i < PegasusGenes.PALETTE.length; i++) {
+            for (int i = 0; i < PegasusGenes.CHOOSABLE; i++) {
                 int cx = x + 111 + (i % 5) * 36;
                 int cy = y + 45 + (i / 5) * 27;
                 boolean on = i == current;

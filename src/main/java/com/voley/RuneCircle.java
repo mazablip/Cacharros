@@ -64,12 +64,13 @@ public final class RuneCircle {
         return runes;
     }
 
-    /** Cambia el caballo por un pegaso con su misma doma, dueño, montura, armadura, nombre y jinete. Gasta las runas. */
+    /** Cambia el caballo por un pegaso con sus mismos colores, doma, dueño, montura, armadura, nombre y jinete. Gasta las runas. */
     private static void transform(ServerLevel level, Horse horse, Set<BlockPos> runes) {
         Pegasus pegasus = Voley.PEGASUS.create(level);
         if (pegasus == null) return;
         pegasus.moveTo(horse.getX(), horse.getY(), horse.getZ(), horse.getYRot(), 0);
         pegasus.finalizeSpawn(level, level.getCurrentDifficultyAt(horse.blockPosition()), MobSpawnType.CONVERSION, null);
+        pegasus.takeColorsOf(horse);
         pegasus.setAge(horse.getAge());
         pegasus.setTamed(horse.isTamed());
         pegasus.setOwnerUUID(horse.getOwnerUUID());

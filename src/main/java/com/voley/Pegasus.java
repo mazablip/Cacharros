@@ -152,6 +152,15 @@ public class Pegasus extends Horse {
         if (jump != null) jump.setBaseValue(PegasusGenes.jumpStrength(stat(PegasusGenes.JUMP)));
     }
 
+    /** Toma los colores y las marcas del caballo; las alas, del color del cuerpo o de uno al azar. */
+    public void takeColorsOf(net.minecraft.world.entity.animal.horse.Horse horse) {
+        int variant = horse.getVariant().getId();
+        setColor(PegasusGenes.COAT, PegasusGenes.horseCoat(variant));
+        setColor(PegasusGenes.MANE, PegasusGenes.horseMane(variant));
+        setColor(PegasusGenes.MARKINGS, horse.getMarkings().getId());
+        setColor(PegasusGenes.WINGS, PegasusGenes.ritualWings(random, PegasusGenes.horseCoat(variant)));
+    }
+
     /** Sortea los genes de un pegaso salvaje (una sola vez). */
     public void rollGenes() {
         if (genesRolled) return;

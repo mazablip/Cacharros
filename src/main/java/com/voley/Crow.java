@@ -18,6 +18,19 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -42,11 +55,16 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Cuervo: en el suelo camina a saltitos y picotea; cada cierto tiempo (o si se asusta) echa a volar, recorre unos
  * cuantos puntos del aire trazando curvas y baja planeando hasta posarse en otro sitio. Recoge semillas del suelo y
- * se las come. No se acerca a menos de {@link #SCARE_RADIUS} bloques de una calabaza tallada.
+ * se las come. Algunos llevan algo brillante en el pico y lo sueltan al coger una semilla. Con pipas de calabaza
+ * dadas en la mano se domestica: sigue a su dueño y con la mano vacía se le manda quedarse. No se acerca a menos de {@link #SCARE_RADIUS} bloques de una calabaza tallada.
  */
 public class Crow extends FlyingBird {
     private static final EntityDataAccessor<Boolean> EATING = SynchedEntityData.defineId(Crow.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> WHITE = SynchedEntityData.defineId(Crow.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> TAMED = SynchedEntityData.defineId(Crow.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<ItemStack> LOOT = SynchedEntityData.defineId(Crow.class, EntityDataSerializers.ITEM_STACK);
+    /** Probabilidad de nacer con algo brillante en el pico. */
+    public static final float LOOT_CHANCE = 0.2f;
     /** Un cuervo de cada mil nace blanco. */
     public static final float WHITE_CHANCE = 0.001f;
     private static final Flight FLIGHT = new Flight(0.26, 6f, 14f, 1.5, 120, 900, 0.18, 0.16, 6f, 40f);
@@ -60,6 +78,10 @@ public class Crow extends FlyingBird {
     private int eating;
     private final List<Vec3> pumpkins = new ArrayList<>();
     private long nextScan;
+
+    // Doma (servidor).
+    private UUID owner;
+    private boolean sitting;
 
     public Crow(EntityType<? extends Crow> type, Level level) {
         super(type, level);
@@ -76,6 +98,8 @@ public class Crow extends FlyingBird {
         super.defineSynchedData(builder);
         builder.define(EATING, false);
         builder.define(WHITE, false);
+        builder.define(TAMED, false);
+        builder.define(LOOT, ItemStack.EMPTY);
     }
 
     public boolean isWhite() {
@@ -94,6 +118,7 @@ public class Crow extends FlyingBird {
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
             SpawnGroupData data) {
         setWhite(rollsWhite(level.getRandom()));
+        if (level.getRandom().nextFloat() < LOOT_CHANCE) setLoot(rollLoot(level.getRandom(), level().registryAccess()));
         return super.finalizeSpawn(level, difficulty, reason, data);
     }
 
@@ -101,12 +126,128 @@ public class Crow extends FlyingBird {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("White", isWhite());
+        if (!loot().isEmpty()) tag.put("Loot", loot().save(level().registryAccess()));
+        if (owner != null) tag.putUUID("Owner", owner);
+        tag.putBoolean("Sitting", sitting);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         setWhite(tag.getBoolean("White"));
+        setLoot(tag.contains("Loot") ? ItemStack.parseOptional(level().registryAccess(), tag.getCompound("Loot")) : ItemStack.EMPTY);
+        if (tag.hasUUID("Owner")) tame(tag.getUUID("Owner"));
+        sitting = tag.getBoolean("Sitting");
+    }
+
+    // ---------- Doma ----------
+
+    public boolean isTamed() {
+        return entityData.get(TAMED);
+    }
+
+    public UUID owner() {
+        return owner;
+    }
+
+    public boolean isSitting() {
+        return sitting;
+    }
+
+    public void tame(UUID player) {
+        owner = player;
+        sitting = false;
+        entityData.set(TAMED, true);
+        setPersistenceRequired();
+    }
+
+    private static boolean offersSeeds(Entity entity) {
+        return entity instanceof LivingEntity living && living.isHolding(Items.PUMPKIN_SEEDS);
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!isTamed() && stack.is(Items.PUMPKIN_SEEDS)) {
+            if (!level().isClientSide) {
+                stack.consume(1, player);
+                // Como los loros o los lobos: no siempre a la primera.
+                boolean success = random.nextInt(3) == 0;
+                if (success) tame(player.getUUID());
+                playSound(SoundEvents.PARROT_EAT, 0.6f, 1.2f);
+                ((ServerLevel) level()).sendParticles(success ? ParticleTypes.HEART : ParticleTypes.SMOKE,
+                        getX(), getY() + 0.5, getZ(), 7, 0.25, 0.2, 0.25, 0.02);
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        if (isTamed() && hand == InteractionHand.MAIN_HAND && stack.isEmpty()) {
+            if (!level().isClientSide && player.getUUID().equals(owner)) {
+                sitting = !sitting;
+                getNavigation().stop();
+                player.displayClientMessage(Component.translatable(sitting ? "entity.voley.crow.sit" : "entity.voley.crow.follow"), true);
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (!level().isClientSide) sitting = false;
+        return super.hurt(source, amount);
+    }
+
+    /** El cuervo manso vuela hasta su dueño cuando se le aleja; si está muy lejos, aparece a su lado. */
+    private boolean follow() {
+        if (owner == null || tickCount % 10 != 0) return false;
+        Player player = level().getPlayerByUUID(owner);
+        if (player == null || player.isSpectator() || distanceToSqr(player) < 10 * 10) return false;
+        Vec3 spot = spotNear(player.position());
+        if (distanceToSqr(player) > 32 * 32) {
+            getNavigation().stop();
+            moveTo(spot.x, spot.y, spot.z, getYRot(), 0);
+        } else {
+            seed = null;
+            takeOff(List.of(), spot);
+        }
+        return true;
+    }
+
+    // ---------- Brillantes ----------
+
+    public ItemStack loot() {
+        return entityData.get(LOOT);
+    }
+
+    public void setLoot(ItemStack stack) {
+        entityData.set(LOOT, stack);
+    }
+
+    private void dropLoot() {
+        if (loot().isEmpty()) return;
+        spawnAtLocation(loot().copy());
+        setLoot(ItemStack.EMPTY);
+    }
+
+    /** Algo brillante, de lo más corriente a lo más raro. */
+    public static ItemStack rollLoot(RandomSource random, HolderLookup.Provider registries) {
+        int roll = random.nextInt(100);
+        if (roll < 25) return new ItemStack(Items.GOLD_NUGGET);
+        if (roll < 50) return new ItemStack(Items.IRON_NUGGET);
+        if (roll < 72) return new ItemStack(Items.COPPER_INGOT);
+        if (roll < 87) return new ItemStack(Items.GOLD_INGOT);
+        if (roll < 97) return new ItemStack(Items.EMERALD);
+        if (roll < 99) return new ItemStack(Items.DIAMOND);
+        var all = registries.lookupOrThrow(Registries.ENCHANTMENT).listElements().toList();
+        var pick = all.get(random.nextInt(all.size()));
+        return EnchantedBookItem.createForEnchantment(
+                new EnchantmentInstance(pick, 1 + random.nextInt(pick.value().getMaxLevel())));
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        dropLoot();
     }
 
     @Override
@@ -189,7 +330,8 @@ public class Crow extends FlyingBird {
     /** Despega llevándose a los cuervos posados de alrededor: misma ruta, cada uno a un lado, y bajan juntos. */
     private void flockTakeOff(List<Vec3> points, Vec3 landing) {
         List<Crow> flock = level().getEntitiesOfClass(Crow.class, getBoundingBox().inflate(FLOCK_RADIUS, 6, FLOCK_RADIUS),
-                c -> c != this && c.isAlive() && !c.airborne() && !c.isNoAi() && c.eating == 0);
+                c -> c != this && c.isAlive() && !c.airborne() && !c.isNoAi() && c.eating == 0 && !c.sitting
+                        && Objects.equals(c.owner, owner));
         if (landing == null && !flock.isEmpty()) landing = findPerch(points.isEmpty() ? position() : points.get(points.size() - 1));
         for (Crow mate : flock) {
             Vec3 side = new Vec3(random.nextDouble() * 3 - 1.5, random.nextDouble() - 0.5, random.nextDouble() * 3 - 1.5);
@@ -221,7 +363,7 @@ public class Crow extends FlyingBird {
 
     @Override
     protected boolean busy() {
-        return seed != null || eating > 0;
+        return seed != null || eating > 0 || sitting;
     }
 
     @Override
@@ -236,8 +378,9 @@ public class Crow extends FlyingBird {
             flee();
             return;
         }
-        boolean scared = tickCount % 5 == 0 && level().getNearestPlayer(getX(), getY(), getZ(), 3.5,
-                EntitySelector.NO_CREATIVE_OR_SPECTATOR.and(p -> !p.isShiftKeyDown())) != null;
+        // No huye de quien le ofrece pipas, ni el manso de nadie.
+        boolean scared = owner == null && tickCount % 5 == 0 && level().getNearestPlayer(getX(), getY(), getZ(), 3.5,
+                EntitySelector.NO_CREATIVE_OR_SPECTATOR.and(p -> !p.isShiftKeyDown() && !offersSeeds(p))) != null;
         if (scared || isInWater() || (!onGround() && fallDistance > 1.5f)) {
             takeOff();
             return;
@@ -247,6 +390,11 @@ public class Crow extends FlyingBird {
             return;
         }
         if (!getMainHandItem().isEmpty()) hold(getMainHandItem());   // recién cargado con una semilla en el pico
+        if (sitting) {
+            getNavigation().stop();
+            return;
+        }
+        if (follow()) return;
         if (seed != null && !wanted(seed)) seed = null;
         if (seed == null && tickCount % 10 == 0) {
             seed = findSeed();
@@ -254,7 +402,8 @@ public class Crow extends FlyingBird {
         }
         if (seed != null) {
             fetch();
-        } else if (--rest <= 0) {
+        } else if (owner == null && --rest <= 0
+                && level().getNearestPlayer(getX(), getY(), getZ(), 8, Crow::offersSeeds) == null) {
             takeOff();
         }
     }
@@ -289,6 +438,8 @@ public class Crow extends FlyingBird {
             else seed.setItem(stack);
             seed = null;
             getNavigation().stop();
+            // Suelta lo que brillaba para coger la semilla.
+            dropLoot();
             hold(one);
         } else if (flat > 7 || dy > 1.5 || seedTime > 80) {
             Vec3 spot = seed.position();

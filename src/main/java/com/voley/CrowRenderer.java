@@ -23,12 +23,12 @@ public class CrowRenderer extends MobRenderer<Crow, CrowModel> {
     public CrowRenderer(EntityRendererProvider.Context context) {
         super(context, new CrowModel(context.bakeLayer(LAYER)), 0.2f);
         ItemRenderer items = context.getItemRenderer();
-        // La semilla que está comiendo, sujeta en el pico.
+        // En el pico: la semilla que está comiendo o, si no, lo brillante que lleve.
         addLayer(new RenderLayer<Crow, CrowModel>(this) {
             @Override
             public void render(PoseStack pose, MultiBufferSource buffers, int light, Crow crow, float limbSwing,
                     float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-                ItemStack seed = crow.getMainHandItem();
+                ItemStack seed = crow.getMainHandItem().isEmpty() ? crow.loot() : crow.getMainHandItem();
                 if (seed.isEmpty()) return;
                 pose.pushPose();
                 getParentModel().toBeak(pose);

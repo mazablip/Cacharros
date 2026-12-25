@@ -213,5 +213,7 @@
   "item.voley.chalk.ayuda4": "Las líneas que se tocan se unen; con shift no (o sepáralas con shift + clic)",
   "enchantment.voley.runico": "Rúnico",
   "block.voley.chalk_rune": "Runa de tiza",
-  "item.voley.chalk.ayuda5": "Con Rúnico pinta runas: rodea con ellas a un caballo"
+  "item.voley.chalk.ayuda5": "Con Rúnico pinta runas: rodea con ellas a un caballo",
+  "entity.voley.crow.sit": "El cuervo se queda aquí",
+  "entity.voley.crow.follow": "El cuervo te sigue"
 }

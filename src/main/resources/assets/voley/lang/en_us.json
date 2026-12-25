@@ -213,5 +213,7 @@
   "item.voley.chalk.ayuda4": "Touching lines join up; sneak to keep them apart (sneak + click to toggle)",
   "enchantment.voley.runico": "Runic",
   "block.voley.chalk_rune": "Chalk Rune",
-  "item.voley.chalk.ayuda5": "With Runic it draws runes: surround a horse with them"
+  "item.voley.chalk.ayuda5": "With Runic it draws runes: surround a horse with them",
+  "entity.voley.crow.sit": "The crow stays here",
+  "entity.voley.crow.follow": "The crow follows you"
 }

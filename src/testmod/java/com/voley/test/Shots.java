@@ -278,6 +278,8 @@ public class Shots implements ClientModInitializer {
         pegasusScript(mc);
         chalkScript(mc);
         runeScript(mc);
+        horseColorScript(mc);
+        petCrowScript(mc);
     }
 
     // ---------- Tiza ----------
@@ -312,7 +314,7 @@ public class Shots implements ClientModInitializer {
         then(5, () -> clickTop(mc, 37, -61, 63, 0.5, 0.5));
         check(5, "tiza_runica_pinta_runas", () -> isRune(37, 63));
         cmd(1, "setblock 37 -60 63 minecraft:air",
-                "summon minecraft:horse 40.5 -60 60.5 {NoAI:1b,Tame:1b,SaddleItem:{id:\"minecraft:saddle\",count:1},CustomName:'\"Canela\"',Tags:[\"voley_checked\"]}");
+                "summon minecraft:horse 40.5 -60 60.5 {NoAI:1b,Tame:1b,Variant:258,SaddleItem:{id:\"minecraft:saddle\",count:1},CustomName:'\"Canela\"',Tags:[\"voley_checked\"]}");
         // Cerco de 3x3 de hueco, con una esquina de cada tipo y sin la runa de delante.
         cmd(5, "fill 39 -60 58 41 -60 58" + rune + "0]", "fill 38 -60 59 38 -60 61" + rune + "1]",
                 "fill 42 -60 59 42 -60 61" + rune + "2]", "setblock 39 -60 62" + rune + "3]",
@@ -334,10 +336,141 @@ public class Shots implements ClientModInitializer {
                         .noneMatch(h -> h.getType() == net.minecraft.world.entity.EntityType.HORSE));
         check(1, "pegaso_conserva_doma_montura_y_nombre", () -> around(Pegasus.class).stream().allMatch(p -> p.isTamed()
                 && p.isSaddled() && p.hasCustomName() && p.getCustomName().getString().equals("Canela")));
+        check(1, "pegaso_conserva_los_colores", () -> around(Pegasus.class).stream().allMatch(p -> {
+            int wings = p.color(PegasusGenes.WINGS);
+            return p.color(PegasusGenes.COAT) == PegasusGenes.horseCoat(2) && p.color(PegasusGenes.MANE) == PegasusGenes.horseMane(2)
+                    && p.color(PegasusGenes.MARKINGS) == 1 && (wings == PegasusGenes.horseCoat(2) || wings < PegasusGenes.CHOOSABLE);
+        }));
         check(1, "las_runas_se_gastan", () -> !isRune(40, 62) && !isRune(39, 58) && !isRune(38, 58) && !isRune(42, 61));
         cmd(1, "gamemode spectator @a");
         camera(mc, 40.5, -56.5, 66, 40.5, -59, 60.5);
         shot(40, "133_pegaso_de_runas");
+        then(2, () -> {
+            mc.options.hideGui = false;
+            mc.options.fov().set(70);
+        });
+        cmd(1, "kill @e[type=!player]", "gamemode creative @a");
+    }
+
+    /** Los siete caballos delante y sus pegasos detrás, para comparar los colores; y el reparto de las alas. */
+    private void horseColorScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "gamemode spectator @a", "tp @a 40.5 -55 100.5");
+        for (int v = 0; v < 7; v++) {
+            cmd(1, "summon minecraft:horse " + (31.5 + v * 3) + " -60 90.5 {NoAI:1b,Variant:" + v
+                    + ",Rotation:[60f,0f],Tags:[\"voley_checked\"]}");
+        }
+        server(5, () -> {
+            var level = serverPlayer().serverLevel();
+            for (int v = 0; v < 7; v++) {
+                Pegasus pegasus = Voley.PEGASUS.create(level);
+                pegasus.moveTo(31.5 + v * 3, -60, 85.5, 60, 0);
+                pegasus.yBodyRot = 60;
+                pegasus.yHeadRot = 60;
+                pegasus.setNoAi(true);
+                pegasus.setColor(PegasusGenes.COAT, PegasusGenes.horseCoat(v));
+                pegasus.setColor(PegasusGenes.MANE, PegasusGenes.horseMane(v));
+                pegasus.setColor(PegasusGenes.WINGS, PegasusGenes.horseCoat(v));
+                level.addFreshEntity(pegasus);
+            }
+        });
+        then(1, () -> {
+            mc.options.hideGui = true;
+            mc.options.fov().set(70);
+        });
+        camera(mc, 40.5, -54.5, 101, 40.5, -60, 87);
+        shot(30, "134_colores_de_caballo");
+        then(1, () -> mc.options.hideGui = false);
+        check(1, "alas_mitad_del_cuerpo", () -> {
+            var random = net.minecraft.util.RandomSource.create(7);
+            int same = 0;
+            for (int i = 0; i < 10000; i++) {
+                if (PegasusGenes.ritualWings(random, PegasusGenes.horseCoat(2)) == PegasusGenes.horseCoat(2)) same++;
+            }
+            LOG.info("SHOTS INFO alas iguales={}", same);
+            return same > 4700 && same < 5300;
+        });
+    }
+
+    private static com.voley.Crow PET;
+
+    private static void useOnPet(Minecraft mc) {
+        Entity seen = mc.level.getEntity(PET.getId());
+        if (seen != null) mc.gameMode.interact(mc.player, seen, InteractionHand.MAIN_HAND);
+    }
+
+    private void petCrowScript(Minecraft mc) {
+        // Brillantes: solo los de la lista y cada vez más raros.
+        check(1, "brillantes_por_rareza", () -> {
+            var random = net.minecraft.util.RandomSource.create(3);
+            var count = new java.util.HashMap<net.minecraft.world.item.Item, Integer>();
+            for (int i = 0; i < 20000; i++) {
+                count.merge(com.voley.Crow.rollLoot(random, serverPlayer().serverLevel().registryAccess()).getItem(), 1, Integer::sum);
+            }
+            LOG.info("SHOTS INFO brillantes {}", count);
+            java.util.function.ToIntFunction<net.minecraft.world.item.Item> n = item -> count.getOrDefault(item, 0);
+            return count.size() == 7 && n.applyAsInt(Items.GOLD_NUGGET) > n.applyAsInt(Items.GOLD_INGOT)
+                    && n.applyAsInt(Items.COPPER_INGOT) > n.applyAsInt(Items.GOLD_INGOT)
+                    && n.applyAsInt(Items.GOLD_INGOT) > n.applyAsInt(Items.EMERALD)
+                    && n.applyAsInt(Items.EMERALD) > n.applyAsInt(Items.DIAMOND)
+                    && n.applyAsInt(Items.ENCHANTED_BOOK) > 0 && n.applyAsInt(Items.ENCHANTED_BOOK) < n.applyAsInt(Items.EMERALD);
+        });
+        // Con pipas en la mano no huye; con la mano vacía, sí.
+        cmd(5, "kill @e[type=!player]", "gamemode survival @a", "clear @a", "tp @a 60.5 -60 92.5 180 35",
+                "item replace entity @a weapon.mainhand with minecraft:pumpkin_seeds 64");
+        server(10, () -> PET = spawnCrow(60.5, -60, 90.5, 0));
+        check(30, "cuervo_no_huye_de_las_pipas", () -> !PET.airborne());
+        then(1, () -> look(mc, 180, 35));
+        for (int i = 0; i < 30; i++) then(3, () -> {
+            if (!PET.isTamed()) useOnPet(mc);
+        });
+        check(5, "cuervo_se_domestica_con_pipas", () -> PET.isTamed() && serverPlayer().getUUID().equals(PET.owner())
+                && serverPlayer().getMainHandItem().getCount() < 64);
+        shot(5, "135_cuervo_manso");
+        // Sigue a su dueño.
+        cmd(1, "clear @a", "tp @a 60.5 -60 112.5 180 35");
+        then(1, () -> OK_B = false);
+        for (int i = 0; i < 30; i++) then(10, () -> OK_B |= !PET.airborne() && PET.distanceTo(serverPlayer()) < 9);
+        check(1, "cuervo_manso_te_sigue", () -> OK_B);
+        // Con la mano vacía se queda.
+        server(1, () -> PET.moveTo(60.5, -60, 110.5, 0, 0));
+        then(10, () -> useOnPet(mc));
+        check(5, "cuervo_se_queda", () -> PET.isSitting());
+        cmd(1, "tp @a 60.5 -60 130.5 180 35");
+        check(100, "cuervo_quieto_no_te_sigue", () -> PET.distanceTo(serverPlayer()) > 15 && !PET.airborne());
+        check(1, "cuervo_manso_se_guarda", () -> {
+            var tag = new net.minecraft.nbt.CompoundTag();
+            PET.saveWithoutId(tag);
+            com.voley.Crow copy = Voley.CROW.create(serverPlayer().serverLevel());
+            copy.load(tag);
+            return copy.isTamed() && copy.isSitting() && serverPlayer().getUUID().equals(copy.owner());
+        });
+        // Lleva una esmeralda y la suelta al coger una semilla.
+        cmd(5, "kill @e[type=!player]", "gamemode spectator @a", "tp @a 60.5 -57 80.5");
+        server(10, () -> {
+            PET = spawnCrow(60.5, -60, 70.5, 90);
+            PET.setNoAi(true);
+            PET.setLoot(new ItemStack(Items.EMERALD));
+        });
+        then(1, () -> {
+            mc.options.hideGui = true;
+            mc.options.fov().set(30);
+        });
+        camera(mc, 60.5, -59.2, 73, 60.5, -59.8, 70.5);
+        shot(30, "136_cuervo_con_esmeralda");
+        server(5, () -> {
+            PET.setNoAi(false);
+            var level = serverPlayer().serverLevel();
+            var seeds = new net.minecraft.world.entity.item.ItemEntity(level, 61.5, -59.9, 70.5, new ItemStack(Items.WHEAT_SEEDS));
+            seeds.setDeltaMovement(Vec3.ZERO);
+            level.addFreshEntity(seeds);
+        });
+        then(1, () -> OK_C = false);
+        for (int i = 0; i < 40; i++) {
+            then(5, () -> OK_C |= PET.loot().isEmpty() && !serverPlayer().serverLevel().getEntitiesOfClass(
+                    net.minecraft.world.entity.item.ItemEntity.class, PET.getBoundingBox().inflate(12),
+                    e -> e.getItem().is(Items.EMERALD)).isEmpty());
+        }
+        check(1, "cuervo_suelta_el_brillante", () -> OK_C);
         then(2, () -> {
             mc.options.hideGui = false;
             mc.options.fov().set(70);

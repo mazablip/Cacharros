@@ -9,7 +9,13 @@ public final class PegasusGenes {
     public static final int[] PALETTE = {
             0xF4F4F2, 0xEADBB8, 0xC9CDD3, 0x8E949C, 0x4A4E57, 0x24262B, 0x8A4B2A, 0x6B3E26, 0xD9A84E, 0xB89A6A,
             // Pasteles (los colores de fantasía)
-            0xF6C8D8, 0xD0C2EE, 0xBFE0F5, 0xB5EDE6, 0xC8F0C4, 0xF7E3A0, 0xF7C4A5, 0xEFA9B6, 0xB7BEF0, 0xD9B8EC};
+            0xF6C8D8, 0xD0C2EE, 0xBFE0F5, 0xB5EDE6, 0xC8F0C4, 0xF7E3A0, 0xF7C4A5, 0xEFA9B6, 0xB7BEF0, 0xD9B8EC,
+            // Pelo y crin exactos de cada caballo (blanco, crema, alazán, marrón, negro, gris y marrón oscuro):
+            // solo los lleva un pegaso nacido del ritual de las runas (o sus crías).
+            0xC9C9C9, 0xD2D2D2, 0x784E1E, 0x220A01, 0x6A2F14, 0xE2B782, 0x441D09, 0x220A01,
+            0x191B20, 0x1C1E24, 0x4E4E4E, 0x515151, 0x23120A, 0x26140B};
+    /** Colores que salen al azar y en el editor; los de detrás son los de caballo. */
+    public static final int CHOOSABLE = 20;
     public static final int NATURAL = 10;
     public static final int MAX_STAT = 15;
 
@@ -41,12 +47,27 @@ public final class PegasusGenes {
         int marking = random.nextInt(5) < 2 ? 0 : 1 + random.nextInt(MARKING_COUNT - 1);
         if (random.nextInt(20) == 0) {
             // Fantasía total: cualquier color en cualquier parte.
-            return new int[]{random.nextInt(PALETTE.length), random.nextInt(PALETTE.length), random.nextInt(PALETTE.length), marking};
+            return new int[]{random.nextInt(CHOOSABLE), random.nextInt(CHOOSABLE), random.nextInt(CHOOSABLE), marking};
         }
         int coat = random.nextInt(NATURAL);
-        int mane = random.nextInt(3) == 0 ? coat : random.nextInt(PALETTE.length);
-        int wings = random.nextInt(10) < 4 ? coat : random.nextInt(10) < 4 ? 0 : random.nextInt(PALETTE.length);
+        int mane = random.nextInt(3) == 0 ? coat : random.nextInt(CHOOSABLE);
+        int wings = random.nextInt(10) < 4 ? coat : random.nextInt(10) < 4 ? 0 : random.nextInt(CHOOSABLE);
         return new int[]{coat, mane, wings, marking};
+    }
+
+    /** Color de pelo de un caballo, según el número de su variante (0-6). */
+    public static int horseCoat(int variant) {
+        return CHOOSABLE + Mth.clamp(variant, 0, 6) * 2;
+    }
+
+    /** Color de crin y cola de un caballo, según el número de su variante. */
+    public static int horseMane(int variant) {
+        return horseCoat(variant) + 1;
+    }
+
+    /** Alas de un pegaso del ritual: a medias, del color del cuerpo o de uno al azar. */
+    public static int ritualWings(RandomSource random, int coat) {
+        return random.nextBoolean() ? coat : random.nextInt(CHOOSABLE);
     }
 
     /** Cuántos valores distintos tiene cada parte. */
@@ -56,7 +77,7 @@ public final class PegasusGenes {
 
     /** Color de la cría: de uno de los padres, con un 8 % de mutación. */
     public static int inheritColor(RandomSource random, int part, int a, int b) {
-        if (random.nextInt(100) < 8) return random.nextInt(range(part));
+        if (random.nextInt(100) < 8) return random.nextInt(part == MARKINGS ? MARKING_COUNT : CHOOSABLE);
         return random.nextBoolean() ? a : b;
     }
 
