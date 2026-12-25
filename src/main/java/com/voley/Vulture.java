@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
  * batidas lentas, y después baja en espiral. Si ve a alguien con un cuarto de vida o menos, se lanza a por él.
  */
 public class Vulture extends FlyingBird {
-    private static final Flight FLIGHT = new Flight(0.3, 4f, 12f, 3.0, 200, 1800, 0.12, 0.16, 12f, 35f);
+    private static final Flight FLIGHT = new Flight(0.3, 5.5f, 12f, 3.0, 100, 1200, 0.14, 0.18, 12f, 35f);
 
     private static final float PREY_HEALTH = 0.25f;
 
@@ -44,6 +44,12 @@ public class Vulture extends FlyingBird {
     @Override
     protected Flight flight() {
         return FLIGHT;
+    }
+
+    /** En las espirales basta con pasar por encima o por debajo: la altura se va ganando por el camino. */
+    @Override
+    protected boolean reached(Vec3 point) {
+        return Math.hypot(point.x - getX(), point.z - getZ()) < FLIGHT.arrive();
     }
 
     @Override

@@ -67,6 +67,11 @@ public abstract class FlyingBird extends PathfinderMob {
     /** Avance de la fase del aleteo por tick. */
     protected abstract float flapSpeed(double dy);
 
+    /** ¿Ha llegado ya a este punto de la ruta? */
+    protected boolean reached(Vec3 point) {
+        return position().distanceTo(point) < flight().arrive();
+    }
+
     /** Puntos a los que el ave no quiere ir. */
     protected boolean forbidden(Vec3 point) {
         return false;
@@ -197,7 +202,7 @@ public abstract class FlyingBird extends PathfinderMob {
         flapNoise(braking, up);
 
         if (!landing) {
-            if (position().distanceTo(target) < f.arrive() || legTime > f.legTicks() || (horizontalCollision && legTime > 10)) {
+            if (reached(target) || legTime > f.legTicks() || (horizontalCollision && legTime > 10)) {
                 route.pollFirst();
                 legTime = 0;
             }
