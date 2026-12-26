@@ -115,6 +115,12 @@ public class VultureModel extends HierarchicalModel<Vulture> {
             legL.xRot = legR.xRot = 1.45f;
         }
         root.y = Mth.sin(phase - 1.2f) * 0.9f * amp;
+        if (bird.carrying()) {
+            // Las patas colgando, sujetando a quien lleva.
+            legL.xRot = legR.xRot = 0;
+            legL.y = legR.y = 18f;
+            root.y = 0;
+        }
     }
 
     private void ground(Vulture bird, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch) {

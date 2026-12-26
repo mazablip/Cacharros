@@ -11,10 +11,16 @@ import net.minecraft.resources.ResourceLocation;
 public class PhoenixRenderer extends FlyingBirdRenderer<Phoenix, PhoenixModel> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Voley.id("phoenix"), "main");
     private static final ResourceLocation TEXTURE = Voley.id("textures/entity/phoenix.png");
-    private static final float CENTER = 0.6f;
+    private static final float SCALE = 1.15f;
+    private static final float CENTER = 0.75f;
 
     public PhoenixRenderer(EntityRendererProvider.Context context) {
-        super(context, new PhoenixModel(context.bakeLayer(LAYER)), 0.4f);
+        super(context, new PhoenixModel(context.bakeLayer(LAYER)), 0.55f);
+    }
+
+    @Override
+    protected void scale(Phoenix phoenix, PoseStack pose, float partialTick) {
+        pose.scale(SCALE, SCALE, SCALE);
     }
 
     @Override

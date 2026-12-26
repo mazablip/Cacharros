@@ -282,6 +282,8 @@ public class Shots implements ClientModInitializer {
         petCrowScript(mc);
         tameVultureScript(mc);
         phoenixScript(mc);
+        angryPhoenixScript(mc);
+        rescueScript(mc);
     }
 
     // ---------- Tiza ----------
@@ -691,19 +693,19 @@ public class Shots implements ClientModInitializer {
             PHOENIX = spawnPhoenix(100.5, -60, z, 40);
             PHOENIX.setNoAi(true);
         });
-        camera(mc, 100.5, -58.8, z + 3.6, 100.5, -59.45, z);
+        camera(mc, 100.5, -58.4, z + 4.8, 100.5, -59.2, z);
         shot(50, "150_fenix_posado");
-        camera(mc, 96.9, -59.0, z, 100.5, -59.45, z);
+        camera(mc, 95.6, -58.6, z + 0.6, 100.5, -59.2, z + 0.6);
         shot(10, "151_fenix_perfil");
         // En el aire, quieto: desde arriba y en picado corto.
-        camera(mc, 99.0, -53.0, z + 3.5, 100.5, -56.4, z);
+        camera(mc, 98.5, -51.8, z + 4.8, 100.5, -56.2, z);
         server(1, () -> {
             PHOENIX.teleportTo(100.5, -57, z);
             PHOENIX.setNoGravity(true);
             PHOENIX.setState(com.voley.Phoenix.FLYING);
         });
         shot(50, "152_fenix_volando");
-        camera(mc, 95.5, -55.5, z + 1.5, 100.5, -56.6, z);
+        camera(mc, 93.8, -55.0, z + 2.0, 100.5, -56.3, z);
         shot(20, "153_fenix_volando_perfil");
         then(1, () -> mc.options.fov().set(70));
         // Vuela de verdad y vuelve a posarse.
@@ -734,6 +736,11 @@ public class Shots implements ClientModInitializer {
         check(10, "fenix_queda_en_cenizas", () -> PHOENIX.isAlive() && PHOENIX.inAshes() && !PHOENIX.airborne()
                 && !PHOENIX.hurt(serverPlayer().damageSources().generic(), 1000));
         shot(20, "155_fenix_cenizas");
+        check(1, "fenix_suelta_plumas", () -> {
+            int feathers = serverPlayer().serverLevel().getEntitiesOfClass(ItemEntity.class, PHOENIX.getBoundingBox().inflate(6),
+                    e -> e.getItem().is(Voley.PHOENIX_FEATHER)).stream().mapToInt(e -> e.getItem().getCount()).sum();
+            return feathers >= 1 && feathers <= 3;
+        });
         check(1, "fenix_cenizas_se_guardan", () -> {
             var tag = new net.minecraft.nbt.CompoundTag();
             PHOENIX.saveWithoutId(tag);
@@ -763,6 +770,111 @@ public class Shots implements ClientModInitializer {
         check(10, "fenix_kill_lo_mata", () -> !PHOENIX.isAlive() && !PHOENIX.inAshes());
         then(1, () -> mc.options.hideGui = false);
         cmd(1, "kill @e[type=!player]", "gamemode creative @a");
+    }
+
+    private void angryPhoenixScript(Minecraft mc) {
+        cmd(3, "kill @e[type=!player]", "weather clear", "gamemode survival @a", "clear @a", "tp @a 100.5 -60 77.5 0 10",
+                "effect give @a minecraft:regeneration 200 4 true");
+        server(10, () -> PHOENIX = spawnPhoenix(100.5, -60, 79.5, 180));
+        then(15, () -> look(mc, 0, 10));
+        then(2, () -> mc.gameMode.attack(mc.player, mc.level.getEntity(PHOENIX.getId())));
+        check(5, "fenix_se_enfada", () -> PHOENIX.isAngry() && PHOENIX.airborne() && PHOENIX.angryAt() == serverPlayer());
+        then(1, () -> {
+            OK_A = false;
+            mc.options.hideGui = true;
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        });
+        for (int i = 0; i < 60; i++) {
+            then(5, () -> {
+                // La cámara sigue al fénix.
+                Vec3 to = PHOENIX.position().add(0, 1, 0).subtract(mc.player.getEyePosition());
+                look(mc, (float) Math.toDegrees(Math.atan2(-to.x, to.z)),
+                        (float) -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z))));
+                OK_A |= serverPlayer().getTags().contains(com.voley.PhoenixFire.TAG) && serverPlayer().getRemainingFireTicks() > 0;
+            });
+            if (i == 16 || i == 40) shot(1, "156_fenix_escupe_" + i);
+        }
+        check(1, "fenix_escupe_fuego", () -> OK_A);
+        cmd(1, "kill @e[type=voley:phoenix]");
+        then(1, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+        then(5, () -> look(mc, 0, 10));
+        shot(20, "157_ardiendo");
+        check(240, "fuego_de_fenix_no_se_apaga", () -> serverPlayer().getTags().contains(com.voley.PhoenixFire.TAG)
+                && serverPlayer().getRemainingFireTicks() > 0);
+        cmd(1, "setblock 100 -60 77 minecraft:water");
+        check(15, "el_agua_apaga_el_fuego", () -> !serverPlayer().getTags().contains(com.voley.PhoenixFire.TAG)
+                && serverPlayer().getRemainingFireTicks() <= 0);
+        cmd(1, "setblock 100 -60 77 minecraft:air");
+        check(40, "el_fuego_no_vuelve", () -> serverPlayer().getRemainingFireTicks() <= 0);
+        then(1, () -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.options.hideGui = false;
+        });
+        cmd(1, "effect clear @a", "kill @e[type=!player]", "gamemode creative @a");
+    }
+
+    /** Anda hasta salirse de la plataforma. */
+    private void stepOff(Minecraft mc) {
+        then(5, () -> {
+            look(mc, -90, 10);
+            mc.options.keyUp.setDown(true);
+        });
+        then(20, () -> mc.options.keyUp.setDown(false));
+    }
+
+    private static boolean onPlatform() {
+        ServerPlayer p = serverPlayer();
+        return !p.isPassenger() && p.onGround() && Math.abs(p.getY() + 40) < 0.1 && p.getX() > 57.9 && p.getX() < 63.3
+                && p.getZ() > 117.9 && p.getZ() < 123.1 && p.getHealth() == p.getMaxHealth();
+    }
+
+    private void rescueScript(Minecraft mc) {
+        cmd(3, "kill @e[type=!player]", "gamemode survival @a", "clear @a", "effect give @a minecraft:instant_health 1 4",
+                "fill 58 -41 118 62 -41 122 minecraft:stone", "tp @a 60.5 -40 120.5 -90 30");
+        server(20, () -> {
+            VULTURE = spawnVulture(62.0, -40, 120.5, 90);
+            VULTURE.tame(serverPlayer().getUUID());
+            VULTURE.setNoAi(true);
+        });
+        then(10, () -> mc.options.keyShift.setDown(true));
+        then(10, () -> interact(mc, VULTURE));
+        then(8, () -> mc.options.keyShift.setDown(false));
+        server(2, () -> VULTURE.setNoAi(false));
+        check(5, "rescate_parte_del_brazo", () -> VULTURE.perched() && onPlatform());
+        then(1, () -> {
+            OK_A = false;
+            mc.options.hideGui = true;
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        });
+        stepOff(mc);
+        for (int i = 0; i < 80; i++) {
+            then(2, () -> {
+                OK_A |= serverPlayer().getVehicle() == VULTURE;
+                if (serverPlayer().isPassenger()) look(mc, -50, 5);
+            });
+            if (i == 14) shot(0, "158_rescate");
+            if (i == 28) shot(0, "159_rescate_subiendo");
+        }
+        check(1, "buitre_te_agarra", () -> OK_A);
+        check(40, "buitre_te_devuelve_al_bloque", () -> onPlatform());
+        then(1, () -> OK_B = false);
+        for (int i = 0; i < 40; i++) then(5, () -> OK_B |= VULTURE.perched());
+        check(1, "buitre_vuelve_al_brazo_tras_rescate", () -> OK_B);
+        // Sin llevarlo encima: acude desde el suelo.
+        server(5, () -> {
+            VULTURE.getDown();
+            VULTURE.moveTo(72.5, -60, 120.5, 90, 0);
+        });
+        cmd(5, "tp @a 60.5 -40 120.5 -90 30");
+        then(10, () -> OK_C = false);
+        stepOff(mc);
+        for (int i = 0; i < 80; i++) then(2, () -> OK_C |= serverPlayer().getVehicle() == VULTURE);
+        check(40, "buitre_rescata_desde_lejos", () -> OK_C && onPlatform());
+        then(1, () -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.options.hideGui = false;
+        });
+        cmd(1, "fill 58 -41 118 62 -41 122 minecraft:air", "kill @e[type=!player]", "gamemode creative @a");
     }
 
     private static com.voley.ChalkLineBlock.Arm armPos(int x, int z) {

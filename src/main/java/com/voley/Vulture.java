@@ -13,7 +13,12 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.OwnableEntity;
@@ -40,7 +45,8 @@ import net.minecraft.world.phys.Vec3;
  * Buitre: solitario. Camina despacio y encorvado; al echar a volar gana altura planeando en círculos amplios, con
  * batidas lentas, y después baja en espiral. Si ve a alguien con un cuarto de vida o menos, se lanza a por él.
  * La carne podrida tirada al suelo lo hace bajar; con {@link #MEAT_NEEDED} piezas de carne de la mano se domestica.
- * Manso, sigue a su dueño, se le sube al brazo y sale a por quien este golpee.
+ * Manso, sigue a su dueño, se le sube al brazo y sale a por quien este golpee. Si el dueño cae desde muy alto,
+ * lo agarra en el aire y lo devuelve al bloque del que cayó.
  */
 public class Vulture extends FlyingBird {
     private static final Flight FLIGHT = new Flight(0.3, 5.5f, 12f, 3.0, 100, 1200, 0.14, 0.18, 12f, 35f);
@@ -52,6 +58,10 @@ public class Vulture extends FlyingBird {
     public static final int ARM = 3;
     private static final int EAT_TICKS = 40;
     private static final float ARM_TURN = 35f;
+    private static final EntityDataAccessor<Boolean> CARRYING = SynchedEntityData.defineId(Vulture.class, EntityDataSerializers.BOOLEAN);
+    /** Distancia de las garras a los pies de quien cuelga de ellas. */
+    private static final double GRIP = 1.95;
+    private static final double CARRY_SPEED = 0.45;
     /** Ticks que se queda tranquilo en el suelo después de comer. */
     private static final int CALM_TICKS = 1200;
 
@@ -65,6 +75,12 @@ public class Vulture extends FlyingBird {
     private boolean ordered;
     private boolean returning;
     private int returnTime;
+    // Rescate (servidor).
+    private ServerPlayer rescued;
+    private Vec3 rescueSpot;
+    private int rescueTicks;
+    private double rescuedY;
+    private boolean fromArm;
 
     // Caza (servidor).
     private LivingEntity prey;
@@ -105,6 +121,7 @@ public class Vulture extends FlyingBird {
 
     @Override
     protected float flapAmplitude(double dy) {
+        if (carrying()) return 1f;
         // Aletea al despegar, al trepar deprisa y al frenar; el resto del tiempo planea.
         if (state() == LANDING || airTicksSeen < 50 || dy > 0.07) return 1.1f;
         return (tickCount + getId() * 7) % 180 < 34 ? 0.9f : 0f;
@@ -312,6 +329,7 @@ public class Vulture extends FlyingBird {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(EATING, false);
+        builder.define(CARRYING, false);
     }
 
     @Override
@@ -433,6 +451,129 @@ public class Vulture extends FlyingBird {
         return super.hurt(source, amount);
     }
 
+    // ---------- Rescate ----------
+
+    /** ¿Lleva a alguien colgando de las garras? */
+    public boolean carrying() {
+        return entityData.get(CARRYING);
+    }
+
+    public void startRescue(ServerPlayer player, Vec3 spot) {
+        fromArm = perchedOn() == player.getId();
+        if (perched()) release();
+        forgetTarget();
+        returning = false;
+        sitting = false;
+        calm = 0;
+        rescued = player;
+        rescueSpot = spot;
+        rescueTicks = 0;
+        rescuedY = player.getY();
+        getNavigation().stop();
+        noPhysics = true;
+        setNoGravity(true);
+        setOnGround(false);
+        setState(FLYING);
+        playSound(Voley.VULTURE_AMBIENT, 2f, 1.3f);
+    }
+
+    /** Se lanza a por quien cae, lo sube en vertical y lo deja sobre el bloque del que cayó. */
+    private void rescue() {
+        ServerPlayer player = rescued;
+        if (!player.isAlive() || player.hasDisconnected() || player.level() != level() || player.isSpectator()
+                || ++rescueTicks > 600) {
+            endRescue();
+            return;
+        }
+        airTime++;
+        fallDistance = 0;
+        if (!carrying()) {
+            double drop = Math.max(0, rescuedY - player.getY());
+            rescuedY = player.getY();
+            if (player.onGround() || player.isInWater()) {
+                endRescue();
+                return;
+            }
+            Vec3 to = player.position().add(0, GRIP, 0).subtract(position());
+            double step = Math.max(1.2, drop + 0.8);
+            // Si ya casi toca el suelo, no hay tiempo de volar hasta él.
+            boolean urgent = !level().noCollision(player.getBoundingBox().move(0, -Math.max(4, drop * 4), 0))
+                    || player.getY() < level().getMinBuildHeight();
+            if (to.length() <= step + 0.5 || urgent) {
+                grab(player);
+            } else {
+                carry(to.normalize().scale(step));
+            }
+            return;
+        }
+        if (player.getVehicle() != this) {
+            endRescue();
+            return;
+        }
+        player.resetFallDistance();
+        Vec3 over = rescueSpot.add(0, 0.6 + GRIP, 0);
+        // Primero sube recto y luego va hacia el bloque.
+        Vec3 goal = getY() < over.y - 0.1 ? new Vec3(getX(), over.y, getZ()) : over;
+        Vec3 to = goal.subtract(position());
+        if (position().distanceTo(over) < 0.2) {
+            player.stopRiding();
+            player.teleportTo(rescueSpot.x, rescueSpot.y, rescueSpot.z);
+            player.resetFallDistance();
+            endRescue();
+        } else {
+            carry(to.length() > CARRY_SPEED ? to.normalize().scale(CARRY_SPEED) : to);
+        }
+    }
+
+    /** El movimiento lo hace {@code travel}, atravesando lo que haga falta. */
+    private void carry(Vec3 motion) {
+        setDeltaMovement(motion);
+        if (motion.horizontalDistanceSqr() > 0.0025) {
+            float yaw = (float) (Mth.atan2(motion.z, motion.x) * Mth.RAD_TO_DEG) - 90f;
+            setYRot(yaw);
+            yBodyRot = yaw;
+            yHeadRot = yaw;
+        }
+    }
+
+    private void grab(ServerPlayer player) {
+        setPos(player.getX(), player.getY() + GRIP, player.getZ());
+        setDeltaMovement(Vec3.ZERO);
+        player.stopRiding();
+        if (player.startRiding(this, true)) {
+            entityData.set(CARRYING, true);
+            player.resetFallDistance();
+            playSound(Voley.VULTURE_FLAP, 1f, 0.8f);
+        } else {
+            endRescue();
+        }
+    }
+
+    private void endRescue() {
+        entityData.set(CARRYING, false);
+        // Si el rescate se corta a medias, que no se estrelle.
+        for (Entity passenger : getPassengers()) softFall(passenger);
+        ejectPassengers();
+        noPhysics = false;
+        setDeltaMovement(Vec3.ZERO);
+        rescued = null;
+        // Si salió del brazo, vuelve a él.
+        if (fromArm) {
+            returning = true;
+            returnTime = 0;
+        }
+    }
+
+    private static void softFall(Entity passenger) {
+        if (passenger instanceof LivingEntity living) living.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200));
+    }
+
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
+        // Colgando: el jugador resta 0.6 (su punto de montura).
+        return new Vec3(0, 0.6 - GRIP, 0);
+    }
+
     // ---------- Brazo ----------
 
     public static boolean onArm(Player player) {
@@ -537,6 +678,15 @@ public class Vulture extends FlyingBird {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (rescued != null) {
+            rescue();
+            return;
+        }
+        // Guardado a medias de un rescate: que nadie se quede colgando.
+        if (isVehicle()) {
+            for (Entity passenger : getPassengers()) softFall(passenger);
+            ejectPassengers();
+        }
         if (perched()) return;
         if (huntCooldown > 0) huntCooldown--;
         if (calm > 0) calm--;

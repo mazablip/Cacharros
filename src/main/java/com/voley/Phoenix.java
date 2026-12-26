@@ -13,6 +13,10 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -25,14 +29,24 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Ave fénix: inmune al fuego, deja un rastro de llamas al volar y no huye de nadie. Cuando muere arde hasta quedar
- * en cenizas y a los {@link #ASH_TICKS} ticks renace; solo muere de verdad si las cenizas se mojan (o con /kill).
+ * en cenizas (soltando plumas) y a los {@link #ASH_TICKS} ticks renace; solo muere de verdad si las cenizas se mojan
+ * (o con /kill). Si le golpean se enfada: vuela alrededor y escupe {@link PhoenixFire}.
  */
 public class Phoenix extends FlyingBird {
     private static final EntityDataAccessor<Boolean> ASHES = SynchedEntityData.defineId(Phoenix.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> ANGRY = SynchedEntityData.defineId(Phoenix.class, EntityDataSerializers.BOOLEAN);
+    /** Ticks que sigue enfadado después del último golpe. */
+    private static final int ANGER_TICKS = 600;
+    private static final int SPIT_EVERY = 40;
     private static final Flight FLIGHT = new Flight(0.32, 5f, 11f, 3.0, 100, 900, 0.15, 0.14, 8f, 35f);
     public static final int ASH_TICKS = 200;
 
     private int ashTime;
+    // Enfado (servidor).
+    private LivingEntity angryAt;
+    private int anger;
+    private int spitCooldown;
+    private double orbit;
 
     public Phoenix(EntityType<? extends Phoenix> type, Level level) {
         super(type, level);
@@ -50,6 +64,7 @@ public class Phoenix extends FlyingBird {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(ASHES, false);
+        builder.define(ANGRY, false);
     }
 
     @Override
@@ -134,7 +149,7 @@ public class Phoenix extends FlyingBird {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return super.getBoundingBoxForCulling().inflate(1.4, 0.5, 1.4);
+        return super.getBoundingBoxForCulling().inflate(2.4, 0.8, 2.4);
     }
 
     // ---------- No se posa en nadie ----------
@@ -160,6 +175,10 @@ public class Phoenix extends FlyingBird {
     }
 
     private void burn() {
+        calmDown();
+        if (level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+            spawnAtLocation(new ItemStack(Voley.PHOENIX_FEATHER, 1 + random.nextInt(3)));
+        }
         setHealth(getMaxHealth());
         entityData.set(ASHES, true);
         ashTime = ASH_TICKS;
@@ -182,6 +201,76 @@ public class Phoenix extends FlyingBird {
 
     private void burst(ParticleOptions particle, int count, double speed) {
         ((ServerLevel) level()).sendParticles(particle, getX(), getY() + 0.4, getZ(), count, 0.25, 0.25, 0.25, speed);
+    }
+
+    // ---------- Enfado ----------
+
+    public boolean isAngry() {
+        return entityData.get(ANGRY);
+    }
+
+    public LivingEntity angryAt() {
+        return angryAt;
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && !level().isClientSide && !inAshes() && source.getEntity() instanceof LivingEntity attacker) provoke(attacker);
+        return hurt;
+    }
+
+    private void provoke(LivingEntity attacker) {
+        // Si le ataca una mascota, va a por el dueño.
+        if (attacker instanceof FlyingBird bird && bird.owner != null) {
+            Player master = level().getPlayerByUUID(bird.owner);
+            if (master != null) attacker = master;
+        }
+        if (attacker == this || !canFight(attacker)) return;
+        if (!isAngry()) spitCooldown = 15;
+        angryAt = attacker;
+        anger = ANGER_TICKS;
+        entityData.set(ANGRY, true);
+    }
+
+    private boolean canFight(LivingEntity target) {
+        if (level().getDifficulty() == Difficulty.PEACEFUL || !target.isAlive() || target.level() != level()) return false;
+        return !(target instanceof Player player && (player.isCreative() || player.isSpectator()));
+    }
+
+    private void calmDown() {
+        angryAt = null;
+        anger = 0;
+        entityData.set(ANGRY, false);
+    }
+
+    /** Da vueltas por encima de quien le ha pegado y le escupe fuego cuando lo tiene a la vista. */
+    private void fight() {
+        if (!airborne()) takeOff(List.of(), null);
+        airTime++;
+        fallDistance = 0;
+        orbit += 0.045;
+        Vec3 goal = angryAt.position().add(Math.cos(orbit) * 7, 4, Math.sin(orbit) * 7);
+        double flat = Math.hypot(goal.x - getX(), goal.z - getZ());
+        double up = steer(goal, goal.y - getY(), 12f, Mth.clamp(flat * 0.1, 0.1, 0.38), 0.22, 0.25);
+        setState(FLYING);
+        flapNoise(false, up);
+        // La cabeza, hacia la presa.
+        yHeadRot = (float) (Mth.atan2(angryAt.getZ() - getZ(), angryAt.getX() - getX()) * Mth.RAD_TO_DEG) - 90f;
+        if (--spitCooldown <= 0 && distanceToSqr(angryAt) < 20 * 20 && hasLineOfSight(angryAt)) spit(angryAt);
+    }
+
+    private void spit(LivingEntity target) {
+        spitCooldown = SPIT_EVERY;
+        Vec3 toward = target.position().subtract(position()).multiply(1, 0, 1).normalize();
+        Vec3 mouth = position().add(toward.scale(1.2)).add(0, 1.2, 0);
+        Vec3 aim = target.position().add(0, target.getBbHeight() * 0.6, 0).subtract(mouth).normalize();
+        PhoenixFire fire = new PhoenixFire(Voley.PHOENIX_FIRE, level());
+        fire.setOwner(this);
+        fire.setPos(mouth.x, mouth.y, mouth.z);
+        fire.setDeltaMovement(aim.scale(0.8));
+        level().addFreshEntity(fire);
+        playSound(SoundEvents.BLAZE_SHOOT, 1f, 0.9f + random.nextFloat() * 0.2f);
     }
 
     /** Las cenizas no se pueden golpear más. */
@@ -214,6 +303,13 @@ public class Phoenix extends FlyingBird {
                 reborn();
             }
             return;
+        }
+        if (angryAt != null) {
+            if (--anger > 0 && canFight(angryAt) && distanceToSqr(angryAt) < 48 * 48) {
+                fight();
+                return;
+            }
+            calmDown();
         }
         if (airborne()) {
             fly();

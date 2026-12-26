@@ -48,7 +48,7 @@ public final class TabSections {
     }
 
     private static void fantasia(CreativeModeTab.ItemDisplayParameters params, List<ItemStack> out) {
-        add(out, Voley.PEGASUS_EGG, Voley.PHOENIX_EGG, Voley.DNA_SCANNER, Voley.GENE_EDITOR);
+        add(out, Voley.PEGASUS_EGG, Voley.PHOENIX_EGG, Voley.PHOENIX_FEATHER, Voley.DNA_SCANNER, Voley.GENE_EDITOR);
     }
 
     private static void nature(CreativeModeTab.ItemDisplayParameters params, List<ItemStack> out) {

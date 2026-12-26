@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "voley",
-  "version": "1.32.0",
+  "version": "1.33.0",
   "name": "Pandora",
   "description": "Vóley, tiza, pegasos, delfines, cuervos, buitres y aves fénix.",
   "license": "MIT",

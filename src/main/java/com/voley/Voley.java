@@ -95,10 +95,15 @@ public class Voley implements ModInitializer {
     public static final Item VULTURE_EGG = Registry.register(BuiltInRegistries.ITEM, id("vulture_spawn_egg"),
             new net.minecraft.world.item.SpawnEggItem(VULTURE, 0x3C2C23, 0xC67064, new Item.Properties()));
     public static final EntityType<Phoenix> PHOENIX = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("phoenix"),
-            EntityType.Builder.<Phoenix>of(Phoenix::new, MobCategory.CREATURE).sized(0.8f, 1.1f)
-                    .eyeHeight(0.95f).fireImmune().clientTrackingRange(10).updateInterval(1).build("phoenix"));
+            EntityType.Builder.<Phoenix>of(Phoenix::new, MobCategory.CREATURE).sized(0.9f, 1.5f)
+                    .eyeHeight(1.35f).fireImmune().clientTrackingRange(10).updateInterval(1).build("phoenix"));
     public static final Item PHOENIX_EGG = Registry.register(BuiltInRegistries.ITEM, id("phoenix_spawn_egg"),
             new net.minecraft.world.item.SpawnEggItem(PHOENIX, 0xC8301A, 0xFFC83C, new Item.Properties()));
+    public static final Item PHOENIX_FEATHER = Registry.register(BuiltInRegistries.ITEM, id("phoenix_feather"),
+            new Item(new Item.Properties().fireResistant()));
+    public static final EntityType<PhoenixFire> PHOENIX_FIRE = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("phoenix_fire"),
+            EntityType.Builder.<PhoenixFire>of(PhoenixFire::new, MobCategory.MISC).sized(0.3125f, 0.3125f)
+                    .clientTrackingRange(4).updateInterval(10).build("phoenix_fire"));
     public static final net.minecraft.sounds.SoundEvent PHOENIX_AMBIENT = sound("entity.phoenix.ambient");
     public static final net.minecraft.sounds.SoundEvent PHOENIX_HURT = sound("entity.phoenix.hurt");
     public static final net.minecraft.sounds.SoundEvent PHOENIX_DEATH = sound("entity.phoenix.death");
@@ -258,6 +263,15 @@ public class Voley implements ModInitializer {
             }
             return net.minecraft.world.InteractionResult.PASS;
         });
+        // Rescate del buitre manso al caer desde muy alto.
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+            for (var player : server.getPlayerList().getPlayers()) FallRescue.tick(player);
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> FallRescue.clear());
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+                !(entity.getVehicle() instanceof Vulture vulture && vulture.carrying()
+                        && (source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)
+                        || source.is(net.minecraft.world.damagesource.DamageTypes.FALL))));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> SELECTIONS.clear());
     }
 
