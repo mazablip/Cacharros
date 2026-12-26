@@ -24,13 +24,21 @@ public class VoleyClient implements ClientModInitializer {
         EntityRendererRegistry.register(Voley.CROW, CrowRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(VultureRenderer.LAYER, VultureModel::createLayer);
         EntityRendererRegistry.register(Voley.VULTURE, VultureRenderer::new);
-        net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(PhoenixRenderer.LAYER, PhoenixModel::createLayer);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(PhoenixRenderer.LAYER, PhoenixMesh::createLayer);
         EntityRendererRegistry.register(Voley.PHOENIX, PhoenixRenderer::new);
         EntityRendererRegistry.register(Voley.PHOENIX_FIRE,
                 context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.1f, true));
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.EDITOR_MENU, PegasusEditorScreen::new);
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.DNA_MENU, PegasusDnaScreen::new);
         PegasusHud.register();
+        // Las teclas del jinete del fénix.
+        PhoenixControls.read = rider -> {
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            if (rider != mc.player) return new PhoenixControls.Keys(false, false, false, rider.zza, rider.xxa);
+            var input = mc.player.input;
+            return new PhoenixControls.Keys(input.jumping, input.shiftKeyDown, mc.options.keySprint.isDown(),
+                    input.forwardImpulse, input.leftImpulse);
+        };
         net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(Voley.SCORE_BE, ScoreboardRenderer::new);
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.SCORE_MENU, ScoreboardScreen::new);
         Voley.SHIFT = net.minecraft.client.gui.screens.Screen::hasShiftDown;

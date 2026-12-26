@@ -1,6 +1,7 @@
 package com.voley.mixin;
 
 import com.voley.Pegasus;
+import com.voley.Phoenix;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
@@ -18,6 +19,15 @@ public abstract class AbstractClientPlayerMixin {
         if (self.getVehicle() instanceof Pegasus pegasus && pegasus.boost(1f) > 0.01f) {
             float scale = Minecraft.getInstance().options.fovEffectScale().get().floatValue();
             cir.setReturnValue(cir.getReturnValue() * (1f + 0.3f * Mth.clamp(pegasus.boost(1f), 0f, 1f) * scale));
+        }
+    }
+
+    @Inject(method = "getFieldOfViewModifier", at = @At("RETURN"), cancellable = true)
+    private void voley$phoenixFov(CallbackInfoReturnable<Float> cir) {
+        AbstractClientPlayer self = (AbstractClientPlayer) (Object) this;
+        if (self.getVehicle() instanceof Phoenix phoenix && phoenix.rush(1f) > 0.01f) {
+            float scale = Minecraft.getInstance().options.fovEffectScale().get().floatValue();
+            cir.setReturnValue(cir.getReturnValue() * (1f + 0.28f * Mth.clamp(phoenix.rush(1f), 0f, 1f) * scale));
         }
     }
 }

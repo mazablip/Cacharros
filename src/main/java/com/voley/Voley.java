@@ -95,8 +95,8 @@ public class Voley implements ModInitializer {
     public static final Item VULTURE_EGG = Registry.register(BuiltInRegistries.ITEM, id("vulture_spawn_egg"),
             new net.minecraft.world.item.SpawnEggItem(VULTURE, 0x3C2C23, 0xC67064, new Item.Properties()));
     public static final EntityType<Phoenix> PHOENIX = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("phoenix"),
-            EntityType.Builder.<Phoenix>of(Phoenix::new, MobCategory.CREATURE).sized(0.9f, 1.5f)
-                    .eyeHeight(1.35f).fireImmune().clientTrackingRange(10).updateInterval(1).build("phoenix"));
+            EntityType.Builder.<Phoenix>of(Phoenix::new, MobCategory.CREATURE).sized(1.8f, 2.4f)
+                    .eyeHeight(2.0f).fireImmune().clientTrackingRange(10).updateInterval(1).build("phoenix"));
     public static final Item PHOENIX_EGG = Registry.register(BuiltInRegistries.ITEM, id("phoenix_spawn_egg"),
             new net.minecraft.world.item.SpawnEggItem(PHOENIX, 0xC8301A, 0xFFC83C, new Item.Properties()));
     public static final Item PHOENIX_FEATHER = Registry.register(BuiltInRegistries.ITEM, id("phoenix_feather"),

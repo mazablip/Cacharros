@@ -36,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
  * Pegaso: un caballo con alas. Se doma con zanahorias doradas, se ensilla, se monta y vuela.
  * Lleva genes (cuatro colores y cuatro estadísticas de 0 a 15) que heredan sus crías.
  */
-public class Pegasus extends Horse {
+public class Pegasus extends Horse implements TiltedMount {
     private static final EntityDataAccessor<Integer> COAT = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> MANE = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> WINGS = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
@@ -437,6 +437,11 @@ public class Pegasus extends Horse {
     /** Inclinación (grados, positiva = hacia la derecha) para dibujar el giro. */
     public float bank(float partialTick) {
         return Mth.lerp(partialTick, bankO, bank);
+    }
+
+    @Override
+    public float pivot() {
+        return PegasusSeat.PIVOT;
     }
 
     /** Cabeceo del cuerpo en grados (positivo = morro arriba). */

@@ -28,7 +28,8 @@ public final class PegasusSeat {
 
     public static void begin(LivingEntity rider, float partialTick, PoseStack pose) {
         // partialTick == 1 es la vista previa del inventario: ahí no se toca nada.
-        if (partialTick == 1.0f || !(rider.getVehicle() instanceof Pegasus pegasus)) return;
+        if (partialTick == 1.0f || !(rider.getVehicle() instanceof TiltedMount mount)) return;
+        LivingEntity pegasus = (LivingEntity) rider.getVehicle();
         active = rider;
         applied++;
         float yaw = Mth.rotLerp(partialTick, pegasus.yBodyRotO, pegasus.yBodyRot);
@@ -39,10 +40,10 @@ public final class PegasusSeat {
         rider.yHeadRot = limited;
         rider.yHeadRotO = limited;
 
-        Vec3 offset = pegasus.getPosition(partialTick).add(0, PIVOT, 0).subtract(rider.getPosition(partialTick));
+        Vec3 offset = pegasus.getPosition(partialTick).add(0, mount.pivot(), 0).subtract(rider.getPosition(partialTick));
         Quaternionf turn = Axis.YP.rotationDegrees(180f - yaw)
-                .mul(Axis.ZP.rotationDegrees(-pegasus.bank(partialTick)))
-                .mul(Axis.XP.rotationDegrees(pegasus.tilt(partialTick)))
+                .mul(Axis.ZP.rotationDegrees(-mount.bank(partialTick)))
+                .mul(Axis.XP.rotationDegrees(mount.tilt(partialTick)))
                 .mul(Axis.YP.rotationDegrees(yaw - 180f));
         pose.pushPose();
         pose.translate(offset.x, offset.y, offset.z);

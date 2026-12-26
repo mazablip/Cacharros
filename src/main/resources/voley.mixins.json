@@ -7,6 +7,8 @@
     "PlayerRescueMixin"
   ],
   "client": [
+    "CameraMixin",
+    "GameRendererMixin",
     "AbstractClientPlayerMixin",
     "CreativeSectionsMixin",
     "HumanoidModelMixin",

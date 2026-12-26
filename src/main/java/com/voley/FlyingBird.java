@@ -498,14 +498,24 @@ public abstract class FlyingBird extends PathfinderMob {
                 || super.isInvulnerableTo(source);
     }
 
-    private void animate() {
+    /** Alabeo que corresponde a un giro (grados por tick). */
+    protected float bankTarget(float yawDelta) {
         Flight f = flight();
+        return Mth.clamp(yawDelta * f.bankGain(), -f.bankMax(), f.bankMax());
+    }
+
+    /** Cabeceo que corresponde a lo que ha subido y avanzado en un tick. */
+    protected float climbTarget(double flat, double dy) {
+        return Mth.clamp((float) Math.toDegrees(Math.atan2(dy, Math.max(flat, 0.1))), -30f, 35f);
+    }
+
+    private void animate() {
         double dx = getX() - xo;
         double dy = getY() - yo;
         double dz = getZ() - zo;
         boolean air = airborne();
-        float wantBank = air ? Mth.clamp(Mth.wrapDegrees(yBodyRot - yBodyRotO) * f.bankGain(), -f.bankMax(), f.bankMax()) : 0f;
-        float wantClimb = air ? Mth.clamp((float) Math.toDegrees(Math.atan2(dy, Math.max(Math.hypot(dx, dz), 0.1))), -30f, 35f) : 0f;
+        float wantBank = air ? bankTarget(Mth.wrapDegrees(yBodyRot - yBodyRotO)) : 0f;
+        float wantClimb = air ? climbTarget(Math.hypot(dx, dz), dy) : 0f;
         oBank = bank;
         bank += (wantBank - bank) * 0.2f;
         oClimb = climb;

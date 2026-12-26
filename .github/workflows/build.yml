@@ -23,7 +23,7 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri
           mkdir -p run
           printf 'onboardAccessibility:false\npauseOnLostFocus:false\ntutorialStep:none\nrenderDistance:6\nsoundCategory_master:0.0\n' > run/options.txt
-          timeout 1200 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runShots > test.log 2>&1 || echo "runShots salio con error" >> test.log
+          timeout 1800 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runShots > test.log 2>&1 || echo "runShots salio con error" >> test.log
       - name: Guardar resultado en dist/
         if: always()
         run: |

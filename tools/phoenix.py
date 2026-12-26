@@ -1,19 +1,28 @@
-"""Texturas del ave fénix (128x128, la disposición debe coincidir con PhoenixModel.createLayer) y de su pluma."""
+"""Modelo y texturas del ave fénix.
+
+Una sola descripción de las piezas genera:
+  - src/main/java/com/voley/PhoenixMesh.java (la geometría, la anima PhoenixModel),
+  - textures/entity/phoenix.png y phoenix_glow.png (lo que brilla),
+  - textures/item/phoenix_feather.png.
+
+Coordenadas de modelo (píxeles): y hacia abajo, suelo en y=24, frente hacia -z, +x es la izquierda del ave.
+
+Vista previa sin compilar Minecraft:  python3 tools/phoenix.py --preview salida.png
+"""
 import math
+import sys
 from PIL import Image
 
-OUT = 'src/main/resources/assets/voley/textures/entity/phoenix.png'
-FEATHER = 'src/main/resources/assets/voley/textures/item/phoenix_feather.png'
+ROOT = 'src/main/resources/assets/voley/textures/'
+JAVA = 'src/main/java/com/voley/PhoenixMesh.java'
+TEX_W, TEX_H = 256, 256
 
-# Degradado del fuego, de la brasa (0) a la llama casi blanca (1).
-STOPS = [(0.00, (74, 4, 20)), (0.18, (128, 10, 22)), (0.34, (188, 28, 18)), (0.50, (232, 74, 14)),
-         (0.64, (252, 128, 16)), (0.78, (255, 184, 32)), (0.90, (255, 224, 80)), (1.00, (255, 250, 196))]
-EYE = (255, 252, 224)
-PUPIL = (30, 4, 8)
-AZURE = ((26, 70, 150), (40, 150, 208), (150, 236, 244))          # ojo de las plumas de la cola
-ASH = ((32, 29, 29), (56, 52, 50), (86, 81, 78), (126, 120, 114), (170, 164, 156))
+# ---------------------------------------------------------------- color
 
-img = Image.new('RGBA', (128, 128), (0, 0, 0, 0))
+STOPS = [(0.00, (48, 2, 18)), (0.14, (96, 6, 22)), (0.28, (158, 16, 20)), (0.42, (208, 38, 14)),
+         (0.56, (242, 88, 10)), (0.70, (255, 140, 14)), (0.82, (255, 190, 36)), (0.92, (255, 228, 96)),
+         (1.00, (255, 252, 214))]
+TEAL = [(10, 38, 74), (20, 92, 150), (36, 170, 200), (176, 250, 236)]
 
 
 def heat(t):
@@ -25,307 +34,676 @@ def heat(t):
     return STOPS[-1][1]
 
 
-def grain(x, y, k=0.03):
-    """Grano fijo por posición (siempre sale la misma textura)."""
-    return (((x * 73856093) ^ (y * 19349663)) % 101 / 100 - 0.5) * 2 * k
+def noise(*n):
+    """Ruido fijo entre 0 y 1 (la textura sale siempre igual)."""
+    h = 2166136261
+    for v in n:
+        h = ((h ^ (int(v) & 0xffffffff)) * 16777619) & 0xffffffff
+    return (h % 1000) / 999
 
 
-def scallop(x, y, t, wide=4, tall=3):
-    """Plumas imbricadas: punta clara abajo, junta oscura entre vecinas, al tresbolillo."""
-    cx = (x + (y // tall % 2) * (wide // 2)) % wide
-    cy = y % tall
-    if cy == tall - 1:
-        t += 0.17 if 0 < cx < wide - 1 else -0.12
-    elif cx == 0:
-        t -= 0.13
-    elif cy == 0:
-        t -= 0.05
+# ---------------------------------------------------------------- piezas
+
+class Cube:
+    def __init__(self, x, y, z, w, h, d, paint, key=None, mirror=False):
+        self.o = (x, y, z)
+        self.s = (w, h, d)
+        self.paint = paint
+        self.key = key
+        self.mirror = mirror
+        self.uv = None
+
+
+class Part:
+    def __init__(self, name, pivot=(0, 0, 0), rot=(0, 0, 0), cubes=None):
+        self.name = name
+        self.pivot = pivot
+        self.rot = rot
+        self.cubes = cubes or []
+        self.children = []
+
+    def add(self, *parts):
+        self.children.extend(parts)
+        return parts[0]
+
+    def walk(self):
+        yield self
+        for c in self.children:
+            yield from c.walk()
+
+
+def mirrored(part, rename):
+    """Copia especular (lado derecho) de una pieza del lado izquierdo; comparte textura con ella."""
+    p = Part(rename(part.name), (-part.pivot[0], part.pivot[1], part.pivot[2]),
+             (part.rot[0], -part.rot[1], -part.rot[2]))
+    for c in part.cubes:
+        m = Cube(-(c.o[0] + c.s[0]), c.o[1], c.o[2], *c.s, c.paint, c.key, True)
+        m.source = c
+        p.cubes.append(m)
+    p.children = [mirrored(ch, rename) for ch in part.children]
+    return p
+
+
+# ---------------------------------------------------------------- pintura
+# Cada pintor recibe (cara, i, j, fw, fh, punto) y devuelve color o None. «punto» es la posición del texel en la pieza.
+# cara: top (visualmente arriba), bottom, west (-x), east (+x), front (-z), back (+z).
+
+def scales(u, v, t, w=5, h=5):
+    """Plumas imbricadas: u cruza la fila, v crece hacia la punta de la pluma."""
+    row = int(math.floor(v / h))
+    cu = (u + (w / 2 if row % 2 else 0))
+    col = int(math.floor(cu / w))
+    fu = cu - col * w          # 0..w
+    fv = v - row * h           # 0..h (h = punta)
+    tip = h - 1.2 - abs(fu - w / 2) * 0.55
+    if fv > tip + 0.6:         # asoma la pluma de la fila siguiente, en sombra
+        t -= 0.15
+    elif fv > tip - 0.6:
+        t += 0.17              # filo encendido
+    elif abs(fu - w / 2) < 0.6:
+        t += 0.07              # raquis
+    else:
+        t -= 0.02 + 0.025 * fv / h
+    t += (noise(row, col) - 0.5) * 0.07
     return heat(t)
 
 
-def box(u, v, w, h, d, paint):
-    """Pinta las caras. paint(cara, columna, fila, ancho, alto) -> color o None (transparente).
-
-    top/bottom: columna crece hacia +x, fila 0 = atrás. side: columna 0 = delante, fila 0 = arriba.
-    En las láminas (alto o ancho 0) solo se pinta una cara: la otra quedaría encima y parpadearía."""
-    faces = [('top', u + d, v, w, d), ('bottom', u + d + w, v, w, d), ('west', u, v + d, d, h),
-             ('front', u + d, v + d, w, h), ('east', u + d + w, v + d, d, h), ('back', u + 2 * d + w, v + d, w, h)]
-    for face, x0, y0, fw, fh in faces:
-        if (h == 0 and face == 'bottom') or (w == 0 and face == 'east'):
-            continue
-        for j in range(fh):
-            for i in range(fw):
-                name, col = face, i
-                if face == 'west':
-                    name, col = 'side', fw - 1 - i
-                elif face == 'east':
-                    name = 'side'
-                c = paint(name, col, j, fw, fh)
-                if c:
-                    n = int(grain(x0 + i, y0 + j, 0.025) * 255)
-                    img.putpixel((x0 + i, y0 + j), tuple(max(0, min(255, q + n)) for q in c) + (255,))
+def surface_uv(face, pt):
+    x, y, z = pt
+    if face in ('top', 'bottom'):
+        return x + 40, z + 80
+    if face in ('west', 'east'):
+        return y + 40, z + 80
+    return x + 40, y + 80
 
 
-def body(face, x, y, w, h):
-    if face == 'top':                                    # lomo: más oscuro, con la espina encendida
-        t = 0.24 + 0.14 * (y / h) - (0.04 if x in (0, w - 1) else 0)
-        if x == w // 2:
-            t += 0.2
-        return scallop(x, h - 1 - y, t)
-    if face == 'bottom':
-        return scallop(x, y, 0.72)
-    if face == 'front':
-        return scallop(x, y, 0.46 + 0.3 * y / h)
-    return scallop(x, y, 0.22 + 0.55 * (y / h) ** 1.3)
+def body_paint(base_top=0.26, base_bottom=0.72, scale=5, tufts=False):
+    def paint(face, i, j, fw, fh, pt):
+        u, v = surface_uv(face, pt)
+        if tufts and face in ('west', 'east', 'front', 'back') and j >= fh - 3:
+            if (i * 7 + 3) % 5 < j - (fh - 3):
+                return None
+        if face == 'top':
+            t = base_top + (0.14 if abs(pt[0]) < 1.6 else 0)
+        elif face == 'bottom':
+            t = base_bottom
+        else:
+            k = j / max(1, fh - 1)
+            t = base_top + (base_bottom - base_top) * k ** 1.25
+        return scales(u, v, t, scale, scale)
+    return paint
 
 
-def chest(face, x, y, w, h):
-    if face == 'bottom':
-        return scallop(x, y, 0.74)
-    if face == 'top':
-        return scallop(x, y, 0.62)
-    if face in ('front', 'side') and y == h - 1 and x % 2:
-        return None                                      # mechones
-    centre = 1 - abs(x - (w - 1) / 2) / w if face == 'front' else 0.6
-    return scallop(x, y, 0.55 + 0.22 * centre + 0.12 * y / h)
-
-
-def neck(face, x, y, w, h):
-    base = 0.32 if face in ('top', 'back') else 0.5
-    if face == 'side':
-        base = 0.5 - 0.1 * x / w
-    return scallop(x, y, base + 0.14 * y / h, 3, 2)
-
-
-def head(face, x, y, w, h):
-    if face == 'side':                                   # columna 0 = delante, 5 x 4
-        if (x, y) == (1, 1):
-            return EYE
-        if (x, y) == (2, 1):
-            return PUPIL
-        if y == 0 and x < 4:
-            return heat(0.86 - 0.05 * x)                 # ceja dorada
-        if y == 2 and x in (1, 2, 3):
-            return heat(0.72)
-        return heat(0.34 - 0.03 * (y == 3))
-    if face == 'top':
-        return heat(0.82 if x in (1, 2) and y >= 2 else 0.38 if y >= 2 else 0.3)
-    if face == 'front':
-        return heat(0.8 if y == 0 else 0.36)
-    return heat(0.26 if face == 'bottom' else 0.3 + 0.1 * (y / h))
-
-
-def beak(face, x, y, w, h):
-    if face == 'top':
-        return (255, 222, 96) if y else (240, 180, 56)
-    if face == 'side':
-        return (248, 190, 54) if y == 0 else (168, 96, 26)
-    if face == 'bottom':
-        return (120, 50, 20)
-    return (226, 160, 44)
-
-
-def hook(face, x, y, w, h):
-    return (120, 66, 24)
-
-
-def jaw(face, x, y, w, h):
-    return (150, 40, 20) if face == 'top' else (190, 118, 30)
-
-
-def thigh(face, x, y, w, h):
-    if face in ('front', 'side', 'back') and y == h - 1 and x % 2 == 0:
+def chest_paint(face, i, j, fw, fh, pt):
+    u, v = surface_uv(face, pt)
+    if face in ('front', 'west', 'east') and j >= fh - 3 and (i * 5 + 1) % 4 < j - (fh - 3):
         return None
-    return scallop(x, y, 0.6 + 0.12 * y / h, 3, 2)
+    k = j / max(1, fh - 1)
+    centre = 1 - abs(pt[0]) / 9
+    if face == 'front':
+        return scales(u, v, 0.52 + 0.2 * centre + 0.14 * k, 6, 6)
+    if face == 'bottom':
+        return scales(u, v, 0.76, 6, 6)
+    if face == 'top':
+        return scales(u, v, 0.34, 5, 5)
+    return scales(u, v, 0.32 + 0.36 * k, 5, 5)
 
 
-def leg(face, x, y, w, h):
-    return (214, 140, 34) if y % 2 else (252, 190, 56)
+def neck_paint(low, high):
+    def paint(face, i, j, fw, fh, pt):
+        u, v = surface_uv(face, pt)
+        k = j / max(1, fh - 1)
+        if face == 'front':
+            t = high - 0.06 * k + (0.08 if abs(pt[0]) < 2 else 0)
+        elif face == 'back':
+            t = low - 0.05 * k
+        else:
+            a = i / max(1, fw - 1)
+            front = a if face == 'west' else 1 - a
+            t = low + (high - low) * front
+        return scales(u, -v if face in ('top', 'bottom') else v, t, 4, 4)
+    return paint
 
 
-def foot(face, x, y, w, d):
-    if face in ('top', 'bottom'):                        # fila d-1 = delante
-        if y == d - 1:
-            return None if x == 1 else (70, 30, 14)      # garras
-        return (246, 178, 50) if (x + y) % 2 else (214, 140, 34)
-    return (186, 112, 30)
+def flame_feather(t, s, base, tip, seed=0, round_tip=False, ragged=True):
+    """Silueta de pluma: t de la raíz (0) a la punta (1), s de borde a borde (-1..1)."""
+    if round_tip:
+        half = 1.0 if t < 0.82 else math.sqrt(max(0, 1 - ((t - 0.82) / 0.18) ** 2))
+    else:
+        half = 1.0 if t < 0.66 else max(0.0, 1 - (t - 0.66) / 0.34) ** 0.75
+    half *= min(1.0, 0.55 + t * 2.2)
+    a = abs(s)
+    if a > half + 0.02:
+        return None
+    if ragged and a > half - 0.28 and noise(seed, int(t * 17), 1 if s > 0 else 0) < 0.28 and t > 0.3:
+        return None
+    k = base + (tip - base) * t ** 1.5
+    if a < 0.13 and t < 0.9:
+        k += 0.2                                   # raquis
+    elif (int(t * 22 + a * 3) % 3) == 0:
+        k += 0.08                                  # barbas
+    else:
+        k -= 0.03
+    if a > half - 0.3:
+        k -= 0.1
+    return heat(k)
 
 
-def folded(face, x, y, w, h):
-    if face == 'side':                                   # 14 de largo (0 = delante) x 7 de alto
-        if (y == 6 and x >= 7) or (y == 5 and x >= 10) or (y == 4 and x >= 12) or (y == 0 and x >= 11):
+def vane(axis, base, tip, seed=0, round_tip=False, eye=False, ragged=True, sign=1):
+    """Pintor de una pluma plana. axis: eje largo ('z' hacia atrás, 'x' hacia la punta del ala)."""
+    def paint(face, i, j, fw, fh, pt, box=None):
+        if face not in ('top', 'west'):
             return None
-        if y <= 1:
-            return scallop(x, y + 1, 0.3 + 0.008 * x, 3, 2)
-        if y == 2:
-            return heat(0.84 if x % 3 else 0.68)         # barra dorada
-        tip = max(0, x - (13 - y * 1.4)) * 0.09
-        return heat(0.42 + tip + (0.12 if x % 2 else 0) + (0.05 if y > 3 else 0))
+        o, s = box
+        if axis == 'z':
+            t = (pt[2] - o[2]) / s[2]
+            cross = ((pt[0] - o[0]) / s[0] if s[0] else (pt[1] - o[1]) / s[1]) * 2 - 1
+        else:
+            t = (pt[0] - o[0]) / s[0]
+            if sign < 0:
+                t = 1 - t
+            cross = (pt[2] - o[2]) / s[2] * 2 - 1
+        c = flame_feather(t, cross, base, tip, seed, round_tip, ragged)
+        if c and eye:
+            # Ojo de pavo real: oro, azul profundo y corazón turquesa.
+            r = math.hypot(cross * 1.05, (t - 0.66) * 3.6)
+            if r < 0.22:
+                return TEAL[3]
+            if r < 0.42:
+                return TEAL[2]
+            if r < 0.60:
+                return TEAL[1]
+            if r < 0.72:
+                return TEAL[0]
+            if r < 0.86:
+                return heat(0.95)
+        return c
+    paint.wants_box = True
+    return paint
+
+
+def chord(width, base, tip, count_w=4, seed=0, fringe=0.45):
+    """Fila de plumas de un tramo de ala: cuelgan hacia atrás (+z) desde el borde de ataque."""
+    def paint(face, i, j, fw, fh, pt, box=None):
+        if face != 'top':
+            return None
+        o, s = box
+        t = (pt[2] - o[2]) / s[2]
+        x = pt[0] - o[0]
+        n = int(x // count_w)
+        cross = (x - n * count_w) / count_w * 2 - 1
+        length = 1 - fringe * 0.35 * noise(seed, n)
+        if t > length:
+            return None
+        lt = t / length
+        if lt > 1 - fringe and abs(cross) > 1 - (lt - (1 - fringe)) / fringe * 0.85:
+            return None
+        k = base + (tip - base) * lt ** 1.6 + (0.05 if n % 2 else -0.03)
+        if abs(cross) < 0.3 and lt > 0.2:
+            k += 0.14
+        elif abs(cross) > 0.7 and lt > 0.2:
+            k -= 0.13
+        return heat(k)
+    paint.wants_box = True
+    return paint
+
+
+def bone_paint(base):
+    def paint(face, i, j, fw, fh, pt):
+        u, v = surface_uv(face, pt)
+        return scales(u, v, base + (0.1 if face == 'front' else 0), 4, 4)
+    return paint
+
+
+def beak_paint(face, i, j, fw, fh, pt):
     if face == 'top':
-        return None if y < 4 else heat(0.34)
+        return (255, 226, 112) if abs(pt[0]) < 1 else (240, 186, 58)
+    if face in ('west', 'east'):
+        k = j / max(1, fh - 1)
+        if j == 0:
+            return (255, 214, 84)
+        if j == 2 and pt[2] < -9 and pt[2] > -12:
+            return (96, 40, 20)                    # narina
+        return (int(238 - 90 * k), int(166 - 100 * k), int(48 - 26 * k))
     if face == 'bottom':
-        return None if y < 7 else heat(0.55)
-    return heat(0.3) if face == 'front' else None
+        return (104, 40, 20)
+    return (214, 148, 40)
 
 
-# Alas abiertas: fila 0 = borde trasero, última = borde delantero; la columna crece hacia la punta.
-def inner(face, x, y, w, d):
-    if face not in ('top', 'bottom'):
-        return heat(0.3) if face == 'front' else None
-    if y == 0 and x % 3 == 2:
-        return None
-    back = 1 - y / (d - 1)                               # 0 delante, 1 detrás
-    if back < 0.35:
-        return scallop(x, d - 1 - y, 0.24 + back * 0.5)
-    t = 0.36 + back * 0.6 + (x % 3 == 1) * 0.08 - (x % 3 == 2) * 0.1
-    return heat(t if face == 'top' else t - 0.08)
+def hook_paint(face, i, j, fw, fh, pt):
+    return (92, 44, 20) if j > 1 or face == 'bottom' else (170, 104, 34)
 
 
-def outer(face, x, y, w, d):
-    if face not in ('top', 'bottom'):
-        return heat(0.3) if face == 'front' and x < 9 else None
-    # Dedos: en la mitad final las filas impares se abren y cada dedo acaba a distinta altura.
-    length = {10: 13, 8: 15, 6: 15, 4: 14, 2: 13, 0: 10}
-    if x >= 8 and (y % 2 or x >= length[y]):
-        return None
-    if y == 0 and x % 3 == 2:
-        return None
-    back = 1 - y / (d - 1)
-    along = x / (w - 1)
-    if back < 0.3 and x < 8:
-        return scallop(x, d - 1 - y, 0.24 + back * 0.5 + along * 0.15)
-    t = 0.34 + back * 0.35 + along ** 1.6 * 0.62 + (x % 3 == 1) * 0.06 - (x % 3 == 2) * 0.08
-    return heat(t if face == 'top' else t - 0.08)
+def jaw_paint(face, i, j, fw, fh, pt):
+    if face == 'top':
+        return (176, 30, 24)
+    return (200, 128, 36) if j == 0 else (150, 88, 30)
 
 
-def coverts(face, x, y, w, d):
-    if face not in ('top', 'bottom'):
-        return heat(0.3)
-    if y == 0 and x % 2:
-        return None
-    return scallop(x, d - 1 - y, 0.26 + 0.35 * (1 - y / (d - 1)) + 0.1 * x / w, 3, 2)
+def head_paint(face, i, j, fw, fh, pt):
+    x, y, z = pt
+    if face in ('west', 'east'):
+        # Antifaz oscuro, ojo blanco-oro rasgado y ceja de llama.
+        ex, ey = z + 3.0, y + 3.5
+        if abs(ey) < 1.1 and -1.6 < ex < 1.6:
+            if -0.6 <= ex < 0.6:
+                return (20, 2, 6)
+            return (255, 250, 210)
+        if abs(ey - 0.2 * ex) < 2.3 and -3.5 < ex < 5.5:
+            return heat(0.06)
+        if y < -5.2:
+            return heat(0.86 - (z + 7) * 0.035)
+        if y > -1.2 and z < 0:
+            return heat(0.78)
+    if face == 'top':
+        return heat(0.9 - (z + 7) * 0.06 if abs(x) < 1.6 else 0.34)
+    return scales(*surface_uv(face, pt), 0.34 if face != 'bottom' else 0.6, 4, 4)
 
 
-def quill(x, y, w, d, t0, t1):
-    """Tramo de pluma de la cola: raquis dorado, barbas en espiga y bordes deshilachados (fila 0 = atrás)."""
-    mid = (w - 1) / 2
-    off = abs(x - mid)
-    along = 1 - y / (d - 1)                              # 0 en la raíz, 1 en la punta
-    if off > mid - 0.5 and (y + x) % 3 == 0:
-        return None
-    if off < 0.5:
-        return heat(0.9)
-    barb = 0.11 if (y + int(off)) % 3 == 0 else -0.04
-    return heat(t0 + (t1 - t0) * along + barb - 0.04 * off)
+def brow_paint(face, i, j, fw, fh, pt):
+    return heat(0.9 if face == 'top' and i % 2 == 0 else 0.76 if face == 'top' else 0.62)
 
 
-def tail_base(face, x, y, w, d):
-    return quill(x, y, w, d, 0.3, 0.5)
+def leg_paint(face, i, j, fw, fh, pt):
+    if j % 3 == 0:
+        return (168, 98, 26)
+    return (248, 186, 52) if face == 'front' else (218, 148, 36)
 
 
-def tail_mid(face, x, y, w, d):
-    return quill(x, y, w, d, 0.5, 0.7)
+def toe_paint(face, i, j, fw, fh, pt):
+    return (246, 184, 52) if face == 'top' and int(pt[2]) % 2 else (206, 136, 34)
 
 
-def tail_tip(face, x, y, w, d):
-    """Remate en lágrima con un ojo azul, como la cola de un pavo real en llamas (fila 0 = punta)."""
-    half = [0, 1, 2, 3, 4, 4, 4, 3, 2, 2, 1, 1][y]
-    off = abs(x - 4)
-    if off > half:
-        return None
-    ring = math.hypot(off * 1.0, (y - 4.5) * 1.1)
-    if ring < 0.8:
-        return AZURE[2]
-    if ring < 1.9:
-        return AZURE[1]
-    if ring < 2.6:
-        return AZURE[0]
-    if off == 0:
-        return heat(0.92)
-    return heat(0.94 - 0.08 * off + (0.06 if (x + y) % 2 else -0.06))
+def claw_paint(face, i, j, fw, fh, pt):
+    return (56, 24, 16)
 
 
-def fin(face, x, y, w, h):
-    """Lámina vertical bajo el raquis para que la cola se vea de perfil (columna 0 = delante)."""
-    low = y / (h - 1)                                    # 0 arriba
-    if low < 0.2 and x % 3:
-        return None
-    if low > 0.7 and (x % 3) != 1:
-        return None
-    return heat(0.86 - abs(low - 0.6) * 0.7 + 0.02 * x - (x % 3 == 0) * 0.14)
+# ---------------------------------------------------------------- modelo
+
+def plane(x, y, z, w, d, paint, key=None):
+    return Cube(x, y, z, w, 0, d, paint, key)
 
 
-def plume(face, x, y, w, h):
-    """Penacho: lenguas de fuego de distinto largo (columna 0 = delante)."""
-    length = [9, 4, 8, 5, 7][y]
-    if x >= length or (y > 2 and x < y - 2):
-        return None
-    return heat(0.55 + 0.45 * x / length)
+def vplane(x, y, z, h, d, paint, key=None):
+    return Cube(x, y, z, 0, h, d, paint, key)
 
 
-def ashes(face, x, y, w, h):
+def build():
+    root = Part('root')
+    # ---- cuerpo
+    body = root.add(Part('body', (0, -2, 0), cubes=[
+        Cube(-8, -8, -13, 16, 15, 14, body_paint(0.24, 0.68)),
+        Cube(-7, -7, 1, 14, 13, 9, body_paint(0.22, 0.6)),
+        Cube(-5, -6.5, 10, 10, 10, 9, body_paint(0.2, 0.54, 4, True)),
+        Cube(-6, 5, -12, 12, 6, 13, body_paint(0.55, 0.8, 5, True)),
+        Cube(-7, -7, -16, 14, 13, 4, chest_paint),
+        # Crines a lo largo del lomo.
+        vplane(0, -14, -11, 7, 14, vane('z', 0.3, 0.92, 3), 'mane_a'),
+        vplane(0, -12.5, 0, 6, 13, vane('z', 0.26, 0.88, 4), 'mane_b'),
+    ]))
+    for s, n in ((1, 'shoulderL'), (-1, 'shoulderR')):
+        body.add(Part(n, (s * 7.5, -7.5, -10), (-0.18, s * 0.28, s * 0.35), [
+            plane(-3.5, 0, 0, 7, 17, vane('z', 0.3, 0.86, 160, round_tip=True), 'sh0'),
+            plane(-2.5, -0.6, -1, 5, 11, vane('z', 0.22, 0.66, 161, round_tip=True), 'sh1'),
+        ]))
+    # ---- cuello y cabeza
+    mane = vane('z', 0.42, 0.95, 7)
+    neck1 = body.add(Part('neck1', (0, -3, -13), cubes=[
+        Cube(-5.5, -10, -5, 11, 13, 10, neck_paint(0.26, 0.7)),
+        vplane(0, -11, 3.5, 8, 12, mane, 'n1m'),
+    ]))
+    neck2 = neck1.add(Part('neck2', (0, -9, 0), cubes=[
+        Cube(-4.5, -9, -4, 9, 11, 8, neck_paint(0.28, 0.73)),
+        vplane(0, -10, 2.5, 8, 12, mane, 'n2m'),
+    ]))
+    neck3 = neck2.add(Part('neck3', (0, -8, 0), cubes=[
+        Cube(-3.5, -8, -3.5, 7, 10, 7, neck_paint(0.3, 0.76)),
+        vplane(0, -9, 2, 7, 11, mane, 'n3m'),
+    ]))
+    head = neck3.add(Part('head', (0, -7, 0), cubes=[
+        Cube(-5, -8, -7, 10, 9, 11, head_paint),
+        Cube(-5.5, -9, -7.5, 11, 2, 5, brow_paint),
+        Cube(-2.5, -5, -15, 5, 4, 8, beak_paint),
+        Cube(-1.5, -3.5, -17.5, 3, 5, 3, hook_paint),
+    ]))
+    head.add(Part('jaw', (0, -0.5, -6), cubes=[Cube(-2, 0, -7, 4, 2, 7, jaw_paint)]))
+    for i, (px, py, rx, ry, length, h) in enumerate([
+            (0, -9, 0.52, 0.0, 30, 7), (2.5, -8, 0.28, 0.22, 26, 6), (-2.5, -8, 0.28, -0.22, 26, 6),
+            (4.5, -5.5, 0.02, 0.40, 20, 5), (-4.5, -5.5, 0.02, -0.40, 20, 5)]):
+        head.add(Part('crest%d' % i, (px, py, -2), (rx, ry, 0), [
+            vplane(0, -h / 2, 0, h, length, vane('z', 0.45, 1.0, 11 + i, ragged=False), 'crest%d' % min(i, 3)),
+        ]))
+    head.add(Part('cheekL', (5.1, -1, 0), (-0.1, 0.35, 0), [vplane(0, -2.5, 0, 5, 9, vane('z', 0.5, 0.95, 20), 'cheek')]))
+    head.add(Part('cheekR', (-5.1, -1, 0), (-0.1, -0.35, 0), [vplane(0, -2.5, 0, 5, 9, vane('z', 0.5, 0.95, 20), 'cheek')]))
+
+    # ---- ala abierta (izquierda): brazo, antebrazo y mano con primarias sueltas
+    wing = Part('wingL', (7, -5, -7), cubes=[
+        Cube(-1, -2, -4, 18, 4, 6, bone_paint(0.3)),
+        plane(0, -0.2, -1, 18, 26, chord(26, 0.22, 0.88, 4, 31)),
+        plane(0, -1.3, -3, 18, 16, chord(16, 0.18, 0.64, 4, 32)),
+        plane(0, -2.2, -4.4, 18, 9, chord(9, 0.34, 0.55, 3, 33)),
+    ])
+    fore = wing.add(Part('fore', (16, 0, 0), cubes=[
+        Cube(0, -1.5, -3.5, 22, 3, 5, bone_paint(0.34)),
+        plane(0, -0.1, -1, 22, 29, chord(29, 0.24, 0.94, 4, 41)),
+        plane(0, -1.0, -2.6, 22, 17, chord(17, 0.2, 0.7, 4, 42)),
+        plane(0, -1.8, -3.8, 22, 9, chord(9, 0.36, 0.6, 3, 43)),
+    ]))
+    hand = fore.add(Part('hand', (21, 0, 0), cubes=[
+        Cube(0, -1, -3, 14, 2, 4, bone_paint(0.38)),
+        plane(0, -1.4, -3.4, 16, 12, chord(12, 0.24, 0.74, 3, 51)),
+    ]))
+    # Primarias: p0 apunta hacia atrás, p7 es la del borde de ataque, hacia fuera.
+    for i in range(8):
+        length = [27, 31, 35, 39, 42, 41, 36, 28][i]
+        hand.add(Part('p%d' % i, (1.8 * i, 0.12 * (i - 4), -1.0), (0, -1.45 + i * 0.2, 0), [
+            plane(0, 0, -3.5, length, 7, vane('x', 0.3, 1.02, 60 + i), 'prim%d' % i),
+        ]))
+    body.add(wing)
+    body.add(mirrored(wing, lambda n: 'wingR' if n == 'wingL' else n))
+
+    # ---- ala plegada contra el costado
+    def side(x, y, z, h, d, p, key):
+        return vplane(x, y, z, h, d, p, key)
+
+    fold = Part('foldL', (0, 0, 0), cubes=[
+        Cube(7, -8, -11, 3, 10, 13, bone_paint(0.28)),
+        side(10.1, -7.5, -9, 13, 24, vane('z', 0.2, 0.7, 71, round_tip=True), 'f1'),
+        side(10.5, -7, -10, 6, 17, vane('z', 0.56, 0.9, 76, round_tip=True), 'f0'),
+        side(9.5, -5, -5, 11, 32, vane('z', 0.26, 0.9, 72), 'f2'),
+    ])
+    fold.add(Part('f_tip1', (8.9, -4, 12), (-0.1, 0.06, 0), [side(0, -3, 0, 6, 28, vane('z', 0.36, 1.0, 73), 'f3')]))
+    fold.add(Part('f_tip2', (8.5, -1, 8), (-0.22, 0.07, 0), [side(0, -3, 0, 6, 28, vane('z', 0.4, 1.0, 74), 'f4')]))
+    fold.add(Part('f_tip3', (8.2, 1, 3), (-0.3, 0.07, 0), [side(0, -2.5, 0, 5, 24, vane('z', 0.44, 0.98, 75), 'f5')]))
+    body.add(fold)
+    body.add(mirrored(fold, lambda n: 'foldR' if n == 'foldL' else n))
+
+    # ---- cola: siete cintas de tres tramos; la central, la más larga, con ojo
+    def ribbon(name, pivot, rot, lengths, widths, eye_w, seed):
+        base = None
+        parent = None
+        for k, (length, width) in enumerate(zip(lengths, widths)):
+            last = k == len(lengths) - 1
+            w = eye_w if last else width
+            paint = (vane('z', 0.55, 1.0, seed + k, eye=True) if last
+                     else vane('z', 0.22 + 0.16 * k, 0.5 + 0.16 * k, seed + k, round_tip=True, ragged=k > 0))
+            cubes = [plane(-w / 2, 0, -1.5, w, length + 1.5, paint, '%s%d' % (seed, k))]
+            if name == 'tail0' and not last:
+                cubes.append(vplane(0, -2, 0, 5, length, vane('z', 0.4 + 0.15 * k, 0.8, seed + 9 + k), 'fin%d' % k))
+            part = Part(name if k == 0 else 't%d' % k, pivot if k == 0 else (0, -0.05, parent_len),
+                        rot if k == 0 else (0, 0, 0), cubes)
+            parent_len = length
+            if base is None:
+                base = part
+            else:
+                parent.add(part)
+            parent = part
+        return base
+
+    body.add(ribbon('tail0', (0, -4.5, 17), (0, 0, 0), (26, 28, 28), (10, 9, 9), 16, 100))
+    body.add(ribbon('tail1', (3.5, -3.5, 16), (0, 0, 0), (23, 24, 26), (9, 8, 8), 14, 110))
+    body.add(ribbon('tail2', (-3.5, -3.5, 16), (0, 0, 0), (23, 24, 26), (9, 8, 8), 14, 110))
+    body.add(ribbon('tail3', (4.5, -1, 15), (0, 0, 0), (18, 19, 22), (8, 7, 7), 12, 130))
+    body.add(ribbon('tail4', (-4.5, -1, 15), (0, 0, 0), (18, 19, 22), (8, 7, 7), 12, 130))
+    for i, (x, ry) in enumerate(((3, 0.3), (-3, -0.3), (0, 0.0))):
+        body.add(Part('covert%d' % i, (x, -6.8 - (i == 2) * 0.4, 12), (0.02, ry, 0), [
+            plane(-4.5, 0, 0, 9, 17, vane('z', 0.2, 0.72, 150 + (i == 2)), 'cov%d' % (i == 2))]))
+
+    # ---- patas
+    leg = Part('legL', (5.5, 7, 2), cubes=[Cube(-3.5, -4, -4, 7, 10, 8, body_paint(0.4, 0.74, 4, True))])
+    shank = leg.add(Part('shank', (0, 5, 1), cubes=[Cube(-2, 0, -2, 4, 11, 4, leg_paint)]))
+    foot = shank.add(Part('foot', (0, 10, 0), cubes=[Cube(-2, -0.5, -2, 4, 2, 4, toe_paint)]))
+    for i, (tx, ry) in enumerate(((1.6, -0.42), (0, 0.0), (-1.6, 0.42))):
+        foot.add(Part('toe%d' % i, (tx, 0, -1), (0, ry, 0), [
+            Cube(-1, -0.4, -7, 2, 2, 7, toe_paint, 'toe'), Cube(-0.5, 0.1, -9, 1, 2, 2, claw_paint, 'claw')]))
+    foot.add(Part('toe3', (0, 0, 1), cubes=[Cube(-1, -0.4, 0, 2, 2, 5, toe_paint), Cube(-0.5, 0.1, 5, 1, 2, 2, claw_paint, 'claw')]))
+    root.add(leg)
+    root.add(mirrored(leg, lambda n: 'legR' if n == 'legL' else n))
+
+    # ---- cenizas
+    def ash_paint(face, i, j, fw, fh, pt):
+        r = noise(int(pt[0] * 3) + 90, int(pt[2] * 3) + 90, int(pt[1] * 3) + 90, 5)
+        if r < 0.05:
+            return heat(0.62)
+        if r < 0.075:
+            return heat(0.86)
+        return [(34, 30, 30), (58, 52, 50), (84, 78, 74), (122, 116, 110), (160, 154, 148)][int(noise(i, j, fw) * 4.99)]
+
+    def ember_paint(face, i, j, fw, fh, pt):
+        return heat(0.86 if (i + j) % 2 else 0.62)
+
+    root.add(Part('ashes', (0, 24, 0), cubes=[
+        Cube(-14, -3, -13, 28, 3, 26, ash_paint), Cube(-10, -6, -9, 20, 3, 18, ash_paint),
+        Cube(-5, -9, -5, 10, 3, 10, ash_paint), Cube(-2, -11, -2, 4, 2, 4, ember_paint, 'e'),
+        Cube(7, -8, 3, 3, 2, 3, ember_paint), Cube(-11, -5, 4, 3, 2, 3, ember_paint),
+    ]))
+    return root
+
+
+# ---------------------------------------------------------------- textura
+
+def regions(c):
+    """Caras del cubo en la textura: nombre -> (x, y, ancho, alto), como las reparte Minecraft."""
+    w, h, d = (int(math.ceil(v)) for v in c.s)
+    u, v = c.uv
+    return {'top': (u + d, v, w, d), 'bottom': (u + d + w, v, w, d), 'west': (u, v + d, d, h),
+            'front': (u + d, v + d, w, h), 'east': (u + d + w, v + d, d, h), 'back': (u + 2 * d + w, v + d, w, h)}
+
+
+def point(c, face, i, j, fw, fh):
+    """Posición en la pieza del centro de un texel (sin espejo)."""
+    x, y, z = c.o
+    w, h, d = c.s
+    a = (i + 0.5) / fw
+    b = (j + 0.5) / fh
+    if face == 'top':
+        return (x + w * a, y, z + d * (1 - b))
     if face == 'bottom':
-        return ASH[0]
-    n = grain(x, y, 1)
-    r = (((x * 2654435761) ^ (y * 40503)) % 97) / 97
-    if r < 0.07:
-        return heat(0.6)                                 # rescoldos
-    if r < 0.10:
-        return heat(0.82)
-    return ASH[1 + int(max(0, min(3.0, r * 3 + n)))]
+        return (x + w * a, y + h, z + d * (1 - b))
+    if face == 'west':
+        return (x, y + h * b, z + d * (1 - a))
+    if face == 'east':
+        return (x + w, y + h * b, z + d * a)
+    if face == 'front':
+        return (x + w * a, y + h * b, z)
+    return (x + w * (1 - a), y + h * b, z + d)
 
 
-def ember(face, x, y, w, h):
-    return heat(0.82 if (x + y) % 2 else 0.6)
+def pack(root):
+    cubes = [c for p in root.walk() for c in p.cubes]
+    unique, seen = [], {}
+    for c in cubes:
+        if getattr(c, 'source', None):
+            continue
+        key = (c.key, c.s) if c.key else None
+        if key and key in seen:
+            c.share = seen[key]
+            continue
+        if key:
+            seen[key] = c
+        unique.append(c)
+
+    def size(c):
+        w, h, d = (int(math.ceil(v)) for v in c.s)
+        return 2 * d + 2 * w, d + h
+
+    # Primer hueco libre, de las piezas más altas a las más bajas.
+    taken = [[False] * TEX_W for _ in range(TEX_H)]
+    order = sorted(unique, key=lambda c: (-size(c)[1], -size(c)[0]))
+    for c in order:
+        cw, ch = size(c)
+        rects = [r for r in regions_at(c, 0, 0) if r[2] and r[3]]
+        found = False
+        for y in range(0, TEX_H - ch + 1, 1):
+            x = 0
+            while x <= TEX_W - cw and not found:
+                clash = None
+                for rx, ry, rw, rh in rects:
+                    for yy in range(y + ry, y + ry + rh):
+                        row = taken[yy]
+                        for xx in range(x + rx + rw - 1, x + rx - 1, -1):
+                            if row[xx]:
+                                clash = xx - rx + 1
+                                break
+                        if clash is not None:
+                            break
+                    if clash is not None:
+                        break
+                if clash is None:
+                    c.uv = (x, y)
+                    found = True
+                else:
+                    x = max(clash, x + 1)
+            if found:
+                break
+        if not found:
+            raise SystemExit('no cabe en la textura: %s' % (c.s,))
+        for rx, ry, rw, rh in rects:
+            for yy in range(c.uv[1] + ry, c.uv[1] + ry + rh):
+                for xx in range(c.uv[0] + rx, c.uv[0] + rx + rw):
+                    taken[yy][xx] = True
+    for c in cubes:
+        if getattr(c, 'share', None):
+            c.uv = c.share.uv
+    for c in cubes:
+        if getattr(c, 'source', None):
+            s = c.source
+            c.uv = s.uv
+    return unique
 
 
-box(0, 0, 7, 7, 10, body)
-box(34, 0, 6, 6, 4, chest)
-box(54, 0, 3, 5, 3, neck)
-box(66, 0, 4, 4, 5, head)
-box(84, 0, 2, 2, 3, beak)
-box(94, 0, 1, 1, 1, hook)
-box(98, 0, 2, 1, 2, jaw)
-box(106, 0, 3, 3, 3, thigh)
-box(120, 0, 1, 5, 1, leg)
-box(84, 6, 3, 1, 4, foot)
-box(0, 20, 1, 7, 14, folded)
-box(0, 42, 11, 1, 10, inner)
-box(44, 42, 9, 1, 5, coverts)
-box(0, 54, 15, 1, 11, outer)
-box(32, 16, 5, 0, 10, tail_base)
-box(64, 16, 5, 0, 10, tail_mid)
-box(32, 28, 9, 0, 12, tail_tip)
-box(96, 10, 0, 5, 10, fin)
-box(76, 28, 0, 5, 9, plume)
-box(0, 68, 12, 2, 12, ashes)
-box(48, 68, 7, 2, 7, ashes)
-box(76, 68, 2, 1, 2, ember)
-img.save(OUT)
+def regions_at(c, u, v):
+    """Zonas de la textura que la pieza usa de verdad (las láminas solo dos caras)."""
+    w, h, d = (int(math.ceil(q)) for q in c.s)
+    if h == 0:
+        return [(u + d, v, 2 * w, d)]
+    if w == 0:
+        return [(u, v + d, 2 * d, h)]
+    return [(u, v + d, 2 * d + 2 * w, h), (u + d, v, 2 * w, d)]
 
-# Pluma suelta (16x16): en diagonal, de la raíz abajo a la izquierda a la punta arriba a la derecha.
-item = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-ROWS = [
-    '................',
-    '...........ooo..',
-    '.........ooyyyo.',
-    '........oyyyccyo',
-    '.......oyyycbcyo',
-    '......orryyyccyo',
-    '.....orrrqyyyyo.',
-    '.....orrqyyyyo..',
-    '....orrqyyyoo...',
-    '....orqrrroo....',
-    '....oqrrro......',
-    '...oqrroo.......',
-    '..oqooo.........',
-    '..q.............',
-    '.q..............',
-    '................',
-]
-COLORS = {'o': heat(0.14), 'r': heat(0.46), 'y': heat(0.76), 'q': heat(0.94), 'c': AZURE[1], 'b': AZURE[2]}
-for j, row in enumerate(ROWS):
-    for i, k in enumerate(row):
-        if k in COLORS:
-            item.putpixel((i, j), COLORS[k] + (255,))
-item.save(FEATHER)
+
+def paint_all(unique):
+    img = Image.new('RGBA', (TEX_W, TEX_H), (0, 0, 0, 0))
+    glow = Image.new('RGBA', (TEX_W, TEX_H), (0, 0, 0, 0))
+    for c in unique:
+        w, h, d = c.s
+        for face, (x0, y0, fw, fh) in regions(c).items():
+            if (h == 0 and face != 'top') or (w == 0 and face != 'west'):
+                continue
+            for j in range(fh):
+                for i in range(fw):
+                    pt = point(c, face, i, j, fw, fh)
+                    if getattr(c.paint, 'wants_box', False):
+                        col = c.paint(face, i, j, fw, fh, pt, box=(c.o, c.s))
+                    else:
+                        col = c.paint(face, i, j, fw, fh, pt)
+                    if not col:
+                        continue
+                    n = int((noise(x0 + i, y0 + j) - 0.5) * 12)
+                    rgb = tuple(max(0, min(255, q + n)) for q in col)
+                    img.putpixel((x0 + i, y0 + j), rgb + (255,))
+                    r, g, b = rgb
+                    eye = col in (TEAL[2], TEAL[3], (255, 250, 210))
+                    ember = r > 244 and g > 196
+                    if eye:
+                        glow.putpixel((x0 + i, y0 + j), rgb + (255,))
+                    elif ember:
+                        glow.putpixel((x0 + i, y0 + j), (r * 2 // 5, g * 2 // 5, b * 2 // 5, 255))
+    return img, glow
+
+
+def feather_item():
+    item = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    rows = [
+        '................',
+        '...........ooo..',
+        '.........ooyyyo.',
+        '........oyyyccyo',
+        '.......oyyycbcyo',
+        '......orryyyccyo',
+        '.....orrrqyyyyo.',
+        '.....orrqyyyyo..',
+        '....orrqyyyoo...',
+        '....orqrrroo....',
+        '....oqrrro......',
+        '...oqrroo.......',
+        '..oqooo.........',
+        '..q.............',
+        '.q..............',
+        '................',
+    ]
+    colors = {'o': heat(0.16), 'r': heat(0.45), 'y': heat(0.78), 'q': heat(0.95), 'c': TEAL[2], 'b': TEAL[3]}
+    for j, row in enumerate(rows):
+        for i, k in enumerate(row):
+            if k in colors:
+                item.putpixel((i, j), colors[k] + (255,))
+    item.save(ROOT + 'item/phoenix_feather.png')
+
+
+# ---------------------------------------------------------------- Java
+
+def num(v):
+    s = ('%.3f' % v).rstrip('0').rstrip('.')
+    return ('0' if s == '-0' else s) + 'f'
+
+
+def java(root):
+    out = ['package com.voley;', '',
+           'import net.minecraft.client.model.geom.PartPose;',
+           'import net.minecraft.client.model.geom.builders.CubeListBuilder;',
+           'import net.minecraft.client.model.geom.builders.LayerDefinition;',
+           'import net.minecraft.client.model.geom.builders.MeshDefinition;',
+           'import net.minecraft.client.model.geom.builders.PartDefinition;', '',
+           '/** Geometría del ave fénix. GENERADO por tools/phoenix.py: no editar a mano. */',
+           'public final class PhoenixMesh {',
+           '    private PhoenixMesh() {', '    }', '']
+    methods = []
+    count = [0]
+
+    def emit(part, parent, lines):
+        count[0] += 1
+        var = 'p%d' % count[0]
+        builder = 'CubeListBuilder.create()'
+        for c in part.cubes:
+            w, h, d = (int(math.ceil(v)) for v in c.s)
+            builder += '\n                .mirror(%s).texOffs(%d, %d).addBox(%s, %s, %s, %d, %d, %d)' % (
+                'true' if c.mirror else 'false', c.uv[0], c.uv[1], num(c.o[0]), num(c.o[1]), num(c.o[2]), w, h, d)
+        pose = 'PartPose.offsetAndRotation(%s, %s, %s, %s, %s, %s)' % (tuple(num(v) for v in part.pivot) + tuple(num(v) for v in part.rot))
+        lines.append('        PartDefinition %s = %s.addOrReplaceChild("%s", %s,\n                %s);' % (var, parent, part.name, builder, pose))
+        for child in part.children:
+            emit(child, var, lines)
+
+    for top in root.children:
+        lines = []
+        emit(top, 'root', lines)
+        methods.append('    private static void %s(PartDefinition root) {\n%s\n    }' % (top.name, '\n'.join(lines)))
+    out.append('    public static LayerDefinition createLayer() {')
+    out.append('        MeshDefinition mesh = new MeshDefinition();')
+    out.append('        PartDefinition root = mesh.getRoot();')
+    for top in root.children:
+        out.append('        %s(root);' % top.name)
+    out.append('        return LayerDefinition.create(mesh, %d, %d);' % (TEX_W, TEX_H))
+    out.append('    }')
+    out.append('')
+    out.append('\n\n'.join(methods))
+    out.append('}')
+    open(JAVA, 'w').write('\n'.join(out) + '\n')
+
+
+def main():
+    root = build()
+    unique = pack(root)
+    img, glow = paint_all(unique)
+    img.save(ROOT + 'entity/phoenix.png')
+    glow.save(ROOT + 'entity/phoenix_glow.png')
+    feather_item()
+    java(root)
+    used = max(c.uv[1] + int(c.s[1]) + int(c.s[2]) for c in unique)
+    print('piezas', len(list(root.walk())), 'cubos únicos', len(unique), 'alto usado', used)
+    if len(sys.argv) > 2 and sys.argv[1] == '--preview':
+        import phoenix_preview
+        phoenix_preview.sheet(root, img, sys.argv[2])
+
+
+if __name__ == '__main__':
+    main()

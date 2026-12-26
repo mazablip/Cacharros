@@ -283,6 +283,7 @@ public class Shots implements ClientModInitializer {
         tameVultureScript(mc);
         phoenixScript(mc);
         angryPhoenixScript(mc);
+        ridePhoenixScript(mc);
         rescueScript(mc);
     }
 
@@ -693,24 +694,24 @@ public class Shots implements ClientModInitializer {
             PHOENIX = spawnPhoenix(100.5, -60, z, 40);
             PHOENIX.setNoAi(true);
         });
-        camera(mc, 100.5, -58.4, z + 4.8, 100.5, -59.2, z);
+        camera(mc, 97.5, -56.2, z + 10.5, 101.0, -58.0, z - 1.0);
         shot(50, "150_fenix_posado");
-        camera(mc, 95.6, -58.6, z + 0.6, 100.5, -59.2, z + 0.6);
+        camera(mc, 92.0, -57.0, z - 9.8, 101.8, -58.0, z - 1.5);
         shot(10, "151_fenix_perfil");
         // En el aire, quieto: desde arriba y en picado corto.
-        camera(mc, 98.5, -51.8, z + 4.8, 100.5, -56.2, z);
+        camera(mc, 93.0, -46.0, z + 11.0, 101.0, -55.0, z - 1.0);
         server(1, () -> {
             PHOENIX.teleportTo(100.5, -57, z);
             PHOENIX.setNoGravity(true);
             PHOENIX.setState(com.voley.Phoenix.FLYING);
         });
         shot(50, "152_fenix_volando");
-        camera(mc, 93.8, -55.0, z + 2.0, 100.5, -56.3, z);
+        camera(mc, 87.0, -52.0, z + 4.0, 101.0, -55.5, z - 1.0);
         shot(20, "153_fenix_volando_perfil");
         then(1, () -> mc.options.fov().set(70));
         // Vuela de verdad y vuelve a posarse.
         cmd(3, "kill @e[type=!player]");
-        camera(mc, 100.5, -54, z + 16, 100.5, -55, z);
+        camera(mc, 100.5, -52, z + 30, 100.5, -52, z);
         server(5, () -> PHOENIX = spawnPhoenix(100.5, -60, z, -90));
         server(5, () -> PHOENIX.takeOff());
         then(1, () -> {
@@ -732,7 +733,7 @@ public class Shots implements ClientModInitializer {
             PHOENIX.setNoGravity(false);
             PHOENIX.hurt(serverPlayer().damageSources().generic(), 1000);
         });
-        camera(mc, 100.5, -58.6, z + 2.8, 100.5, -59.8, z);
+        camera(mc, 100.5, -57.6, z + 5.5, 100.5, -59.6, z);
         check(10, "fenix_queda_en_cenizas", () -> PHOENIX.isAlive() && PHOENIX.inAshes() && !PHOENIX.airborne()
                 && !PHOENIX.hurt(serverPlayer().damageSources().generic(), 1000));
         shot(20, "155_fenix_cenizas");
@@ -787,7 +788,7 @@ public class Shots implements ClientModInitializer {
         for (int i = 0; i < 60; i++) {
             then(5, () -> {
                 // La cámara sigue al fénix.
-                Vec3 to = PHOENIX.position().add(0, 1, 0).subtract(mc.player.getEyePosition());
+                Vec3 to = PHOENIX.position().add(0, 2, 0).subtract(mc.player.getEyePosition());
                 look(mc, (float) Math.toDegrees(Math.atan2(-to.x, to.z)),
                         (float) -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z))));
                 OK_A |= serverPlayer().getTags().contains(com.voley.PhoenixFire.TAG) && serverPlayer().getRemainingFireTicks() > 0;
@@ -811,6 +812,122 @@ public class Shots implements ClientModInitializer {
             mc.options.hideGui = false;
         });
         cmd(1, "effect clear @a", "kill @e[type=!player]", "gamemode creative @a");
+    }
+
+    private static com.voley.Phoenix clientPhoenix(Minecraft mc) {
+        return (com.voley.Phoenix) mc.level.getEntity(PHOENIX.getId());
+    }
+
+    private void ridePhoenixScript(Minecraft mc) {
+        cmd(3, "kill @e[type=!player]", "gamemode survival @a", "clear @a", "weather clear", "time set day",
+                "tp @a 200.5 -60 200.5 0 15", "effect give @a minecraft:instant_health 1 4");
+        server(40, () -> {
+            PHOENIX = spawnPhoenix(200.5, -60, 204.0, 180);
+            PHOENIX.setNoAi(true);
+        });
+        // Doma: se come 8 de los 10 polvos de blaze.
+        cmd(5, "give @a minecraft:blaze_powder 10");
+        then(10, () -> look(mc, 0, 15));
+        then(2, () -> interact(mc, PHOENIX));
+        check(10, "fenix_se_domestica_con_blaze", () -> PHOENIX.isTamed() && serverPlayer().getUUID().equals(PHOENIX.owner())
+                && serverPlayer().getMainHandItem().getCount() == 2);
+        cmd(2, "clear @a");
+        server(2, () -> PHOENIX.setNoAi(false));
+        then(10, () -> interact(mc, PHOENIX));
+        check(10, "fenix_se_monta", () -> serverPlayer().getVehicle() == PHOENIX);
+        then(1, () -> {
+            mc.player.input = new TestInput();
+            TestInput.fwd = 0;
+            TestInput.jump = false;
+            TestInput.sneak = false;
+            mc.options.hideGui = true;
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            look(mc, 0, 15);
+        });
+        shot(20, "160_fenix_montado");
+        // Andar.
+        then(1, () -> {
+            NUM2 = (float) PHOENIX.getZ();
+            TestInput.fwd = 1;
+        });
+        then(20, () -> TestInput.fwd = 0);
+        check(10, "fenix_montado_anda", () -> PHOENIX.getZ() > NUM2 + 1.5 && !PHOENIX.airborne());
+        // Despegar y subir.
+        then(5, () -> TestInput.jump = true);
+        shot(8, "161_fenix_despegue");
+        then(28, () -> TestInput.jump = false);
+        check(1, "fenix_despega_con_jinete", () -> PHOENIX.airborne() && clientPhoenix(mc).airborne() && PHOENIX.getY() > -48
+                && serverPlayer().getVehicle() == PHOENIX);
+        // Crucero.
+        then(1, () -> {
+            look(mc, 0, 0);
+            TestInput.fwd = 1;
+        });
+        then(45, () -> NUM = (int) (clientPhoenix(mc).getDeltaMovement().length() * 100));
+        check(1, "fenix_vuela_rapido", () -> NUM >= 85);
+        shot(1, "162_fenix_vuelo");
+        // La curva es suave: la mirada gira de golpe y el ave la sigue con inercia.
+        then(1, () -> look(mc, 90, 0));
+        then(3, () -> OK_A = Math.abs(clientPhoenix(mc).getYRot()) > 2 && Math.abs(clientPhoenix(mc).getYRot()) < 45);
+        check(1, "fenix_gira_con_suavidad", () -> OK_A);
+        shot(4, "163_fenix_curva");
+        check(40, "fenix_termina_el_giro", () -> Math.abs(net.minecraft.util.Mth.wrapDegrees(clientPhoenix(mc).getYRot() - 90)) < 8);
+        // Acelerón.
+        then(1, () -> mc.options.keySprint.setDown(true));
+        then(40, () -> NUM = (int) (clientPhoenix(mc).getDeltaMovement().length() * 100));
+        check(1, "fenix_aceleron", () -> NUM >= 160 && clientPhoenix(mc).rush(1f) > 0.6f);
+        shot(1, "164_fenix_aceleron");
+        then(1, () -> {
+            mc.options.keySprint.setDown(false);
+            TestInput.jump = true;
+        });
+        // Subir bien alto y lanzarse en picado.
+        then(50, () -> {
+            TestInput.jump = false;
+            look(mc, 90, 55);
+        });
+        then(30, () -> NUM = (int) (clientPhoenix(mc).getDeltaMovement().length() * 100));
+        check(1, "fenix_en_picado_gana_velocidad", () -> NUM >= 140);
+        shot(1, "165_fenix_picado");
+        then(1, () -> {
+            look(mc, 90, -20);
+            TestInput.jump = true;
+        });
+        then(30, () -> {
+            TestInput.jump = false;
+            TestInput.fwd = 0;
+            look(mc, 90, 10);
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        });
+        shot(20, "166_fenix_primera_persona");
+        then(1, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+        shot(20, "167_fenix_de_frente");
+        // Agacharse baja hasta el suelo sin desmontar.
+        then(1, () -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            TestInput.sneak = true;
+            OK_B = true;
+            OK_C = false;
+        });
+        for (int i = 0; i < 80; i++) {
+            then(5, () -> {
+                OK_B &= serverPlayer().getVehicle() == PHOENIX;
+                OK_C |= !PHOENIX.airborne() && !clientPhoenix(mc).airborne();
+            });
+        }
+        check(1, "fenix_aterriza_sin_desmontar", () -> OK_B && OK_C && serverPlayer().getHealth() == serverPlayer().getMaxHealth());
+        shot(1, "168_fenix_aterrizado");
+        // Soltar y volver a agacharse, ya en el suelo: ahora sí se baja.
+        then(1, () -> TestInput.sneak = false);
+        then(10, () -> TestInput.sneak = true);
+        check(10, "fenix_desmontar_en_el_suelo", () -> !serverPlayer().isPassenger());
+        then(1, () -> {
+            TestInput.sneak = false;
+            mc.player.input = new net.minecraft.client.player.KeyboardInput(mc.options);
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.options.hideGui = false;
+        });
+        cmd(1, "kill @e[type=!player]", "gamemode creative @a");
     }
 
     /** Anda hasta salirse de la plataforma. */
@@ -1782,6 +1899,7 @@ public class Shots implements ClientModInitializer {
     private static final class TestInput extends net.minecraft.client.player.Input {
         static volatile boolean jump;
         static volatile float fwd;
+        static volatile boolean sneak;
 
         @Override
         public void tick(boolean sneaking, float sneakSpeed) {
@@ -1792,7 +1910,7 @@ public class Shots implements ClientModInitializer {
             down = false;
             left = false;
             right = false;
-            shiftKeyDown = false;
+            shiftKeyDown = sneak;
         }
     }
 
