@@ -50,5 +50,36 @@
     "sounds": [
       "voley:vulture/flap"
     ]
+  },
+  "entity.phoenix.ambient": {
+    "subtitle": "subtitles.voley.phoenix.ambient",
+    "sounds": [
+      "voley:phoenix/ambient1",
+      "voley:phoenix/ambient2"
+    ]
+  },
+  "entity.phoenix.hurt": {
+    "subtitle": "subtitles.voley.phoenix.hurt",
+    "sounds": [
+      "voley:phoenix/hurt"
+    ]
+  },
+  "entity.phoenix.death": {
+    "subtitle": "subtitles.voley.phoenix.death",
+    "sounds": [
+      "voley:phoenix/death"
+    ]
+  },
+  "entity.phoenix.flap": {
+    "subtitle": "subtitles.voley.phoenix.flap",
+    "sounds": [
+      "voley:phoenix/flap"
+    ]
+  },
+  "entity.phoenix.rebirth": {
+    "subtitle": "subtitles.voley.phoenix.rebirth",
+    "sounds": [
+      "voley:phoenix/rebirth"
+    ]
   }
 }

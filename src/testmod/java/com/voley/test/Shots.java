@@ -281,6 +281,7 @@ public class Shots implements ClientModInitializer {
         horseColorScript(mc);
         petCrowScript(mc);
         tameVultureScript(mc);
+        phoenixScript(mc);
     }
 
     // ---------- Tiza ----------
@@ -409,7 +410,7 @@ public class Shots implements ClientModInitializer {
     }
 
     private void petCrowScript(Minecraft mc) {
-        check(1, "sonidos_de_las_aves", () -> java.util.stream.Stream.of("crow", "vulture")
+        check(1, "sonidos_de_las_aves", () -> java.util.stream.Stream.of("crow", "vulture", "phoenix")
                 .allMatch(bird -> java.util.stream.Stream.of("ambient", "hurt", "death", "flap")
                         .allMatch(k -> mc.getSoundManager().getSoundEvent(Voley.id("entity." + bird + "." + k)) != null)));
         // Brillantes: solo los de la lista y cada vez más raros.
@@ -664,6 +665,103 @@ public class Shots implements ClientModInitializer {
             copy.load(tag);
             return copy.isTamed() && serverPlayer().getUUID().equals(copy.owner()) && copy.fed() == 32;
         });
+        cmd(1, "kill @e[type=!player]", "gamemode creative @a");
+    }
+
+    private static com.voley.Phoenix PHOENIX;
+
+    private static com.voley.Phoenix spawnPhoenix(double x, double y, double z, float yaw) {
+        ServerPlayer p = serverPlayer();
+        com.voley.Phoenix bird = Voley.PHOENIX.create(p.serverLevel());
+        bird.moveTo(x, y, z, yaw, 0);
+        bird.yBodyRot = yaw;
+        bird.yHeadRot = yaw;
+        p.serverLevel().addFreshEntity(bird);
+        return bird;
+    }
+
+    private void phoenixScript(Minecraft mc) {
+        double z = 40.5;
+        cmd(3, "kill @e[type=!player]", "gamemode spectator @a");
+        then(1, () -> {
+            mc.options.hideGui = true;
+            mc.options.fov().set(45);
+        });
+        server(5, () -> {
+            PHOENIX = spawnPhoenix(100.5, -60, z, 40);
+            PHOENIX.setNoAi(true);
+        });
+        camera(mc, 100.5, -58.8, z + 3.6, 100.5, -59.45, z);
+        shot(50, "150_fenix_posado");
+        camera(mc, 96.9, -59.0, z, 100.5, -59.45, z);
+        shot(10, "151_fenix_perfil");
+        // En el aire, quieto: desde arriba y en picado corto.
+        camera(mc, 99.0, -53.0, z + 3.5, 100.5, -56.4, z);
+        server(1, () -> {
+            PHOENIX.teleportTo(100.5, -57, z);
+            PHOENIX.setNoGravity(true);
+            PHOENIX.setState(com.voley.Phoenix.FLYING);
+        });
+        shot(50, "152_fenix_volando");
+        camera(mc, 95.5, -55.5, z + 1.5, 100.5, -56.6, z);
+        shot(20, "153_fenix_volando_perfil");
+        then(1, () -> mc.options.fov().set(70));
+        // Vuela de verdad y vuelve a posarse.
+        cmd(3, "kill @e[type=!player]");
+        camera(mc, 100.5, -54, z + 16, 100.5, -55, z);
+        server(5, () -> PHOENIX = spawnPhoenix(100.5, -60, z, -90));
+        server(5, () -> PHOENIX.takeOff());
+        then(1, () -> {
+            NUM = 0;
+            OK_B = false;
+        });
+        shot(30, "154_fenix_rastro");
+        for (int i = 0; i < 130; i++) {
+            then(10, () -> {
+                NUM = Math.max(NUM, (int) (PHOENIX.getY() + 60));
+                OK_B |= NUM > 4 && !PHOENIX.airborne() && PHOENIX.onGround();
+            });
+        }
+        check(1, "fenix_vuela_y_se_posa", () -> OK_B);
+        // Al matarlo queda en cenizas y renace; las cenizas no se pueden golpear.
+        server(5, () -> {
+            PHOENIX.teleportTo(100.5, -60, z);
+            PHOENIX.setState(com.voley.Phoenix.GROUND);
+            PHOENIX.setNoGravity(false);
+            PHOENIX.hurt(serverPlayer().damageSources().generic(), 1000);
+        });
+        camera(mc, 100.5, -58.6, z + 2.8, 100.5, -59.8, z);
+        check(10, "fenix_queda_en_cenizas", () -> PHOENIX.isAlive() && PHOENIX.inAshes() && !PHOENIX.airborne()
+                && !PHOENIX.hurt(serverPlayer().damageSources().generic(), 1000));
+        shot(20, "155_fenix_cenizas");
+        check(1, "fenix_cenizas_se_guardan", () -> {
+            var tag = new net.minecraft.nbt.CompoundTag();
+            PHOENIX.saveWithoutId(tag);
+            com.voley.Phoenix copy = Voley.PHOENIX.create(serverPlayer().serverLevel());
+            copy.load(tag);
+            return copy.inAshes();
+        });
+        then(1, () -> OK_C = false);
+        for (int i = 0; i < 30; i++) {
+            then(10, () -> OK_C |= !PHOENIX.inAshes() && PHOENIX.isAlive() && PHOENIX.getHealth() == PHOENIX.getMaxHealth()
+                    && PHOENIX.airborne());
+        }
+        check(1, "fenix_renace", () -> OK_C);
+        // Las cenizas mojadas no vuelven.
+        server(5, () -> {
+            PHOENIX.teleportTo(100.5, -60, z);
+            PHOENIX.setState(com.voley.Phoenix.GROUND);
+            PHOENIX.setNoGravity(false);
+            PHOENIX.hurt(serverPlayer().damageSources().generic(), 1000);
+        });
+        cmd(20, "setblock 100 -60 40 minecraft:water");
+        check(40, "fenix_mojado_muere", () -> !PHOENIX.isAlive());
+        cmd(3, "setblock 100 -60 40 minecraft:air");
+        // Con /kill muere sin más.
+        server(5, () -> PHOENIX = spawnPhoenix(100.5, -60, z, 0));
+        cmd(10, "kill @e[type=voley:phoenix]");
+        check(10, "fenix_kill_lo_mata", () -> !PHOENIX.isAlive() && !PHOENIX.inAshes());
+        then(1, () -> mc.options.hideGui = false);
         cmd(1, "kill @e[type=!player]", "gamemode creative @a");
     }
 

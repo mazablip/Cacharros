@@ -51,6 +51,7 @@ public class Vulture extends FlyingBird {
     /** Sitio en el brazo (los hombros y la cabeza son de los cuervos). */
     public static final int ARM = 3;
     private static final int EAT_TICKS = 40;
+    private static final float ARM_TURN = 35f;
     /** Ticks que se queda tranquilo en el suelo después de comer. */
     private static final int CALM_TICKS = 1200;
 
@@ -122,6 +123,10 @@ public class Vulture extends FlyingBird {
     public void tick() {
         if (level().isClientSide) airTicksSeen = airborne() ? airTicksSeen + 1 : 0;
         super.tick();
+        // En el brazo mira hacia donde mira quien lo lleva (sin torcer demasiado el cuello).
+        if (perched() && level().getEntity(perchedOn()) instanceof Player host) {
+            yHeadRot = yBodyRot + Mth.clamp(Mth.wrapDegrees(host.yHeadRot - yBodyRot), -60f, 60f);
+        }
     }
 
     /** Un golpe de ala por batida: al despegar, al trepar y al frenar. Planeando no suena. */
@@ -456,14 +461,21 @@ public class Vulture extends FlyingBird {
         entityData.set(EATING, false);
     }
 
+    /** Cruzado sobre el antebrazo, algo vuelto hacia fuera para que la cola no le dé en la cara a quien lo lleva. */
+    @Override
+    protected float perchYaw(Player host, float partial) {
+        return super.perchYaw(host, partial) + (arm(host) == HumanoidArm.LEFT ? -ARM_TURN : ARM_TURN);
+    }
+
     @Override
     public Vec3 perchPoint(Player host, float partial) {
         double size = host.getScale();
-        float yaw = perchYaw(host, partial);
-        double side = arm(host) == HumanoidArm.LEFT ? -0.56 : 0.56;
+        float yaw = super.perchYaw(host, partial);
+        double side = arm(host) == HumanoidArm.LEFT ? -0.54 : 0.54;
         return host.getPosition(partial).add(right(yaw).scale(side * size))
-                .add(Vec3.directionFromRotation(0, yaw).scale(0.36 * size))
-                .add(0, (host.isCrouching() ? 1.18 : 1.41) * size, 0);
+                .add(Vec3.directionFromRotation(0, yaw).scale(0.33 * size))
+                // Un pelín hundido: las garras agarran el brazo en vez de flotar encima.
+                .add(0, (host.isCrouching() ? 1.15 : 1.37) * size, 0);
     }
 
     /** Su dueño ha golpeado a alguien: el que lleva en el brazo sale a por ello. */
