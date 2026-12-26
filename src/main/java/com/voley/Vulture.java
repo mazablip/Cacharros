@@ -3,6 +3,24 @@ package com.voley;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -21,11 +39,31 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Buitre: solitario. Camina despacio y encorvado; al echar a volar gana altura planeando en círculos amplios, con
  * batidas lentas, y después baja en espiral. Si ve a alguien con un cuarto de vida o menos, se lanza a por él.
+ * La carne podrida tirada al suelo lo hace bajar; con {@link #MEAT_NEEDED} piezas de carne de la mano se domestica.
+ * Manso, sigue a su dueño, se le sube al brazo y sale a por quien este golpee.
  */
 public class Vulture extends FlyingBird {
     private static final Flight FLIGHT = new Flight(0.3, 5.5f, 12f, 3.0, 100, 1200, 0.14, 0.18, 12f, 35f);
 
     private static final float PREY_HEALTH = 0.25f;
+    private static final EntityDataAccessor<Boolean> EATING = SynchedEntityData.defineId(Vulture.class, EntityDataSerializers.BOOLEAN);
+    public static final int MEAT_NEEDED = 32;
+    /** Sitio en el brazo (los hombros y la cabeza son de los cuervos). */
+    public static final int ARM = 3;
+    private static final int EAT_TICKS = 40;
+    /** Ticks que se queda tranquilo en el suelo después de comer. */
+    private static final int CALM_TICKS = 1200;
+
+    // Comida y doma (servidor).
+    private ItemEntity meat;
+    private int meatTime;
+    private int eating;
+    private int calm;
+    private int fed;
+    // Encargo de su dueño (servidor).
+    private boolean ordered;
+    private boolean returning;
+    private int returnTime;
 
     // Caza (servidor).
     private LivingEntity prey;
@@ -131,6 +169,11 @@ public class Vulture extends FlyingBird {
      */
     @Override
     public void takeOff() {
+        // El manso no se va a dar vueltas: baja cerca.
+        if (isTamed()) {
+            takeOff(List.of(), null);
+            return;
+        }
         Vec3 from = position();
         Vec3 away = awayFromOthers();
         float yaw = away == null ? getYRot() * Mth.DEG_TO_RAD : (float) Mth.atan2(-away.x, away.z);
@@ -178,7 +221,7 @@ public class Vulture extends FlyingBird {
     // ---------- Solitario ----------
 
     private List<Vulture> others(AABB area) {
-        return level().getEntitiesOfClass(Vulture.class, area, v -> v != this && v.isAlive() && !v.airborne());
+        return level().getEntitiesOfClass(Vulture.class, area, v -> v != this && v.isAlive() && !v.airborne() && !v.perched() && !v.isTamed());
     }
 
     private boolean crowded(Vec3 spot) {
@@ -215,11 +258,19 @@ public class Vulture extends FlyingBird {
     /** Se lanza en picado, picotea, remonta unos bloques y vuelve a por la presa. */
     private void hunt() {
         huntTime++;
-        if (!isPrey(prey) || distanceToSqr(prey) > 48 * 48 || huntTime > 600) {
+        boolean valid = ordered ? prey.isAlive() && prey.level() == level() : isPrey(prey);
+        if (!valid || distanceToSqr(prey) > 48 * 48 || huntTime > 600) {
             // Si no consigue alcanzarla, la deja un rato.
             if (huntTime > 600) huntCooldown = 400;
             prey = null;
-            takeOff();
+            if (ordered) {
+                // Cumplido el encargo, vuelve al brazo.
+                ordered = false;
+                returning = true;
+                returnTime = 0;
+            } else {
+                takeOff();
+            }
             return;
         }
         airTime++;
@@ -231,8 +282,8 @@ public class Vulture extends FlyingBird {
         }
         double flat = Math.hypot(target.x - getX(), target.z - getZ());
         double up = steer(target, (target.y - getY() - 0.3) * 1.5, 12f, Mth.clamp(flat * 0.12, 0.08, 0.36), 0.22, 0.34);
-        flapNoise(false, up);
         setState(FLYING);
+        flapNoise(false, up);
         if (climbing == 0 && getBoundingBox().inflate(0.4).intersects(prey.getBoundingBox())) {
             doHurtTarget(prey);
             climbing = 35;
@@ -241,26 +292,279 @@ public class Vulture extends FlyingBird {
         }
     }
 
+    // ---------- Comida y doma ----------
+
+    public boolean isEating() {
+        return entityData.get(EATING);
+    }
+
+    /** Carne que lleva comida de la mano, de las {@link #MEAT_NEEDED} necesarias. */
+    public int fed() {
+        return fed;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(EATING, false);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("Meat", fed);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        fed = tag.getInt("Meat");
+    }
+
+    private void startEating() {
+        eating = EAT_TICKS;
+        calm = CALM_TICKS;
+        entityData.set(EATING, true);
+        getNavigation().stop();
+        playSound(SoundEvents.PARROT_EAT, 0.8f, 0.6f);
+    }
+
+    private void eat(ItemStack food) {
+        if (--eating <= 0) {
+            entityData.set(EATING, false);
+        } else if (eating % 8 == 0) {
+            playSound(SoundEvents.PARROT_EAT, 0.8f, 0.55f + random.nextFloat() * 0.15f);
+            Vec3 mouth = position().add(Vec3.directionFromRotation(0, yBodyRot).scale(0.8));
+            ((ServerLevel) level()).sendParticles(new ItemParticleOption(ParticleTypes.ITEM, food),
+                    mouth.x, mouth.y + 0.1, mouth.z, 4, 0.1, 0.05, 0.1, 0.03);
+        }
+    }
+
+    private boolean isBait(ItemEntity item) {
+        return item.isAlive() && item.getItem().is(Items.ROTTEN_FLESH);
+    }
+
+    /** Carne podrida en el suelo, a la vista, aunque esté dando vueltas muy arriba. */
+    private ItemEntity findMeat() {
+        return level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(32, 40, 32),
+                        e -> isBait(e) && e.onGround()).stream()
+                .filter(e -> clear(position().add(0, getEyeHeight(), 0), e.position().add(0, 0.5, 0)))
+                .min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+    }
+
+    /** Baja planeando hasta la carne, se acerca andando y se la come allí mismo (no se la lleva). */
+    private void fetch() {
+        if (!isBait(meat) || ++meatTime > 600) {
+            meat = null;
+            return;
+        }
+        double flat = Math.hypot(meat.getX() - getX(), meat.getZ() - getZ());
+        double dy = meat.getY() - getY();
+        if (airborne()) {
+            airTime++;
+            fallDistance = 0;
+            double up = steer(meat.position(), dy + Math.min(flat * 0.45, 3), flat < 3 ? 12f : 5.5f,
+                    Mth.clamp(flat * 0.07, 0.05, FLIGHT.cruise()), FLIGHT.rise(), 0.24);
+            setState(flat < 1.5 ? LANDING : FLYING);
+            flapNoise(flat < 1.5, up);
+            if (airTime > 10 && (onGround() || (flat < 0.5 && Math.abs(dy) < 0.5))) setDown();
+        } else if (flat < 1.3 && Math.abs(dy) < 1.5) {
+            ItemStack stack = meat.getItem().copy();
+            stack.shrink(1);
+            if (stack.isEmpty()) meat.discard();
+            else meat.setItem(stack);
+            meat = null;
+            startEating();
+        } else if (flat < 8 && Math.abs(dy) < 2) {
+            getLookControl().setLookAt(meat);
+            if (meatTime % 10 == 1) getNavigation().moveTo(meat.getX(), meat.getY(), meat.getZ(), 1.0);
+        } else {
+            takeOff(List.of(), null);
+        }
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        boolean meaty = stack.is(ItemTags.MEAT);
+        if (meaty && !airborne() && !isTamed()) {
+            if (!level().isClientSide) {
+                // De la mano coge todo lo que le falte, de una vez o en varias.
+                int give = Math.min(stack.getCount(), MEAT_NEEDED - fed);
+                stack.consume(give, player);
+                fed += give;
+                meat = null;
+                startEating();
+                if (fed >= MEAT_NEEDED) {
+                    tame(player.getUUID());
+                    calm = 0;
+                    player.displayClientMessage(Component.translatable("entity.voley.vulture.tamed"), true);
+                    ((ServerLevel) level()).sendParticles(ParticleTypes.HEART, getX(), getY() + 1, getZ(), 9, 0.4, 0.3, 0.4, 0.02);
+                } else {
+                    player.displayClientMessage(Component.translatable("entity.voley.vulture.fed", fed, MEAT_NEEDED), true);
+                }
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        if (meaty && isTamed() && getHealth() < getMaxHealth()) {
+            if (!level().isClientSide) {
+                stack.consume(1, player);
+                heal(4);
+                startEating();
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (!level().isClientSide && !isInvulnerableTo(source)) {
+            calm = 0;
+            eating = 0;
+            meat = null;
+            entityData.set(EATING, false);
+        }
+        return super.hurt(source, amount);
+    }
+
+    // ---------- Brazo ----------
+
+    public static boolean onArm(Player player) {
+        return riding(player).stream().anyMatch(b -> b instanceof Vulture);
+    }
+
+    /** El brazo que no se usa para golpear. */
+    public static HumanoidArm arm(Player player) {
+        return player.getMainArm().getOpposite();
+    }
+
+    @Override
+    protected void tryPerch(Player player) {
+        if (onArm(player)) return;
+        returning = false;
+        perchOn(player, ARM);
+        playSound(Voley.VULTURE_FLAP, 0.6f, 1.1f);
+    }
+
+    @Override
+    protected void forgetTarget() {
+        meat = null;
+        prey = null;
+        ordered = false;
+        eating = 0;
+        entityData.set(EATING, false);
+    }
+
+    @Override
+    public Vec3 perchPoint(Player host, float partial) {
+        double size = host.getScale();
+        float yaw = perchYaw(host, partial);
+        double side = arm(host) == HumanoidArm.LEFT ? -0.56 : 0.56;
+        return host.getPosition(partial).add(right(yaw).scale(side * size))
+                .add(Vec3.directionFromRotation(0, yaw).scale(0.36 * size))
+                .add(0, (host.isCrouching() ? 1.18 : 1.41) * size, 0);
+    }
+
+    /** Su dueño ha golpeado a alguien: el que lleva en el brazo sale a por ello. */
+    public static void sic(Player player, LivingEntity target) {
+        for (FlyingBird bird : riding(player)) {
+            if (bird instanceof Vulture vulture && player.getUUID().equals(vulture.owner) && vulture.mayAttack(player, target)) {
+                vulture.release();
+                vulture.takeOff(List.of(), null);
+                vulture.prey = target;
+                vulture.ordered = true;
+                vulture.huntTime = 0;
+                vulture.climbing = 0;
+            }
+        }
+    }
+
+    /** Ni a los suyos ni a quien el dueño no pueda hacer daño. */
+    private boolean mayAttack(Player master, LivingEntity target) {
+        if (target == this || !target.isAlive() || target.isInvulnerable() || target instanceof ArmorStand) return false;
+        if (target instanceof Player other) {
+            return !other.isCreative() && !other.isSpectator() && master.canHarmPlayer(other);
+        }
+        if (target instanceof FlyingBird bird) return !master.getUUID().equals(bird.owner);
+        return !(target instanceof OwnableEntity pet && master.getUUID().equals(pet.getOwnerUUID()));
+    }
+
+    /** Vuela de vuelta al brazo; si tarda demasiado, aparece en él. */
+    private boolean comeBack() {
+        Player host = level().getPlayerByUUID(owner);
+        if (host == null || !canCarry(host) || onArm(host)) {
+            returning = false;
+            return false;
+        }
+        Vec3 spot = perchPoint(host, 1f);
+        if (position().distanceTo(spot) < 1.2 || ++returnTime > 200) {
+            tryPerch(host);
+            return true;
+        }
+        if (!airborne()) takeOff(List.of(), null);
+        airTime++;
+        fallDistance = 0;
+        double flat = Math.hypot(spot.x - getX(), spot.z - getZ());
+        double up = steer(spot, (spot.y - getY()) * 1.5 + Math.min(flat * 0.3, 2), 12f,
+                Mth.clamp(flat * 0.12, 0.1, 0.36), 0.22, 0.3);
+        setState(FLYING);
+        flapNoise(false, up);
+        return true;
+    }
+
     public LivingEntity prey() {
         return prey;
     }
 
     @Override
+    protected boolean busy() {
+        return perched() || sitting || meat != null || eating > 0 || calm > 0;
+    }
+
+    @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (perched()) return;
         if (huntCooldown > 0) huntCooldown--;
-        if (prey == null && huntCooldown == 0 && tickCount % 10 == 0) {
-            prey = findPrey();
-            huntTime = 0;
-            climbing = 0;
-            if (prey != null && !airborne()) takeOff(List.of(), null);
+        if (calm > 0) calm--;
+        if (!isTamed()) {
+            // La carne podrida le puede más que una presa.
+            if (meat == null && calm == 0 && tickCount % 10 == 0) {
+                meat = findMeat();
+                meatTime = 0;
+                if (meat != null) prey = null;
+            }
+            if (meat == null && calm == 0 && prey == null && huntCooldown == 0 && tickCount % 10 == 0) {
+                prey = findPrey();
+                huntTime = 0;
+                climbing = 0;
+                if (prey != null && !airborne()) takeOff(List.of(), null);
+            }
+        }
+        if (meat != null) {
+            fetch();
+            return;
         }
         if (prey != null) {
             hunt();
             return;
         }
+        if (returning && comeBack()) return;
         if (airborne()) {
             fly();
+            return;
+        }
+        if (eating > 0) {
+            getNavigation().stop();
+            eat(new ItemStack(Items.ROTTEN_FLESH));
+            return;
+        }
+        boolean falling = isInWater() || (!onGround() && fallDistance > 1.5f);
+        if (isTamed() || calm > 0) {
+            if (falling) takeOff();
+            else if (sitting || calm > 0) getNavigation().stop();
+            else follow();
             return;
         }
         boolean scared = tickCount % 5 == 0 && level().getNearestPlayer(getX(), getY(), getZ(), 4.0,
@@ -268,6 +572,6 @@ public class Vulture extends FlyingBird {
         // No comparte sitio: de dos buitres juntos, uno se va.
         boolean company = tickCount % 40 == 0
                 && others(getBoundingBox().inflate(10, 6, 10)).stream().anyMatch(v -> v.getId() < getId());
-        if (scared || company || isInWater() || (!onGround() && fallDistance > 1.5f) || --rest <= 0) takeOff();
+        if (scared || company || falling || --rest <= 0) takeOff();
     }
 }

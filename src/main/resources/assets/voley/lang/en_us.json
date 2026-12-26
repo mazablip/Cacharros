@@ -218,6 +218,10 @@
   "enchantment.voley.runico": "Runic",
   "block.voley.chalk_rune": "Chalk Rune",
   "item.voley.chalk.ayuda5": "With Runic it draws runes: surround a horse with them",
+  "entity.voley.vulture.sit": "The vulture stays here",
+  "entity.voley.vulture.follow": "The vulture follows you",
+  "entity.voley.vulture.fed": "Vulture: %s/%s meat",
+  "entity.voley.vulture.tamed": "The vulture is yours",
   "entity.voley.crow.sit": "The crow stays here",
   "entity.voley.crow.follow": "The crow follows you"
 }

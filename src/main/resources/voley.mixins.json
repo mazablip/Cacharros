@@ -5,6 +5,7 @@
   "client": [
     "AbstractClientPlayerMixin",
     "CreativeSectionsMixin",
+    "HumanoidModelMixin",
     "LivingEntityRendererMixin"
   ],
   "injectors": {

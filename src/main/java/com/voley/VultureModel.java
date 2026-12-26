@@ -130,7 +130,12 @@ public class VultureModel extends HierarchicalModel<Vulture> {
         head.yRot = headYaw * Mth.DEG_TO_RAD;
         // De vez en cuando baja el cuello a escarbar el suelo.
         float t = (age + bird.getId() * 37) % 220;
-        if (walk < 0.05f && t < 40) {
+        if (bird.isEating()) {
+            float bite = 0.6f + 0.4f * Math.abs(Mth.sin(age * 0.35f));
+            neck.xRot += 1.5f * bite;
+            body.xRot += 0.35f * bite;
+            head.xRot -= 0.2f * bite;
+        } else if (walk < 0.05f && t < 40 && !bird.perched()) {
             float peck = Mth.sin(t / 40f * Mth.PI);
             neck.xRot += 1.5f * peck;
             body.xRot += 0.35f * peck;

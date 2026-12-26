@@ -2,6 +2,12 @@ package com.voley;
 
 import java.util.ArrayDeque;
 import java.util.List;
+import java.util.UUID;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -32,6 +38,15 @@ public abstract class FlyingBird extends PathfinderMob {
     public static final int FLYING = 1;
     public static final int LANDING = 2;
     private static final EntityDataAccessor<Byte> STATE = SynchedEntityData.defineId(FlyingBird.class, EntityDataSerializers.BYTE);
+
+    private static final EntityDataAccessor<Boolean> TAMED = SynchedEntityData.defineId(FlyingBird.class, EntityDataSerializers.BOOLEAN);
+    /** Jugador en el que va posado (id de entidad; -1: en ninguno) y sitio. */
+    private static final EntityDataAccessor<Integer> PERCH_ON = SynchedEntityData.defineId(FlyingBird.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Byte> PERCH_SLOT = SynchedEntityData.defineId(FlyingBird.class, EntityDataSerializers.BYTE);
+
+    // Doma (servidor).
+    protected UUID owner;
+    protected boolean sitting;
 
     // Vuelo (servidor).
     private final ArrayDeque<Vec3> route = new ArrayDeque<>();
@@ -98,6 +113,9 @@ public abstract class FlyingBird extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(STATE, (byte) GROUND);
+        builder.define(TAMED, false);
+        builder.define(PERCH_ON, -1);
+        builder.define(PERCH_SLOT, (byte) 0);
     }
 
     public int state() {
@@ -161,7 +179,7 @@ public abstract class FlyingBird extends PathfinderMob {
         setDeltaMovement(-Mth.sin(yaw) * 0.08, 0.3, Mth.cos(yaw) * 0.08);
     }
 
-    private void setDown() {
+    protected void setDown() {
         setState(GROUND);
         setNoGravity(false);
         route.clear();
@@ -273,6 +291,7 @@ public abstract class FlyingBird extends PathfinderMob {
 
     @Override
     public void travel(Vec3 input) {
+        if (perched()) return;
         if (airborne() && !level().isClientSide) {
             move(MoverType.SELF, getDeltaMovement());
             return;
@@ -283,7 +302,200 @@ public abstract class FlyingBird extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
+        if (perched()) {
+            Player host = level().getEntity(perchedOn()) instanceof Player player ? player : null;
+            if (!level().isClientSide && (host == null || !canCarry(host))) {
+                getDown();
+            } else if (host != null) {
+                followHost(host);
+            }
+        } else if (level().isClientSide) {
+            noPhysics = false;
+        }
         if (level().isClientSide) animate();
+    }
+
+    // ---------- Doma ----------
+
+    public boolean isTamed() {
+        return entityData.get(TAMED);
+    }
+
+    public UUID owner() {
+        return owner;
+    }
+
+    public boolean isSitting() {
+        return sitting;
+    }
+
+    public void tame(UUID player) {
+        owner = player;
+        sitting = false;
+        entityData.set(TAMED, true);
+        setPersistenceRequired();
+    }
+
+    /** Al manso, con la mano vacía: agachado se sube encima; si no, se le manda quedarse o seguir. */
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (isTamed() && hand == InteractionHand.MAIN_HAND && player.getItemInHand(hand).isEmpty()) {
+            if (!level().isClientSide && player.getUUID().equals(owner)) {
+                if (player.isShiftKeyDown()) {
+                    tryPerch(player);
+                    return InteractionResult.CONSUME;
+                }
+                sitting = !sitting;
+                getNavigation().stop();
+                player.displayClientMessage(
+                        Component.translatable(getType().getDescriptionId() + (sitting ? ".sit" : ".follow")), true);
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    /** Deja lo que estuviera yendo a buscar. */
+    protected void forgetTarget() {
+    }
+
+    /** El ave mansa vuela hasta su dueño cuando se le aleja; si está muy lejos, aparece a su lado. */
+    protected boolean follow() {
+        if (owner == null || tickCount % 10 != 0) return false;
+        Player player = level().getPlayerByUUID(owner);
+        if (player == null || player.isSpectator() || distanceToSqr(player) < 10 * 10) return false;
+        Vec3 spot = spotNear(player.position());
+        if (distanceToSqr(player) > 32 * 32) {
+            getNavigation().stop();
+            moveTo(spot.x, spot.y, spot.z, getYRot(), 0);
+        } else {
+            forgetTarget();
+            takeOff(List.of(), spot);
+        }
+        return true;
+    }
+
+    /** Un hueco en el suelo junto al sitio elegido, para no amontonarse. */
+    protected Vec3 spotNear(Vec3 center) {
+        for (int i = 0; i < 12; i++) {
+            int x = Mth.floor(center.x) + random.nextInt(7) - 3;
+            int z = Mth.floor(center.z) + random.nextInt(7) - 3;
+            if (!loaded(x, z)) continue;
+            double y = surface(x, z);
+            if (Math.abs(y - center.y) > 1.5 || !level().getFluidState(BlockPos.containing(x, y - 1, z)).isEmpty()) continue;
+            Vec3 spot = new Vec3(x + 0.5, y, z + 0.5);
+            if (!forbidden(spot) && level().noCollision(this, getBoundingBox().move(spot.subtract(position())))) return spot;
+        }
+        return center;
+    }
+
+    // ---------- Posarse en un jugador ----------
+
+    public boolean perched() {
+        return entityData.get(PERCH_ON) >= 0;
+    }
+
+    /** Id del jugador que lo lleva, o -1. */
+    public int perchedOn() {
+        return entityData.get(PERCH_ON);
+    }
+
+    public int perchSlot() {
+        return entityData.get(PERCH_SLOT);
+    }
+
+    /** Las aves que lleva encima un jugador. */
+    public static List<FlyingBird> riding(Player player) {
+        return player.level().getEntitiesOfClass(FlyingBird.class, player.getBoundingBox().inflate(4),
+                b -> b.isAlive() && b.perchedOn() == player.getId());
+    }
+
+    protected static boolean canCarry(Player host) {
+        return host.isAlive() && !host.isSpectator() && !host.isInWater() && !host.isFallFlying() && !host.isSleeping();
+    }
+
+    /** Se sube al jugador si queda un sitio libre para su especie. */
+    protected abstract void tryPerch(Player player);
+
+    /** Punto donde van las patas mientras va posado. */
+    public abstract Vec3 perchPoint(Player host, float partial);
+
+    protected float perchYaw(Player host, float partial) {
+        return Mth.rotLerp(partial, host.yBodyRotO, host.yBodyRot);
+    }
+
+    protected static Vec3 right(float yaw) {
+        float rad = yaw * Mth.DEG_TO_RAD;
+        return new Vec3(-Mth.cos(rad), 0, -Mth.sin(rad));
+    }
+
+    protected void perchOn(Player player, int slot) {
+        getNavigation().stop();
+        forgetTarget();
+        sitting = false;
+        setState(GROUND);
+        entityData.set(PERCH_SLOT, (byte) slot);
+        entityData.set(PERCH_ON, player.getId());
+        setNoGravity(true);
+        followHost(player);
+    }
+
+    /** Se suelta sin moverse del sitio. */
+    protected void release() {
+        entityData.set(PERCH_ON, -1);
+        noPhysics = false;
+        setNoGravity(false);
+        setDeltaMovement(Vec3.ZERO);
+    }
+
+    /** Baja al suelo junto a quien lo llevaba. */
+    public void getDown() {
+        Entity host = level().getEntity(perchedOn());
+        release();
+        if (host != null && host.level() == level()) {
+            Vec3 side = right(host.getYRot()).scale(perchSlot() == 1 || perchSlot() == 2 ? 0.8 : -0.8);
+            Vec3 spot = host.position().add(side);
+            if (!level().noCollision(this, getBoundingBox().move(spot.subtract(position())))) spot = host.position();
+            setPos(spot.x, spot.y, spot.z);
+        }
+        rest = nextRest();
+    }
+
+    private void followHost(Player host) {
+        Vec3 at = perchPoint(host, 1f);
+        noPhysics = true;
+        setPos(at.x, at.y, at.z);
+        setDeltaMovement(Vec3.ZERO);
+        float yaw = perchYaw(host, 1f);
+        setYRot(yaw);
+        yBodyRot = yaw;
+        yHeadRot = yaw;
+        setOnGround(true);
+        fallDistance = 0;
+        walkAnimation.setSpeed(0);
+    }
+
+    @Override
+    public boolean isPickable() {
+        return !perched() && super.isPickable();
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !perched() && super.isPushable();
+    }
+
+    @Override
+    protected void doPush(Entity entity) {
+        if (!perched()) super.doPush(entity);
+    }
+
+    /** Posada no se asfixia ni la hiere (ni de rebote) quien la lleva. */
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        return (perched() && (source.is(DamageTypes.IN_WALL)
+                || (source.getEntity() != null && source.getEntity().getId() == perchedOn())))
+                || super.isInvulnerableTo(source);
     }
 
     private void animate() {
@@ -323,6 +535,10 @@ public abstract class FlyingBird extends PathfinderMob {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (!level().isClientSide && !isInvulnerableTo(source)) {
+            sitting = false;
+            if (perched()) getDown();
+        }
         boolean hurt = super.hurt(source, amount);
         if (hurt && !level().isClientSide && !airborne() && isAlive() && !isNoAi()) takeOff();
         return hurt;
@@ -339,8 +555,17 @@ public abstract class FlyingBird extends PathfinderMob {
     }
 
     @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (owner != null) tag.putUUID("Owner", owner);
+        tag.putBoolean("Sitting", sitting);
+    }
+
+    @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if (tag.hasUUID("Owner")) tame(tag.getUUID("Owner"));
+        sitting = tag.getBoolean("Sitting");
         // Si se guardó en pleno vuelo, que no se quede flotando.
         setNoGravity(false);
     }

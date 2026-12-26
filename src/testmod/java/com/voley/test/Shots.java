@@ -280,6 +280,7 @@ public class Shots implements ClientModInitializer {
         runeScript(mc);
         horseColorScript(mc);
         petCrowScript(mc);
+        tameVultureScript(mc);
     }
 
     // ---------- Tiza ----------
@@ -565,6 +566,101 @@ public class Shots implements ClientModInitializer {
         then(2, () -> {
             mc.options.hideGui = false;
             mc.options.fov().set(70);
+        });
+        cmd(1, "kill @e[type=!player]", "gamemode creative @a");
+    }
+
+    private static void interact(Minecraft mc, Entity target) {
+        Entity seen = mc.level.getEntity(target.getId());
+        if (seen != null) mc.gameMode.interact(mc.player, seen, InteractionHand.MAIN_HAND);
+    }
+
+    private void tameVultureScript(Minecraft mc) {
+        // Volando alto, la carne podrida lo hace bajar y se la come en el suelo.
+        cmd(3, "kill @e[type=!player]", "gamemode spectator @a", "tp @a 60.5 -50 20.5 0 30");
+        server(10, () -> {
+            VULTURE = spawnVulture(60.5, -60, 40.5, 0);
+            VULTURE.takeOff();
+        });
+        check(120, "buitre_vuela_antes_del_cebo", () -> VULTURE.airborne() && VULTURE.getY() > -54);
+        server(1, () -> {
+            var bait = new ItemEntity(serverPlayer().serverLevel(), 66.5, -59.9, 44.5, new ItemStack(Items.ROTTEN_FLESH));
+            bait.setDeltaMovement(Vec3.ZERO);
+            serverPlayer().serverLevel().addFreshEntity(bait);
+        });
+        then(1, () -> OK_A = false);
+        for (int i = 0; i < 70; i++) {
+            then(10, () -> OK_A |= !VULTURE.airborne() && VULTURE.isEating()
+                    && VULTURE.position().distanceTo(new Vec3(66.5, -60, 44.5)) < 3);
+        }
+        check(1, "buitre_baja_por_carne_podrida", () -> OK_A && VULTURE.getMainHandItem().isEmpty()
+                && serverPlayer().serverLevel().getEntitiesOfClass(ItemEntity.class, VULTURE.getBoundingBox().inflate(16),
+                        e -> e.getItem().is(Items.ROTTEN_FLESH)).isEmpty());
+        // Hacen falta 32 piezas de carne de cualquier tipo.
+        cmd(3, "gamemode survival @a", "clear @a", "tp @a 60.5 -60 92.5 0 25",
+                "item replace entity @a weapon.mainhand with minecraft:cooked_beef 20");
+        server(5, () -> VULTURE.moveTo(60.5, -60, 94.5, 90, 0));
+        then(15, () -> look(mc, 0, 25));
+        then(5, () -> interact(mc, VULTURE));
+        check(10, "buitre_pide_32", () -> !VULTURE.isTamed() && VULTURE.fed() == 20 && serverPlayer().getMainHandItem().isEmpty());
+        cmd(3, "item replace entity @a weapon.mainhand with minecraft:porkchop 20");
+        then(10, () -> interact(mc, VULTURE));
+        check(10, "buitre_se_domestica_con_32", () -> VULTURE.isTamed() && serverPlayer().getUUID().equals(VULTURE.owner())
+                && serverPlayer().getMainHandItem().getCount() == 8);
+        shot(5, "140_buitre_manso");
+        // Agachado y con la mano vacía, al brazo.
+        cmd(3, "clear @a");
+        then(5, () -> mc.options.keyShift.setDown(true));
+        then(10, () -> interact(mc, VULTURE));
+        then(8, () -> mc.options.keyShift.setDown(false));
+        check(5, "buitre_al_brazo", () -> VULTURE.perched() && VULTURE.perchSlot() == com.voley.Vulture.ARM);
+        cmd(5, "tp @a 60.5 -60 100.5 0 0");
+        check(20, "buitre_en_el_brazo_te_acompana", () -> VULTURE.perched()
+                && VULTURE.position().distanceTo(VULTURE.perchPoint(serverPlayer(), 1f)) < 0.2);
+        then(1, () -> {
+            mc.options.hideGui = true;
+            mc.options.fov().set(50);
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+            square(mc, 0, 0);
+        });
+        then(10, () -> square(mc, 0, 0));
+        shot(20, "141_buitre_en_el_brazo");
+        then(1, () -> square(mc, 40, 15));
+        then(10, () -> square(mc, 40, 15));
+        shot(20, "142_buitre_en_el_brazo_de_lado");
+        then(1, () -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.options.hideGui = false;
+            mc.options.fov().set(70);
+        });
+        // Al golpear a un cerdo, sale a por él, lo remata y vuelve al brazo.
+        server(3, () -> {
+            PIG = net.minecraft.world.entity.EntityType.PIG.create(serverPlayer().serverLevel());
+            PIG.moveTo(60.5, -60, 102.5, 0, 0);
+            PIG.setNoAi(true);
+            serverPlayer().serverLevel().addFreshEntity(PIG);
+        });
+        then(10, () -> look(mc, 0, 35));
+        then(10, () -> mc.gameMode.attack(mc.player, mc.level.getEntity(PIG.getId())));
+        check(5, "buitre_sale_a_atacar", () -> !VULTURE.perched() && VULTURE.airborne() && VULTURE.prey() != null);
+        then(1, () -> OK_B = false);
+        for (int i = 0; i < 60; i++) then(10, () -> OK_B |= !PIG.isAlive());
+        check(1, "buitre_acaba_con_la_presa", () -> OK_B);
+        then(1, () -> OK_C = false);
+        for (int i = 0; i < 40; i++) then(10, () -> OK_C |= VULTURE.perched());
+        check(1, "buitre_vuelve_al_brazo", () -> OK_C);
+        // Shift + clic en el suelo lo baja.
+        then(1, () -> look(mc, 0, 60));
+        then(5, () -> mc.options.keyShift.setDown(true));
+        then(8, () -> clickTop(mc, 60, -61, 101, 0.5, 0.5));
+        check(10, "buitre_baja_del_brazo", () -> !VULTURE.perched() && VULTURE.getY() < -59.5);
+        then(1, () -> mc.options.keyShift.setDown(false));
+        check(1, "buitre_manso_se_guarda", () -> {
+            var tag = new net.minecraft.nbt.CompoundTag();
+            VULTURE.saveWithoutId(tag);
+            com.voley.Vulture copy = Voley.VULTURE.create(serverPlayer().serverLevel());
+            copy.load(tag);
+            return copy.isTamed() && serverPlayer().getUUID().equals(copy.owner()) && copy.fed() == 32;
         });
         cmd(1, "kill @e[type=!player]", "gamemode creative @a");
     }

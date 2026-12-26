@@ -218,6 +218,10 @@
   "enchantment.voley.runico": "Rúnico",
   "block.voley.chalk_rune": "Runa de tiza",
   "item.voley.chalk.ayuda5": "Con Rúnico pinta runas: rodea con ellas a un caballo",
+  "entity.voley.vulture.sit": "El buitre se queda aquí",
+  "entity.voley.vulture.follow": "El buitre te sigue",
+  "entity.voley.vulture.fed": "El buitre: %s/%s de carne",
+  "entity.voley.vulture.tamed": "El buitre ya es tuyo",
   "entity.voley.crow.sit": "El cuervo se queda aquí",
   "entity.voley.crow.follow": "El cuervo te sigue"
 }

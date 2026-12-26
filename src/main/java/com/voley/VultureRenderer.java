@@ -4,14 +4,15 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
 /** Dibuja el buitre y lo inclina en los círculos, al subir y al bajar. */
-public class VultureRenderer extends MobRenderer<Vulture, VultureModel> {
+public class VultureRenderer extends FlyingBirdRenderer<Vulture, VultureModel> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Voley.id("vulture"), "main");
     private static final ResourceLocation TEXTURE = Voley.id("textures/entity/vulture.png");
     private static final float SCALE = 0.95f;
+    /** En el brazo se dibuja más recogido, para que no tape a quien lo lleva. */
+    private static final float ARM_SCALE = 0.65f;
     private static final float CENTER = 0.6f;
 
     public VultureRenderer(EntityRendererProvider.Context context) {
@@ -25,7 +26,8 @@ public class VultureRenderer extends MobRenderer<Vulture, VultureModel> {
 
     @Override
     protected void scale(Vulture bird, PoseStack pose, float partialTick) {
-        pose.scale(SCALE, SCALE, SCALE);
+        float size = bird.perched() ? ARM_SCALE : SCALE;
+        pose.scale(size, size, size);
     }
 
     @Override

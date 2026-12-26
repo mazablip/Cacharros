@@ -227,18 +227,25 @@ public class Voley implements ModInitializer {
             }
             return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
         });
-        // Shift + clic en un bloque con la mano vacía baja al suelo el último cuervo que se subió.
+        // Shift + clic en un bloque con la mano vacía baja un ave: primero el buitre del brazo y luego los cuervos.
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (hand != net.minecraft.world.InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || player.isSpectator()
                     || !player.getMainHandItem().isEmpty()) {
                 return net.minecraft.world.InteractionResult.PASS;
             }
-            var crows = Crow.riding(player);
-            if (crows.isEmpty()) return net.minecraft.world.InteractionResult.PASS;
+            var birds = FlyingBird.riding(player);
+            if (birds.isEmpty()) return net.minecraft.world.InteractionResult.PASS;
             if (!level.isClientSide) {
-                crows.stream().max(java.util.Comparator.comparingInt(Crow::perchSlot)).get().getDown();
+                birds.stream().max(java.util.Comparator.comparingInt(FlyingBird::perchSlot)).get().getDown();
             }
             return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+        });
+        // Al golpear a alguien con un buitre en el brazo, sale a por él.
+        net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+            if (!level.isClientSide && !player.isSpectator() && entity instanceof net.minecraft.world.entity.LivingEntity target) {
+                Vulture.sic(player, target);
+            }
+            return net.minecraft.world.InteractionResult.PASS;
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> SELECTIONS.clear());
     }

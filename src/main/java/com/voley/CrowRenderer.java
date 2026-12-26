@@ -7,18 +7,13 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
 /** Dibuja el cuervo y lo inclina en las curvas, al subir y al bajar. */
-public class CrowRenderer extends MobRenderer<Crow, CrowModel> {
+public class CrowRenderer extends FlyingBirdRenderer<Crow, CrowModel> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Voley.id("crow"), "main");
     private static final ResourceLocation TEXTURE = Voley.id("textures/entity/crow.png");
     private static final float SCALE = 0.75f;
@@ -51,31 +46,6 @@ public class CrowRenderer extends MobRenderer<Crow, CrowModel> {
     }
 
     private static final ResourceLocation WHITE = Voley.id("textures/entity/crow_white.png");
-
-    @Override
-    public Vec3 getRenderOffset(Crow crow, float partialTick) {
-        // Posado en un jugador se dibuja donde esté él en este fotograma, sin ir un tick por detrás.
-        if (crow.perched() && crow.level().getEntity(crow.perchedOn()) instanceof Player host) {
-            return crow.perchPoint(host, partialTick).subtract(crow.getPosition(partialTick));
-        }
-        return super.getRenderOffset(crow, partialTick);
-    }
-
-    @Override
-    public boolean shouldRender(Crow crow, Frustum frustum, double x, double y, double z) {
-        Minecraft mc = Minecraft.getInstance();
-        // En primera persona los propios no tapan la vista.
-        if (crow.perched() && mc.player != null && crow.perchedOn() == mc.player.getId() && mc.getCameraEntity() == mc.player
-                && mc.options.getCameraType().isFirstPerson()) {
-            return false;
-        }
-        return super.shouldRender(crow, frustum, x, y, z);
-    }
-
-    @Override
-    protected float getShadowRadius(Crow crow) {
-        return crow.perched() ? 0f : super.getShadowRadius(crow);
-    }
 
     @Override
     public ResourceLocation getTextureLocation(Crow crow) {
