@@ -649,7 +649,9 @@ public class Shots implements ClientModInitializer {
         then(1, () -> OK_C = false);
         for (int i = 0; i < 40; i++) then(10, () -> OK_C |= VULTURE.perched());
         check(1, "buitre_vuelve_al_brazo", () -> OK_C);
-        // Shift + clic en el suelo lo baja.
+        // Shift + clic en el suelo lo baja. El cerdo suelta chuletas: se vacía la mano antes.
+        then(1, () -> LOG.info("SHOTS INFO en la mano {}, posado {}", serverPlayer().getMainHandItem(), VULTURE.perched()));
+        cmd(3, "kill @e[type=item]", "clear @a");
         then(1, () -> look(mc, 0, 60));
         then(5, () -> mc.options.keyShift.setDown(true));
         then(8, () -> clickTop(mc, 60, -61, 101, 0.5, 0.5));
