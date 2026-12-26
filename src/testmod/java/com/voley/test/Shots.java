@@ -852,8 +852,8 @@ public class Shots implements ClientModInitializer {
                 OK_A |= serverPlayer().getVehicle() == VULTURE;
                 if (serverPlayer().isPassenger()) look(mc, -50, 5);
             });
-            if (i == 14) shot(0, "158_rescate");
-            if (i == 28) shot(0, "159_rescate_subiendo");
+            if (i == 0) shot(0, "158_rescate");
+            if (i == 3) shot(0, "159_rescate_subiendo");
         }
         check(1, "buitre_te_agarra", () -> OK_A);
         check(40, "buitre_te_devuelve_al_bloque", () -> onPlatform());
