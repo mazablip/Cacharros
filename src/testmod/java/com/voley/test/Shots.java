@@ -868,7 +868,10 @@ public class Shots implements ClientModInitializer {
         shot(1, "162_fenix_vuelo");
         // La curva es suave: la mirada gira de golpe y el ave la sigue con inercia.
         then(1, () -> look(mc, 90, 0));
-        then(3, () -> OK_A = Math.abs(clientPhoenix(mc).getYRot()) > 2 && Math.abs(clientPhoenix(mc).getYRot()) < 45);
+        then(3, () -> {
+            float turned = Math.abs(net.minecraft.util.Mth.wrapDegrees(clientPhoenix(mc).getYRot()));
+            OK_A = turned > 2 && turned < 45;
+        });
         check(1, "fenix_gira_con_suavidad", () -> OK_A);
         shot(4, "163_fenix_curva");
         check(40, "fenix_termina_el_giro", () -> Math.abs(net.minecraft.util.Mth.wrapDegrees(clientPhoenix(mc).getYRot() - 90)) < 8);
@@ -946,6 +949,9 @@ public class Shots implements ClientModInitializer {
     }
 
     private void rescueScript(Minecraft mc) {
+        cmd(3, "tp @a 60.5 -60 120.5");
+        then(40, () -> {
+        });
         cmd(3, "kill @e[type=!player]", "gamemode survival @a", "clear @a", "effect give @a minecraft:instant_health 1 4",
                 "fill 58 -41 118 62 -41 122 minecraft:stone", "tp @a 60.5 -40 120.5 -90 30");
         server(20, () -> {

@@ -1,5 +1,6 @@
 package com.voley;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
@@ -84,6 +85,19 @@ public class PhoenixModel extends HierarchicalModel<Phoenix> {
         if (open) wings(phoenix, partial, spread, air ? phoenix.flapPhase(partial) : age * 0.12f,
                 air ? phoenix.flapAmp(partial) : 0.35f * spread);
         crest(phoenix, partial, age);
+        if (riderEyes(phoenix)) {
+            // Para quien lo monta en primera persona: sin penacho y con el cuello más bajo, que no tape el camino.
+            for (ModelPart plume : crest) plume.visible = false;
+            neck1.xRot += 0.45f;
+            head.xRot -= 0.4f;
+        } else {
+            for (ModelPart plume : crest) plume.visible = true;
+        }
+    }
+
+    private static boolean riderEyes(Phoenix phoenix) {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player != null && phoenix.getFirstPassenger() == mc.player && mc.options.getCameraType().isFirstPerson();
     }
 
     /** Alas abiertas. «fold» (0..1) las recoge contra el costado para que no salten al posarse o despegar. */
