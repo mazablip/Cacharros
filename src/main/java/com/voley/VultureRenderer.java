@@ -26,7 +26,7 @@ public class VultureRenderer extends FlyingBirdRenderer<Vulture, VultureModel> {
 
     @Override
     protected void scale(Vulture bird, PoseStack pose, float partialTick) {
-        float size = bird.perched() ? ARM_SCALE : SCALE;
+        float size = (bird.perched() ? ARM_SCALE : SCALE) * (bird.isBaby() ? 0.55f : 1f);
         pose.scale(size, size, size);
     }
 

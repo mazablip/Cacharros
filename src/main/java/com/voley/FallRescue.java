@@ -63,7 +63,7 @@ public final class FallRescue {
         if (safe == null || track.used || !falling || safe.y - now.y < TRIGGER_DROP || !canRescue(player)) return;
         if (Math.hypot(now.x - safe.x, now.z - safe.z) > 24 || safe.y - landingHeight(player) < DANGER_DROP) return;
         player.serverLevel().getEntitiesOfClass(Vulture.class, player.getBoundingBox().inflate(64, 160, 64),
-                        v -> v.isAlive() && player.getUUID().equals(v.owner()) && !v.isSitting() && !v.isVehicle() && !v.isNoAi())
+                        v -> v.isAlive() && player.getUUID().equals(v.owner()) && !v.isSitting() && !v.isVehicle() && !v.isNoAi() && !v.isBaby())
                 // El del brazo primero; si no, el más cercano.
                 .stream().min(Comparator.<Vulture>comparingInt(v -> v.perchedOn() == player.getId() ? 0 : 1)
                         .thenComparingDouble(v -> v.distanceToSqr(player)))

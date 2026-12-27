@@ -21,6 +21,14 @@ public class PhoenixFire extends SmallFireball {
         super(type, level);
     }
 
+    /** No da a quien lo lanza, ni a su montura, ni a quien vaya montado con él. */
+    @Override
+    protected boolean canHitEntity(Entity target) {
+        Entity owner = getOwner();
+        if (owner != null && (target == owner || target.getRootVehicle() == owner.getRootVehicle())) return false;
+        return super.canHitEntity(target);
+    }
+
     @Override
     protected void onHitEntity(EntityHitResult result) {
         Entity target = result.getEntity();

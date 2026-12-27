@@ -73,6 +73,11 @@ public class Phoenix extends FlyingBird implements TiltedMount {
     private double orbit;
     /** Sigue agachado desde que iba en el aire: aún no cuenta para bajarse. */
     private boolean sneakLatch;
+    // Fuego del jinete (servidor).
+    private static final int BREATH_EVERY = 8;
+    private int lastBreath = -BREATH_EVERY;
+    private Vec3 lastPos;
+    private Vec3 pace = Vec3.ZERO;
 
     // Vuelo montado (cliente del jinete).
     private boolean riddenFlying;
@@ -312,7 +317,8 @@ public class Phoenix extends FlyingBird implements TiltedMount {
         if (airborne()) setDown();
         player.setYRot(getYRot());
         if (player.startRiding(this)) {
-            player.displayClientMessage(Component.translatable("entity.voley.phoenix.ride"), true);
+            player.displayClientMessage(Component.translatable("entity.voley.phoenix.ride",
+                    Component.keybind("key.voley.phoenix_fire")), true);
         }
     }
 
@@ -477,6 +483,30 @@ public class Phoenix extends FlyingBird implements TiltedMount {
         }
         fallDistance = 0;
         rider.resetFallDistance();
+        // Lo que avanza por tick (la montura la mueve el cliente: aquí solo se ven las posiciones).
+        Vec3 moved = lastPos == null ? Vec3.ZERO : position().subtract(lastPos);
+        pace = moved.lengthSqr() > 16 ? Vec3.ZERO : moved;
+        lastPos = position();
+    }
+
+    /** El jinete pide fuego: sale del pico hacia donde apunta la mira. */
+    public void breathe(Player rider) {
+        if (getControllingPassenger() != rider || tickCount - lastBreath < BREATH_EVERY) return;
+        lastBreath = tickCount;
+        Vec3 look = rider.getLookAngle();
+        // El pico, adelantado lo que avanzará mientras el disparo llega a la pantalla.
+        Vec3 mouth = position().add(0, 1.9, 0).add(Vec3.directionFromRotation(getXRot(), getYRot()).scale(3.2)).add(pace.scale(2));
+        Vec3 aim = rider.pick(48, 1f, false).getLocation();
+        if (aim.distanceTo(mouth) < 6) aim = mouth.add(look.scale(12));
+        Vec3 way = aim.subtract(mouth).normalize();
+        PhoenixFire fire = new PhoenixFire(Voley.PHOENIX_FIRE, level());
+        fire.setOwner(rider);
+        fire.setPos(mouth.x, mouth.y, mouth.z);
+        // Lanzado, el fuego tiene que seguir yendo por delante.
+        fire.setDeltaMovement(way.scale(1.6 + Math.max(0, pace.dot(way))));
+        level().addFreshEntity(fire);
+        level().playSound(null, getX(), getY(), getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.NEUTRAL, 1.4f,
+                0.7f + random.nextFloat() * 0.2f);
     }
 
     // ---------- Cenizas ----------

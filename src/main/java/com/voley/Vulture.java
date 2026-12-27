@@ -24,6 +24,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.sounds.SoundEvent;
@@ -96,6 +97,11 @@ public class Vulture extends FlyingBird {
     public static AttributeSupplier.Builder attributes() {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 14).add(Attributes.MOVEMENT_SPEED, 0.2)
                 .add(Attributes.ATTACK_DAMAGE, 3);
+    }
+
+    @Override
+    protected Item laidEgg() {
+        return Voley.VULTURE_LAID_EGG;
     }
 
     @Override
@@ -622,7 +628,7 @@ public class Vulture extends FlyingBird {
     /** Su dueño ha golpeado a alguien: el que lleva en el brazo sale a por ello. */
     public static void sic(Player player, LivingEntity target) {
         for (FlyingBird bird : riding(player)) {
-            if (bird instanceof Vulture vulture && player.getUUID().equals(vulture.owner) && vulture.mayAttack(player, target)) {
+            if (bird instanceof Vulture vulture && player.getUUID().equals(vulture.owner) && !vulture.isBaby() && vulture.mayAttack(player, target)) {
                 vulture.release();
                 vulture.takeOff(List.of(), null);
                 vulture.prey = target;
@@ -697,7 +703,7 @@ public class Vulture extends FlyingBird {
                 meatTime = 0;
                 if (meat != null) prey = null;
             }
-            if (meat == null && calm == 0 && prey == null && huntCooldown == 0 && tickCount % 10 == 0) {
+            if (meat == null && calm == 0 && prey == null && huntCooldown == 0 && tickCount % 10 == 0 && !isBaby()) {
                 prey = findPrey();
                 huntTime = 0;
                 climbing = 0;

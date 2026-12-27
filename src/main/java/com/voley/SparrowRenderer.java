@@ -26,6 +26,7 @@ public class SparrowRenderer extends FlyingBirdRenderer<Sparrow, SparrowModel> {
 
     @Override
     protected void scale(Sparrow bird, PoseStack pose, float partialTick) {
-        pose.scale(SCALE, SCALE, SCALE);
+        float size = bird.isBaby() ? SCALE * 0.6f : SCALE;
+        pose.scale(size, size, size);
     }
 }

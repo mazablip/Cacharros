@@ -4,6 +4,10 @@ import java.util.ArrayDeque;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -44,6 +48,14 @@ public abstract class FlyingBird extends PathfinderMob {
     private static final EntityDataAccessor<Integer> PERCH_ON = SynchedEntityData.defineId(FlyingBird.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Byte> PERCH_SLOT = SynchedEntityData.defineId(FlyingBird.class, EntityDataSerializers.BYTE);
 
+    /** Las crías (salen de los huevos) miden la mitad, no ponen y no echan a volar por su cuenta. */
+    private static final EntityDataAccessor<Boolean> BABY = SynchedEntityData.defineId(FlyingBird.class, EntityDataSerializers.BOOLEAN);
+    public static final int BABY_TICKS = 24000;
+
+    // Cría y huevos (servidor).
+    private int growTime;
+    private int eggTime;
+
     // Doma (servidor).
     protected UUID owner;
     protected boolean sitting;
@@ -61,6 +73,7 @@ public abstract class FlyingBird extends PathfinderMob {
     protected FlyingBird(EntityType<? extends FlyingBird> type, Level level) {
         super(type, level);
         rest = nextRest();
+        eggTime = nextEggTime();
     }
 
     /** Cifras de vuelo de una especie: velocidades en bloques por tick y giros en grados por tick. */
@@ -116,6 +129,7 @@ public abstract class FlyingBird extends PathfinderMob {
         builder.define(TAMED, false);
         builder.define(PERCH_ON, -1);
         builder.define(PERCH_SLOT, (byte) 0);
+        builder.define(BABY, false);
     }
 
     public int state() {
@@ -313,6 +327,58 @@ public abstract class FlyingBird extends PathfinderMob {
             noPhysics = false;
         }
         if (level().isClientSide) animate();
+        else if (isAlive()) growOrLay();
+    }
+
+    // ---------- Huevos y crías ----------
+
+    /** El huevo que pone esta especie; null si no pone. */
+    protected Item laidEgg() {
+        return null;
+    }
+
+    private int nextEggTime() {
+        // Como las gallinas: entre 5 y 10 minutos.
+        return 6000 + random.nextInt(6000);
+    }
+
+    /** Ticks que faltan para el siguiente huevo (las pruebas lo adelantan). */
+    public void setEggTime(int ticks) {
+        eggTime = ticks;
+    }
+
+    private void growOrLay() {
+        if (isBaby()) {
+            rest = Math.max(rest, 100);
+            if (--growTime <= 0) setBaby(false);
+        } else if (laidEgg() != null && --eggTime <= 0 && onGround() && !airborne() && !perched() && !isPassenger() && !isInWater()) {
+            eggTime = nextEggTime();
+            spawnAtLocation(laidEgg());
+            playSound(SoundEvents.CHICKEN_EGG, 1f, 1f + (random.nextFloat() - random.nextFloat()) * 0.2f);
+        }
+    }
+
+    @Override
+    public boolean isBaby() {
+        return entityData.get(BABY);
+    }
+
+    @Override
+    public void setBaby(boolean baby) {
+        entityData.set(BABY, baby);
+        growTime = baby ? BABY_TICKS : 0;
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        if (BABY.equals(key)) refreshDimensions();
+        super.onSyncedDataUpdated(key);
+    }
+
+    /** Recién salida de un huevo lanzado: una cría salvaje de su especie. */
+    public void hatch(ServerLevelAccessor level) {
+        finalizeSpawn(level, level.getCurrentDifficultyAt(blockPosition()), MobSpawnType.TRIGGERED, null);
+        setBaby(true);
     }
 
     // ---------- Doma ----------
@@ -569,6 +635,8 @@ public abstract class FlyingBird extends PathfinderMob {
         super.addAdditionalSaveData(tag);
         if (owner != null) tag.putUUID("Owner", owner);
         tag.putBoolean("Sitting", sitting);
+        tag.putInt("EggTime", eggTime);
+        if (isBaby()) tag.putInt("Growing", growTime);
     }
 
     @Override
@@ -576,6 +644,9 @@ public abstract class FlyingBird extends PathfinderMob {
         super.readAdditionalSaveData(tag);
         if (tag.hasUUID("Owner")) tame(tag.getUUID("Owner"));
         sitting = tag.getBoolean("Sitting");
+        if (tag.contains("EggTime")) eggTime = tag.getInt("EggTime");
+        entityData.set(BABY, tag.contains("Growing"));
+        growTime = tag.getInt("Growing");
         // Si se guardó en pleno vuelo, que no se quede flotando.
         setNoGravity(false);
     }

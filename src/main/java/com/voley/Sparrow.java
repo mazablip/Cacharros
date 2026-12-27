@@ -24,6 +24,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -74,6 +75,11 @@ public class Sparrow extends FlyingBird {
             SpawnGroupData data) {
         setFemale(random.nextBoolean());
         return super.finalizeSpawn(level, difficulty, reason, data);
+    }
+
+    @Override
+    protected Item laidEgg() {
+        return Voley.SPARROW_LAID_EGG;
     }
 
     /** Dormido: quieto en el suelo porque se lo han pedido. */

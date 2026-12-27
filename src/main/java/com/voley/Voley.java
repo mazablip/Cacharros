@@ -99,6 +99,13 @@ public class Voley implements ModInitializer {
                     .eyeHeight(0.9f).clientTrackingRange(10).updateInterval(1).build("vulture"));
     public static final Item VULTURE_EGG = Registry.register(BuiltInRegistries.ITEM, id("vulture_spawn_egg"),
             new net.minecraft.world.item.SpawnEggItem(VULTURE, 0x3C2C23, 0xC67064, new Item.Properties()));
+    /** Huevos que ponen las aves (los "spawn_egg" de arriba son los de creativo). */
+    public static final EntityType<BirdEgg> BIRD_EGG = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("bird_egg"),
+            EntityType.Builder.<BirdEgg>of(BirdEgg::new, MobCategory.MISC).sized(0.25f, 0.25f)
+                    .clientTrackingRange(4).updateInterval(10).build("bird_egg"));
+    public static final Item CROW_LAID_EGG = Registry.register(BuiltInRegistries.ITEM, id("crow_egg"), new BirdEggItem(CROW));
+    public static final Item VULTURE_LAID_EGG = Registry.register(BuiltInRegistries.ITEM, id("vulture_egg"), new BirdEggItem(VULTURE));
+    public static final Item SPARROW_LAID_EGG = Registry.register(BuiltInRegistries.ITEM, id("sparrow_egg"), new BirdEggItem(SPARROW));
     public static final EntityType<Phoenix> PHOENIX = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("phoenix"),
             EntityType.Builder.<Phoenix>of(Phoenix::new, MobCategory.CREATURE).sized(1.8f, 2.4f)
                     .eyeHeight(2.0f).fireImmune().clientTrackingRange(10).updateInterval(1).build("phoenix"));
@@ -226,6 +233,14 @@ public class Voley implements ModInitializer {
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(SPARROW, Sparrow.attributes());
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(VULTURE, Vulture.attributes());
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(PHOENIX, Phoenix.attributes());
+        for (Item egg : new Item[]{CROW_LAID_EGG, VULTURE_LAID_EGG, SPARROW_LAID_EGG}) {
+            net.minecraft.world.level.block.DispenserBlock.registerProjectileBehavior(egg);
+        }
+        // El fénix montado escupe fuego cuando su jinete pulsa la tecla.
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playC2S().register(PhoenixBreathPayload.TYPE, PhoenixBreathPayload.CODEC);
+        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(PhoenixBreathPayload.TYPE, (payload, context) -> {
+            if (context.player().getVehicle() instanceof Phoenix phoenix) phoenix.breathe(context.player());
+        });
         // De vez en cuando, un caballo salvaje recién cargado resulta ser un pegaso.
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             if (entity instanceof net.minecraft.world.entity.animal.horse.Horse horse) maybeReplaceHorse(horse, Pegasus.REPLACE_CHANCE);

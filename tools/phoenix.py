@@ -304,18 +304,76 @@ def brow_paint(face, i, j, fw, fh, pt):
     return heat(0.9 if face == 'top' and i % 2 == 0 else 0.76 if face == 'top' else 0.62)
 
 
+def shade(col, k):
+    return tuple(max(0, min(255, int(q * k))) for q in col)
+
+
 def leg_paint(face, i, j, fw, fh, pt):
-    if j % 3 == 0:
-        return (168, 98, 26)
-    return (248, 186, 52) if face == 'front' else (218, 148, 36)
+    """Tarso de ave: placas anchas por delante, escamas pequeñas a los lados y sombra hacia el pie."""
+    if face == 'top':
+        return (196, 112, 30)
+    if face == 'bottom':
+        return (120, 62, 20)
+    if face == 'front':
+        col = ((255, 214, 92), (236, 166, 44), (146, 78, 24))[j % 3]
+        if i in (0, fw - 1):
+            col = shade(col, 0.82)
+    else:
+        row = j // 2
+        col = (232, 160, 42) if j % 2 == 0 else (196, 122, 32)
+        if (i + row) % 2 == 0 and j % 2 == 1:
+            col = (132, 70, 22)                    # juntas entre escamas
+        elif (i + row) % 2 == 1 and j % 2 == 0:
+            col = (250, 188, 60)
+        if face == 'back':
+            col = shade(col, 0.8)
+    # Arriba se tiñe del rojo del plumaje; abajo se oscurece.
+    if j < 3:
+        k = (3 - j) / 4
+        col = tuple(int(q * (1 - k) + r * k) for q, r in zip(col, (214, 62, 16)))
+    return shade(col, 1.04 - 0.2 * max(0, j - 6) / 5)
+
+
+def foot_paint(face, i, j, fw, fh, pt):
+    if face == 'bottom':
+        return (132, 70, 24)
+    if face == 'top':
+        return (250, 190, 62) if (i + j) % 2 else (218, 146, 40)
+    return (226, 156, 42) if j == 0 else (158, 90, 28)
 
 
 def toe_paint(face, i, j, fw, fh, pt):
-    return (246, 184, 52) if face == 'top' and int(pt[2]) % 2 else (206, 136, 34)
+    """Dedo en tres falanges: placas claras arriba, arrugas en las articulaciones y yemas oscuras debajo."""
+    joint = int(math.floor(pt[2])) % 3 == 0
+    if face == 'bottom':
+        return (108, 56, 22) if joint else (160, 92, 34)
+    if face == 'top':
+        if joint:
+            return (150, 80, 24)
+        return (255, 208, 82) if int(math.floor(pt[2])) % 3 == 2 else (232, 164, 44)
+    col = (224, 154, 40) if j == 0 else (172, 102, 30)
+    return shade(col, 0.75) if joint else col
 
 
 def claw_paint(face, i, j, fw, fh, pt):
-    return (56, 24, 16)
+    """Garra negra con un brillo en el lomo y la raíz rojiza."""
+    if face == 'top':
+        return (132, 92, 74) if int(math.floor(pt[2])) % 2 == 0 else (58, 30, 24)
+    return (86, 44, 28) if j == 0 else (30, 14, 12)
+
+
+def fringe_paint(face, i, j, fw, fh, pt, box=None):
+    """Plumas que cuelgan del muslo sobre el tarso, en puntas desiguales."""
+    if face != 'west':
+        return None
+    length = 1 + (i * 7 + 3) % fh                  # largo distinto en cada columna
+    length = max(2, min(fh, length if i % 2 else fh - (i % 3)))
+    if j >= length:
+        return None
+    return heat(0.34 + 0.5 * j / max(1, fh - 1) + (0.06 if i % 2 else -0.04))
+
+
+fringe_paint.wants_box = True
 
 
 # ---------------------------------------------------------------- modelo
@@ -450,13 +508,18 @@ def build():
             plane(-4.5, 0, 0, 9, 17, vane('z', 0.2, 0.72, 150 + (i == 2)), 'cov%d' % (i == 2))]))
 
     # ---- patas
-    leg = Part('legL', (5.5, 7, 2), cubes=[Cube(-3.5, -4, -4, 7, 10, 8, body_paint(0.4, 0.74, 4, True))])
+    leg = Part('legL', (5.5, 7, 2), cubes=[
+        Cube(-3.5, -4, -4, 7, 10, 8, body_paint(0.4, 0.74, 4, True)),
+        vplane(3.55, 3, -4, 6, 8, fringe_paint), vplane(-3.55, 3, -4, 6, 8, fringe_paint)])
     shank = leg.add(Part('shank', (0, 5, 1), cubes=[Cube(-2, 0, -2, 4, 11, 4, leg_paint)]))
-    foot = shank.add(Part('foot', (0, 10, 0), cubes=[Cube(-2, -0.5, -2, 4, 2, 4, toe_paint)]))
+    foot = shank.add(Part('foot', (0, 10, 0), cubes=[Cube(-2.5, -0.5, -2.5, 5, 2, 5, foot_paint)]))
     for i, (tx, ry) in enumerate(((1.6, -0.42), (0, 0.0), (-1.6, 0.42))):
         foot.add(Part('toe%d' % i, (tx, 0, -1), (0, ry, 0), [
-            Cube(-1, -0.4, -7, 2, 2, 7, toe_paint, 'toe'), Cube(-0.5, 0.1, -9, 1, 2, 2, claw_paint, 'claw')]))
-    foot.add(Part('toe3', (0, 0, 1), cubes=[Cube(-1, -0.4, 0, 2, 2, 5, toe_paint), Cube(-0.5, 0.1, 5, 1, 2, 2, claw_paint, 'claw')]))
+            Cube(-1, -0.4, -7, 2, 2, 7, toe_paint, 'toe'), Cube(-0.5, 0.1, -9, 1, 1, 2, claw_paint, 'claw'),
+            Cube(-0.5, 0.6, -9.8, 1, 1, 1, claw_paint, 'hook')]))
+    foot.add(Part('toe3', (0, 0, 1), cubes=[
+        Cube(-1, -0.4, 0, 2, 2, 5, toe_paint), Cube(-0.5, 0.1, 5, 1, 1, 2, claw_paint, 'claw'),
+        Cube(-0.5, 0.6, 6.8, 1, 1, 1, claw_paint, 'hook')]))
     root.add(leg)
     root.add(mirrored(leg, lambda n: 'legR' if n == 'legL' else n))
 
@@ -647,9 +710,69 @@ def num(v):
     return ('0' if s == '-0' else s) + 'f'
 
 
+def world_faces(root):
+    """Todas las caras con área, en la postura de reposo."""
+    import numpy as np
+    from phoenix_preview import rot_matrix
+    out = []
+
+    def walk(part, m, off):
+        off = off + m @ np.array(part.pivot, float)
+        m = m @ rot_matrix(*part.rot)
+        for c in part.cubes:
+            o, s = np.array(c.o, float), np.array(c.s, float)
+            for ax in range(3):
+                u, v = [a for a in range(3) if a != ax]
+                if s[u] == 0 or s[v] == 0:
+                    continue
+                for side in (0, 1):
+                    p = o.copy()
+                    p[ax] += s[ax] * side
+                    eu, ev, n = np.zeros(3), np.zeros(3), np.zeros(3)
+                    eu[u], ev[v], n[ax] = s[u], s[v], 1 if side else -1
+                    out.append((c, off + m @ p, m @ eu, m @ ev, m @ n))
+        for child in part.children:
+            walk(child, m, off)
+
+    for top in root.children:
+        walk(top, np.eye(3), np.zeros(3))
+    return out
+
+
+def levels(root):
+    """Dos caras en el mismo plano, mirando al mismo lado y solapadas, parpadean en el juego. Devuelve a cada cubo un
+    nivel distinto del de aquellos con los que se pisa (coloreado voraz)."""
+    import numpy as np
+    faces = world_faces(root)
+    g = (np.arange(10) + 0.5) / 10
+    clashes = {}
+    for k, (c, p, eu, ev, n) in enumerate(faces):
+        pts = None
+        for c2, p2, eu2, ev2, n2 in faces[k + 1:]:
+            if c2 is c or n @ n2 < 0.9999 or abs((p2 - p) @ n) > 0.02:
+                continue
+            if pts is None:
+                pts = np.array([p + eu * a + ev * b for a in g for b in g])
+            d = pts - p2
+            a, b = d @ eu2 / (eu2 @ eu2), d @ ev2 / (ev2 @ ev2)
+            if np.any((a > 0.001) & (a < 0.999) & (b > 0.001) & (b < 0.999)):
+                clashes.setdefault(id(c), set()).add(id(c2))
+                clashes.setdefault(id(c2), set()).add(id(c))
+    out = {}
+    for part in root.walk():
+        for c in part.cubes:
+            used = {out.get(other) for other in clashes.get(id(c), ())}
+            level = 0
+            while level in used:
+                level += 1
+            out[id(c)] = level
+    return out
+
+
 def java(root, path=JAVA, name='PhoenixMesh', what='del ave fénix', tool='tools/phoenix.py'):
     out = ['package com.voley;', '',
            'import net.minecraft.client.model.geom.PartPose;',
+           'import net.minecraft.client.model.geom.builders.CubeDeformation;',
            'import net.minecraft.client.model.geom.builders.CubeListBuilder;',
            'import net.minecraft.client.model.geom.builders.LayerDefinition;',
            'import net.minecraft.client.model.geom.builders.MeshDefinition;',
@@ -659,6 +782,7 @@ def java(root, path=JAVA, name='PhoenixMesh', what='del ave fénix', tool='tools
            '    private %s() {' % name, '    }', '']
     methods = []
     count = [0]
+    level = levels(root)
 
     def emit(part, parent, lines):
         count[0] += 1
@@ -666,8 +790,16 @@ def java(root, path=JAVA, name='PhoenixMesh', what='del ave fénix', tool='tools
         builder = 'CubeListBuilder.create()'
         for c in part.cubes:
             w, h, d = (int(math.ceil(v)) for v in c.s)
-            builder += '\n                .mirror(%s).texOffs(%d, %d).addBox(%s, %s, %s, %d, %d, %d)' % (
-                'true' if c.mirror else 'false', c.uv[0], c.uv[1], num(c.o[0]), num(c.o[1]), num(c.o[2]), w, h, d)
+            # Los cubos se inflan; las láminas se corren por su eje fino (inflarlas les daría cantos sin textura).
+            grow = 0.015 * level[id(c)]
+            origin, extra = list(c.o), ''
+            if grow and 0 in c.s:
+                origin[c.s.index(0)] += grow
+            elif grow:
+                extra = ', new CubeDeformation(%s)' % num(grow)
+            builder += '\n                .mirror(%s).texOffs(%d, %d).addBox(%s, %s, %s, %d, %d, %d%s)' % (
+                'true' if c.mirror else 'false', c.uv[0], c.uv[1], num(origin[0]), num(origin[1]), num(origin[2]),
+                w, h, d, extra)
         pose = 'PartPose.offsetAndRotation(%s, %s, %s, %s, %s, %s)' % (tuple(num(v) for v in part.pivot) + tuple(num(v) for v in part.rot))
         lines.append('        PartDefinition %s = %s.addOrReplaceChild("%s", %s,\n                %s);' % (var, parent, part.name, builder, pose))
         for child in part.children:

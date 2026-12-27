@@ -33,6 +33,16 @@ public class VoleyClient implements ClientModInitializer {
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.EDITOR_MENU, PegasusEditorScreen::new);
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.DNA_MENU, PegasusDnaScreen::new);
         PegasusHud.register();
+        var breath = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(
+                new net.minecraft.client.KeyMapping("key.voley.phoenix_fire", org.lwjgl.glfw.GLFW.GLFW_KEY_R, "key.categories.voley"));
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            boolean tapped = false;
+            while (breath.consumeClick()) tapped = true;
+            if ((tapped || breath.isDown()) && client.player != null && client.player.getVehicle() instanceof Phoenix) {
+                net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new PhoenixBreathPayload());
+            }
+        });
+        EntityRendererRegistry.register(Voley.BIRD_EGG, net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         // Las teclas del jinete del fénix.
         PhoenixControls.read = rider -> {
             var mc = net.minecraft.client.Minecraft.getInstance();

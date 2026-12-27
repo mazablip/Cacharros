@@ -54,7 +54,8 @@ public class CrowRenderer extends FlyingBirdRenderer<Crow, CrowModel> {
 
     @Override
     protected void scale(Crow crow, PoseStack pose, float partialTick) {
-        pose.scale(SCALE, SCALE, SCALE);
+        float size = crow.isBaby() ? SCALE * 0.6f : SCALE;
+        pose.scale(size, size, size);
     }
 
     @Override

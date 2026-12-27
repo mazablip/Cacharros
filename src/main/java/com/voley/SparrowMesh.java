@@ -1,6 +1,7 @@
 package com.voley;
 
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -25,7 +26,7 @@ public final class SparrowMesh {
                 .mirror(false).texOffs(22, 0).addBox(-3f, -2f, -2.5f, 6, 4, 5),
                 PartPose.offsetAndRotation(0f, 20f, 0f, 0f, 0f, 0f));
         PartDefinition p2 = p1.addOrReplaceChild("head", CubeListBuilder.create()
-                .mirror(false).texOffs(0, 0).addBox(-3f, -4f, -3f, 6, 5, 5),
+                .mirror(false).texOffs(0, 0).addBox(-3f, -4f, -3f, 6, 5, 5, new CubeDeformation(0.015f)),
                 PartPose.offsetAndRotation(0f, -1.5f, -2f, 0f, 0f, 0f));
         PartDefinition p3 = p2.addOrReplaceChild("beak", CubeListBuilder.create()
                 .mirror(false).texOffs(21, 0).addBox(-1f, 0f, -1f, 2, 1, 1),
@@ -60,7 +61,7 @@ public final class SparrowMesh {
                 .mirror(false).texOffs(0, 0).addBox(-0.5f, 0f, -0.5f, 1, 2, 1),
                 PartPose.offsetAndRotation(1.5f, 22f, 0.5f, 0f, 0f, 0f));
         PartDefinition p12 = p11.addOrReplaceChild("footL", CubeListBuilder.create()
-                .mirror(false).texOffs(15, 0).addBox(-0.5f, 0f, -2f, 2, 0, 2),
+                .mirror(false).texOffs(15, 0).addBox(-0.5f, 0.015f, -2f, 2, 0, 2),
                 PartPose.offsetAndRotation(0f, 1.98f, 0f, 0f, 0f, 0f));
     }
 
@@ -69,7 +70,7 @@ public final class SparrowMesh {
                 .mirror(true).texOffs(0, 0).addBox(-0.5f, 0f, -0.5f, 1, 2, 1),
                 PartPose.offsetAndRotation(-1.5f, 22f, 0.5f, 0f, 0f, 0f));
         PartDefinition p14 = p13.addOrReplaceChild("footR", CubeListBuilder.create()
-                .mirror(true).texOffs(15, 0).addBox(-1.5f, 0f, -2f, 2, 0, 2),
+                .mirror(true).texOffs(15, 0).addBox(-1.5f, 0.015f, -2f, 2, 0, 2),
                 PartPose.offsetAndRotation(0f, 1.98f, 0f, 0f, 0f, 0f));
     }
 }

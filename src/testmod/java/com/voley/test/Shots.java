@@ -286,6 +286,135 @@ public class Shots implements ClientModInitializer {
         ridePhoenixScript(mc);
         rescueScript(mc);
         sparrowScript(mc);
+        eggScript(mc);
+    }
+
+    // ---------- Huevos ----------
+
+    private static net.minecraft.world.entity.LivingEntity TARGET;
+    private static com.voley.FlyingBird CHICK;
+
+    private static net.minecraft.client.KeyMapping breathKey(Minecraft mc) {
+        return java.util.Arrays.stream(mc.options.keyMappings)
+                .filter(k -> k.getName().equals("key.voley.phoenix_fire")).findFirst().orElseThrow();
+    }
+
+    private static List<Entity> around(java.util.function.Predicate<Entity> filter) {
+        ServerPlayer p = serverPlayer();
+        return p.level().getEntities(p, new AABB(p.blockPosition()).inflate(48), e -> e.isAlive() && filter.test(e));
+    }
+
+    private static List<Entity> fires() {
+        return around(e -> e instanceof com.voley.PhoenixFire);
+    }
+
+    private static long eggsOnGround(net.minecraft.world.item.Item egg) {
+        return around(e -> e instanceof ItemEntity item && item.getItem().is(egg)).size();
+    }
+
+    private static List<Entity> chicks() {
+        return around(e -> e instanceof com.voley.FlyingBird bird && bird.isBaby());
+    }
+
+    private static com.voley.FlyingBird bird(net.minecraft.world.entity.EntityType<? extends com.voley.FlyingBird> type,
+            double x, double z, float yaw) {
+        ServerPlayer p = serverPlayer();
+        com.voley.FlyingBird bird = type.create(p.serverLevel());
+        bird.moveTo(x, -60, z, yaw, 0);
+        bird.yBodyRot = yaw;
+        bird.yHeadRot = yaw;
+        p.serverLevel().addFreshEntity(bird);
+        return bird;
+    }
+
+    private void eggScript(Minecraft mc) {
+        cmd(3, "kill @e[type=!player]", "gamemode creative @a", "clear @a", "weather clear", "time set noon",
+                "tp @a 240.5 -60 240.5 0 30");
+        // Las aves ponen su huevo; el fénix no.
+        server(40, () -> {
+            var birds = java.util.stream.Stream.of(bird(Voley.CROW, 238.5, 245.5, 180), bird(Voley.VULTURE, 241.0, 245.5, 180),
+                    bird(Voley.SPARROW, 243.5, 245.5, 180), bird(Voley.PHOENIX, 248.5, 250.5, 180));
+            birds.forEach(b -> b.setEggTime(20));
+        });
+        check(60, "las_aves_ponen_huevos", () -> eggsOnGround(Voley.CROW_LAID_EGG) == 1
+                && eggsOnGround(Voley.VULTURE_LAID_EGG) == 1 && eggsOnGround(Voley.SPARROW_LAID_EGG) == 1
+                && around(e -> e instanceof ItemEntity && e.distanceToSqr(248.5, -60, 250.5) < 16).isEmpty());
+        cmd(3, "kill @e[type=!player]", "item replace entity @a hotbar.0 with voley:crow_egg 16",
+                "item replace entity @a hotbar.1 with voley:vulture_egg 16",
+                "item replace entity @a hotbar.2 with voley:sparrow_egg 16");
+        // Adultos y crías, lado a lado.
+        server(10, () -> {
+            var types = List.<net.minecraft.world.entity.EntityType<? extends com.voley.FlyingBird>>of(
+                    Voley.CROW, Voley.VULTURE, Voley.SPARROW);
+            for (int i = 0; i < 3; i++) {
+                double x = 242.0 - i * 1.6;
+                com.voley.FlyingBird adult = bird(types.get(i), x, 244.6, 180);
+                com.voley.FlyingBird baby = bird(types.get(i), x, 243.4, 180);
+                adult.setNoAi(true);
+                baby.setNoAi(true);
+                baby.setBaby(true);
+            }
+        });
+        then(5, () -> {
+            mc.options.hideGui = false;
+            mc.options.fov().set(55);
+            look(mc, 0, 25);
+        });
+        shot(40, "180_huevos_y_crias");
+        check(1, "cria_es_mas_pequena", () -> chicks().size() == 3
+                && chicks().stream().allMatch(c -> c.getBbHeight() < c.getType().getHeight() * 0.7f));
+        // Se lanza como el de gallina.
+        cmd(3, "kill @e[type=!player]", "gamemode survival @a", "clear @a",
+                "item replace entity @a weapon.mainhand with voley:sparrow_egg 16", "tp @a 240.5 -60 240.5 0 -10");
+        then(10, () -> look(mc, 0, -10));
+        then(2, () -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND));
+        shot(3, "181_huevo_en_el_aire");
+        check(40, "huevo_se_lanza", () -> serverPlayer().getMainHandItem().getCount() == 15
+                && around(e -> e instanceof com.voley.BirdEgg).isEmpty());
+        // De muchos huevos rotos, alguna cría (1 de cada 8).
+        cmd(3, "kill @e[type=!player]", "clear @a", "gamemode creative @a");
+        server(5, () -> {
+            var level = serverPlayer().serverLevel();
+            for (int i = 0; i < 96; i++) {
+                var egg = new com.voley.BirdEgg(level, 236.5 + i % 8, -59.0, 244.5 + i / 8 % 6);
+                egg.setItem(new ItemStack(Voley.CROW_LAID_EGG));
+                egg.setDeltaMovement(0, -0.3, 0);
+                level.addFreshEntity(egg);
+            }
+        });
+        check(30, "huevos_rotos_dan_crias", () -> !chicks().isEmpty() && chicks().size() < 70
+                && chicks().stream().allMatch(c -> c instanceof com.voley.Crow crow && crow.loot().isEmpty() && !crow.isTamed()));
+        // Cada huevo da su especie.
+        cmd(3, "kill @e[type=!player]");
+        server(5, () -> {
+            var level = serverPlayer().serverLevel();
+            for (var item : new net.minecraft.world.item.Item[]{Voley.CROW_LAID_EGG, Voley.VULTURE_LAID_EGG, Voley.SPARROW_LAID_EGG}) {
+                var egg = new com.voley.BirdEgg(level, 240.5, -60, 244.5);
+                egg.setItem(new ItemStack(item));
+                egg.hatch(1);
+            }
+        });
+        check(10, "cada_huevo_su_cria", () -> java.util.stream.Stream.of(Voley.CROW, Voley.VULTURE, Voley.SPARROW)
+                .allMatch(type -> chicks().stream().filter(c -> c.getType() == type).count() == 1));
+        // La cría se guarda con lo que le falta y acaba creciendo.
+        server(5, () -> {
+            var chick = (com.voley.FlyingBird) chicks().get(0);
+            var tag = new net.minecraft.nbt.CompoundTag();
+            chick.saveWithoutId(tag);
+            OK_B = tag.getInt("Growing") > 23000;
+            tag.putInt("Growing", 5);
+            chick.load(tag);
+            CHICK = chick;
+        });
+        check(20, "la_cria_crece", () -> OK_B && !CHICK.isBaby() && CHICK.getBbHeight() > CHICK.getType().getHeight() * 0.9f);
+        // También salen de un dispensador.
+        cmd(3, "kill @e[type=!player]",
+                "setblock 240 -60 246 minecraft:dispenser[facing=up]{Items:[{Slot:0b,id:\"voley:sparrow_egg\",count:1}]}");
+        cmd(3, "setblock 241 -60 246 minecraft:redstone_block");
+        check(60, "huevo_sale_del_dispensador", () -> eggsOnGround(Voley.SPARROW_LAID_EGG) == 0
+                && serverPlayer().serverLevel().getBlockEntity(new BlockPos(240, -60, 246))
+                        instanceof net.minecraft.world.level.block.entity.DispenserBlockEntity box && box.isEmpty());
+        cmd(1, "setblock 240 -60 246 minecraft:air", "setblock 241 -60 246 minecraft:air", "kill @e[type=!player]");
     }
 
     // ---------- Gorrión ----------
@@ -987,6 +1116,19 @@ public class Shots implements ClientModInitializer {
             PHOENIX = spawnPhoenix(200.5, -60, 204.0, 180);
             PHOENIX.setNoAi(true);
         });
+        // Las patas, de cerca.
+        cmd(3, "gamemode spectator @a");
+        then(1, () -> {
+            mc.options.hideGui = true;
+            mc.options.fov().set(40);
+        });
+        camera(mc, 197.8, -58.6, 200.6, 200.5, -59.3, 204.0);
+        shot(40, "159_fenix_patas");
+        cmd(3, "gamemode survival @a", "tp @a 200.5 -60 200.5 0 15");
+        then(1, () -> {
+            mc.options.hideGui = false;
+            mc.options.fov().set(70);
+        });
         // Doma: se come 8 de los 10 polvos de blaze.
         cmd(5, "give @a minecraft:blaze_powder 10");
         then(10, () -> look(mc, 0, 15));
@@ -1007,6 +1149,29 @@ public class Shots implements ClientModInitializer {
             look(mc, 0, 15);
         });
         shot(20, "160_fenix_montado");
+        // Con la tecla escupe fuego hacia la mira.
+        server(2, () -> {
+            var level = serverPlayer().serverLevel();
+            var pig = net.minecraft.world.entity.EntityType.PIG.create(level);
+            pig.moveTo(200.5, -60, 194.0, 90, 0);
+            pig.setNoAi(true);
+            level.addFreshEntity(pig);
+            TARGET = pig;
+        });
+        then(5, () -> look(mc, 180, 15));
+        then(30, () -> breathKey(mc).setDown(true));
+        shot(3, "160b_fenix_escupe_montado");
+        then(30, () -> breathKey(mc).setDown(false));
+        check(10, "fenix_montado_escupe", () -> TARGET.getTags().contains(com.voley.PhoenixFire.TAG)
+                || TARGET.getHealth() < TARGET.getMaxHealth());
+        check(1, "fenix_montado_no_se_quema", () -> serverPlayer().getHealth() == serverPlayer().getMaxHealth()
+                && !serverPlayer().getTags().contains(com.voley.PhoenixFire.TAG)
+                && PHOENIX.getHealth() == PHOENIX.getMaxHealth());
+        check(20, "fenix_sin_tecla_no_escupe", () -> fires().isEmpty());
+        cmd(2, "kill @e[type=minecraft:pig]", "kill @e[type=item]");
+        then(1, () -> look(mc, 0, 15));
+        then(30, () -> {
+        });
         // Andar.
         then(1, () -> {
             NUM2 = (float) PHOENIX.getZ();
@@ -1042,6 +1207,11 @@ public class Shots implements ClientModInitializer {
         then(40, () -> NUM = (int) (clientPhoenix(mc).getDeltaMovement().length() * 100));
         check(1, "fenix_aceleron", () -> NUM >= 160 && clientPhoenix(mc).rush(1f) > 0.6f);
         shot(1, "164_fenix_aceleron");
+        then(1, () -> breathKey(mc).setDown(true));
+        check(10, "fenix_escupe_en_vuelo", () -> !fires().isEmpty() && serverPlayer().getHealth() == serverPlayer().getMaxHealth()
+                && PHOENIX.getHealth() == PHOENIX.getMaxHealth());
+        shot(1, "164b_fenix_escupe_en_vuelo");
+        then(1, () -> breathKey(mc).setDown(false));
         then(1, () -> {
             mc.options.keySprint.setDown(false);
             TestInput.jump = true;
@@ -2560,7 +2730,7 @@ public class Shots implements ClientModInitializer {
                         bars++;
                     }
                 }
-                ok &= bars == 9 * com.voley.TabSections.SECTIONS.size() && items.get(items.size() - 1).is(Voley.SPARROW_EGG);
+                ok &= bars == 9 * com.voley.TabSections.SECTIONS.size() && items.get(items.size() - 1).is(Voley.SPARROW_LAID_EGG);
                 var click = screen.getClass().getDeclaredMethod("slotClicked", net.minecraft.world.inventory.Slot.class,
                         int.class, int.class, ClickType.class);
                 click.setAccessible(true);

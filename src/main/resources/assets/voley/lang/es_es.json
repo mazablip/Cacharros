@@ -17,7 +17,7 @@
   "entity.voley.phoenix_fire": "Fuego de fénix",
   "entity.voley.phoenix.tamed": "El fénix confía en ti. Clic derecho con la mano vacía para montarlo.",
   "entity.voley.phoenix.fed": "El fénix come polvo de blaze (%s/%s)",
-  "entity.voley.phoenix.ride": "Salta: despegar · Sprint: acelerón · Agacharse: bajar",
+  "entity.voley.phoenix.ride": "Salta: despegar · Sprint: acelerón · Agacharse: bajar · %s: fuego",
   "entity.voley.phoenix.sit": "El fénix se queda aquí",
   "entity.voley.phoenix.follow": "El fénix te sigue",
   "entity.voley.phoenix": "Ave fénix",
@@ -245,5 +245,11 @@
   "entity.voley.vulture.fed": "El buitre: %s/%s de carne",
   "entity.voley.vulture.tamed": "El buitre ya es tuyo",
   "entity.voley.crow.sit": "El cuervo se queda aquí",
-  "entity.voley.crow.follow": "El cuervo te sigue"
+  "entity.voley.crow.follow": "El cuervo te sigue",
+  "item.voley.crow_egg": "Huevo de cuervo",
+  "item.voley.vulture_egg": "Huevo de buitre",
+  "item.voley.sparrow_egg": "Huevo de gorrión",
+  "entity.voley.bird_egg": "Huevo de ave",
+  "key.voley.phoenix_fire": "Escupir fuego (fénix)",
+  "key.categories.voley": "Pandora"
 }

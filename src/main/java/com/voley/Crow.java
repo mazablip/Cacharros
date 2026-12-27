@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -119,6 +120,18 @@ public class Crow extends FlyingBird {
         setWhite(rollsWhite(level.getRandom()));
         if (level.getRandom().nextFloat() < LOOT_CHANCE) setLoot(rollLoot(level.getRandom(), level().registryAccess()));
         return super.finalizeSpawn(level, difficulty, reason, data);
+    }
+
+    @Override
+    public void hatch(ServerLevelAccessor level) {
+        super.hatch(level);
+        // Del huevo no sale nadie con joyas.
+        setLoot(ItemStack.EMPTY);
+    }
+
+    @Override
+    protected Item laidEgg() {
+        return Voley.CROW_LAID_EGG;
     }
 
     @Override

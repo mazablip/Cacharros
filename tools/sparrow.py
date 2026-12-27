@@ -66,7 +66,7 @@ def mapped(**faces):
 # Cabeza grande con ojos de 2 x 2 con brillo y colorete: es lo que lo hace mono.
 HEAD = mapped(
     front=['cghhgc',
-           'eEiieE',
+           'eEiiEe',
            'EEwwEE',
            'riKKir',
            'wiKKiw'],
