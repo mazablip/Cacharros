@@ -28,7 +28,7 @@ MALE = {
     'l': (214, 204, 186), 'L': (188, 176, 160),                       # vientre
     'p': (136, 100, 68), 'P': (202, 160, 104),                           # pico
     'f': (190, 130, 108), 'F': (140, 90, 78),                         # patas
-    'z': (46, 30, 28),                                                # ojo cerrado
+    'z': (74, 50, 42),                                                # ojo cerrado
     'r': (236, 146, 138),                                             # colorete
     'd': (178, 98, 50),                                               # castaño claro
     'h': (158, 154, 150),                                             # brillo del píleo
@@ -193,8 +193,8 @@ def paint_all(unique, palette, closed=False):
                     if not key:
                         continue
                     if closed and key in 'eE':
-                        # Ojo cerrado: arriba, plumas de la mejilla; abajo, la línea del párpado.
-                        key = 'w' if j == 1 else 'z'
+                        # Ojo cerrado: arriba la línea del párpado (queda por encima del pico) y abajo plumas de la mejilla.
+                        key = 'z' if j == 1 else 'w'
                     col = palette[key]
                     if key not in 'Eeziwr':
                         n = int((noise(x0 + i, y0 + j, 11) - 0.5) * 14)
