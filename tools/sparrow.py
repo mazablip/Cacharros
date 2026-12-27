@@ -167,10 +167,10 @@ def build():
     head.add(Part('tuft', (0, -4, -0.5), (-0.2, 0.3, 0), [Cube(-1, -1, 0, 2, 1, 0, TUFT)]))
     # Párpados: láminas un pelo por delante de los ojos (frente y costados).
     head.add(Part('lids', cubes=[
-        Cube(-3, -3, -3.02, 2, 2, 0, LID, 'lid'),
-        Cube(1, -3, -3.02, 2, 2, 0, LID, 'lid', True),
-        Cube(-3.02, -3, -3, 0, 2, 1, SIDE_LID, 'sidelid'),
-        Cube(3.02, -3, -3, 0, 2, 1, SIDE_LID, 'sidelid', True)]))
+        Cube(-3, -3, -3.12, 2, 2, 0, LID, 'lid'),
+        Cube(1, -3, -3.12, 2, 2, 0, LID, 'lid', True),
+        Cube(-3.12, -3, -3, 0, 2, 1, SIDE_LID, 'sidelid'),
+        Cube(3.12, -3, -3, 0, 2, 1, SIDE_LID, 'sidelid', True)]))
 
     wing = Part('wingL', (3, -1.5, -1.5), cubes=[
         Cube(0, 0, 0, 1, 3, 4, WING),

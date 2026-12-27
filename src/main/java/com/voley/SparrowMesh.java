@@ -37,10 +37,10 @@ public final class SparrowMesh {
                 .mirror(false).texOffs(44, 0).addBox(-1f, -1f, 0f, 2, 1, 0),
                 PartPose.offsetAndRotation(0f, -4f, -0.5f, -0.2f, 0.3f, 0f));
         PartDefinition p6 = p2.addOrReplaceChild("lids", CubeListBuilder.create()
-                .mirror(false).texOffs(59, 0).addBox(-3f, -3f, -3.02f, 2, 2, 0)
-                .mirror(true).texOffs(59, 0).addBox(1f, -3f, -3.02f, 2, 2, 0)
-                .mirror(false).texOffs(17, 0).addBox(-3.02f, -3f, -3f, 0, 2, 1)
-                .mirror(true).texOffs(17, 0).addBox(3.02f, -3f, -3f, 0, 2, 1),
+                .mirror(false).texOffs(59, 0).addBox(-3f, -3f, -3.12f, 2, 2, 0)
+                .mirror(true).texOffs(59, 0).addBox(1f, -3f, -3.12f, 2, 2, 0)
+                .mirror(false).texOffs(17, 0).addBox(-3.12f, -3f, -3f, 0, 2, 1)
+                .mirror(true).texOffs(17, 0).addBox(3.12f, -3f, -3f, 0, 2, 1),
                 PartPose.offsetAndRotation(0f, 0f, 0f, 0f, 0f, 0f));
         PartDefinition p7 = p1.addOrReplaceChild("wingL", CubeListBuilder.create()
                 .mirror(false).texOffs(44, 0).addBox(0f, 0f, 0f, 1, 3, 4)
