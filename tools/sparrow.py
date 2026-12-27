@@ -28,7 +28,7 @@ MALE = {
     'l': (214, 204, 186), 'L': (188, 176, 160),                       # vientre
     'p': (136, 100, 68), 'P': (202, 160, 104),                           # pico
     'f': (190, 130, 108), 'F': (140, 90, 78),                         # patas
-    'z': (112, 82, 70),                                                # ojo cerrado
+    'z': (46, 30, 28),                                                # ojo cerrado
     'r': (236, 146, 138),                                             # colorete
     'd': (178, 98, 50),                                               # castaño claro
     'h': (158, 154, 150),                                             # brillo del píleo
@@ -150,11 +150,6 @@ JAW = mapped(front=['P'], side=['P'], top=['K'], back=['P'], bottom=['P'])
 LEG = mapped(front=['f', 'f'], side=['f', 'f'], back=['F', 'F'], top=['f'], bottom=['F'])
 FOOT = mapped(top=['ff',
                    'f.'])
-# Ojos cerrados de gusto.
-LID = mapped(front=['ww', 'zz'])
-SIDE_LID = mapped(side=['w', 'z'])
-
-
 def build():
     root = Part('root')
 
@@ -165,13 +160,6 @@ def build():
     head.add(Part('jaw', (0, -1, -3), cubes=[Cube(-0.5, 0, -1, 1, 1, 1, JAW)]))
     # Dos plumillas tiesas en la coronilla.
     head.add(Part('tuft', (0, -4, -0.5), (-0.2, 0.3, 0), [Cube(-1, -1, 0, 2, 1, 0, TUFT)]))
-    # Párpados: láminas un pelo por delante de los ojos (frente y costados).
-    head.add(Part('lids', cubes=[
-        Cube(-3, -3, -3.12, 2, 2, 0, LID, 'lid'),
-        Cube(1, -3, -3.12, 2, 2, 0, LID, 'lid', True),
-        Cube(-3.12, -3, -3, 0, 2, 1, SIDE_LID, 'sidelid'),
-        Cube(3.12, -3, -3, 0, 2, 1, SIDE_LID, 'sidelid', True)]))
-
     wing = Part('wingL', (3, -1.5, -1.5), cubes=[
         Cube(0, 0, 0, 1, 3, 4, WING),
         Cube(0, 0.5, 4, 1, 1, 1, WING_TIP)])
@@ -190,7 +178,7 @@ def build():
     return root
 
 
-def paint_all(unique, palette):
+def paint_all(unique, palette, closed=False):
     img = Image.new('RGBA', (TEX, TEX), (0, 0, 0, 0))
     for c in unique:
         w, h, d = c.s
@@ -204,6 +192,9 @@ def paint_all(unique, palette):
                     key = c.paint(face, i, j, fw, fh, None)
                     if not key:
                         continue
+                    if closed and key in 'eE':
+                        # Ojo cerrado: arriba, plumas de la mejilla; abajo, la línea del párpado.
+                        key = 'w' if j == 1 else 'z'
                     col = palette[key]
                     if key not in 'Eeziwr':
                         n = int((noise(x0 + i, y0 + j, 11) - 0.5) * 14)
@@ -215,9 +206,8 @@ def paint_all(unique, palette):
 # ---------------------------------------------------------------- vista previa (posturas de SparrowModel)
 
 def pose(kind='ground'):
-    p = {'body/head/lids': {'hide': True}, 'body/spreadL': {'hide': True}, 'body/spreadR': {'hide': True}}
+    p = {'body/spreadL': {'hide': True}, 'body/spreadR': {'hide': True}}
     if kind == 'sleep':
-        del p['body/head/lids']
         p['legL'] = {'hide': True}
         p['legR'] = {'hide': True}
         p['body'] = {'y': 22}
@@ -241,7 +231,7 @@ def pose(kind='ground'):
 
 def sheet(root, textures, path):
     import phoenix_preview as pv
-    male, female = textures
+    male, female, asleep = textures
     args = dict(zoom=26, center=(0, 4.5, 0))
     views = [('3/4', pv.render(root, male, pose(), math.radians(145), math.radians(18), **args)),
              ('frente', pv.render(root, male, pose(), math.radians(180), math.radians(6), **args)),
@@ -249,7 +239,7 @@ def sheet(root, textures, path):
              ('atras', pv.render(root, male, pose(), math.radians(35), math.radians(30), **args)),
              ('hembra', pv.render(root, female, pose(), math.radians(145), math.radians(18), **args)),
              ('picotea', pv.render(root, male, pose('peck'), math.radians(115), math.radians(14), **args)),
-             ('duerme', pv.render(root, male, pose('sleep'), math.radians(155), math.radians(18), **args)),
+             ('duerme', pv.render(root, asleep, pose('sleep'), math.radians(155), math.radians(18), **args)),
              ('vuela', pv.render(root, male, pose('fly'), math.radians(155), math.radians(30), **args)),
              ('vuela arriba', pv.render(root, male, pose('fly'), math.radians(0), math.radians(75), **args))]
     w, h = views[0][1].size
@@ -266,9 +256,13 @@ def main():
     male, female = paint_all(unique, MALE), paint_all(unique, FEMALE)
     male.save(ROOT + 'entity/sparrow.png')
     female.save(ROOT + 'entity/sparrow_female.png')
+    # Con los ojos cerrados (parpadeo y siesta).
+    asleep = paint_all(unique, MALE, True)
+    asleep.save(ROOT + 'entity/sparrow_closed.png')
+    paint_all(unique, FEMALE, True).save(ROOT + 'entity/sparrow_female_closed.png')
     phoenix.java(root, 'src/main/java/com/voley/SparrowMesh.java', 'SparrowMesh', 'del gorrión', 'tools/sparrow.py')
     if len(sys.argv) > 2 and sys.argv[1] == '--preview':
-        sheet(root, (male, female), sys.argv[2])
+        sheet(root, (male, female, asleep), sys.argv[2])
 
 
 if __name__ == '__main__':

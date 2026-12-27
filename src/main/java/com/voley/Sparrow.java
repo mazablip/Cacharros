@@ -81,6 +81,11 @@ public class Sparrow extends FlyingBird {
         return entityData.get(RESTING);
     }
 
+    /** Dormido o parpadeando, cada uno a su ritmo. */
+    public boolean eyesClosed() {
+        return isResting() || (tickCount + getId() * 37) % 70 < 3;
+    }
+
     /** Cuánto tiene abierto el pico (0 a 1). */
     public float chirpOpen(float partial) {
         return chirp <= 0 ? 0f : Math.abs(Mth.sin((chirp - partial) / CHIRP_TICKS * Mth.PI * 2));

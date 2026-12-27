@@ -4,16 +4,15 @@ import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 
-/** Anima el gorrión: saltos a pies juntos, picoteo, coletazos, ladeo de cabeza, parpadeo, siesta y aleteo. */
+/** Anima el gorrión: saltos a pies juntos, picoteo, coletazos, ladeo de cabeza, siesta y aleteo. */
 public class SparrowModel extends HierarchicalModel<Sparrow> {
-    private final ModelPart root, body, head, jaw, lids, wingL, wingR, spreadL, spreadR, tail, legL, legR;
+    private final ModelPart root, body, head, jaw, wingL, wingR, spreadL, spreadR, tail, legL, legR;
 
     public SparrowModel(ModelPart root) {
         this.root = root;
         body = root.getChild("body");
         head = body.getChild("head");
         jaw = head.getChild("jaw");
-        lids = head.getChild("lids");
         wingL = body.getChild("wingL");
         wingR = body.getChild("wingR");
         spreadL = body.getChild("spreadL");
@@ -43,7 +42,6 @@ public class SparrowModel extends HierarchicalModel<Sparrow> {
         wingR.visible = !flying;
         spreadL.visible = flying;
         spreadR.visible = flying;
-        lids.visible = resting || own % 70 < 3;
         jaw.xRot = bird.chirpOpen(partial) * 0.6f;
         body.xScale = 1f;
 
