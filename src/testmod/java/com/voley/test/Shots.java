@@ -337,7 +337,8 @@ public class Shots implements ClientModInitializer {
             CHICK.setState(com.voley.FlyingBird.FLYING);
         });
         camera(mc, 60.5, -58.9, z + 1.8, 60.5, -59.35, z);
-        shot(30, "173_pichoncito_aleteando");
+        // Margen para que se disipe el humo de los anteriores.
+        shot(80, "173_pichoncito_aleteando");
         // Cae despacio, batiendo las alas.
         cmd(3, "kill @e[type=!player]");
         server(5, () -> CHICK = spawnChick(60.5, -50, z, 0));
@@ -369,7 +370,13 @@ public class Shots implements ClientModInitializer {
                 && ((com.voley.PigeonChick) mc.level.getEntity(CHICK.getId())).isResting());
         cmd(3, "gamemode spectator @a");
         camera(mc, 60.3, -59.35, 125.6, 60.5, -59.75, 127.3);
-        shot(30, "174_pichoncito_dormido");
+        // De cara a la cámara (el cuerpo lo gira el cliente por su cuenta).
+        then(25, () -> {
+            var seen = (com.voley.PigeonChick) mc.level.getEntity(CHICK.getId());
+            seen.yBodyRot = seen.yBodyRotO = seen.yHeadRot = seen.yHeadRotO = 180;
+            seen.setYRot(180);
+        });
+        shot(2, "174_pichoncito_dormido");
         check(1, "pichoncito_se_guarda", () -> {
             var tag = new net.minecraft.nbt.CompoundTag();
             CHICK.saveWithoutId(tag);
@@ -2539,7 +2546,7 @@ public class Shots implements ClientModInitializer {
                         bars++;
                     }
                 }
-                ok &= bars == 9 * com.voley.TabSections.SECTIONS.size() && items.get(items.size() - 1).is(Voley.VULTURE_EGG);
+                ok &= bars == 9 * com.voley.TabSections.SECTIONS.size() && items.get(items.size() - 1).is(Voley.PIGEON_CHICK_EGG);
                 var click = screen.getClass().getDeclaredMethod("slotClicked", net.minecraft.world.inventory.Slot.class,
                         int.class, int.class, ClickType.class);
                 click.setAccessible(true);
