@@ -335,7 +335,13 @@ public class Shots implements ClientModInitializer {
             right.setNoAi(true);
         });
         camera(mc, 60.5, -59.2, z + 2.3, 60.5, -59.8, z);
-        shot(30, "172_gorriones");
+        // Todos en reposo (sin picotear ni parpadear) para que se les vea la cara.
+        then(30, () -> {
+            for (var seen : mc.level.entitiesForRendering()) {
+                if (seen instanceof com.voley.Sparrow bird) bird.tickCount = 160 * 10 + 140 - (bird.getId() * 37) % 160;
+            }
+        });
+        shot(1, "172_gorriones");
         cmd(3, "kill @e[type=!player]");
         server(5, () -> {
             BIRD = spawnSparrow(60.5, -59.6, z, 15);

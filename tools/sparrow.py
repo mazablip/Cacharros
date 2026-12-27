@@ -26,9 +26,13 @@ MALE = {
     'W': (240, 234, 216),                                             # franja del ala
     'K': (38, 30, 30), 'E': (10, 8, 10), 'e': (255, 255, 255),        # babero y ojo
     'l': (214, 204, 186), 'L': (188, 176, 160),                       # vientre
-    'p': (62, 52, 50), 'P': (150, 118, 90),                           # pico
+    'p': (136, 100, 68), 'P': (202, 160, 104),                           # pico
     'f': (190, 130, 108), 'F': (140, 90, 78),                         # patas
-    'z': (120, 92, 76),                                               # párpado
+    'z': (112, 82, 70),                                                # ojo cerrado
+    'r': (236, 146, 138),                                             # colorete
+    'd': (178, 98, 50),                                               # castaño claro
+    'h': (158, 154, 150),                                             # brillo del píleo
+    'i': (250, 248, 240),                                             # blanco de la mejilla
 }
 # La hembra es parda entera, con una ceja clara y sin babero.
 FEMALE = dict(MALE, **{
@@ -36,9 +40,10 @@ FEMALE = dict(MALE, **{
     'c': (152, 116, 80), 'C': (128, 96, 68),
     'w': (214, 200, 174), 'v': (192, 176, 150),
     'K': (176, 160, 138),
-    'p': (170, 130, 84), 'P': (214, 176, 118),
+    'p': (184, 140, 86), 'P': (226, 188, 124),
     'l': (210, 198, 176), 'L': (186, 170, 148),
     'S': (232, 214, 170),                                             # ceja
+    'd': (182, 146, 104), 'h': (168, 142, 110), 'i': (234, 224, 200),
 })
 MALE['S'] = MALE['c']
 
@@ -58,64 +63,69 @@ def mapped(**faces):
     return paint
 
 
+# Cabeza grande con ojos de 2 x 2 con brillo y colorete: es lo que lo hace mono.
 HEAD = mapped(
-    front=['cgggc',
-           'EwwwE',
-           'wwKww',
-           'wKKKw'],
-    side=['ggcc',
-          'ESSc',
-          'wwwc',
-          'Kwwv'],
-    top=['ccccc',
-         'cgggc',
-         'cgggc',
-         'cgggc'],
-    back=['ccccc',
-          'cCcCc',
-          'vCbCv',
-          'vbbbv'],
-    bottom=['wwwww',
-            'wwwww',
-            'wKKKw',
-            'wKKKw'])
+    front=['cghhgc',
+           'eEiieE',
+           'EEwwEE',
+           'riKKir',
+           'wiKKiw'],
+    side=['ggdcc',
+          'ESScC',
+          'EwwcC',
+          'riiwv',
+          'iwwvv'],
+    top=['cccccc',
+         'cdccdc',
+         'cghhgc',
+         'cghhgc',
+         'cgggGc'],
+    back=['cddddc',
+          'cccccc',
+          'CcCcCc',
+          'vCbbCv',
+          'vvbbvv'],
+    bottom=['wwwwww',
+            'wwwwww',
+            'wwwwww',
+            'wwKKww',
+            'wwKKww'])
+TUFT = mapped(front=['dc'])
 
 BODY = mapped(
-    front=['bKKKb',
-           'lKKKl',
-           'llKll',
-           'LlllL'],
-    side=['bbbbbb',
-          'vbssbs',
-          'llLbbb',
-          'LlllLL'],
-    top=['bsbsb',
-         'bsbsb',
-         'BsbsB',
-         'bsBsb',
-         'bsbsb',
-         'cbbbc'],
-    back=['bsbsb',
-          'bbsbb',
-          'LbbbL',
-          'LLlLL'],
-    bottom=['LLlLL',
-            'LlllL',
-            'lllll',
-            'lllll',
-            'lllll',
-            'lKKKl'])
+    front=['bliilb',
+           'liKKil',
+           'liiiil',
+           'LlllLL'],
+    side=['bBbbb',
+          'vbsBs',
+          'llLbb',
+          'LlllL'],
+    top=['bsBbsb',
+         'BsbbsB',
+         'bsBbsb',
+         'bbsbbb',
+         'cbddbc'],
+    back=['bsBbsb',
+          'bbsbsb',
+          'LbbbbL',
+          'LLllLL'],
+    bottom=['LLllLL',
+            'LliilL',
+            'liiiil',
+            'liiiil',
+            'liiiil'])
 
 # Ala plegada: hombro castaño, franja clara y plumas de vuelo oscuras.
 WING = mapped(
-    side=['ccccb',
-          'WWWWs',
-          'bsbsb'],
-    top=['s', 'b', 'c', 'c', 'c'],
-    front=['c', 'W', 'b'],
+    side=['dccb',
+          'WWWs',
+          'bsbs'],
+    top=['s', 'b', 'c', 'd'],
+    front=['d', 'W', 'b'],
     back=['s', 's', 'b'],
-    bottom=['s', 's', 'b', 'b', 'b'])
-WING_TIP = mapped(side=['ss'], top=['s', 's'], back=['s'], front=['s'], bottom=['s', 's'])
+    bottom=['s', 's', 'b', 'b'])
+WING_TIP = mapped(side=['s'], top=['s'], front=['s'], back=['s'], bottom=['s'])
 
 # Ala extendida (volando): la primera columna es la del cuerpo y la primera fila la de atrás. Es una lámina: basta la
 # cara de arriba, que se ve por los dos lados (dos caras superpuestas parpadearían).
@@ -127,50 +137,51 @@ SPREAD = mapped(top=['s.s.s.',
 TAIL = mapped(
     top=['s.s',
          'sbs',
-         'sbs',
          'bbb'],
     bottom=['L.L',
-            'LLL',
             'LlL',
             'lll'],
-    side=['bbss'],
+    side=['bbs'],
     front=['bbb'],
     back=['s.s'])
 
-BEAK = mapped(front=['p'], side=['pp'], top=['p', 'p'], back=['p'], bottom=['p', 'p'])
+BEAK = mapped(front=['pp'], side=['p'], top=['pp'], back=['pp'], bottom=['pp'])
 JAW = mapped(front=['P'], side=['P'], top=['K'], back=['P'], bottom=['P'])
 LEG = mapped(front=['f', 'f'], side=['f', 'f'], back=['F', 'F'], top=['f'], bottom=['F'])
 FOOT = mapped(top=['ff',
                    'f.'])
-LID = mapped(front=['z'])
-SIDE_LID = mapped(side=['z'])
+# Ojos cerrados de gusto.
+LID = mapped(front=['ww', 'zz'])
+SIDE_LID = mapped(side=['w', 'z'])
 
 
 def build():
     root = Part('root')
 
-    body = root.add(Part('body', (0, 20, 0), cubes=[Cube(-2.5, -2, -3, 5, 4, 6, BODY)]))
+    body = root.add(Part('body', (0, 20, 0), cubes=[Cube(-3, -2, -2.5, 6, 4, 5, BODY)]))
 
-    head = body.add(Part('head', (0, -1.5, -2.5), cubes=[Cube(-2.5, -3.5, -2.5, 5, 4, 4, HEAD)]))
-    head.add(Part('beak', (0, -1.5, -2.5), cubes=[Cube(-0.5, 0, -2, 1, 1, 2, BEAK)]))
-    head.add(Part('jaw', (0, -0.5, -2.5), cubes=[Cube(-0.5, 0, -1, 1, 1, 1, JAW)]))
+    head = body.add(Part('head', (0, -1.5, -2), cubes=[Cube(-3, -4, -3, 6, 5, 5, HEAD)]))
+    head.add(Part('beak', (0, -2, -3), cubes=[Cube(-1, 0, -1, 2, 1, 1, BEAK)]))
+    head.add(Part('jaw', (0, -1, -3), cubes=[Cube(-0.5, 0, -1, 1, 1, 1, JAW)]))
+    # Dos plumillas tiesas en la coronilla.
+    head.add(Part('tuft', (0, -4, -0.5), (-0.2, 0.3, 0), [Cube(-1, -1, 0, 2, 1, 0, TUFT)]))
     # Párpados: láminas un pelo por delante de los ojos (frente y costados).
     head.add(Part('lids', cubes=[
-        Cube(-2.5, -2.5, -2.52, 1, 1, 0, LID, 'lid'),
-        Cube(1.5, -2.5, -2.52, 1, 1, 0, LID, 'lid'),
-        Cube(-2.52, -2.5, -2.5, 0, 1, 1, SIDE_LID, 'sidelid'),
-        Cube(2.52, -2.5, -2.5, 0, 1, 1, SIDE_LID, 'sidelid', True)]))
+        Cube(-3, -3, -3.02, 2, 2, 0, LID, 'lid'),
+        Cube(1, -3, -3.02, 2, 2, 0, LID, 'lid', True),
+        Cube(-3.02, -3, -3, 0, 2, 1, SIDE_LID, 'sidelid'),
+        Cube(3.02, -3, -3, 0, 2, 1, SIDE_LID, 'sidelid', True)]))
 
-    wing = Part('wingL', (2.5, -1.5, -2), cubes=[
-        Cube(0, 0, 0, 1, 3, 5, WING),
-        Cube(0, 0.5, 5, 1, 1, 2, WING_TIP)])
+    wing = Part('wingL', (3, -1.5, -1.5), cubes=[
+        Cube(0, 0, 0, 1, 3, 4, WING),
+        Cube(0, 0.5, 4, 1, 1, 1, WING_TIP)])
     body.add(wing)
     body.add(mirrored(wing, lambda n: 'wingR'))
-    spread = Part('spreadL', (2.5, -1, -1.5), cubes=[Cube(0, 0, 0, 6, 0, 4, SPREAD)])
+    spread = Part('spreadL', (3, -1, -1.5), cubes=[Cube(0, 0, 0, 6, 0, 4, SPREAD)])
     body.add(spread)
     body.add(mirrored(spread, lambda n: 'spreadR'))
 
-    body.add(Part('tail', (0, -1, 3), (0.3, 0, 0), [Cube(-1.5, 0, 0, 3, 1, 4, TAIL)]))
+    body.add(Part('tail', (0, -1, 2.5), (0.45, 0, 0), [Cube(-1.5, 0, 0, 3, 1, 3, TAIL)]))
 
     leg = Part('legL', (1.5, 22, 0.5), cubes=[Cube(-0.5, 0, -0.5, 1, 2, 1, LEG)])
     leg.add(Part('footL', (0, 1.98, 0), cubes=[Cube(-0.5, 0, -2, 2, 0, 2, FOOT)]))
@@ -194,7 +205,7 @@ def paint_all(unique, palette):
                     if not key:
                         continue
                     col = palette[key]
-                    if key not in 'Eez':
+                    if key not in 'Eeziwr':
                         n = int((noise(x0 + i, y0 + j, 11) - 0.5) * 14)
                         col = tuple(max(0, min(255, q + n)) for q in col)
                     img.putpixel((x0 + i, y0 + j), col + (255,))
