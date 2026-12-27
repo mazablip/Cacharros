@@ -285,28 +285,28 @@ public class Shots implements ClientModInitializer {
         angryPhoenixScript(mc);
         ridePhoenixScript(mc);
         rescueScript(mc);
-        pigeonScript(mc);
+        sparrowScript(mc);
     }
 
-    // ---------- Pichoncito ----------
+    // ---------- Gorrión ----------
 
-    private static com.voley.PigeonChick CHICK;
-    private static com.voley.PigeonChick CHICK2;
+    private static com.voley.Sparrow BIRD;
+    private static com.voley.Sparrow BIRD2;
 
-    private static com.voley.PigeonChick spawnChick(double x, double y, double z, float yaw) {
+    private static com.voley.Sparrow spawnSparrow(double x, double y, double z, float yaw) {
         ServerPlayer p = serverPlayer();
-        com.voley.PigeonChick chick = Voley.PIGEON_CHICK.create(p.serverLevel());
-        chick.moveTo(x, y, z, yaw, 0);
-        chick.yBodyRot = yaw;
-        chick.yHeadRot = yaw;
-        p.serverLevel().addFreshEntity(chick);
-        return chick;
+        com.voley.Sparrow bird = Voley.SPARROW.create(p.serverLevel());
+        bird.moveTo(x, y, z, yaw, 0);
+        bird.yBodyRot = yaw;
+        bird.yHeadRot = yaw;
+        p.serverLevel().addFreshEntity(bird);
+        return bird;
     }
 
-    private void pigeonScript(Minecraft mc) {
+    private void sparrowScript(Minecraft mc) {
         double z = 70.5;
-        check(1, "sonidos_del_pichoncito", () -> java.util.stream.Stream.of("ambient", "hurt", "death")
-                .allMatch(k -> mc.getSoundManager().getSoundEvent(Voley.id("entity.pigeon_chick." + k)) != null));
+        check(1, "sonidos_del_gorrion", () -> java.util.stream.Stream.of("ambient", "hurt", "death")
+                .allMatch(k -> mc.getSoundManager().getSoundEvent(Voley.id("entity.sparrow." + k)) != null));
         // De cerca: tres cuartos, perfil, en grupo y aleteando.
         cmd(3, "kill @e[type=!player]", "gamemode spectator @a", "clear @a");
         then(1, () -> {
@@ -314,93 +314,101 @@ public class Shots implements ClientModInitializer {
             mc.options.fov().set(30);
         });
         server(5, () -> {
-            CHICK = spawnChick(60.5, -60, z, 20);
-            CHICK.setNoAi(true);
+            BIRD = spawnSparrow(60.5, -60, z, 20);
+            BIRD.setNoAi(true);
         });
-        camera(mc, 60.3, -59.35, z + 1.7, 60.5, -59.72, z);
-        shot(40, "170_pichoncito");
-        camera(mc, 58.8, -59.55, z + 0.1, 60.5, -59.72, z);
-        shot(10, "171_pichoncito_perfil");
+        camera(mc, 60.2, -59.45, z + 1.25, 60.5, -59.8, z);
+        shot(40, "170_gorrion");
+        camera(mc, 59.2, -59.65, z + 0.1, 60.5, -59.8, z);
+        shot(10, "171_gorrion_perfil");
+        // Picoteando: se adelanta su reloj hasta el momento del picotazo.
+        then(3, () -> {
+            var seen = (com.voley.Sparrow) mc.level.getEntity(BIRD.getId());
+            seen.tickCount = 160 * 10 + 106 - (seen.getId() * 37) % 160;
+        });
+        shot(1, "171b_gorrion_picoteando");
         server(1, () -> {
-            com.voley.PigeonChick left = spawnChick(59.75, -60, z - 0.3, -15);
-            com.voley.PigeonChick right = spawnChick(61.25, -60, z - 0.2, 40);
+            com.voley.Sparrow left = spawnSparrow(59.75, -60, z - 0.3, -15);
+            com.voley.Sparrow right = spawnSparrow(61.25, -60, z - 0.2, 40);
+            left.setFemale(true);
             left.setNoAi(true);
             right.setNoAi(true);
         });
-        camera(mc, 60.5, -59.0, z + 3.0, 60.5, -59.75, z);
-        shot(30, "172_pichoncitos");
+        camera(mc, 60.5, -59.2, z + 2.3, 60.5, -59.8, z);
+        shot(30, "172_gorriones");
         cmd(3, "kill @e[type=!player]");
         server(5, () -> {
-            CHICK = spawnChick(60.5, -59.6, z, 15);
-            CHICK.setNoAi(true);
-            CHICK.setNoGravity(true);
-            CHICK.setState(com.voley.FlyingBird.FLYING);
+            BIRD = spawnSparrow(60.5, -59.6, z, 15);
+            BIRD.setNoAi(true);
+            BIRD.setNoGravity(true);
+            BIRD.setState(com.voley.FlyingBird.FLYING);
         });
-        camera(mc, 60.5, -58.9, z + 1.8, 60.5, -59.35, z);
+        camera(mc, 60.5, -59.0, z + 1.4, 60.5, -59.4, z);
         // Margen para que se disipe el humo de los anteriores.
-        shot(80, "173_pichoncito_aleteando");
+        shot(80, "173_gorrion_aleteando");
         // Cae despacio, batiendo las alas.
         cmd(3, "kill @e[type=!player]");
-        server(5, () -> CHICK = spawnChick(60.5, -50, z, 0));
-        check(30, "pichoncito_cae_despacio", () -> !CHICK.airborne() && CHICK.getY() > -57 && CHICK.getY() < -50.5);
+        server(5, () -> BIRD = spawnSparrow(60.5, -50, z, 0));
+        check(30, "gorrion_cae_despacio", () -> !BIRD.airborne() && BIRD.getY() > -57 && BIRD.getY() < -50.5);
         // Se acerca a quien lleve semillas y con una basta.
         cmd(3, "kill @e[type=!player]", "gamemode survival @a", "tp @a 60.5 -60 92.5 180 40",
                 "item replace entity @a weapon.mainhand with minecraft:wheat_seeds 8");
-        server(10, () -> CHICK = spawnChick(60.5, -60, 87.5, 0));
+        server(10, () -> BIRD = spawnSparrow(60.5, -60, 87.5, 0));
         then(1, () -> OK_A = false);
-        for (int i = 0; i < 30; i++) then(10, () -> OK_A |= CHICK.distanceTo(serverPlayer()) < 2.3);
-        check(1, "pichoncito_se_acerca_a_las_semillas", () -> OK_A);
-        server(1, () -> CHICK.moveTo(60.5, -60, 90.8, 0, 0));
-        then(10, () -> interact(mc, CHICK));
-        check(10, "pichoncito_se_domestica", () -> CHICK.isTamed() && serverPlayer().getUUID().equals(CHICK.owner())
+        for (int i = 0; i < 30; i++) then(10, () -> OK_A |= BIRD.distanceTo(serverPlayer()) < 2.3);
+        check(1, "gorrion_se_acerca_a_las_semillas", () -> OK_A);
+        server(1, () -> BIRD.moveTo(60.5, -60, 90.8, 0, 0));
+        then(10, () -> interact(mc, BIRD));
+        check(10, "gorrion_se_domestica", () -> BIRD.isTamed() && serverPlayer().getUUID().equals(BIRD.owner())
                 && serverPlayer().getMainHandItem().getCount() == 7);
         // Va detrás de su dueño.
         cmd(3, "clear @a", "tp @a 60.5 -60 99.5 0 30");
         then(1, () -> OK_B = false);
-        for (int i = 0; i < 30; i++) then(10, () -> OK_B |= !CHICK.airborne() && CHICK.distanceTo(serverPlayer()) < 3);
-        check(1, "pichoncito_te_sigue", () -> OK_B);
+        for (int i = 0; i < 30; i++) then(10, () -> OK_B |= !BIRD.airborne() && BIRD.distanceTo(serverPlayer()) < 3);
+        check(1, "gorrion_te_sigue", () -> OK_B);
         cmd(3, "tp @a 60.5 -60 125.5 0 30");
         then(1, () -> OK_B = false);
-        for (int i = 0; i < 40; i++) then(10, () -> OK_B |= !CHICK.airborne() && CHICK.distanceTo(serverPlayer()) < 4);
-        check(1, "pichoncito_te_alcanza_de_lejos", () -> OK_B);
+        for (int i = 0; i < 40; i++) then(10, () -> OK_B |= !BIRD.airborne() && BIRD.distanceTo(serverPlayer()) < 4);
+        check(1, "gorrion_te_alcanza_de_lejos", () -> OK_B);
         // Con la mano vacía se queda y se duerme.
-        server(5, () -> CHICK.moveTo(60.5, -60, 127.3, 180, 0));
-        then(10, () -> interact(mc, CHICK));
-        check(10, "pichoncito_se_duerme", () -> CHICK.isSitting() && CHICK.isResting()
-                && ((com.voley.PigeonChick) mc.level.getEntity(CHICK.getId())).isResting());
+        server(5, () -> BIRD.moveTo(60.5, -60, 127.3, 180, 0));
+        then(10, () -> interact(mc, BIRD));
+        check(10, "gorrion_se_duerme", () -> BIRD.isSitting() && BIRD.isResting()
+                && ((com.voley.Sparrow) mc.level.getEntity(BIRD.getId())).isResting());
         cmd(3, "gamemode spectator @a");
-        camera(mc, 60.3, -59.35, 125.6, 60.5, -59.75, 127.3);
+        camera(mc, 60.2, -59.45, 126.0, 60.5, -59.82, 127.3);
         // De cara a la cámara (el cuerpo lo gira el cliente por su cuenta).
         then(25, () -> {
-            var seen = (com.voley.PigeonChick) mc.level.getEntity(CHICK.getId());
+            var seen = (com.voley.Sparrow) mc.level.getEntity(BIRD.getId());
             seen.yBodyRot = seen.yBodyRotO = seen.yHeadRot = seen.yHeadRotO = 180;
             seen.setYRot(180);
         });
-        shot(2, "174_pichoncito_dormido");
-        check(1, "pichoncito_se_guarda", () -> {
+        shot(2, "174_gorrion_dormido");
+        check(1, "gorrion_se_guarda", () -> {
             var tag = new net.minecraft.nbt.CompoundTag();
-            CHICK.saveWithoutId(tag);
-            com.voley.PigeonChick copy = Voley.PIGEON_CHICK.create(serverPlayer().serverLevel());
+            BIRD.setFemale(true);
+            BIRD.saveWithoutId(tag);
+            com.voley.Sparrow copy = Voley.SPARROW.create(serverPlayer().serverLevel());
             copy.load(tag);
-            return copy.isTamed() && copy.isSitting() && serverPlayer().getUUID().equals(copy.owner());
+            return copy.isFemale() && copy.isTamed() && copy.isSitting() && serverPlayer().getUUID().equals(copy.owner());
         });
         // Agachado, el primero sube a la cabeza y el segundo a un hombro.
         cmd(3, "gamemode survival @a", "tp @a 60.5 -60 125.8 0 40");
         server(10, () -> {
-            CHICK2 = spawnChick(61.3, -60, 127.3, 180);
-            CHICK2.tame(serverPlayer().getUUID());
-            CHICK2.setNoAi(true);
-            CHICK.setNoAi(true);
+            BIRD2 = spawnSparrow(61.3, -60, 127.3, 180);
+            BIRD2.tame(serverPlayer().getUUID());
+            BIRD2.setNoAi(true);
+            BIRD.setNoAi(true);
         });
         then(5, () -> mc.options.keyShift.setDown(true));
-        then(10, () -> interact(mc, CHICK));
-        then(8, () -> interact(mc, CHICK2));
+        then(10, () -> interact(mc, BIRD));
+        then(8, () -> interact(mc, BIRD2));
         then(8, () -> mc.options.keyShift.setDown(false));
-        check(5, "pichoncito_cabeza_y_hombro", () -> CHICK.perched() && CHICK.perchSlot() == 2
-                && CHICK2.perched() && CHICK2.perchSlot() == 0);
+        check(5, "gorrion_cabeza_y_hombro", () -> BIRD.perched() && BIRD.perchSlot() == 2
+                && BIRD2.perched() && BIRD2.perchSlot() == 0);
         server(1, () -> {
-            CHICK.setNoAi(false);
-            CHICK2.setNoAi(false);
+            BIRD.setNoAi(false);
+            BIRD2.setNoAi(false);
         });
         then(1, () -> {
             mc.options.hideGui = true;
@@ -409,7 +417,7 @@ public class Shots implements ClientModInitializer {
             square(mc, 0, 0);
         });
         then(10, () -> square(mc, 0, 0));
-        shot(20, "175_pichoncito_en_la_cabeza");
+        shot(20, "175_gorrion_en_la_cabeza");
         then(1, () -> {
             mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
             mc.options.fov().set(70);
@@ -417,7 +425,7 @@ public class Shots implements ClientModInitializer {
         });
         then(5, () -> mc.options.keyShift.setDown(true));
         then(8, () -> clickTop(mc, 60, -61, 126, 0.5, 0.5));
-        check(10, "pichoncito_baja_de_la_cabeza", () -> !CHICK.perched() && CHICK.getY() < -59.0 && CHICK2.perched());
+        check(10, "gorrion_baja_de_la_cabeza", () -> !BIRD.perched() && BIRD.getY() < -59.0 && BIRD2.perched());
         then(1, () -> {
             mc.options.keyShift.setDown(false);
             mc.options.hideGui = false;
@@ -425,13 +433,13 @@ public class Shots implements ClientModInitializer {
         // Un revoloteo suyo: despega y vuelve a posarse.
         cmd(3, "kill @e[type=!player]", "gamemode spectator @a", "tp @a 60.5 -52 150.5 0 40");
         server(10, () -> {
-            CHICK = spawnChick(60.5, -60, 150.5, 0);
-            CHICK.takeOff();
+            BIRD = spawnSparrow(60.5, -60, 150.5, 0);
+            BIRD.takeOff();
         });
-        check(5, "pichoncito_revolotea", () -> CHICK.airborne());
+        check(5, "gorrion_revolotea", () -> BIRD.airborne());
         then(1, () -> OK_C = false);
-        for (int i = 0; i < 30; i++) then(10, () -> OK_C |= !CHICK.airborne());
-        check(1, "pichoncito_vuelve_a_posarse", () -> OK_C);
+        for (int i = 0; i < 30; i++) then(10, () -> OK_C |= !BIRD.airborne());
+        check(1, "gorrion_vuelve_a_posarse", () -> OK_C);
         cmd(1, "kill @e[type=!player]", "gamemode creative @a");
     }
 
@@ -2546,7 +2554,7 @@ public class Shots implements ClientModInitializer {
                         bars++;
                     }
                 }
-                ok &= bars == 9 * com.voley.TabSections.SECTIONS.size() && items.get(items.size() - 1).is(Voley.PIGEON_CHICK_EGG);
+                ok &= bars == 9 * com.voley.TabSections.SECTIONS.size() && items.get(items.size() - 1).is(Voley.SPARROW_EGG);
                 var click = screen.getClass().getDeclaredMethod("slotClicked", net.minecraft.world.inventory.Slot.class,
                         int.class, int.class, ClickType.class);
                 click.setAccessible(true);

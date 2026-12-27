@@ -12,6 +12,10 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -25,11 +29,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Pichoncito: cría de paloma. Da saltitos y vuelos cortos, se acerca a quien lleve semillas, se domestica con una,
+ * Gorrión. Anda a saltitos, picotea y hace vuelos cortos; se acerca a quien lleve semillas, se domestica con una,
  * sigue a su dueño, duerme hecho una bolita cuando se le pide que se quede y se sube a su cabeza o a sus hombros.
+ * Nace macho o hembra a partes iguales, cada uno con su plumaje.
  */
-public class PigeonChick extends FlyingBird {
-    private static final EntityDataAccessor<Boolean> RESTING = SynchedEntityData.defineId(PigeonChick.class, EntityDataSerializers.BOOLEAN);
+public class Sparrow extends FlyingBird {
+    private static final EntityDataAccessor<Boolean> RESTING = SynchedEntityData.defineId(Sparrow.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> FEMALE = SynchedEntityData.defineId(Sparrow.class, EntityDataSerializers.BOOLEAN);
     /** Aviso al cliente de que acaba de piar, para que abra el pico. */
     private static final byte CHIRP = 100;
     private static final int CHIRP_TICKS = 8;
@@ -39,7 +45,7 @@ public class PigeonChick extends FlyingBird {
 
     private int chirp;
 
-    public PigeonChick(EntityType<? extends PigeonChick> type, Level level) {
+    public Sparrow(EntityType<? extends Sparrow> type, Level level) {
         super(type, level);
     }
 
@@ -52,6 +58,22 @@ public class PigeonChick extends FlyingBird {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(RESTING, false);
+        builder.define(FEMALE, false);
+    }
+
+    public boolean isFemale() {
+        return entityData.get(FEMALE);
+    }
+
+    public void setFemale(boolean female) {
+        entityData.set(FEMALE, female);
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
+            SpawnGroupData data) {
+        setFemale(random.nextBoolean());
+        return super.finalizeSpawn(level, difficulty, reason, data);
     }
 
     /** Dormido: quieto en el suelo porque se lo han pedido. */
@@ -164,7 +186,7 @@ public class PigeonChick extends FlyingBird {
                 stack.consume(1, player);
                 if (!isTamed()) {
                     tame(player.getUUID());
-                    player.displayClientMessage(Component.translatable("entity.voley.pigeon_chick.tamed"), true);
+                    player.displayClientMessage(Component.translatable("entity.voley.sparrow.tamed"), true);
                 } else {
                     heal(3);
                 }
@@ -212,7 +234,7 @@ public class PigeonChick extends FlyingBird {
         double size = host.getScale();
         Vec3 at = host.getPosition(partial);
         if (perchSlot() == 2) return at.add(0, (low ? 1.55 : 1.87) * size, 0);
-        double side = (perchSlot() == 0 ? -0.42 : 0.42) * size;
+        double side = (perchSlot() == 0 ? -0.4 : 0.4) * size;
         return at.add(right(perchYaw(host, partial)).scale(side)).add(0, (low ? 1.18 : 1.41) * size, 0);
     }
 
@@ -230,17 +252,17 @@ public class PigeonChick extends FlyingBird {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return isResting() ? null : Voley.PIGEON_CHICK_AMBIENT;
+        return isResting() ? null : Voley.SPARROW_AMBIENT;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return Voley.PIGEON_CHICK_HURT;
+        return Voley.SPARROW_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return Voley.PIGEON_CHICK_DEATH;
+        return Voley.SPARROW_DEATH;
     }
 
     @Override
@@ -254,8 +276,15 @@ public class PigeonChick extends FlyingBird {
     }
 
     @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("Female", isFemale());
+    }
+
+    @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        setFemale(tag.getBoolean("Female"));
         entityData.set(RESTING, false);
     }
 }

@@ -89,11 +89,11 @@ public class Voley implements ModInitializer {
                     .eyeHeight(0.38f).clientTrackingRange(10).updateInterval(1).build("crow"));
     public static final Item CROW_EGG = Registry.register(BuiltInRegistries.ITEM, id("crow_spawn_egg"),
             new net.minecraft.world.item.SpawnEggItem(CROW, 0x1A1A24, 0x4A5080, new Item.Properties()));
-    public static final EntityType<PigeonChick> PIGEON_CHICK = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("pigeon_chick"),
-            EntityType.Builder.<PigeonChick>of(PigeonChick::new, MobCategory.CREATURE).sized(0.4f, 0.55f)
-                    .eyeHeight(0.42f).clientTrackingRange(10).updateInterval(1).build("pigeon_chick"));
-    public static final Item PIGEON_CHICK_EGG = Registry.register(BuiltInRegistries.ITEM, id("pigeon_chick_spawn_egg"),
-            new net.minecraft.world.item.SpawnEggItem(PIGEON_CHICK, 0x98A4BE, 0xE26470, new Item.Properties()));
+    public static final EntityType<Sparrow> SPARROW = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("sparrow"),
+            EntityType.Builder.<Sparrow>of(Sparrow::new, MobCategory.CREATURE).sized(0.35f, 0.4f)
+                    .eyeHeight(0.32f).clientTrackingRange(10).updateInterval(1).build("sparrow"));
+    public static final Item SPARROW_EGG = Registry.register(BuiltInRegistries.ITEM, id("sparrow_spawn_egg"),
+            new net.minecraft.world.item.SpawnEggItem(SPARROW, 0x964A26, 0xE8E4D8, new Item.Properties()));
     public static final EntityType<Vulture> VULTURE = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("vulture"),
             EntityType.Builder.<Vulture>of(Vulture::new, MobCategory.CREATURE).sized(0.8f, 1.0f)
                     .eyeHeight(0.9f).clientTrackingRange(10).updateInterval(1).build("vulture"));
@@ -119,9 +119,9 @@ public class Voley implements ModInitializer {
     public static final net.minecraft.sounds.SoundEvent CROW_DEATH = sound("entity.crow.death");
     public static final net.minecraft.sounds.SoundEvent CROW_FLAP = sound("entity.crow.flap");
 
-    public static final net.minecraft.sounds.SoundEvent PIGEON_CHICK_AMBIENT = sound("entity.pigeon_chick.ambient");
-    public static final net.minecraft.sounds.SoundEvent PIGEON_CHICK_HURT = sound("entity.pigeon_chick.hurt");
-    public static final net.minecraft.sounds.SoundEvent PIGEON_CHICK_DEATH = sound("entity.pigeon_chick.death");
+    public static final net.minecraft.sounds.SoundEvent SPARROW_AMBIENT = sound("entity.sparrow.ambient");
+    public static final net.minecraft.sounds.SoundEvent SPARROW_HURT = sound("entity.sparrow.hurt");
+    public static final net.minecraft.sounds.SoundEvent SPARROW_DEATH = sound("entity.sparrow.death");
 
     public static final net.minecraft.sounds.SoundEvent VULTURE_AMBIENT = sound("entity.vulture.ambient");
     public static final net.minecraft.sounds.SoundEvent VULTURE_HURT = sound("entity.vulture.hurt");
@@ -223,7 +223,7 @@ public class Voley implements ModInitializer {
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(DOLPHIN, VoleyDolphin.attributes());
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(PEGASUS, Pegasus.attributes());
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(CROW, Crow.attributes());
-        net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(PIGEON_CHICK, PigeonChick.attributes());
+        net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(SPARROW, Sparrow.attributes());
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(VULTURE, Vulture.attributes());
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(PHOENIX, Phoenix.attributes());
         // De vez en cuando, un caballo salvaje recién cargado resulta ser un pegaso.

@@ -1,10 +1,10 @@
-"""Sintetiza los sonidos del pichoncito (OGG mono). Necesita numpy y ffmpeg."""
+"""Sintetiza los sonidos del gorrión (OGG mono). Necesita numpy y ffmpeg."""
 import os
 import subprocess
 import numpy as np
 
 SR = 44100
-OUT = 'src/main/resources/assets/voley/sounds/pigeon_chick/'
+OUT = 'src/main/resources/assets/voley/sounds/sparrow/'
 
 
 def env(n, attack, release):
@@ -25,15 +25,16 @@ def tone(dur, notes, vibrato=0.0, depth=0.0, harmonic=0.15):
     return (np.sin(phase) + harmonic * np.sin(2 * phase)) * env(n, min(0.02, dur / 4), dur * 0.5)
 
 
-def peep(high=3200):
-    return tone(0.13, [high * 0.72, high, high * 0.85], 40, 0.01)
-
-
-def coo(dur=0.45, base=520):
-    """Arrullo de cría: grave, suave y con un temblor."""
-    y = tone(dur, [base, base * 1.18, base * 0.92], harmonic=0.3)
+def chip(high=5200, low=3200, dur=0.07):
+    """El «chip» seco del gorrión: un barrido rápido hacia abajo con algo de aspereza."""
+    y = tone(dur, [high * 0.8, high, low], 90, 0.04, harmonic=0.3)
     t = np.arange(len(y)) / SR
-    return y * (0.65 + 0.35 * np.sin(2 * np.pi * 22 * t))
+    return y * (0.75 + 0.25 * np.sin(2 * np.pi * 140 * t))
+
+
+def chirrup():
+    """«Chirrip»: sube, baja y vuelve a subir."""
+    return tone(0.14, [3400, 5000, 3600, 4600], 110, 0.05, harmonic=0.25)
 
 
 def silence(dur):
@@ -48,8 +49,8 @@ def save(name, y, peak=0.6):
 
 
 os.makedirs(OUT, exist_ok=True)
-save('ambient1', np.concatenate([peep(3000), silence(0.09), peep(3400)]))
-save('ambient2', np.concatenate([peep(3100), silence(0.06), peep(3300), silence(0.06), peep(3600)]))
-save('ambient3', coo(), 0.55)
-save('hurt', tone(0.2, [3800, 3000, 2500], 30, 0.03), 0.7)
-save('death', np.concatenate([peep(2800), silence(0.12), tone(0.5, [2400, 1900, 1300], 9, 0.02)]), 0.6)
+save('ambient1', np.concatenate([chip(), silence(0.16), chip(5600, 3400)]))
+save('ambient2', np.concatenate([chirrup(), silence(0.1), chip(4800, 3000)]))
+save('ambient3', np.concatenate([chip(), silence(0.07), chip(5400, 3300), silence(0.07), chirrup()]), 0.55)
+save('hurt', tone(0.16, [6200, 4800, 3000], 60, 0.08, harmonic=0.3), 0.7)
+save('death', np.concatenate([chirrup(), silence(0.1), tone(0.45, [4200, 3000, 1800], 14, 0.04)]), 0.6)
