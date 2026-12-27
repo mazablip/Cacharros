@@ -647,16 +647,16 @@ def num(v):
     return ('0' if s == '-0' else s) + 'f'
 
 
-def java(root):
+def java(root, path=JAVA, name='PhoenixMesh', what='del ave fénix', tool='tools/phoenix.py'):
     out = ['package com.voley;', '',
            'import net.minecraft.client.model.geom.PartPose;',
            'import net.minecraft.client.model.geom.builders.CubeListBuilder;',
            'import net.minecraft.client.model.geom.builders.LayerDefinition;',
            'import net.minecraft.client.model.geom.builders.MeshDefinition;',
            'import net.minecraft.client.model.geom.builders.PartDefinition;', '',
-           '/** Geometría del ave fénix. GENERADO por tools/phoenix.py: no editar a mano. */',
-           'public final class PhoenixMesh {',
-           '    private PhoenixMesh() {', '    }', '']
+           '/** Geometría %s. GENERADO por %s: no editar a mano. */' % (what, tool),
+           'public final class %s {' % name,
+           '    private %s() {' % name, '    }', '']
     methods = []
     count = [0]
 
@@ -687,7 +687,7 @@ def java(root):
     out.append('')
     out.append('\n\n'.join(methods))
     out.append('}')
-    open(JAVA, 'w').write('\n'.join(out) + '\n')
+    open(path, 'w').write('\n'.join(out) + '\n')
 
 
 def main():

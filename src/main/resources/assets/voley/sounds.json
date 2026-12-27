@@ -25,6 +25,26 @@
       "voley:crow/flap"
     ]
   },
+  "entity.pigeon_chick.ambient": {
+    "subtitle": "subtitles.voley.pigeon_chick.ambient",
+    "sounds": [
+      "voley:pigeon_chick/ambient1",
+      "voley:pigeon_chick/ambient2",
+      "voley:pigeon_chick/ambient3"
+    ]
+  },
+  "entity.pigeon_chick.hurt": {
+    "subtitle": "subtitles.voley.pigeon_chick.hurt",
+    "sounds": [
+      "voley:pigeon_chick/hurt"
+    ]
+  },
+  "entity.pigeon_chick.death": {
+    "subtitle": "subtitles.voley.pigeon_chick.death",
+    "sounds": [
+      "voley:pigeon_chick/death"
+    ]
+  },
   "entity.vulture.ambient": {
     "subtitle": "subtitles.voley.vulture.ambient",
     "sounds": [

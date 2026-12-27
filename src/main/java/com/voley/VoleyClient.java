@@ -22,6 +22,8 @@ public class VoleyClient implements ClientModInitializer {
         EntityRendererRegistry.register(Voley.PEGASUS, PegasusRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(CrowRenderer.LAYER, CrowModel::createLayer);
         EntityRendererRegistry.register(Voley.CROW, CrowRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(PigeonChickRenderer.LAYER, PigeonChickMesh::createLayer);
+        EntityRendererRegistry.register(Voley.PIGEON_CHICK, PigeonChickRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(VultureRenderer.LAYER, VultureModel::createLayer);
         EntityRendererRegistry.register(Voley.VULTURE, VultureRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(PhoenixRenderer.LAYER, PhoenixMesh::createLayer);

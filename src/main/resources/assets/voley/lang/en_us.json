@@ -1,4 +1,12 @@
 {
+  "entity.voley.pigeon_chick": "Pigeon chick",
+  "item.voley.pigeon_chick_spawn_egg": "Pigeon Chick Spawn Egg",
+  "subtitles.voley.pigeon_chick.ambient": "Pigeon chick peeps",
+  "subtitles.voley.pigeon_chick.hurt": "Pigeon chick squeaks",
+  "subtitles.voley.pigeon_chick.death": "Pigeon chick dies",
+  "entity.voley.pigeon_chick.tamed": "The pigeon chick is your friend now",
+  "entity.voley.pigeon_chick.sit": "The pigeon chick takes a nap",
+  "entity.voley.pigeon_chick.follow": "The pigeon chick follows you",
   "entity.voley.vulture": "Vulture",
   "item.voley.vulture_spawn_egg": "Vulture Spawn Egg",
   "subtitles.voley.vulture.ambient": "Vulture hisses",
