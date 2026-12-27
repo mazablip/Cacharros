@@ -411,9 +411,10 @@ public class Shots implements ClientModInitializer {
         cmd(3, "kill @e[type=!player]",
                 "setblock 240 -60 246 minecraft:dispenser[facing=up]{Items:[{Slot:0b,id:\"voley:sparrow_egg\",count:1}]}");
         cmd(3, "setblock 241 -60 246 minecraft:redstone_block");
-        check(60, "huevo_sale_del_dispensador", () -> eggsOnGround(Voley.SPARROW_LAID_EGG) == 0
-                && serverPlayer().serverLevel().getBlockEntity(new BlockPos(240, -60, 246))
-                        instanceof net.minecraft.world.level.block.entity.DispenserBlockEntity box && box.isEmpty());
+        // El bloque solo se puede mirar desde el hilo del servidor.
+        server(60, () -> OK_B = serverPlayer().serverLevel().getBlockEntity(new BlockPos(240, -60, 246))
+                instanceof net.minecraft.world.level.block.entity.DispenserBlockEntity box && box.isEmpty());
+        check(5, "huevo_sale_del_dispensador", () -> OK_B && eggsOnGround(Voley.SPARROW_LAID_EGG) == 0);
         cmd(1, "setblock 240 -60 246 minecraft:air", "setblock 241 -60 246 minecraft:air", "kill @e[type=!player]");
     }
 
@@ -1159,9 +1160,22 @@ public class Shots implements ClientModInitializer {
             TARGET = pig;
         });
         then(5, () -> look(mc, 180, 15));
-        then(30, () -> breathKey(mc).setDown(true));
-        shot(3, "160b_fenix_escupe_montado");
-        then(30, () -> breathKey(mc).setDown(false));
+        // De lado, desde una cámara suelta, para que se vea salir el fuego (el jinete propio no se dibuja así).
+        then(30, () -> {
+            var eye = new net.minecraft.world.entity.decoration.ArmorStand(mc.level, 211.0, -58.8, 199.5);
+            eye.moveTo(211.0, -58.8, 199.5, 90, 4);
+            eye.yHeadRot = eye.yHeadRotO = 90;
+            eye.setOldPosAndRot();
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.setCameraEntity(eye);
+            breathKey(mc).setDown(true);
+        });
+        shot(4, "160b_fenix_escupe_montado");
+        then(1, () -> {
+            mc.setCameraEntity(mc.player);
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        });
+        then(25, () -> breathKey(mc).setDown(false));
         check(10, "fenix_montado_escupe", () -> TARGET.getTags().contains(com.voley.PhoenixFire.TAG)
                 || TARGET.getHealth() < TARGET.getMaxHealth());
         check(1, "fenix_montado_no_se_quema", () -> serverPlayer().getHealth() == serverPlayer().getMaxHealth()
