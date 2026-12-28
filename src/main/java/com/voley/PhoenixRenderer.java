@@ -66,7 +66,7 @@ public class PhoenixRenderer extends FlyingBirdRenderer<Phoenix, PhoenixModel> {
         @Override
         public void render(PoseStack pose, MultiBufferSource buffers, int light, Phoenix phoenix, float limbSwing,
                 float limbSwingAmount, float partialTick, float age, float headYaw, float headPitch) {
-            if (phoenix.inAshes() || phoenix.isInvisible()) return;
+            if (phoenix.isInvisible()) return;
             getParentModel().renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(GLOW)), 0xF00000, OverlayTexture.NO_OVERLAY, -1);
         }
     }

@@ -137,6 +137,9 @@ public class Voley implements ModInitializer {
                 net.minecraft.sounds.SoundEvent.createVariableRangeEvent(id(name)));
     }
 
+    /** La guía del mod. */
+    public static final Item PANDORA_BOX = Registry.register(BuiltInRegistries.ITEM, id("pandora_box"), new PandoraBoxItem());
+
     /** Hueco de relleno de la pestaña (fila de la barra y final de sección): invisible y no se puede coger. */
     public static final Item TAB_SPACER = Registry.register(BuiltInRegistries.ITEM, id("tab_spacer"),
             new Item(new Item.Properties()));

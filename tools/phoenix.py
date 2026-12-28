@@ -524,11 +524,11 @@ def build():
     root.add(leg)
     root.add(mirrored(leg, lambda n: 'legR' if n == 'legL' else n))
 
-    # ---- cenizas: la pila de antes del fénix gigante, con su misma piel (phoenix_ashes.png)
-    root.add(Part('ashes', (0, 24, 0), cubes=[
-        Cube(-6, -2, -6, 12, 2, 12, old_ashes(0, 68)), Cube(-3.5, -4, -3.5, 7, 2, 7, old_ashes(48, 68)),
-        Cube(-1, -5, -1.5, 2, 1, 2, old_ashes(76, 68), 'oa'), Cube(3, -3, 1, 2, 1, 2, old_ashes(76, 68), 'oa'),
-    ]))
+    # ---- cenizas: un montón irregular, con dos ramitas carbonizadas y una pluma medio enterrada
+    pile = root.add(Part('ashes', (0, 24, 0), cubes=ash_pile()))
+    pile.add(Part('twigA', (-5, -2.5, 3), (0.0, 0.55, -0.22), cubes=[Cube(-4, -0.5, -0.5, 8, 1, 1, twig, 'twig')]))
+    pile.add(Part('twigB', (4, -2, -3), (0.0, -0.75, 0.3), cubes=[Cube(-3, -0.5, -0.5, 6, 1, 1, twig, 'twigb')]))
+    pile.add(Part('lost', (3, -4.8, 1), (-0.62, 0.7, 0.18), cubes=[Cube(-2.5, 0, -2, 5, 0, 9, lost_feather)]))
     return root
 
 
@@ -634,19 +634,66 @@ def regions_at(c, u, v):
     return [(u, v + d, 2 * d + 2 * w, h), (u + d, v, 2 * w, d)]
 
 
-def old_ashes(u, v):
-    """Pinta una pieza copiando, cara a cara, los píxeles que tenía en la textura antigua (empezaba en u, v)."""
-    old = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phoenix_ashes.png')).convert('RGBA')
+# ---------------------------------------------------------------- cenizas
 
-    def paint(face, i, j, fw, fh, pt, box):
-        w, h, d = (int(math.ceil(q)) for q in box[1])
-        x = {'top': d, 'bottom': d + w, 'west': 0, 'front': d, 'east': d + w, 'back': 2 * d + w}[face]
-        y = v - 68 + (0 if face in ('top', 'bottom') else d)
-        return old.getpixel((u + x + i, y + j))[:3]
+ASH = [(52, 47, 46), (68, 63, 61), (84, 79, 76), (101, 96, 92), (122, 117, 112), (150, 145, 138)]
+CHAR = (31, 26, 27)
+EMBER = [(176, 52, 16), (232, 104, 22), (255, 208, 80)]
 
-    paint.wants_box = True
-    paint.exact = True
+
+def ash(seed, height, ember=0.0):
+    """Ceniza granulada: gris suave, más clara arriba, con motas de carbón, copos claros y alguna brasa."""
+    def paint(face, i, j, fw, fh, pt):
+        r = noise(seed, i, j, len(face), ord(face[0]), 3)
+        q = noise(seed, j, i, len(face), 11)
+        if ember and q < ember:
+            return EMBER[0 if r < 0.45 else 1 if r < 0.88 else 2]
+        if r < 0.08:
+            return CHAR
+        if face == 'top':
+            return ASH[min(5, int(r * 3.2) + 1 + min(2, height // 2))]
+        # En los costados, más oscura cuanto más abajo.
+        return ASH[max(0, min(4, int(r * 2.5) + (2 if j == 0 else 1 if j == 1 else 0)))]
+
     return paint
+
+
+def twig(face, i, j, fw, fh, pt):
+    """Ramita carbonizada con la punta aún en brasa."""
+    if face in ('west', 'east') or (face in ('top', 'front', 'back') and i in (0,) and fw > 1):
+        return EMBER[1] if face in ('west', 'east') else EMBER[0]
+    return CHAR if noise(i, j, 29) < 0.7 else ASH[1]
+
+
+def lost_feather(face, i, j, fw, fh, pt):
+    """Una pluma medio enterrada: raquis claro, barbas rojas y naranjas y el borde chamuscado."""
+    shape = ['..o..', '.oyo.', '.rqro', 'orqyr', 'yrqrr', 'orqro', '.rqr.', '..q..', '..q..']
+    colors = {'o': (96, 6, 22), 'r': (208, 38, 14), 'y': (255, 140, 14), 'q': (255, 214, 90)}
+    return colors.get(shape[min(j, len(shape) - 1)][min(i, 4)])
+
+
+def ash_pile():
+    """Montón bajo e irregular: columnitas de 2x2 con la altura de dos lomas descentradas, el borde deshecho y
+    migas sueltas alrededor."""
+    cubes = []
+    for gx in range(-5, 5):
+        for gz in range(-5, 5):
+            x, z = gx * 2, gz * 2
+            cx, cz = x + 1, z + 1
+            lomas = max(4.6 * (1 - math.hypot(cx + 1.5, (cz + 0.5) * 1.15) / 7.2),
+                        3.4 * (1 - math.hypot((cx - 3.5) * 1.2, cz - 2.5) / 5.5))
+            jitter = noise(gx + 20, gz + 20, 5) - 0.5
+            h = lomas + jitter * 1.7
+            if h < 0.35:
+                continue
+            h = max(1, min(4, int(round(h))))
+            v = int(noise(gx + 20, gz + 20, 9) * 3.99)
+            hot = 0.16 if v == 0 else 0.0
+            cubes.append(Cube(x, -h, z, 2, h, 2, ash(100 + h * 10 + v, h, hot), 'ash%d_%d' % (h, v)))
+    # migas sueltas, fuera del montón
+    for k, (x, z) in enumerate([(-10, -3), (-8, 6), (-2, -10), (8, -6), (10, 3), (3, 9), (-6, -9), (9, 8), (-11, 2)]):
+        cubes.append(Cube(x, -1, z, 1, 1, 1, ash(300 + k % 3, 1, 0.25 if k % 4 == 1 else 0.0), 'crumb%d' % (k % 3)))
+    return cubes
 
 
 def paint_all(unique):

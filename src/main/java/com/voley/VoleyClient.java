@@ -31,6 +31,10 @@ public class VoleyClient implements ClientModInitializer {
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.EDITOR_MENU, PegasusEditorScreen::new);
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.DNA_MENU, PegasusDnaScreen::new);
         PegasusHud.register();
+        PandoraBoxItem.open = mob -> {
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            mc.setScreen(new GuideScreen(mob));
+        };
         var breath = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(
                 new net.minecraft.client.KeyMapping("key.voley.phoenix_fire", org.lwjgl.glfw.GLFW.GLFW_KEY_R, "key.categories.voley"));
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {

@@ -249,6 +249,8 @@ public class Pegasus extends Horse implements TiltedMount {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        // La Caja de Pandora abre su ficha: ni se monta ni se enfada el caballo.
+        if (stack.is(Voley.PANDORA_BOX)) return InteractionResult.PASS;
         if (stack.is(Items.GOLDEN_CARROT) && !isBaby()) {
             if (isTamed()) {
                 if (getHealth() >= getMaxHealth()) return InteractionResult.PASS;

@@ -205,7 +205,7 @@ def sheet(root, tex, path):
     views += [
         ('echado 3/4', render(root, tex, sit, math.radians(140), math.radians(12), zoom=3.0, center=(0, 30, -14))),
         ('echado perfil', render(root, tex, sit, math.radians(90), math.radians(4), zoom=2.5, center=(0, 30, -34))),
-        ('cenizas', render(root, tex, pile, math.radians(140), math.radians(25), zoom=9.0, center=(0, 21, 0))),
+        ('cenizas', render(root, tex, pile, math.radians(140), math.radians(25), zoom=9.0, center=(0, 2, 0))),
     ]
     w, h = views[0][1].size
     out = Image.new('RGB', (w * 3, h * 3))

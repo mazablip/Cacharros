@@ -30,6 +30,7 @@ public final class TabSections {
     private static final String TAG = "section";
 
     private static void voley(CreativeModeTab.ItemDisplayParameters params, List<ItemStack> out) {
+        add(out, Voley.PANDORA_BOX);
         for (DyeColor color : DyeColor.values()) add(out, Voley.NETS.get(color));
         add(out, Voley.BALL_BASIC, Voley.BALL_CLASSIC, Voley.BALL_TOURNAMENT, Voley.BALL_BEACH, Voley.BALL_PORTAL,
                 Voley.BALL_SCULK, Voley.INFLATOR, Voley.WHISTLE, Voley.CHALK, Voley.PATTERN_BEACH, Voley.PATTERN_PECULIAR,

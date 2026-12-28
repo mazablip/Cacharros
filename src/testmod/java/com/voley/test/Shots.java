@@ -290,6 +290,7 @@ public class Shots implements ClientModInitializer {
         perchedScript(mc);
         sitScript(mc);
         creativeRescueScript(mc);
+        guideScript(mc);
     }
 
     // ---------- Aves encima, echadas y cenizas ----------
@@ -445,6 +446,67 @@ public class Shots implements ClientModInitializer {
         check(1, "buitre_echado_te_salva_en_creativo", () -> OK_A);
         check(60, "buitre_te_deja_arriba", () -> !serverPlayer().isPassenger() && Math.abs(serverPlayer().getY() + 45) < 0.2);
         cmd(1, "fill 358 -46 268 362 -46 272 minecraft:air", "kill @e[type=!player]");
+    }
+
+    // ---------- La Caja de Pandora ----------
+
+    private static Entity SHOWN;
+
+    private static String card(Minecraft mc) {
+        return mc.screen instanceof com.voley.GuideScreen guide ? guide.entry().id() : "";
+    }
+
+    /** Pone una criatura delante del jugador para pulsarla con la caja. */
+    private void show(net.minecraft.world.entity.EntityType<?> type) {
+        cmd(1, "kill @e[type=!player]");
+        server(5, () -> {
+            ServerPlayer p = serverPlayer();
+            SHOWN = type.create(p.serverLevel());
+            SHOWN.moveTo(482.0, -60, 480.5, 90, 0);
+            p.serverLevel().addFreshEntity(SHOWN);
+        });
+    }
+
+    private void guideScript(Minecraft mc) {
+        cmd(3, "kill @e[type=!player]", "gamemode creative @a", "clear @a", "tp @a 480.5 -60 480.5 -90 20",
+                "item replace entity @a weapon.mainhand with voley:pandora_box");
+        // Las capturas en español: es el texto más largo y el que hay que comprobar que cabe.
+        then(20, () -> {
+            mc.getLanguageManager().setSelected("es_es");
+            mc.reloadResourcePacks();
+        });
+        check(400, "guia_en_espanol", () -> mc.getOverlay() == null
+                && net.minecraft.client.resources.language.I18n.get("item.voley.pandora_box").equals("Caja de Pandora"));
+        check(1, "guia_todas_las_fichas_tienen_texto", () -> com.voley.Guide.SECTIONS.stream()
+                .flatMap(s -> s.entries().stream())
+                .allMatch(e -> net.minecraft.client.resources.language.I18n.exists("guide.voley." + e.id())
+                        && net.minecraft.client.resources.language.I18n.exists("guide.voley." + e.id() + ".text")));
+        then(5, () -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND));
+        check(10, "guia_se_abre", () -> mc.screen instanceof com.voley.GuideScreen);
+        int[][] pages = {{0, 0}, {0, 4}, {0, 9}, {1, 0}, {1, 1}, {1, 2}, {2, 0}, {2, 1}};
+        String[] names = {"pelotas", "tiza", "delfin", "cuervo", "gorrion", "buitre", "pegaso", "fenix"};
+        for (int i = 0; i < pages.length; i++) {
+            int[] page = pages[i];
+            then(1, () -> {
+                if (mc.screen instanceof com.voley.GuideScreen guide) guide.show(page[0], page[1]);
+            });
+            shot(15, "19" + i + "_guia_" + names[i]);
+        }
+        then(1, () -> mc.setScreen(null));
+        // Pulsar una criatura con la caja abre su ficha, sin montarla ni enfadarla.
+        show(Voley.CROW);
+        then(10, () -> interact(mc, SHOWN));
+        check(10, "guia_clic_en_cuervo", () -> card(mc).equals("crow"));
+        then(1, () -> mc.setScreen(null));
+        show(Voley.PEGASUS);
+        then(10, () -> interact(mc, SHOWN));
+        check(10, "guia_clic_en_pegaso", () -> card(mc).equals("pegasus") && !mc.player.isPassenger());
+        then(1, () -> mc.setScreen(null));
+        show(Voley.DOLPHIN);
+        then(10, () -> interact(mc, SHOWN));
+        check(10, "guia_clic_en_delfin", () -> card(mc).equals("dolphin"));
+        then(1, () -> mc.setScreen(null));
+        cmd(1, "kill @e[type=!player]", "clear @a");
     }
 
     // ---------- Huevos ----------
