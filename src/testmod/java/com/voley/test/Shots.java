@@ -294,22 +294,22 @@ public class Shots implements ClientModInitializer {
 
     // ---------- Aves encima, echadas y cenizas ----------
 
-    private static final List<com.voley.FlyingBird> FLOCK = new java.util.ArrayList<>();
+    private static final List<com.voley.FlyingBird> MINE = new java.util.ArrayList<>();
     private static com.voley.Phoenix OTHER;
 
     private static boolean allPerched() {
-        return FLOCK.stream().allMatch(b -> b.perched() && b.perchedOn() == serverPlayer().getId());
+        return MINE.stream().allMatch(b -> b.perched() && b.perchedOn() == serverPlayer().getId());
     }
 
     private void perchedScript(Minecraft mc) {
         cmd(3, "kill @e[type=!player]", "gamemode survival @a", "clear @a", "weather clear", "time set noon",
                 "tp @a 300.5 -60 270.5 0 10");
-        then(30, () -> FLOCK.clear());
+        then(30, () -> MINE.clear());
         server(5, () -> {
-            FLOCK.add(spawnSparrow(300.5, -60, 272.0, 180));
-            FLOCK.add(spawnCrow(299.7, -60, 272.0, 180));
-            FLOCK.add(spawnCrow(301.3, -60, 272.0, 180));
-            FLOCK.forEach(b -> {
+            MINE.add(spawnSparrow(300.5, -60, 272.0, 180));
+            MINE.add(spawnCrow(299.7, -60, 272.0, 180));
+            MINE.add(spawnCrow(301.3, -60, 272.0, 180));
+            MINE.forEach(b -> {
                 b.tame(serverPlayer().getUUID());
                 b.setNoAi(true);
             });
@@ -317,7 +317,7 @@ public class Shots implements ClientModInitializer {
         then(10, () -> mc.options.keyShift.setDown(true));
         for (int i = 0; i < 3; i++) {
             int n = i;
-            then(8, () -> interact(mc, FLOCK.get(n)));
+            then(8, () -> interact(mc, MINE.get(n)));
         }
         then(8, () -> mc.options.keyShift.setDown(false));
         check(5, "aves_encima", () -> allPerched());
@@ -355,24 +355,24 @@ public class Shots implements ClientModInitializer {
     private void sitScript(Minecraft mc) {
         // Un cuervo y un buitre echados junto a otros de pie, para compararlos.
         cmd(3, "kill @e[type=!player]", "gamemode creative @a", "clear @a", "tp @a 320.5 -60 300.5 0 20");
-        then(30, () -> FLOCK.clear());
+        then(30, () -> MINE.clear());
         server(5, () -> {
-            FLOCK.add(spawnCrow(319.8, -60, 302.0, 90));
-            FLOCK.add(spawnCrow(321.2, -60, 302.0, 90));
-            FLOCK.add(spawnVulture(318.6, -60, 302.5, 90));
-            FLOCK.add(spawnVulture(322.6, -60, 302.5, 90));
-            FLOCK.forEach(b -> {
+            MINE.add(spawnCrow(319.8, -60, 302.0, 90));
+            MINE.add(spawnCrow(321.2, -60, 302.0, 90));
+            MINE.add(spawnVulture(318.6, -60, 302.5, 90));
+            MINE.add(spawnVulture(322.6, -60, 302.5, 90));
+            MINE.forEach(b -> {
                 b.tame(serverPlayer().getUUID());
                 b.setNoAi(true);
             });
         });
-        then(10, () -> interact(mc, FLOCK.get(0)));
-        then(8, () -> interact(mc, FLOCK.get(2)));
+        then(10, () -> interact(mc, MINE.get(0)));
+        then(8, () -> interact(mc, MINE.get(2)));
         check(20, "cuervo_y_buitre_echados", () -> {
             var level = Minecraft.getInstance().level;
-            var crow = (com.voley.FlyingBird) level.getEntity(FLOCK.get(0).getId());
-            var vulture = (com.voley.FlyingBird) level.getEntity(FLOCK.get(2).getId());
-            var standing = (com.voley.FlyingBird) level.getEntity(FLOCK.get(1).getId());
+            var crow = (com.voley.FlyingBird) level.getEntity(MINE.get(0).getId());
+            var vulture = (com.voley.FlyingBird) level.getEntity(MINE.get(2).getId());
+            var standing = (com.voley.FlyingBird) level.getEntity(MINE.get(1).getId());
             return crow.sat() && crow.sit(1f) > 0.9f && vulture.sat() && vulture.sit(1f) > 0.9f && !standing.sat();
         });
         cmd(1, "gamemode spectator @a");
@@ -383,8 +383,8 @@ public class Shots implements ClientModInitializer {
         camera(mc, 320.5, -58.4, 297.6, 320.5, -59.7, 302.2);
         shot(30, "173_cuervo_y_buitre_echados");
         cmd(3, "gamemode creative @a", "tp @a 320.5 -60 300.5 0 20");
-        then(10, () -> interact(mc, FLOCK.get(0)));
-        check(20, "el_cuervo_se_levanta", () -> !FLOCK.get(0).sat() && !FLOCK.get(0).isSitting());
+        then(10, () -> interact(mc, MINE.get(0)));
+        check(20, "el_cuervo_se_levanta", () -> !MINE.get(0).sat() && !MINE.get(0).isSitting());
 
         // El fénix se sienta con shift + clic y no sigue al dueño.
         cmd(3, "kill @e[type=!player]", "tp @a 340.5 -60 300.5 0 10");
@@ -1393,7 +1393,7 @@ public class Shots implements ClientModInitializer {
         check(1, "fenix_aceleron", () -> NUM >= 160 && clientPhoenix(mc).rush(1f) > 0.6f);
         shot(1, "164_fenix_aceleron");
         then(1, () -> breathKey(mc).setDown(true));
-        check(10, "fenix_escupe_en_vuelo", () -> !fires().isEmpty() && serverPlayer().getHealth() == serverPlayer().getMaxHealth()
+        check(10, "fenix_escupe_en_vuelo", () -> PHOENIX.breathing() && serverPlayer().getHealth() == serverPlayer().getMaxHealth()
                 && PHOENIX.getHealth() == PHOENIX.getMaxHealth());
         shot(1, "164b_fenix_escupe_en_vuelo");
         then(1, () -> breathKey(mc).setDown(false));
