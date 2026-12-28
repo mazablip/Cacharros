@@ -285,7 +285,7 @@
   "guide.voley.eggs": "Huevos y crías",
   "guide.voley.eggs.text": "Cuervo, gorrión y buitre ponen un huevo cada 5 a 10 minutos.\n\nLánzalo como uno de gallina (o con un dispensador): 1 de cada 8 da una cría, y a veces salen cuatro.\n\nLa cría crece en 20 minutos.",
   "guide.voley.pegasus": "Pegaso",
-  "guide.voley.pegasus.text": "• Dómalo con una zanahoria dorada y ponle silla.\n• Mantén salto hasta llenar la barra: despega.\n• Vuela hacia donde miras, con W A S D.\n• Salto en el aire: acelerón.\n• Las alitas de la pantalla son su estamina.\n• No recibe daño de caída. Sin jinete planea hasta el suelo.\n• Cría con manzanas doradas. El potro hereda colores, alas y fuerza.",
+  "guide.voley.pegasus.text": "• Dómalo con una zanahoria dorada y ponle silla.\n• Mantén salto hasta llenar la barra: despega.\n• Vuela hacia donde miras, con WASD.\n• Salto en el aire: acelerón.\n• Las alitas de la pantalla son su estamina.\n• No recibe daño de caída. Sin jinete planea hasta el suelo.\n• Cría con manzanas doradas. El potro hereda colores, alas y fuerza.",
   "guide.voley.runes": "Cerco de runas",
   "guide.voley.runes.text": "Encanta una tiza con Rúnico y pinta runas en el suelo.\n\nRodea un caballo con ellas, dejando dentro de 4 a 25 bloques.\n\nSe convierte en pegaso: mantiene sus colores y las alas salen del color del cuerpo o de uno al azar.\n\nLas runas se gastan.",
   "guide.voley.dna": "Analizador de ADN",
@@ -293,5 +293,5 @@
   "guide.voley.editor": "Editor de genes",
   "guide.voley.editor.text": "Solo en creativo.\n\nClic derecho a un pegaso para cambiar colores, marcas, fuerzas y forma de las alas.\n\nLas alas de murciélago, mariposa y libélula solo salen de aquí.",
   "guide.voley.phoenix": "Ave fénix",
-  "guide.voley.phoenix.text": "• Dómalo con 8 de polvo de blaze.\n• Mano vacía: montar. Shift + clic: se sienta.\n• Volando: miras para girar, W A S D, salto sube, Shift baja, sprint acelera. En picado gana velocidad.\n• %1$s: llamarada.\n• Si le golpeas se enfada: su fuego solo se apaga con agua.\n• Al morir deja 1 a 3 plumas y cenizas. Renace a los 10 s, salvo que las mojes.\n• Es inmune al fuego."
+  "guide.voley.phoenix.text": "• Dómalo con 8 de polvo de blaze.\n• Mano vacía: montar. Shift + clic: se sienta.\n• Volando: miras para girar, WASD, salto sube, Shift baja, sprint acelera. En picado gana velocidad.\n• %1$s: llamarada.\n• Si le golpeas se enfada: su fuego solo se apaga con agua.\n• Al morir deja 1 a 3 plumas y cenizas. Renace a los 10 s, salvo que las mojes.\n• Es inmune al fuego."
 }

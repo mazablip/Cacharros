@@ -528,7 +528,7 @@ def build():
     pile = root.add(Part('ashes', (0, 24, 0), cubes=ash_pile()))
     pile.add(Part('twigA', (-5, -2.5, 3), (0.0, 0.55, -0.22), cubes=[Cube(-4, -0.5, -0.5, 8, 1, 1, twig, 'twig')]))
     pile.add(Part('twigB', (4, -2, -3), (0.0, -0.75, 0.3), cubes=[Cube(-3, -0.5, -0.5, 6, 1, 1, twig, 'twigb')]))
-    pile.add(Part('lost', (3, -4.8, 1), (-0.62, 0.7, 0.18), cubes=[Cube(-2.5, 0, -2, 5, 0, 9, lost_feather)]))
+    pile.add(Part('lost', (2, -4.7, 0), (-0.22, 0.7, 0.1), cubes=[Cube(-1.5, 0, -2, 3, 0, 10, lost_feather)]))
     return root
 
 
@@ -667,9 +667,9 @@ def twig(face, i, j, fw, fh, pt):
 
 def lost_feather(face, i, j, fw, fh, pt):
     """Una pluma medio enterrada: raquis claro, barbas rojas y naranjas y el borde chamuscado."""
-    shape = ['..o..', '.oyo.', '.rqro', 'orqyr', 'yrqrr', 'orqro', '.rqr.', '..q..', '..q..']
-    colors = {'o': (96, 6, 22), 'r': (208, 38, 14), 'y': (255, 140, 14), 'q': (255, 214, 90)}
-    return colors.get(shape[min(j, len(shape) - 1)][min(i, 4)])
+    shape = ['.r.', 'ryr', 'rqr', 'oqy', 'yqr', 'rqo', 'rqr', '.q.', '.q.', '.q.']
+    colors = {'o': (150, 24, 18), 'r': (226, 52, 14), 'y': (255, 150, 20), 'q': (255, 224, 130)}
+    return colors.get(shape[min(j, len(shape) - 1)][min(i, 2)])
 
 
 def ash_pile():

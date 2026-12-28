@@ -45,7 +45,7 @@ public class GuideScreen extends Screen {
             new Theme(0xFF785424, 0xFFFFE9A8, 0xFFFFD873, 0xFFEAD9B8, 0xFFC98CFF)};
 
     /** Tamaño en pantalla de cada bicho (píxeles por bloque). */
-    private static final Map<String, Integer> SCALES = Map.of("dolphin", 34, "crow", 72, "sparrow", 100,
+    private static final Map<String, Integer> SCALES = Map.of("dolphin", 30, "crow", 72, "sparrow", 100,
             "vulture", 44, "pegasus", 30, "phoenix", 15);
 
     private static int lastSection;
@@ -180,7 +180,7 @@ public class GuideScreen extends Screen {
         LivingEntity model = shown.mob() == null ? null : model(shown.mob());
         g.enableScissor(x, y, x + w, y + h);
         if (model != null) {
-            float yaw = 180 + 35 + Mth.sin(ticks * 0.035f) * 30 + turn;
+            float yaw = 180 + 60 + Mth.sin(ticks * 0.035f) * 20 + turn;
             model.setYRot(yaw);
             model.yRotO = yaw;
             model.yBodyRot = model.yBodyRotO = yaw;

@@ -961,7 +961,8 @@ public class Shots implements ClientModInitializer {
         then(10, () -> useOnPet(mc));
         check(5, "cuervo_se_queda", () -> PET.isSitting());
         cmd(1, "tp @a 60.5 -60 130.5 180 35");
-        check(100, "cuervo_quieto_no_te_sigue", () -> PET.distanceTo(serverPlayer()) > 15 && !PET.airborne());
+        // Si al pulsarlo aún volaba, acaba de posarse hasta a 3 bloques de donde estaba su dueño: a 15 o más de él.
+        check(100, "cuervo_quieto_no_te_sigue", () -> PET.distanceTo(serverPlayer()) > 12 && !PET.airborne());
         check(1, "cuervo_manso_se_guarda", () -> {
             var tag = new net.minecraft.nbt.CompoundTag();
             PET.saveWithoutId(tag);

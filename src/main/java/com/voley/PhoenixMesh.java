@@ -264,22 +264,22 @@ public final class PhoenixMesh {
                 PartPose.offsetAndRotation(0f, 10f, 0f, 0f, 0f, 0f));
         PartDefinition p67 = p66.addOrReplaceChild("toe0", CubeListBuilder.create()
                 .mirror(false).texOffs(153, 14).addBox(-1f, -0.4f, -7f, 2, 2, 7)
-                .mirror(false).texOffs(250, 13).addBox(-0.5f, 0.1f, -9f, 1, 1, 2)
+                .mirror(false).texOffs(166, 0).addBox(-0.5f, 0.1f, -9f, 1, 1, 2)
                 .mirror(false).texOffs(236, 0).addBox(-0.5f, 0.6f, -9.8f, 1, 1, 1, new CubeDeformation(0.015f)),
                 PartPose.offsetAndRotation(1.6f, 0f, -1f, 0f, -0.42f, 0f));
         PartDefinition p68 = p66.addOrReplaceChild("toe1", CubeListBuilder.create()
                 .mirror(false).texOffs(153, 14).addBox(-1f, -0.4f, -7f, 2, 2, 7, new CubeDeformation(0.015f))
-                .mirror(false).texOffs(250, 13).addBox(-0.5f, 0.1f, -9f, 1, 1, 2)
+                .mirror(false).texOffs(166, 0).addBox(-0.5f, 0.1f, -9f, 1, 1, 2)
                 .mirror(false).texOffs(236, 0).addBox(-0.5f, 0.6f, -9.8f, 1, 1, 1, new CubeDeformation(0.015f)),
                 PartPose.offsetAndRotation(0f, 0f, -1f, 0f, 0f, 0f));
         PartDefinition p69 = p66.addOrReplaceChild("toe2", CubeListBuilder.create()
                 .mirror(false).texOffs(153, 14).addBox(-1f, -0.4f, -7f, 2, 2, 7)
-                .mirror(false).texOffs(250, 13).addBox(-0.5f, 0.1f, -9f, 1, 1, 2)
+                .mirror(false).texOffs(166, 0).addBox(-0.5f, 0.1f, -9f, 1, 1, 2)
                 .mirror(false).texOffs(236, 0).addBox(-0.5f, 0.6f, -9.8f, 1, 1, 1, new CubeDeformation(0.015f)),
                 PartPose.offsetAndRotation(-1.6f, 0f, -1f, 0f, 0.42f, 0f));
         PartDefinition p70 = p66.addOrReplaceChild("toe3", CubeListBuilder.create()
                 .mirror(false).texOffs(140, 48).addBox(-1f, -0.4f, 0f, 2, 2, 5)
-                .mirror(false).texOffs(250, 13).addBox(-0.5f, 0.1f, 5f, 1, 1, 2)
+                .mirror(false).texOffs(166, 0).addBox(-0.5f, 0.1f, 5f, 1, 1, 2)
                 .mirror(false).texOffs(236, 0).addBox(-0.5f, 0.6f, 6.8f, 1, 1, 1, new CubeDeformation(0.015f)),
                 PartPose.offsetAndRotation(0f, 0f, 1f, 0f, 0f, 0f));
     }
@@ -298,22 +298,22 @@ public final class PhoenixMesh {
                 PartPose.offsetAndRotation(0f, 10f, 0f, 0f, 0f, 0f));
         PartDefinition p74 = p73.addOrReplaceChild("toe0", CubeListBuilder.create()
                 .mirror(true).texOffs(153, 14).addBox(-1f, -0.4f, -7f, 2, 2, 7)
-                .mirror(true).texOffs(250, 13).addBox(-0.5f, 0.1f, -9f, 1, 1, 2)
+                .mirror(true).texOffs(166, 0).addBox(-0.5f, 0.1f, -9f, 1, 1, 2)
                 .mirror(true).texOffs(236, 0).addBox(-0.5f, 0.6f, -9.8f, 1, 1, 1, new CubeDeformation(0.015f)),
                 PartPose.offsetAndRotation(-1.6f, 0f, -1f, 0f, 0.42f, 0f));
         PartDefinition p75 = p73.addOrReplaceChild("toe1", CubeListBuilder.create()
                 .mirror(true).texOffs(153, 14).addBox(-1f, -0.4f, -7f, 2, 2, 7, new CubeDeformation(0.015f))
-                .mirror(true).texOffs(250, 13).addBox(-0.5f, 0.1f, -9f, 1, 1, 2)
+                .mirror(true).texOffs(166, 0).addBox(-0.5f, 0.1f, -9f, 1, 1, 2)
                 .mirror(true).texOffs(236, 0).addBox(-0.5f, 0.6f, -9.8f, 1, 1, 1, new CubeDeformation(0.015f)),
                 PartPose.offsetAndRotation(0f, 0f, -1f, 0f, 0f, 0f));
         PartDefinition p76 = p73.addOrReplaceChild("toe2", CubeListBuilder.create()
                 .mirror(true).texOffs(153, 14).addBox(-1f, -0.4f, -7f, 2, 2, 7)
-                .mirror(true).texOffs(250, 13).addBox(-0.5f, 0.1f, -9f, 1, 1, 2, new CubeDeformation(0.015f))
+                .mirror(true).texOffs(166, 0).addBox(-0.5f, 0.1f, -9f, 1, 1, 2, new CubeDeformation(0.015f))
                 .mirror(true).texOffs(236, 0).addBox(-0.5f, 0.6f, -9.8f, 1, 1, 1),
                 PartPose.offsetAndRotation(1.6f, 0f, -1f, 0f, -0.42f, 0f));
         PartDefinition p77 = p73.addOrReplaceChild("toe3", CubeListBuilder.create()
                 .mirror(true).texOffs(140, 48).addBox(-1f, -0.4f, 0f, 2, 2, 5)
-                .mirror(true).texOffs(250, 13).addBox(-0.5f, 0.1f, 5f, 1, 1, 2)
+                .mirror(true).texOffs(166, 0).addBox(-0.5f, 0.1f, 5f, 1, 1, 2)
                 .mirror(true).texOffs(236, 0).addBox(-0.5f, 0.6f, 6.8f, 1, 1, 1, new CubeDeformation(0.015f)),
                 PartPose.offsetAndRotation(0f, 0f, 1f, 0f, 0f, 0f));
     }
@@ -321,16 +321,16 @@ public final class PhoenixMesh {
     private static void ashes(PartDefinition root) {
         PartDefinition p78 = root.addOrReplaceChild("ashes", CubeListBuilder.create()
                 .mirror(false).texOffs(18, 5).addBox(-10f, -1f, 0f, 2, 1, 2)
-                .mirror(false).texOffs(146, 21).addBox(-8f, -1f, -4f, 2, 1, 2)
+                .mirror(false).texOffs(164, 18).addBox(-8f, -1f, -4f, 2, 1, 2)
                 .mirror(false).texOffs(18, 5).addBox(-8f, -1f, -2f, 2, 1, 2)
-                .mirror(false).texOffs(200, 25).addBox(-8f, -1f, 0f, 2, 1, 2, new CubeDeformation(0.03f))
-                .mirror(false).texOffs(146, 21).addBox(-6f, -1f, -6f, 2, 1, 2, new CubeDeformation(0.015f))
+                .mirror(false).texOffs(146, 21).addBox(-8f, -1f, 0f, 2, 1, 2, new CubeDeformation(0.03f))
+                .mirror(false).texOffs(164, 18).addBox(-6f, -1f, -6f, 2, 1, 2, new CubeDeformation(0.015f))
                 .mirror(false).texOffs(248, 0).addBox(-6f, -2f, -4f, 2, 2, 2)
                 .mirror(false).texOffs(248, 0).addBox(-6f, -2f, -2f, 2, 2, 2)
                 .mirror(false).texOffs(18, 0).addBox(-6f, -3f, 0f, 2, 3, 2)
                 .mirror(false).texOffs(18, 5).addBox(-6f, -1f, 2f, 2, 1, 2)
                 .mirror(false).texOffs(18, 5).addBox(-4f, -1f, -6f, 2, 1, 2)
-                .mirror(false).texOffs(160, 9).addBox(-4f, -3f, -4f, 2, 3, 2)
+                .mirror(false).texOffs(164, 8).addBox(-4f, -3f, -4f, 2, 3, 2)
                 .mirror(false).texOffs(18, 0).addBox(-4f, -3f, -2f, 2, 3, 2)
                 .mirror(false).texOffs(18, 0).addBox(-4f, -3f, 0f, 2, 3, 2)
                 .mirror(false).texOffs(42, 16).addBox(-4f, -2f, 2f, 2, 2, 2)
@@ -339,45 +339,45 @@ public final class PhoenixMesh {
                 .mirror(false).texOffs(0, 0).addBox(-2f, -4f, -2f, 2, 4, 2)
                 .mirror(false).texOffs(0, 0).addBox(-2f, -4f, 0f, 2, 4, 2)
                 .mirror(false).texOffs(42, 20).addBox(-2f, -2f, 2f, 2, 2, 2)
-                .mirror(false).texOffs(146, 21).addBox(-2f, -1f, 4f, 2, 1, 2)
-                .mirror(false).texOffs(200, 25).addBox(0f, -1f, -6f, 2, 1, 2)
+                .mirror(false).texOffs(164, 18).addBox(-2f, -1f, 4f, 2, 1, 2)
+                .mirror(false).texOffs(146, 21).addBox(0f, -1f, -6f, 2, 1, 2)
                 .mirror(false).texOffs(248, 0).addBox(0f, -2f, -4f, 2, 2, 2)
                 .mirror(false).texOffs(42, 20).addBox(0f, -2f, -2f, 2, 2, 2)
                 .mirror(false).texOffs(42, 16).addBox(0f, -2f, 0f, 2, 2, 2)
                 .mirror(false).texOffs(248, 0).addBox(0f, -2f, 2f, 2, 2, 2)
-                .mirror(false).texOffs(208, 25).addBox(0f, -1f, 6f, 2, 1, 2)
-                .mirror(false).texOffs(146, 21).addBox(2f, -1f, -6f, 2, 1, 2)
-                .mirror(false).texOffs(200, 25).addBox(2f, -1f, -4f, 2, 1, 2)
+                .mirror(false).texOffs(200, 25).addBox(0f, -1f, 6f, 2, 1, 2)
+                .mirror(false).texOffs(164, 18).addBox(2f, -1f, -6f, 2, 1, 2)
+                .mirror(false).texOffs(146, 21).addBox(2f, -1f, -4f, 2, 1, 2)
                 .mirror(false).texOffs(248, 0).addBox(2f, -2f, -2f, 2, 2, 2)
                 .mirror(false).texOffs(216, 23).addBox(2f, -2f, 0f, 2, 2, 2)
-                .mirror(false).texOffs(164, 14).addBox(2f, -3f, 2f, 2, 3, 2)
+                .mirror(false).texOffs(164, 13).addBox(2f, -3f, 2f, 2, 3, 2)
                 .mirror(false).texOffs(248, 0).addBox(2f, -2f, 4f, 2, 2, 2)
-                .mirror(false).texOffs(208, 25).addBox(4f, -1f, -4f, 2, 1, 2)
-                .mirror(false).texOffs(146, 21).addBox(4f, -1f, -2f, 2, 1, 2)
+                .mirror(false).texOffs(200, 25).addBox(4f, -1f, -4f, 2, 1, 2)
+                .mirror(false).texOffs(164, 18).addBox(4f, -1f, -2f, 2, 1, 2)
                 .mirror(false).texOffs(18, 5).addBox(4f, -1f, 0f, 2, 1, 2)
-                .mirror(false).texOffs(160, 9).addBox(4f, -3f, 2f, 2, 3, 2)
-                .mirror(false).texOffs(200, 25).addBox(4f, -1f, 4f, 2, 1, 2, new CubeDeformation(0.015f))
-                .mirror(false).texOffs(208, 25).addBox(6f, -1f, 0f, 2, 1, 2, new CubeDeformation(0.03f))
-                .mirror(false).texOffs(200, 25).addBox(6f, -1f, 2f, 2, 1, 2, new CubeDeformation(0.015f))
-                .mirror(false).texOffs(146, 21).addBox(6f, -1f, 4f, 2, 1, 2, new CubeDeformation(0.015f))
+                .mirror(false).texOffs(164, 8).addBox(4f, -3f, 2f, 2, 3, 2)
+                .mirror(false).texOffs(146, 21).addBox(4f, -1f, 4f, 2, 1, 2, new CubeDeformation(0.015f))
+                .mirror(false).texOffs(200, 25).addBox(6f, -1f, 0f, 2, 1, 2, new CubeDeformation(0.03f))
+                .mirror(false).texOffs(146, 21).addBox(6f, -1f, 2f, 2, 1, 2, new CubeDeformation(0.015f))
+                .mirror(false).texOffs(164, 18).addBox(6f, -1f, 4f, 2, 1, 2, new CubeDeformation(0.015f))
                 .mirror(false).texOffs(236, 2).addBox(-10f, -1f, -3f, 1, 1, 1)
-                .mirror(false).texOffs(252, 4).addBox(-8f, -1f, 6f, 1, 1, 1)
-                .mirror(false).texOffs(0, 6).addBox(-2f, -1f, -10f, 1, 1, 1)
+                .mirror(false).texOffs(166, 3).addBox(-8f, -1f, 6f, 1, 1, 1)
+                .mirror(false).texOffs(252, 4).addBox(-2f, -1f, -10f, 1, 1, 1)
                 .mirror(false).texOffs(236, 2).addBox(8f, -1f, -6f, 1, 1, 1)
-                .mirror(false).texOffs(252, 4).addBox(10f, -1f, 3f, 1, 1, 1)
-                .mirror(false).texOffs(0, 6).addBox(3f, -1f, 9f, 1, 1, 1)
+                .mirror(false).texOffs(166, 3).addBox(10f, -1f, 3f, 1, 1, 1)
+                .mirror(false).texOffs(252, 4).addBox(3f, -1f, 9f, 1, 1, 1)
                 .mirror(false).texOffs(236, 2).addBox(-6f, -1f, -9f, 1, 1, 1)
-                .mirror(false).texOffs(252, 4).addBox(9f, -1f, 8f, 1, 1, 1)
-                .mirror(false).texOffs(0, 6).addBox(-11f, -1f, 2f, 1, 1, 1),
+                .mirror(false).texOffs(166, 3).addBox(9f, -1f, 8f, 1, 1, 1)
+                .mirror(false).texOffs(252, 4).addBox(-11f, -1f, 2f, 1, 1, 1),
                 PartPose.offsetAndRotation(0f, 24f, 0f, 0f, 0f, 0f));
         PartDefinition p79 = p78.addOrReplaceChild("twigA", CubeListBuilder.create()
-                .mirror(false).texOffs(102, 28).addBox(-4f, -0.5f, -0.5f, 8, 1, 1),
+                .mirror(false).texOffs(236, 15).addBox(-4f, -0.5f, -0.5f, 8, 1, 1),
                 PartPose.offsetAndRotation(-5f, -2.5f, 3f, 0f, 0.55f, -0.22f));
         PartDefinition p80 = p78.addOrReplaceChild("twigB", CubeListBuilder.create()
-                .mirror(false).texOffs(236, 15).addBox(-3f, -0.5f, -0.5f, 6, 1, 1),
+                .mirror(false).texOffs(102, 28).addBox(-3f, -0.5f, -0.5f, 6, 1, 1),
                 PartPose.offsetAndRotation(4f, -2f, -3f, 0f, -0.75f, 0.3f));
         PartDefinition p81 = p78.addOrReplaceChild("lost", CubeListBuilder.create()
-                .mirror(false).texOffs(151, 0).addBox(-2.5f, 0f, -2f, 5, 0, 9),
-                PartPose.offsetAndRotation(3f, -4.8f, 1f, -0.62f, 0.7f, 0.18f));
+                .mirror(false).texOffs(150, 0).addBox(-1.5f, 0f, -2f, 3, 0, 10),
+                PartPose.offsetAndRotation(2f, -4.7f, 0f, -0.22f, 0.7f, 0.1f));
     }
 }

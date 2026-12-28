@@ -285,7 +285,7 @@
   "guide.voley.eggs": "Eggs and chicks",
   "guide.voley.eggs.text": "Crows, sparrows and vultures lay an egg every 5 to 10 minutes.\n\nThrow it like a chicken egg (or use a dispenser): 1 in 8 hatches a chick, sometimes four.\n\nChicks grow up in 20 minutes.",
   "guide.voley.pegasus": "Pegasus",
-  "guide.voley.pegasus.text": "• Tame with a golden carrot and saddle it.\n• Hold jump until the bar is full: take off.\n• Flies where you look, with W A S D.\n• Jump in mid-air: boost.\n• The little wings on screen are its stamina.\n• No fall damage. Without a rider it glides down.\n• Breed with golden apples. Foals inherit colours, wings and strength.",
+  "guide.voley.pegasus.text": "• Tame with a golden carrot and saddle it.\n• Hold jump until the bar is full: take off.\n• Flies where you look, with WASD.\n• Jump in mid-air: boost.\n• The little wings on screen are its stamina.\n• No fall damage. Without a rider it glides down.\n• Breed with golden apples. Foals inherit colours, wings and strength.",
   "guide.voley.runes": "Rune circle",
   "guide.voley.runes.text": "Enchant chalk with Runic and draw runes on the ground.\n\nSurround a horse with them, leaving 4 to 25 blocks inside.\n\nIt turns into a pegasus: it keeps its colours, and the wings match the body or get a random colour.\n\nThe runes are used up.",
   "guide.voley.dna": "DNA scanner",
@@ -293,5 +293,5 @@
   "guide.voley.editor": "Gene editor",
   "guide.voley.editor.text": "Creative only.\n\nRight click a pegasus to change colours, markings, strengths and wing shape.\n\nBat, butterfly and dragonfly wings only come from here.",
   "guide.voley.phoenix": "Phoenix",
-  "guide.voley.phoenix.text": "• Tame with 8 blaze powder.\n• Empty hand: ride. Shift + click: sit.\n• Flying: look to steer, W A S D, jump up, Shift down, sprint boosts. Diving gains speed.\n• %1$s: fire breath.\n• Hit it and it gets angry: only water puts out its fire.\n• On death it drops 1 to 3 feathers and ashes. Reborn after 10 s unless you wet them.\n• Immune to fire."
+  "guide.voley.phoenix.text": "• Tame with 8 blaze powder.\n• Empty hand: ride. Shift + click: sit.\n• Flying: look to steer, WASD, jump up, Shift down, sprint boosts. Diving gains speed.\n• %1$s: fire breath.\n• Hit it and it gets angry: only water puts out its fire.\n• On death it drops 1 to 3 feathers and ashes. Reborn after 10 s unless you wet them.\n• Immune to fire."
 }
