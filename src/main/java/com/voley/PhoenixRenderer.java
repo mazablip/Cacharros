@@ -29,6 +29,12 @@ public class PhoenixRenderer extends FlyingBirdRenderer<Phoenix, PhoenixModel> {
         pose.scale(SCALE, SCALE, SCALE);
     }
 
+    /** Las cenizas son un montoncito: su sombra también. */
+    @Override
+    protected float getShadowRadius(Phoenix phoenix) {
+        return phoenix.inAshes() ? 0.5f : super.getShadowRadius(phoenix);
+    }
+
     @Override
     public ResourceLocation getTextureLocation(Phoenix phoenix) {
         return TEXTURE;

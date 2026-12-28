@@ -1324,7 +1324,7 @@ public class Shots implements ClientModInitializer {
             mc.setCameraEntity(eye);
             breathKey(mc).setDown(true);
         });
-        shot(4, "160b_fenix_escupe_montado");
+        shot(20, "160b_fenix_escupe_montado");
         then(1, () -> {
             mc.setCameraEntity(mc.player);
             mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
