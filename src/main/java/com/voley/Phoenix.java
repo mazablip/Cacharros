@@ -47,6 +47,10 @@ import net.minecraft.world.phys.Vec3;
 public class Phoenix extends FlyingBird implements TiltedMount {
     private static final EntityDataAccessor<Boolean> ASHES = SynchedEntityData.defineId(Phoenix.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> ANGRY = SynchedEntityData.defineId(Phoenix.class, EntityDataSerializers.BOOLEAN);
+    /** Hacia dónde echa la llamarada: a nadie, hacia donde mira su jinete o a una entidad (su id). */
+    private static final EntityDataAccessor<Integer> BREATH = SynchedEntityData.defineId(Phoenix.class, EntityDataSerializers.INT);
+    private static final int NO_BREATH = -1;
+    private static final int RIDER_BREATH = -2;
     /** Ticks que sigue enfadado después del último golpe. */
     private static final int ANGER_TICKS = 600;
     private static final int SPIT_EVERY = 40;
@@ -74,10 +78,7 @@ public class Phoenix extends FlyingBird implements TiltedMount {
     /** Sigue agachado desde que iba en el aire: aún no cuenta para bajarse. */
     private boolean sneakLatch;
     // Fuego del jinete (servidor).
-    private static final int BREATH_EVERY = 8;
-    private int lastBreath = -BREATH_EVERY;
-    private Vec3 lastPos;
-    private Vec3 pace = Vec3.ZERO;
+    private int breathTicks;
 
     // Vuelo montado (cliente del jinete).
     private boolean riddenFlying;
@@ -118,6 +119,7 @@ public class Phoenix extends FlyingBird implements TiltedMount {
         super.defineSynchedData(builder);
         builder.define(ASHES, false);
         builder.define(ANGRY, false);
+        builder.define(BREATH, NO_BREATH);
     }
 
     @Override
@@ -236,6 +238,11 @@ public class Phoenix extends FlyingBird implements TiltedMount {
     @Override
     public AABB getBoundingBoxForCulling() {
         return super.getBoundingBoxForCulling().inflate(6, 2.5, 6);
+    }
+
+    @Override
+    protected boolean canLook() {
+        return !inAshes();
     }
 
     // ---------- No se posa en nadie ----------
@@ -483,30 +490,77 @@ public class Phoenix extends FlyingBird implements TiltedMount {
         }
         fallDistance = 0;
         rider.resetFallDistance();
-        // Lo que avanza por tick (la montura la mueve el cliente: aquí solo se ven las posiciones).
-        Vec3 moved = lastPos == null ? Vec3.ZERO : position().subtract(lastPos);
-        pace = moved.lengthSqr() > 16 ? Vec3.ZERO : moved;
-        lastPos = position();
     }
 
-    /** El jinete pide fuego: sale del pico hacia donde apunta la mira. */
+    /** El jinete pide fuego: mientras siga pidiéndolo, el chorro no se corta. */
     public void breathe(Player rider) {
-        if (getControllingPassenger() != rider || tickCount - lastBreath < BREATH_EVERY) return;
-        lastBreath = tickCount;
-        Vec3 look = rider.getLookAngle();
-        // El pico, adelantado lo que avanzará mientras el disparo llega a la pantalla.
-        Vec3 mouth = position().add(0, 1.9, 0).add(Vec3.directionFromRotation(getXRot(), getYRot()).scale(3.2)).add(pace.scale(2));
-        Vec3 aim = rider.pick(48, 1f, false).getLocation();
-        if (aim.distanceTo(mouth) < 6) aim = mouth.add(look.scale(12));
-        Vec3 way = aim.subtract(mouth).normalize();
-        PhoenixFire fire = new PhoenixFire(Voley.PHOENIX_FIRE, level());
-        fire.setOwner(rider);
-        fire.setPos(mouth.x, mouth.y, mouth.z);
-        // Lanzado, el fuego tiene que seguir yendo por delante.
-        fire.setDeltaMovement(way.scale(1.6 + Math.max(0, pace.dot(way))));
-        level().addFreshEntity(fire);
-        level().playSound(null, getX(), getY(), getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.NEUTRAL, 1.4f,
-                0.7f + random.nextFloat() * 0.2f);
+        if (getControllingPassenger() != rider) return;
+        breathTicks = 5;
+        entityData.set(BREATH, RIDER_BREATH);
+    }
+
+    /** ¿Está echando la llamarada? */
+    public boolean breathing() {
+        return entityData.get(BREATH) != NO_BREATH;
+    }
+
+    /** Boca y dirección del chorro (las calculan igual servidor y cliente); null si no está escupiendo. */
+    private Vec3[] breath() {
+        int at = entityData.get(BREATH);
+        if (at == NO_BREATH) return null;
+        if (at == RIDER_BREATH) {
+            if (!(getFirstPassenger() instanceof Player rider)) return null;
+            Vec3 mouth = position().add(0, 1.9, 0).add(Vec3.directionFromRotation(getXRot(), getYRot()).scale(3.2));
+            Vec3 aim = rider.pick(24, 1f, false).getLocation();
+            if (aim.distanceTo(mouth) < 8) aim = rider.getEyePosition().add(rider.getLookAngle().scale(14));
+            Vec3 way = aim.subtract(mouth).normalize();
+            // Hacia atrás no: le atravesaría el cuerpo.
+            float yaw = (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90f;
+            float pitch = (float) -(Math.asin(Mth.clamp(way.y, -1, 1)) * Mth.RAD_TO_DEG);
+            yaw = getYRot() + Mth.clamp(Mth.wrapDegrees(yaw - getYRot()), -60f, 60f);
+            // Posado, no se la echa a los pies aunque la cámara mire hacia abajo.
+            if (!airborne()) pitch = Math.min(pitch, 11f);
+            return new Vec3[] {mouth, Vec3.directionFromRotation(pitch, yaw)};
+        }
+        Entity target = level().getEntity(at);
+        if (target == null) return null;
+        Vec3 toward = target.position().subtract(position()).multiply(1, 0, 1).normalize();
+        Vec3 mouth = position().add(toward.scale(3)).add(0, 1.8, 0);
+        return new Vec3[] {mouth, target.position().add(0, target.getBbHeight() * 0.6, 0).subtract(mouth).normalize()};
+    }
+
+    /** En el servidor: quema, suena y apaga el chorro cuando se acaba. */
+    private void breathTick() {
+        if (breathTicks <= 0) return;
+        breathTicks--;
+        Vec3[] jet = breath();
+        LivingEntity attacker = getControllingPassenger() instanceof Player rider ? rider : this;
+        if (jet == null || inAshes() || breathTicks == 0) {
+            breathTicks = 0;
+            entityData.set(BREATH, NO_BREATH);
+            return;
+        }
+        PhoenixFire.blast(this, attacker, jet[0], jet[1]);
+        if (tickCount % 6 == 0) {
+            playSound(SoundEvents.FIRECHARGE_USE, 1.3f, 0.6f + random.nextFloat() * 0.2f);
+        }
+    }
+
+    /** En el cliente: las llamas salen del pico y avanzan con el ave. */
+    private void breathFlames() {
+        Vec3[] jet = breath();
+        if (jet == null) return;
+        Vec3 own = new Vec3(getX() - xo, getY() - yo, getZ() - zo);
+        for (int i = 0; i < 14; i++) {
+            Vec3 way = jet[1].scale(0.6 + random.nextDouble() * 0.6)
+                    .add(random.nextGaussian() * 0.07, random.nextGaussian() * 0.07, random.nextGaussian() * 0.07);
+            Vec3 at = jet[0].add(jet[1].scale(random.nextDouble() * 0.9));
+            PhoenixControls.flame.spawn(at, way.add(own), 1.5f + random.nextFloat() * 2.5f);
+        }
+        if (random.nextInt(3) == 0) {
+            Vec3 at = jet[0].add(jet[1].scale(2 + random.nextDouble() * 4));
+            level().addParticle(random.nextBoolean() ? ParticleTypes.LAVA : ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 0, 0.02, 0);
+        }
     }
 
     // ---------- Cenizas ----------
@@ -608,20 +662,13 @@ public class Phoenix extends FlyingBird implements TiltedMount {
         flapNoise(false, up);
         // La cabeza, hacia la presa.
         yHeadRot = (float) (Mth.atan2(angryAt.getZ() - getZ(), angryAt.getX() - getX()) * Mth.RAD_TO_DEG) - 90f;
-        if (--spitCooldown <= 0 && distanceToSqr(angryAt) < 26 * 26 && hasLineOfSight(angryAt)) spit(angryAt);
+        if (--spitCooldown <= 0 && distanceToSqr(angryAt) < PhoenixFire.RANGE * PhoenixFire.RANGE && hasLineOfSight(angryAt)) spit(angryAt);
     }
 
     private void spit(LivingEntity target) {
         spitCooldown = SPIT_EVERY;
-        Vec3 toward = target.position().subtract(position()).multiply(1, 0, 1).normalize();
-        Vec3 mouth = position().add(toward.scale(3)).add(0, 1.8, 0);
-        Vec3 aim = target.position().add(0, target.getBbHeight() * 0.6, 0).subtract(mouth).normalize();
-        PhoenixFire fire = new PhoenixFire(Voley.PHOENIX_FIRE, level());
-        fire.setOwner(this);
-        fire.setPos(mouth.x, mouth.y, mouth.z);
-        fire.setDeltaMovement(aim.scale(1.0));
-        level().addFreshEntity(fire);
-        playSound(SoundEvents.BLAZE_SHOOT, 1.6f, 0.7f + random.nextFloat() * 0.2f);
+        breathTicks = 18;
+        entityData.set(BREATH, target.getId());
     }
 
     /** Las cenizas no se pueden golpear más, y su jinete no lo hiere (ni de rebote). */
@@ -695,10 +742,12 @@ public class Phoenix extends FlyingBird implements TiltedMount {
         }
         if (!level().isClientSide) {
             if (getControllingPassenger() instanceof Player rider) riddenTick(rider);
+            breathTick();
             return;
         }
         animatePhoenix();
         particles();
+        breathFlames();
     }
 
     private void animatePhoenix() {
@@ -706,7 +755,7 @@ public class Phoenix extends FlyingBird implements TiltedMount {
         double speed = movedSpeed();
         double dy = getY() - yo;
         // En el suelo, de vez en cuando abre las alas para lucirse.
-        boolean display = !isNoAi() && !isVehicle() && !inAshes() && (tickCount + getId() * 37) % 520 < 55 && tickCount > 100;
+        boolean display = !isNoAi() && !isVehicle() && !inAshes() && !sat() && (tickCount + getId() * 37) % 520 < 55 && tickCount > 100;
         oSpread = spread;
         spread += ((air ? 1f : display ? 0.9f : isAngry() ? 1f : 0f) - spread) * 0.18f;
         oRush = rush;

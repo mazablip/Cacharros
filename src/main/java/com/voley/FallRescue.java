@@ -22,7 +22,7 @@ public final class FallRescue {
     /** Cuánto hay que haber bajado ya para que el buitre reaccione. */
     private static final double TRIGGER_DROP = 3.5;
     /** Caída total (desde el bloque pisado hasta el suelo) que se considera peligrosa. */
-    private static final double DANGER_DROP = 10;
+    private static final double DANGER_DROP = 8;
 
     private static final class Track {
         Vec3 safe;
@@ -63,9 +63,9 @@ public final class FallRescue {
         if (safe == null || track.used || !falling || safe.y - now.y < TRIGGER_DROP || !canRescue(player)) return;
         if (Math.hypot(now.x - safe.x, now.z - safe.z) > 24 || safe.y - landingHeight(player) < DANGER_DROP) return;
         player.serverLevel().getEntitiesOfClass(Vulture.class, player.getBoundingBox().inflate(64, 160, 64),
-                        v -> v.isAlive() && player.getUUID().equals(v.owner()) && !v.isSitting() && !v.isVehicle() && !v.isNoAi() && !v.isBaby())
-                // El del brazo primero; si no, el más cercano.
-                .stream().min(Comparator.<Vulture>comparingInt(v -> v.perchedOn() == player.getId() ? 0 : 1)
+                        v -> v.isAlive() && player.getUUID().equals(v.owner()) && !v.isVehicle() && !v.isNoAi() && !v.isBaby())
+                // El del brazo primero; si no, el más cercano. Uno mandado a quedarse solo si no hay otro.
+                .stream().min(Comparator.<Vulture>comparingInt(v -> v.perchedOn() == player.getId() ? 0 : v.isSitting() ? 2 : 1)
                         .thenComparingDouble(v -> v.distanceToSqr(player)))
                 .ifPresent(vulture -> {
                     vulture.startRescue(player, safe);
@@ -74,7 +74,7 @@ public final class FallRescue {
     }
 
     private static boolean canRescue(ServerPlayer player) {
-        return player.isAlive() && !player.isCreative() && !player.isSpectator() && !player.getAbilities().flying
+        return player.isAlive() && !player.isSpectator() && !player.getAbilities().flying
                 && !player.isFallFlying() && !player.isInWater() && !player.isInLava() && !player.onClimbable()
                 && !player.isSleeping() && !player.hasEffect(MobEffects.SLOW_FALLING) && !player.hasEffect(MobEffects.LEVITATION);
     }

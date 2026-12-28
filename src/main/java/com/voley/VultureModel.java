@@ -76,6 +76,7 @@ public class VultureModel extends HierarchicalModel<Vulture> {
     @Override
     public void setupAnim(Vulture bird, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
+        legL.visible = legR.visible = true;
         boolean air = bird.airborne();
         wingL.visible = wingR.visible = air;
         foldL.visible = foldR.visible = !air;
@@ -136,17 +137,33 @@ public class VultureModel extends HierarchicalModel<Vulture> {
         head.yRot = headYaw * Mth.DEG_TO_RAD;
         // De vez en cuando baja el cuello a escarbar el suelo.
         float t = (age + bird.getId() * 37) % 220;
+        float sit = bird.sit(age - bird.tickCount);
         if (bird.isEating()) {
             float bite = 0.6f + 0.4f * Math.abs(Mth.sin(age * 0.35f));
             neck.xRot += 1.5f * bite;
             body.xRot += 0.35f * bite;
             head.xRot -= 0.2f * bite;
-        } else if (walk < 0.05f && t < 40 && !bird.perched()) {
+        } else if (walk < 0.05f && t < 40 && !bird.perched() && sit < 0.1f) {
             float peck = Mth.sin(t / 40f * Mth.PI);
             neck.xRot += 1.5f * peck;
             body.xRot += 0.35f * peck;
             head.xRot -= 0.2f * peck;
         }
         tail.yRot = Mth.sin(age * 0.07f) * 0.06f;
+        if (sit > 0.01f) {
+            // Echado: en el suelo, sin patas a la vista, encorvado y con el cuello escondido en la golilla.
+            float breath = Mth.sin(age * 0.06f);
+            root.y = 4.8f * sit;
+            legL.visible = legR.visible = sit < 0.5f;
+            body.xRot = Mth.lerp(sit, body.xRot, -0.14f);
+            body.xScale = 1f + sit * (0.14f + breath * 0.025f);
+            ruff.y += sit * 0.8f;
+            neck.y += sit * 0.8f;
+            neck.z += sit * 3f;
+            neck.xRot = Mth.lerp(sit, neck.xRot, -0.3f + breath * 0.04f);
+            head.xRot = Mth.lerp(sit, head.xRot, 0.45f);
+            tail.xRot = Mth.lerp(sit, tail.xRot, -0.08f);
+            tail.yRot *= 1 - sit;
+        }
     }
 }

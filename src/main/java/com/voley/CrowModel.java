@@ -77,6 +77,7 @@ public class CrowModel extends HierarchicalModel<Crow> {
     @Override
     public void setupAnim(Crow crow, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
+        legL.visible = legR.visible = true;
         boolean air = crow.airborne();
         wingL.visible = wingR.visible = air;
         foldL.visible = foldR.visible = !air;
@@ -126,7 +127,8 @@ public class CrowModel extends HierarchicalModel<Crow> {
         // De vez en cuando picotea dos veces el suelo.
         float t = (age + crow.getId() * 29) % 110;
         boolean eating = crow.isEating();
-        if (eating || (walk < 0.05f && t < 24)) {
+        float sit = crow.sit(age - crow.tickCount);
+        if (eating || (walk < 0.05f && t < 24 && sit < 0.1f && !crow.perched())) {
             // Comiendo mastica con la cabeza a media altura, para que se vea la semilla en el pico.
             float peck = eating ? 0.25f + 0.35f * Math.abs(Mth.sin(age * 0.4f)) : Math.abs(Mth.sin(t / 24f * Mth.TWO_PI));
             head.xRot = head.xRot * (1 - peck) + 1.1f * peck;
@@ -136,5 +138,18 @@ public class CrowModel extends HierarchicalModel<Crow> {
             tail.xRot -= 0.2f * peck;
         }
         tail.yRot = Mth.sin(age * 0.11f) * 0.08f;
+        if (sit > 0.01f) {
+            // Echado: la tripa en el suelo, las patas recogidas, ahuecado y con la cabeza metida.
+            float breath = Mth.sin(age * 0.07f);
+            root.y = 3f * sit;
+            legL.visible = legR.visible = sit < 0.5f;
+            body.xRot = Mth.lerp(sit, body.xRot, -0.08f);
+            body.xScale = 1f + sit * (0.22f + breath * 0.03f);
+            body.yScale = 1f + sit * breath * 0.04f;
+            head.y += sit * (1.2f - breath * 0.2f);
+            head.z += sit * 1.1f;
+            tail.xRot = Mth.lerp(sit, tail.xRot, -0.06f);
+            tail.yRot *= 1 - sit;
+        }
     }
 }

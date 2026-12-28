@@ -28,8 +28,6 @@ public class VoleyClient implements ClientModInitializer {
         EntityRendererRegistry.register(Voley.VULTURE, VultureRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(PhoenixRenderer.LAYER, PhoenixMesh::createLayer);
         EntityRendererRegistry.register(Voley.PHOENIX, PhoenixRenderer::new);
-        EntityRendererRegistry.register(Voley.PHOENIX_FIRE,
-                context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.1f, true));
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.EDITOR_MENU, PegasusEditorScreen::new);
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.DNA_MENU, PegasusDnaScreen::new);
         PegasusHud.register();
@@ -43,6 +41,18 @@ public class VoleyClient implements ClientModInitializer {
             }
         });
         EntityRendererRegistry.register(Voley.BIRD_EGG, net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        // Cuervos y gorriones posados se dibujan como parte del jugador que los lleva.
+        net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer player) {
+                helper.register(new PerchedBirdsLayer(player));
+            }
+        });
+        // Las llamas de la llamarada del fénix, más grandes que las normales.
+        PhoenixControls.flame = (at, motion, size) -> {
+            var particle = net.minecraft.client.Minecraft.getInstance().particleEngine.createParticle(
+                    net.minecraft.core.particles.ParticleTypes.FLAME, at.x, at.y, at.z, motion.x, motion.y, motion.z);
+            if (particle != null) particle.scale(size);
+        };
         // Las teclas del jinete del fénix.
         PhoenixControls.read = rider -> {
             var mc = net.minecraft.client.Minecraft.getInstance();

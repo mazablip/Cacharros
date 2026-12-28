@@ -52,6 +52,9 @@ public abstract class FlyingBird extends PathfinderMob {
     private static final EntityDataAccessor<Boolean> BABY = SynchedEntityData.defineId(FlyingBird.class, EntityDataSerializers.BOOLEAN);
     public static final int BABY_TICKS = 24000;
 
+    /** Mandada a quedarse y ya en el suelo: se echa, y así se distingue de la que te sigue. */
+    private static final EntityDataAccessor<Boolean> SAT = SynchedEntityData.defineId(FlyingBird.class, EntityDataSerializers.BOOLEAN);
+
     // Cría y huevos (servidor).
     private int growTime;
     private int eggTime;
@@ -68,7 +71,7 @@ public abstract class FlyingBird extends PathfinderMob {
     protected int airTime;
 
     // Animación (cliente).
-    private float flapPhase, oFlapPhase, flapAmp, oFlapAmp, bank, oBank, climb, oClimb;
+    private float flapPhase, oFlapPhase, flapAmp, oFlapAmp, bank, oBank, climb, oClimb, sit, oSit;
 
     protected FlyingBird(EntityType<? extends FlyingBird> type, Level level) {
         super(type, level);
@@ -130,6 +133,7 @@ public abstract class FlyingBird extends PathfinderMob {
         builder.define(PERCH_ON, -1);
         builder.define(PERCH_SLOT, (byte) 0);
         builder.define(BABY, false);
+        builder.define(SAT, false);
     }
 
     public int state() {
@@ -143,6 +147,21 @@ public abstract class FlyingBird extends PathfinderMob {
 
     public boolean airborne() {
         return state() != GROUND;
+    }
+
+    /** ¿Está echada esperando? (Lo decide el servidor.) */
+    public boolean sat() {
+        return entityData.get(SAT);
+    }
+
+    /** Cuánto lleva de echarse, de 0 (de pie) a 1, para que se agache poco a poco. */
+    public float sit(float partial) {
+        return Mth.lerp(partial, oSit, sit);
+    }
+
+    /** ¿Puede ir mirando a los jugadores y alrededor? */
+    protected boolean canLook() {
+        return !perched();
     }
 
     protected void addGroundGoals(double speed) {
@@ -166,13 +185,23 @@ public abstract class FlyingBird extends PathfinderMob {
         goalSelector.addGoal(2, new LookAtPlayerGoal(this, Player.class, 8f) {
             @Override
             public boolean canUse() {
-                return !airborne() && super.canUse();
+                return !airborne() && canLook() && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return !airborne() && canLook() && super.canContinueToUse();
             }
         });
         goalSelector.addGoal(3, new RandomLookAroundGoal(this) {
             @Override
             public boolean canUse() {
-                return !airborne() && super.canUse();
+                return !airborne() && canLook() && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return !airborne() && canLook() && super.canContinueToUse();
             }
         });
     }
@@ -326,8 +355,17 @@ public abstract class FlyingBird extends PathfinderMob {
         } else if (level().isClientSide) {
             noPhysics = false;
         }
-        if (level().isClientSide) animate();
-        else if (isAlive()) growOrLay();
+        if (!canLook() && !perched()) {
+            // Ni el cuerpo ni la cabeza se giran hacia nadie.
+            yBodyRot = yBodyRotO = getYRot();
+            yHeadRot = yHeadRotO = getYRot();
+        }
+        if (level().isClientSide) {
+            animate();
+        } else {
+            entityData.set(SAT, sitting && !airborne() && !perched() && !isPassenger() && (onGround() || isNoAi()));
+            if (isAlive()) growOrLay();
+        }
     }
 
     // ---------- Huevos y crías ----------
@@ -591,6 +629,8 @@ public abstract class FlyingBird extends PathfinderMob {
         flapAmp += (amp - flapAmp) * 0.25f;
         oFlapPhase = flapPhase;
         if (air) flapPhase += flapSpeed(dy);
+        oSit = sit;
+        sit += ((sat() ? 1f : 0f) - sit) * 0.25f;
     }
 
     public float flapPhase(float partial) {

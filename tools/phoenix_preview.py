@@ -137,6 +137,23 @@ def ground_pose():
     return p
 
 
+def sit_pose(drop=15.0):
+    """Echado (PhoenixModel.sit)."""
+    p = ground_pose()
+    p['legL'] = {'hide': True}
+    p['legR'] = {'hide': True}
+    p['body'] = {'xr': -0.1, 'y': -2 + drop}
+    p['body/neck1'] = {'xr': 0.3}
+    p['body/neck1/neck2'] = {'xr': -0.35}
+    p['body/neck1/neck2/neck3'] = {'xr': -0.1}
+    p['body/neck1/neck2/neck3/head'] = {'xr': 0.3}
+    for i, (ry, rz, a, b, c) in enumerate(TAIL_GROUND):
+        p['body/tail%d' % i] = {'xr': 0.12, 'yr': ry, 'zr': rz * 0.5}
+        p['body/tail%d/t1' % i] = {'xr': 0.03}
+        p['body/tail%d/t1/t2' % i] = {'xr': 0.04}
+    return p
+
+
 # cola: (giro, ladeo, caída de cada tramo)
 TAIL_GROUND = [(0, 0, -0.13, 0.1, 0.22), (0.2, -0.75, -0.03, 0.08, 0.16), (-0.2, 0.75, -0.03, 0.08, 0.16),
                (0.36, -1.05, 0.11, 0.04, 0.1), (-0.36, 1.05, 0.11, 0.04, 0.1)]
@@ -175,6 +192,8 @@ def fly_pose(phase, spread=1.0, sweep=0.0):
 
 def sheet(root, tex, path):
     ground = ground_pose()
+    sit = sit_pose()
+    pile = {n: {'hide': True} for n in ('body', 'legL', 'legR')}
     views = [
         ('posado 3/4', render(root, tex, ground, math.radians(140), math.radians(12), zoom=3.0, center=(0, 30, -14))),
         ('perfil', render(root, tex, ground, math.radians(90), math.radians(4), zoom=2.5, center=(0, 30, -34))),
@@ -183,8 +202,13 @@ def sheet(root, tex, path):
         ('vuelo 3/4', render(root, tex, fly_pose(1.4), math.radians(145), math.radians(20), zoom=1.9, center=(0, 28, -14))),
         ('picado', render(root, tex, fly_pose(4.2, sweep=1.0), math.radians(40), math.radians(35), zoom=2.0, center=(0, 26, -26))),
     ]
+    views += [
+        ('echado 3/4', render(root, tex, sit, math.radians(140), math.radians(12), zoom=3.0, center=(0, 30, -14))),
+        ('echado perfil', render(root, tex, sit, math.radians(90), math.radians(4), zoom=2.5, center=(0, 30, -34))),
+        ('cenizas', render(root, tex, pile, math.radians(140), math.radians(25), zoom=9.0, center=(0, 21, 0))),
+    ]
     w, h = views[0][1].size
-    out = Image.new('RGB', (w * 3, h * 2))
+    out = Image.new('RGB', (w * 3, h * 3))
     for k, (name, im) in enumerate(views):
         ImageDraw.Draw(im).text((8, 8), name, fill=(0, 0, 0))
         out.paste(im, ((k % 3) * w, (k // 3) * h))

@@ -113,9 +113,6 @@ public class Voley implements ModInitializer {
             new net.minecraft.world.item.SpawnEggItem(PHOENIX, 0xC8301A, 0xFFC83C, new Item.Properties()));
     public static final Item PHOENIX_FEATHER = Registry.register(BuiltInRegistries.ITEM, id("phoenix_feather"),
             new Item(new Item.Properties().fireResistant()));
-    public static final EntityType<PhoenixFire> PHOENIX_FIRE = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("phoenix_fire"),
-            EntityType.Builder.<PhoenixFire>of(PhoenixFire::new, MobCategory.MISC).sized(0.3125f, 0.3125f)
-                    .clientTrackingRange(4).updateInterval(10).build("phoenix_fire"));
     public static final net.minecraft.sounds.SoundEvent PHOENIX_AMBIENT = sound("entity.phoenix.ambient");
     public static final net.minecraft.sounds.SoundEvent PHOENIX_HURT = sound("entity.phoenix.hurt");
     public static final net.minecraft.sounds.SoundEvent PHOENIX_DEATH = sound("entity.phoenix.death");

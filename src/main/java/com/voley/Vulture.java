@@ -503,7 +503,7 @@ public class Vulture extends FlyingBird {
             Vec3 to = player.position().add(0, GRIP, 0).subtract(position());
             double step = Math.max(1.2, drop + 0.8);
             // Si ya casi toca el suelo, no hay tiempo de volar hasta él.
-            boolean urgent = !level().noCollision(player.getBoundingBox().move(0, -Math.max(4, drop * 4), 0))
+            boolean urgent = !level().noCollision(player.getBoundingBox().expandTowards(0, -Math.max(4, drop * 4), 0))
                     || player.getY() < level().getMinBuildHeight();
             if (to.length() <= step + 0.5 || urgent) {
                 grab(player);

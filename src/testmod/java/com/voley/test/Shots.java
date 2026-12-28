@@ -287,6 +287,164 @@ public class Shots implements ClientModInitializer {
         rescueScript(mc);
         sparrowScript(mc);
         eggScript(mc);
+        perchedScript(mc);
+        sitScript(mc);
+        creativeRescueScript(mc);
+    }
+
+    // ---------- Aves encima, echadas y cenizas ----------
+
+    private static final List<com.voley.FlyingBird> FLOCK = new java.util.ArrayList<>();
+    private static com.voley.Phoenix OTHER;
+
+    private static boolean allPerched() {
+        return FLOCK.stream().allMatch(b -> b.perched() && b.perchedOn() == serverPlayer().getId());
+    }
+
+    private void perchedScript(Minecraft mc) {
+        cmd(3, "kill @e[type=!player]", "gamemode survival @a", "clear @a", "weather clear", "time set noon",
+                "tp @a 300.5 -60 270.5 0 10");
+        then(30, () -> FLOCK.clear());
+        server(5, () -> {
+            FLOCK.add(spawnSparrow(300.5, -60, 272.0, 180));
+            FLOCK.add(spawnCrow(299.7, -60, 272.0, 180));
+            FLOCK.add(spawnCrow(301.3, -60, 272.0, 180));
+            FLOCK.forEach(b -> {
+                b.tame(serverPlayer().getUUID());
+                b.setNoAi(true);
+            });
+        });
+        then(10, () -> mc.options.keyShift.setDown(true));
+        for (int i = 0; i < 3; i++) {
+            int n = i;
+            then(8, () -> interact(mc, FLOCK.get(n)));
+        }
+        then(8, () -> mc.options.keyShift.setDown(false));
+        check(5, "aves_encima", () -> allPerched());
+        then(1, () -> {
+            mc.options.hideGui = true;
+            mc.options.fov().set(40);
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+            square(mc, 0, 0);
+            com.voley.PerchedBirdsLayer.drawn = 0;
+        });
+        then(10, () -> square(mc, 0, 0));
+        shot(15, "170_aves_encima");
+        check(1, "aves_dibujadas_en_el_jugador", () -> com.voley.PerchedBirdsLayer.drawn >= 3);
+        then(1, () -> square(mc, 35, 15));
+        then(10, () -> square(mc, 35, 15));
+        shot(10, "171_aves_de_lado");
+        then(1, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        then(1, () -> {
+            look(mc, 0, 20);
+            mc.options.keyUp.setDown(true);
+        });
+        // Andando, fotogramas seguidos para ver que no tiemblan.
+        shot(10, "172_aves_andando_a");
+        shot(1, "172_aves_andando_b");
+        then(20, () -> mc.options.keyUp.setDown(false));
+        check(10, "aves_siguen_encima", () -> allPerched());
+        then(1, () -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.options.hideGui = false;
+            mc.options.fov().set(70);
+        });
+        cmd(1, "kill @e[type=!player]");
+    }
+
+    private void sitScript(Minecraft mc) {
+        // Un cuervo y un buitre echados junto a otros de pie, para compararlos.
+        cmd(3, "kill @e[type=!player]", "gamemode creative @a", "clear @a", "tp @a 320.5 -60 300.5 0 20");
+        then(30, () -> FLOCK.clear());
+        server(5, () -> {
+            FLOCK.add(spawnCrow(319.8, -60, 302.0, 90));
+            FLOCK.add(spawnCrow(321.2, -60, 302.0, 90));
+            FLOCK.add(spawnVulture(318.6, -60, 302.5, 90));
+            FLOCK.add(spawnVulture(322.6, -60, 302.5, 90));
+            FLOCK.forEach(b -> {
+                b.tame(serverPlayer().getUUID());
+                b.setNoAi(true);
+            });
+        });
+        then(10, () -> interact(mc, FLOCK.get(0)));
+        then(8, () -> interact(mc, FLOCK.get(2)));
+        check(20, "cuervo_y_buitre_echados", () -> {
+            var level = Minecraft.getInstance().level;
+            var crow = (com.voley.FlyingBird) level.getEntity(FLOCK.get(0).getId());
+            var vulture = (com.voley.FlyingBird) level.getEntity(FLOCK.get(2).getId());
+            var standing = (com.voley.FlyingBird) level.getEntity(FLOCK.get(1).getId());
+            return crow.sat() && crow.sit(1f) > 0.9f && vulture.sat() && vulture.sit(1f) > 0.9f && !standing.sat();
+        });
+        cmd(1, "gamemode spectator @a");
+        then(1, () -> {
+            mc.options.hideGui = true;
+            mc.options.fov().set(45);
+        });
+        camera(mc, 320.5, -58.4, 297.6, 320.5, -59.7, 302.2);
+        shot(30, "173_cuervo_y_buitre_echados");
+        cmd(3, "gamemode creative @a", "tp @a 320.5 -60 300.5 0 20");
+        then(10, () -> interact(mc, FLOCK.get(0)));
+        check(20, "el_cuervo_se_levanta", () -> !FLOCK.get(0).sat() && !FLOCK.get(0).isSitting());
+
+        // El fénix se sienta con shift + clic y no sigue al dueño.
+        cmd(3, "kill @e[type=!player]", "tp @a 340.5 -60 300.5 0 10");
+        server(30, () -> {
+            PHOENIX = spawnPhoenix(338.0, -60, 304.0, 90);
+            OTHER = spawnPhoenix(344.0, -60, 307.0, 90);
+            PHOENIX.tame(serverPlayer().getUUID());
+            OTHER.tame(serverPlayer().getUUID());
+            OTHER.setNoAi(true);
+        });
+        then(10, () -> look(mc, 30, 10));
+        then(5, () -> mc.options.keyShift.setDown(true));
+        then(10, () -> interact(mc, PHOENIX));
+        then(8, () -> mc.options.keyShift.setDown(false));
+        check(30, "fenix_se_sienta", () -> PHOENIX.isSitting() && PHOENIX.sat() && !serverPlayer().isPassenger());
+        cmd(1, "gamemode spectator @a");
+        camera(mc, 341.0, -57.5, 295.0, 341.0, -59.0, 305.0);
+        shot(30, "174_fenix_sentado_y_de_pie");
+        then(1, () -> NUM2 = PHOENIX.getX());
+        cmd(3, "gamemode creative @a", "tp @a 390.5 -60 300.5 0 0");
+        check(60, "fenix_sentado_no_te_sigue", () -> Math.abs(PHOENIX.getX() - NUM2) < 0.5);
+
+        // Las cenizas no miran a nadie.
+        cmd(3, "kill @e[type=!player]", "tp @a 340.5 -60 300.5 0 10");
+        server(30, () -> PHOENIX = spawnPhoenix(340.5, -60, 304.0, 90));
+        server(10, () -> PHOENIX.hurt(serverPlayer().damageSources().generic(), 1000f));
+        then(10, () -> NUM2 = clientPhoenix(mc).yBodyRot);
+        cmd(1, "tp @a 340.5 -60 308.0 180 20");
+        check(60, "las_cenizas_no_te_miran", () -> PHOENIX.inAshes()
+                && Math.abs(clientPhoenix(mc).yBodyRot - NUM2) < 1f && Math.abs(clientPhoenix(mc).yHeadRot - NUM2) < 1f);
+        cmd(1, "gamemode spectator @a");
+        camera(mc, 338.6, -58.4, 302.0, 340.5, -59.8, 304.0);
+        shot(20, "175_cenizas");
+        then(1, () -> {
+            mc.options.hideGui = false;
+            mc.options.fov().set(70);
+        });
+        cmd(1, "kill @e[type=!player]", "gamemode creative @a");
+    }
+
+    private void creativeRescueScript(Minecraft mc) {
+        // En creativo (sin volar) y con el buitre mandado a quedarse, también te salva.
+        cmd(3, "kill @e[type=!player]", "gamemode survival @a", "gamemode creative @a", "clear @a",
+                "tp @a 360.5 -60 270.5 -90 10");
+        then(30, () -> {
+        });
+        server(5, () -> {
+            VULTURE = spawnVulture(362.0, -60, 270.5, 90);
+            VULTURE.tame(serverPlayer().getUUID());
+        });
+        then(10, () -> look(mc, -90, 30));
+        then(5, () -> interact(mc, VULTURE));
+        check(10, "buitre_echado_antes_de_caer", () -> VULTURE.isSitting());
+        cmd(3, "fill 358 -46 268 362 -46 272 minecraft:stone", "tp @a 360.5 -45 270.5 -90 10");
+        then(20, () -> OK_A = false);
+        stepOff(mc);
+        for (int i = 0; i < 80; i++) then(2, () -> OK_A |= serverPlayer().getVehicle() == VULTURE);
+        check(1, "buitre_echado_te_salva_en_creativo", () -> OK_A);
+        check(60, "buitre_te_deja_arriba", () -> !serverPlayer().isPassenger() && Math.abs(serverPlayer().getY() + 45) < 0.2);
+        cmd(1, "fill 358 -46 268 362 -46 272 minecraft:air", "kill @e[type=!player]");
     }
 
     // ---------- Huevos ----------
@@ -302,10 +460,6 @@ public class Shots implements ClientModInitializer {
     private static List<Entity> around(java.util.function.Predicate<Entity> filter) {
         ServerPlayer p = serverPlayer();
         return p.level().getEntities(p, new AABB(p.blockPosition()).inflate(48), e -> e.isAlive() && filter.test(e));
-    }
-
-    private static List<Entity> fires() {
-        return around(e -> e instanceof com.voley.PhoenixFire);
     }
 
     private static long eggsOnGround(net.minecraft.world.item.Item egg) {
@@ -1181,7 +1335,24 @@ public class Shots implements ClientModInitializer {
         check(1, "fenix_montado_no_se_quema", () -> serverPlayer().getHealth() == serverPlayer().getMaxHealth()
                 && !serverPlayer().getTags().contains(com.voley.PhoenixFire.TAG)
                 && PHOENIX.getHealth() == PHOENIX.getMaxHealth());
-        check(20, "fenix_sin_tecla_no_escupe", () -> fires().isEmpty());
+        check(20, "fenix_sin_tecla_no_escupe", () -> !PHOENIX.breathing());
+        cmd(2, "kill @e[type=minecraft:pig]", "kill @e[type=item]");
+        // Posado y con la cámara mirando muy abajo, la llamarada sale igual hacia delante.
+        server(5, () -> {
+            var level = serverPlayer().serverLevel();
+            var pig = net.minecraft.world.entity.EntityType.PIG.create(level);
+            Vec3 ahead = Vec3.directionFromRotation(0, PHOENIX.getYRot());
+            pig.moveTo(PHOENIX.getX() + ahead.x * 9, -60, PHOENIX.getZ() + ahead.z * 9, 0, 0);
+            pig.setNoAi(true);
+            level.addFreshEntity(pig);
+            TARGET = pig;
+        });
+        then(5, () -> look(mc, 180, 55));
+        then(5, () -> breathKey(mc).setDown(true));
+        shot(14, "160c_llamarada_posado");
+        then(10, () -> breathKey(mc).setDown(false));
+        check(5, "llamarada_posado_mirando_abajo", () -> !PHOENIX.airborne()
+                && (TARGET.getTags().contains(com.voley.PhoenixFire.TAG) || TARGET.getHealth() < TARGET.getMaxHealth()));
         cmd(2, "kill @e[type=minecraft:pig]", "kill @e[type=item]");
         then(1, () -> look(mc, 0, 15));
         then(30, () -> {

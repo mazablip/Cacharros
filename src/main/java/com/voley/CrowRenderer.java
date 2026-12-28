@@ -48,6 +48,11 @@ public class CrowRenderer extends FlyingBirdRenderer<Crow, CrowModel> {
     private static final ResourceLocation WHITE = Voley.id("textures/entity/crow_white.png");
 
     @Override
+    protected boolean onPlayerModel() {
+        return true;
+    }
+
+    @Override
     public ResourceLocation getTextureLocation(Crow crow) {
         return crow.isWhite() ? WHITE : TEXTURE;
     }

@@ -10,6 +10,7 @@ Coordenadas de modelo (píxeles): y hacia abajo, suelo en y=24, frente hacia -z,
 Vista previa sin compilar Minecraft:  python3 tools/phoenix.py --preview salida.png
 """
 import math
+import os
 import sys
 from PIL import Image
 
@@ -523,22 +524,10 @@ def build():
     root.add(leg)
     root.add(mirrored(leg, lambda n: 'legR' if n == 'legL' else n))
 
-    # ---- cenizas
-    def ash_paint(face, i, j, fw, fh, pt):
-        r = noise(int(pt[0] * 3) + 90, int(pt[2] * 3) + 90, int(pt[1] * 3) + 90, 5)
-        if r < 0.05:
-            return heat(0.62)
-        if r < 0.075:
-            return heat(0.86)
-        return [(34, 30, 30), (58, 52, 50), (84, 78, 74), (122, 116, 110), (160, 154, 148)][int(noise(i, j, fw) * 4.99)]
-
-    def ember_paint(face, i, j, fw, fh, pt):
-        return heat(0.86 if (i + j) % 2 else 0.62)
-
+    # ---- cenizas: la pila de antes del fénix gigante, con su misma piel (phoenix_ashes.png)
     root.add(Part('ashes', (0, 24, 0), cubes=[
-        Cube(-14, -3, -13, 28, 3, 26, ash_paint), Cube(-10, -6, -9, 20, 3, 18, ash_paint),
-        Cube(-5, -9, -5, 10, 3, 10, ash_paint), Cube(-2, -11, -2, 4, 2, 4, ember_paint, 'e'),
-        Cube(7, -8, 3, 3, 2, 3, ember_paint), Cube(-11, -5, 4, 3, 2, 3, ember_paint),
+        Cube(-6, -2, -6, 12, 2, 12, old_ashes(0, 68)), Cube(-3.5, -4, -3.5, 7, 2, 7, old_ashes(48, 68)),
+        Cube(-1, -5, -1.5, 2, 1, 2, old_ashes(76, 68), 'oa'), Cube(3, -3, 1, 2, 1, 2, old_ashes(76, 68), 'oa'),
     ]))
     return root
 
@@ -645,6 +634,21 @@ def regions_at(c, u, v):
     return [(u, v + d, 2 * d + 2 * w, h), (u + d, v, 2 * w, d)]
 
 
+def old_ashes(u, v):
+    """Pinta una pieza copiando, cara a cara, los píxeles que tenía en la textura antigua (empezaba en u, v)."""
+    old = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phoenix_ashes.png')).convert('RGBA')
+
+    def paint(face, i, j, fw, fh, pt, box):
+        w, h, d = (int(math.ceil(q)) for q in box[1])
+        x = {'top': d, 'bottom': d + w, 'west': 0, 'front': d, 'east': d + w, 'back': 2 * d + w}[face]
+        y = v - 68 + (0 if face in ('top', 'bottom') else d)
+        return old.getpixel((u + x + i, y + j))[:3]
+
+    paint.wants_box = True
+    paint.exact = True
+    return paint
+
+
 def paint_all(unique):
     img = Image.new('RGBA', (TEX_W, TEX_H), (0, 0, 0, 0))
     glow = Image.new('RGBA', (TEX_W, TEX_H), (0, 0, 0, 0))
@@ -662,7 +666,7 @@ def paint_all(unique):
                         col = c.paint(face, i, j, fw, fh, pt)
                     if not col:
                         continue
-                    n = int((noise(x0 + i, y0 + j) - 0.5) * 12)
+                    n = 0 if getattr(c.paint, 'exact', False) else int((noise(x0 + i, y0 + j) - 0.5) * 12)
                     rgb = tuple(max(0, min(255, q + n)) for q in col)
                     img.putpixel((x0 + i, y0 + j), rgb + (255,))
                     r, g, b = rgb

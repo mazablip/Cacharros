@@ -19,6 +19,11 @@ public class SparrowRenderer extends FlyingBirdRenderer<Sparrow, SparrowModel> {
     }
 
     @Override
+    protected boolean onPlayerModel() {
+        return true;
+    }
+
+    @Override
     public ResourceLocation getTextureLocation(Sparrow bird) {
         if (bird.eyesClosed()) return bird.isFemale() ? FEMALE_CLOSED : CLOSED;
         return bird.isFemale() ? FEMALE : TEXTURE;

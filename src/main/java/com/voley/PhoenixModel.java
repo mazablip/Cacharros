@@ -16,6 +16,8 @@ public class PhoenixModel extends HierarchicalModel<Phoenix> {
     private static final float[][] TAIL_GROUND = {{0, 0, -0.13f, 0.1f, 0.22f}, {0.2f, -0.75f, -0.03f, 0.08f, 0.16f},
             {-0.2f, 0.75f, -0.03f, 0.08f, 0.16f}, {0.36f, -1.05f, 0.11f, 0.04f, 0.1f}, {-0.36f, 1.05f, 0.11f, 0.04f, 0.1f}};
     private static final float[][] TAIL_AIR = {{0, 0}, {0.17f, -0.1f}, {-0.17f, 0.1f}, {0.34f, -0.2f}, {-0.34f, 0.2f}};
+    /** Cuánto baja (píxeles) al echarse. */
+    private static final float SIT_DROP = 15f;
     private static final float[] CREST_PITCH = {0.52f, 0.28f, 0.28f, 0.02f, 0.02f};
 
     private final ModelPart root, body, neck1, neck2, neck3, head, jaw, ashes;
@@ -66,7 +68,8 @@ public class PhoenixModel extends HierarchicalModel<Phoenix> {
         root.getAllParts().forEach(ModelPart::resetPose);
         boolean burnt = phoenix.inAshes();
         ashes.visible = burnt;
-        body.visible = leg[0][0].visible = leg[1][0].visible = !burnt;
+        body.visible = !burnt;
+        leg[0][0].visible = leg[1][0].visible = !burnt && phoenix.sit(age - phoenix.tickCount) < 0.5f;
         if (burnt) return;
         float partial = age - phoenix.tickCount;
         boolean air = phoenix.airborne();
@@ -135,7 +138,7 @@ public class PhoenixModel extends HierarchicalModel<Phoenix> {
             crest[i].xRot = CREST_PITCH[i] * (air ? 0.55f : 1f) - 0.12f * rush + (angry ? 0.28f : 0) + wave;
         }
         // Graznido: enfadado o en pleno acelerón.
-        float cry = angry ? 0.45f + Mth.sin(age * 0.5f) * 0.1f : 0.4f * rush;
+        float cry = angry || phoenix.breathing() ? 0.45f + Mth.sin(age * 0.5f) * 0.1f : 0.4f * rush;
         jaw.xRot = cry;
     }
 
@@ -160,7 +163,8 @@ public class PhoenixModel extends HierarchicalModel<Phoenix> {
         neck3.xRot = -0.12f - Mth.sin(phase - 0.6f) * 0.06f * amp;
         head.xRot = -1.28f;
         look(headYaw, headPitch * 0.5f);
-        root.y = Mth.sin(phase - 1.2f) * 2.5f * amp;
+        // Con jinete el cuerpo no sube ni baja al aletear: se quedarían cada uno por su lado.
+        root.y = phoenix.isVehicle() ? 0 : Mth.sin(phase - 1.2f) * 2.5f * amp;
         for (int side = 0; side < 2; side++) {
             leg[side][0].xRot = 1.35f;
             leg[side][0].y = 4f;
@@ -207,7 +211,7 @@ public class PhoenixModel extends HierarchicalModel<Phoenix> {
             leg[side][1].xRot = Math.max(0, -swing) * 0.5f;
             leg[side][2].xRot = -leg[side][0].xRot - leg[side][1].xRot;
         }
-        root.y = Math.abs(Mth.sin(limbSwing * 0.55f)) * -1.6f * walk;
+        root.y = phoenix.isVehicle() ? 0 : Math.abs(Mth.sin(limbSwing * 0.55f)) * -1.6f * walk;
         float bob = Mth.sin(limbSwing * 1.1f) * 0.1f * walk;
         if (phoenix.isVehicle()) {
             // Con jinete baja el cuello para no taparle la vista.
@@ -230,6 +234,26 @@ public class PhoenixModel extends HierarchicalModel<Phoenix> {
             tail[i][0].xRot = pose[2] + Mth.sin(age * 0.05f - i) * 0.02f;
             tail[i][1].xRot = pose[3];
             tail[i][2].xRot = pose[4] - Mth.sin(age * 0.05f - i - 1) * 0.04f;
+        }
+        float sit = phoenix.sit(age - phoenix.tickCount);
+        if (sit > 0.01f) sit(sit, breathe);
+    }
+
+    /** Echado: el pecho en el suelo, las patas debajo, el cuello recogido en S y la cola tendida. */
+    private void sit(float k, float breathe) {
+        root.y = SIT_DROP * k;
+        body.xRot = Mth.lerp(k, body.xRot, -0.1f);
+        body.xScale = 1f + k * (0.08f + breathe * 0.015f);
+        neck1.xRot = Mth.lerp(k, neck1.xRot, 0.3f + breathe * 0.04f);
+        neck2.xRot = Mth.lerp(k, neck2.xRot, -0.35f);
+        neck3.xRot += k * 0.25f;
+        head.xRot = Mth.lerp(k, head.xRot, 0.3f);
+        for (int side = 0; side < 2; side++) leg[side][0].xRot = Mth.lerp(k, leg[side][0].xRot, -0.9f);
+        for (int i = 0; i < TAILS; i++) {
+            tail[i][0].xRot = Mth.lerp(k, tail[i][0].xRot, 0.12f);
+            tail[i][0].zRot *= 1 - 0.5f * k;
+            tail[i][1].xRot = Mth.lerp(k, tail[i][1].xRot, 0.03f);
+            tail[i][2].xRot = Mth.lerp(k, tail[i][2].xRot, 0.04f);
         }
     }
 }

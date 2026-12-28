@@ -1,43 +1,44 @@
 package com.voley;
 
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.SmallFireball;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * El escupitajo del fénix. A quien alcanza le deja un fuego que no se apaga hasta que se moja. No prende bloques.
- * El fuego pegajoso es una etiqueta de la entidad (se guarda con ella).
+ * La llamarada del fénix: un chorro que alcanza a todo lo que pille en un cono. A quien toca le deja un fuego que no
+ * se apaga hasta que se moja. No prende bloques. El fuego pegajoso es una etiqueta de la entidad (se guarda con ella).
  */
-public class PhoenixFire extends SmallFireball {
+public final class PhoenixFire {
     public static final String TAG = "voley.fuego_fenix";
+    /** Alcance del chorro, en bloques. */
+    public static final double RANGE = 15;
 
-    public PhoenixFire(EntityType<? extends PhoenixFire> type, Level level) {
-        super(type, level);
+    private PhoenixFire() {
     }
 
-    /** No da a quien lo lanza, ni a su montura, ni a quien vaya montado con él. */
-    @Override
-    protected boolean canHitEntity(Entity target) {
-        Entity owner = getOwner();
-        if (owner != null && (target == owner || target.getRootVehicle() == owner.getRootVehicle())) return false;
-        return super.canHitEntity(target);
-    }
-
-    @Override
-    protected void onHitEntity(EntityHitResult result) {
-        Entity target = result.getEntity();
-        if (level().isClientSide || target.fireImmune()) return;
-        if (target.hurt(damageSources().fireball(this, getOwner()), 3f) && target instanceof LivingEntity living) ignite(living);
-    }
-
-    @Override
-    protected void onHitBlock(BlockHitResult result) {
+    /** Quema lo que haya delante de la boca. No toca al fénix, a quien lo lanza, a su jinete ni a sus mascotas. */
+    static void blast(Phoenix phoenix, LivingEntity attacker, Vec3 mouth, Vec3 way) {
+        AABB area = new AABB(mouth, mouth.add(way.scale(RANGE))).inflate(4);
+        for (LivingEntity target : phoenix.level().getEntitiesOfClass(LivingEntity.class, area,
+                e -> e.isAlive() && e != phoenix && e != attacker && !e.fireImmune()
+                        && e.getRootVehicle() != phoenix.getRootVehicle()
+                        && !(e instanceof OwnableEntity pet && attacker.getUUID().equals(pet.getOwnerUUID()))
+                        && !(e instanceof FlyingBird bird && attacker.getUUID().equals(bird.owner()))
+                        && !(e instanceof Player player && (player.isCreative() || player.isSpectator())))) {
+            Vec3 to = target.getBoundingBox().getCenter().subtract(mouth);
+            double along = to.dot(way);
+            if (along < -1 || along > RANGE) continue;
+            // El cono se abre según se aleja.
+            if (to.subtract(way.scale(along)).length() > 0.9 + Math.max(0, along) * 0.18 + target.getBbWidth() * 0.5) continue;
+            if (phoenix.level().clip(new ClipContext(mouth, target.getBoundingBox().getCenter(), ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.NONE, phoenix)).getType() != HitResult.Type.MISS) continue;
+            if (target.hurt(phoenix.damageSources().mobProjectile(phoenix, attacker), 3f)) ignite(target);
+        }
     }
 
     public static void ignite(LivingEntity target) {
