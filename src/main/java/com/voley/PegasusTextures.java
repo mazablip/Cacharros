@@ -82,6 +82,157 @@ public final class PegasusTextures {
         return max > 0 && (max - min) * 100 / max > 14;
     }
 
+    // ---- aspectos especiales: fuego azul y alma condenada ----
+
+    private static final Map<Integer, ResourceLocation> SKINS = new HashMap<>();
+
+    private static int abgr(int rgb) {
+        return 0xFF000000 | ((rgb & 255) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 255);
+    }
+
+    private static int mix(int a, int b, float t) {
+        t = Math.max(0f, Math.min(1f, t));
+        int r = (int) (((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+        int g = (int) (((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+        int bl = (int) ((a & 255) * (1 - t) + (b & 255) * t);
+        return (r << 16) | (g << 8) | bl;
+    }
+
+    private static float hash(int x, int y) {
+        int h = x * 374761393 + y * 668265263;
+        h = (h ^ (h >>> 13)) * 1274126177;
+        return ((h ^ (h >>> 16)) & 1023) / 1023f;
+    }
+
+    /** Ruido suave entre 0 y 1. */
+    private static float noise(float x, float y) {
+        int ix = (int) Math.floor(x), iy = (int) Math.floor(y);
+        float fx = x - ix, fy = y - iy;
+        float top = hash(ix, iy) * (1 - fx) + hash(ix + 1, iy) * fx;
+        float bottom = hash(ix, iy + 1) * (1 - fx) + hash(ix + 1, iy + 1) * fx;
+        return top * (1 - fy) + bottom * fy;
+    }
+
+    private static int gray(int abgr) {
+        return ((abgr & 255) + ((abgr >> 8) & 255) + ((abgr >> 16) & 255)) / 3;
+    }
+
+    /** Color de un píxel del cuerpo y, en glow[0], el que brilla en la oscuridad (0: no brilla). */
+    private static int skinPixel(int skin, int x, int y, float shade, int[] glow) {
+        boolean fire = skin == PegasusGenes.SKIN_FIRE;
+        boolean mane = x >= 42 && (x < 48 ? y >= 36 : y >= 37) && y <= 53;
+        boolean bodySide = y >= 54 && (x < 22 || (x >= 32 && x < 54));
+        glow[0] = 0;
+        // Ojos encendidos; en el alma, hundidos en una cuenca negra.
+        if (isEyeOrNostril(x, y)) {
+            if (y != 21) return 0x05070C;
+            int eye = fire ? 0xE8FFFF : 0xC6FF6A;
+            glow[0] = eye;
+            return eye;
+        }
+        if (!fire && y >= 20 && y <= 22 && ((x >= 2 && x <= 5) || (x >= 14 && x <= 17))) return 0x07100A;
+        if (isLeg(x, y)) {
+            if (fire) {
+                // Llamas que suben desde los cascos.
+                float t = (y - 25) / 10f + (noise(x * 0.9f, y * 0.35f) - 0.5f) * 0.8f;
+                if (y >= 34 && y <= 35) t = 1f;
+                int rgb = t < 0.5f ? mix(0x0A1238, 0x1E6BFF, t * 2) : mix(0x1E6BFF, 0xB8F6FF, (t - 0.5f) * 2);
+                if (t > 0.5f) glow[0] = rgb;
+                return rgb;
+            }
+            // Patas negras, fundidas arriba con el verde.
+            int black = mix(0x050706, 0x16211A, noise(x * 0.8f, y * 0.5f));
+            return y <= 24 ? black : y <= 27 ? mix(black, 0x1F4A30, (27 - y) / 3f) : black;
+        }
+        if (fire) {
+            float n = noise(x * 0.55f, y * 0.2f) * 0.75f + noise(x * 1.3f, y * 0.7f) * 0.25f;
+            if (bodySide) n += ((y - 54) / 9f - 0.5f) * 0.55f;
+            if (mane) {
+                int rgb = mix(0x1E7BFF, 0xE8FFFF, noise(x * 0.9f, y * 0.45f) * 1.4f - 0.2f);
+                glow[0] = rgb;
+                return rgb;
+            }
+            int rgb = n < 0.45f ? mix(0x070D2C, 0x102A7A, n / 0.45f)
+                    : n < 0.65f ? mix(0x102A7A, 0x1E7BFF, (n - 0.45f) * 5) : mix(0x1E7BFF, 0x9BF2FF, (n - 0.65f) * 4);
+            if (n > 0.55f) glow[0] = rgb;
+            return mix(0, rgb, 0.45f + 0.55f * shade);
+        }
+        if (mane) {
+            float n = noise(x * 0.8f, y * 0.35f);
+            int rgb = mix(0x08140E, 0x1F5A3A, n);
+            if (n > 0.66f) glow[0] = rgb = 0x86FFB0;
+            return rgb;
+        }
+        float n = noise(x * 0.3f, y * 0.3f) * 0.7f + noise(x * 0.9f, y * 0.9f) * 0.3f;
+        int rgb = mix(0x24493A, 0x6FC48A, n * 1.5f - 0.25f);
+        // Costillas marcadas en los costados.
+        if (bodySide && y >= 55 && y <= 61 && x % 3 == 0 && x != 0) return 0x0D1F15;
+        // Grietas por las que se escapa la luz.
+        float crack = noise(x * 0.45f + 40, y * 0.45f);
+        if (Math.abs(crack - 0.5f) < 0.022f) {
+            glow[0] = 0x9CFFB0;
+            return 0xB8FFC8;
+        }
+        return mix(0, rgb, 0.4f + 0.6f * shade);
+    }
+
+    private static ResourceLocation register(String name, NativeImage img) {
+        ResourceLocation id = Voley.id("dyn/" + name);
+        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(img));
+        return id;
+    }
+
+    /** Cuerpo de un aspecto especial (glow: solo lo que brilla). */
+    public static ResourceLocation skinBody(int skin, boolean glow) {
+        int key = skin * 2 + (glow ? 1 : 0);
+        ResourceLocation found = SKINS.get(key);
+        if (found != null) return found;
+        if (horse == null) horse = read(HORSE);
+        NativeImage img = new NativeImage(horse.getWidth(), horse.getHeight(), true);
+        int[] shine = new int[1];
+        for (int y = 0; y < horse.getHeight(); y++) {
+            for (int x = 0; x < horse.getWidth(); x++) {
+                int p = horse.getPixelRGBA(x, y);
+                boolean tack = !isLeg(x, y) && !isEyeOrNostril(x, y) && (saturated(p) || (y < 22 && x >= 26));
+                if ((p >>> 24) == 0 || tack) {
+                    img.setPixelRGBA(x, y, glow ? 0 : p);
+                    continue;
+                }
+                int rgb = skinPixel(skin, x, y, Math.min(1f, gray(p) / 225f), shine);
+                img.setPixelRGBA(x, y, glow ? (shine[0] == 0 ? 0 : abgr(shine[0])) : abgr(rgb));
+            }
+        }
+        found = register("pegasus_skin_" + key, img);
+        SKINS.put(key, found);
+        return found;
+    }
+
+    /** Alas de un aspecto especial, sobre la forma que tenga. */
+    public static ResourceLocation skinWing(int type, int skin) {
+        int key = 100 + type * 8 + skin;
+        ResourceLocation found = SKINS.get(key);
+        if (found != null) return found;
+        if (WING_BASES[type] == null) WING_BASES[type] = read(Voley.id(WingStyle.ALL[type].texture));
+        NativeImage wing = WING_BASES[type];
+        NativeImage img = new NativeImage(wing.getWidth(), wing.getHeight(), true);
+        boolean fire = skin == PegasusGenes.SKIN_FIRE;
+        for (int y = 0; y < wing.getHeight(); y++) {
+            for (int x = 0; x < wing.getWidth(); x++) {
+                int p = wing.getPixelRGBA(x, y);
+                // Las del alma van rotas, con jirones.
+                if ((p >>> 24) == 0 || (!fire && noise(x * 0.45f, y * 0.45f) > 0.74f)) continue;
+                float v = gray(p) / 255f + (noise(x * 0.35f, y * 0.35f) - 0.5f) * 0.6f;
+                int rgb = fire
+                        ? (v < 0.6f ? mix(0x081040, 0x1E6BFF, v / 0.6f) : mix(0x1E6BFF, 0xD8FCFF, (v - 0.6f) * 2.5f))
+                        : (v < 0.6f ? mix(0x050A07, 0x2F7A4A, v / 0.6f) : mix(0x2F7A4A, 0xB4F8C6, (v - 0.6f) * 2.5f));
+                img.setPixelRGBA(x, y, (p & 0xFF000000) | (abgr(rgb) & 0xFFFFFF));
+            }
+        }
+        found = register("pegasus_skin_wing_" + type + "_" + skin, img);
+        SKINS.put(key, found);
+        return found;
+    }
+
     public static ResourceLocation body(int coat, int mane) {
         long key = ((long) coat << 8) | mane;
         ResourceLocation found = BODIES.get(key);

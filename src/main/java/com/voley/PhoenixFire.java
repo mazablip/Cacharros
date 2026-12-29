@@ -22,22 +22,23 @@ public final class PhoenixFire {
     }
 
     /** Quema lo que haya delante de la boca. No toca al fénix, a quien lo lanza, a su jinete ni a sus mascotas. */
-    static void blast(Phoenix phoenix, LivingEntity attacker, Vec3 mouth, Vec3 way) {
-        AABB area = new AABB(mouth, mouth.add(way.scale(RANGE))).inflate(4);
+    static void blast(LivingEntity phoenix, LivingEntity attacker, Vec3 mouth, Vec3 way, double range, float damage, boolean fire,
+            java.util.function.Consumer<LivingEntity> hit) {
+        AABB area = new AABB(mouth, mouth.add(way.scale(range))).inflate(4);
         for (LivingEntity target : phoenix.level().getEntitiesOfClass(LivingEntity.class, area,
-                e -> e.isAlive() && e != phoenix && e != attacker && !e.fireImmune()
+                e -> e.isAlive() && e != phoenix && e != attacker && !(fire && e.fireImmune())
                         && e.getRootVehicle() != phoenix.getRootVehicle()
                         && !(e instanceof OwnableEntity pet && attacker.getUUID().equals(pet.getOwnerUUID()))
                         && !(e instanceof FlyingBird bird && attacker.getUUID().equals(bird.owner()))
                         && !(e instanceof Player player && (player.isCreative() || player.isSpectator())))) {
             Vec3 to = target.getBoundingBox().getCenter().subtract(mouth);
             double along = to.dot(way);
-            if (along < -1 || along > RANGE) continue;
+            if (along < -1 || along > range) continue;
             // El cono se abre según se aleja.
             if (to.subtract(way.scale(along)).length() > 0.9 + Math.max(0, along) * 0.18 + target.getBbWidth() * 0.5) continue;
             if (phoenix.level().clip(new ClipContext(mouth, target.getBoundingBox().getCenter(), ClipContext.Block.COLLIDER,
                     ClipContext.Fluid.NONE, phoenix)).getType() != HitResult.Type.MISS) continue;
-            if (target.hurt(phoenix.damageSources().mobProjectile(phoenix, attacker), 3f)) ignite(target);
+            if (target.hurt(phoenix.damageSources().mobProjectile(phoenix, attacker), damage)) hit.accept(target);
         }
     }
 

@@ -16,9 +16,9 @@ import net.minecraft.world.entity.player.Inventory;
  * estadísticas que se fijan pulsando el segmento, y botones de azar y máximo. Todo se elige con un clic.
  */
 public class PegasusEditorScreen extends AbstractContainerScreen<PegasusEditorMenu> {
-    private static final String[] PARTS = {"coat", "mane", "wings", "markings", "shape"};
-    private static final int[] TAB_X = {0, 35, 70, 105, 144};
-    private static final int[] TAB_W = {34, 34, 34, 38, 38};
+    private static final String[] PARTS = {"coat", "mane", "wings", "markings", "shape", "skin"};
+    private static final int[] TAB_X = {0, 29, 56, 83, 121, 155};
+    private static final int[] TAB_W = {28, 26, 26, 37, 33, 29};
     private static final String[] STATS = {"speed", "jump", "flight", "stamina"};
 
     /** Zona pulsable: rectángulo, botón del menú que dispara y texto emergente. */
@@ -79,7 +79,7 @@ public class PegasusEditorScreen extends AbstractContainerScreen<PegasusEditorMe
 
         // Pestañas de parte
         int selected = menu.selectedPart();
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 6; i++) {
             int tx = x + 108 + TAB_X[i];
             int tw = TAB_W[i];
             boolean on = i == selected;
@@ -92,12 +92,15 @@ public class PegasusEditorScreen extends AbstractContainerScreen<PegasusEditorMe
         }
 
         // Cuadrícula de colores o lista de marcas
-        int current = selected == PegasusEditorMenu.SHAPE ? menu.value(9) : menu.value(selected);
+        int current = selected == PegasusEditorMenu.SKIN ? menu.value(10)
+                : selected == PegasusEditorMenu.SHAPE ? menu.value(9) : menu.value(selected);
         PegasusUi.inset(g, x + 108, y + 42, 184, 115, 0xFF22183A, 0xFF1A1228);
         if (selected >= PegasusGenes.MARKINGS) {
             boolean shapes = selected == PegasusEditorMenu.SHAPE;
-            String key = shapes ? "pegasus.wing." : "pegasus.marking.";
-            for (int i = 0; i < (shapes ? WingStyle.ALL.length : PegasusGenes.MARKING_COUNT); i++) {
+            boolean skins = selected == PegasusEditorMenu.SKIN;
+            String key = skins ? "pegasus.skin." : shapes ? "pegasus.wing." : "pegasus.marking.";
+            int count = skins ? PegasusGenes.SKIN_COUNT : shapes ? WingStyle.ALL.length : PegasusGenes.MARKING_COUNT;
+            for (int i = 0; i < count; i++) {
                 int ry = y + 45 + i * 22;
                 boolean on = i == current;
                 boolean hover = mouseX >= x + 111 && mouseX < x + 289 && mouseY >= ry && mouseY < ry + 20;

@@ -26,6 +26,9 @@ public final class PegasusGenes {
     /** Estadísticas. */
     public static final int SPEED = 0, JUMP = 1, FLIGHT = 2, STAMINA = 3;
 
+    /** Aspectos especiales: solo se consiguen con el editor de genes. Tapan los colores y marcas. */
+    public static final int SKIN_NONE = 0, SKIN_FIRE = 1, SKIN_SOUL = 2, SKIN_COUNT = 3;
+
     private PegasusGenes() {
     }
 

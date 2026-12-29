@@ -14,6 +14,7 @@ Pegaso (`Pegasus extends Horse`, todo en `src/main/java/com/voley/`):
 - Vuelo autoritativo en servidor: `handleStartJump` despega; el cliente mueve en `travel`. Estamina = `flightLeft`, sincronizada en `STAMINA_NOW`. Rumbo suave (`YAW_RATE`, `PITCH_RATE`, campo `flightYaw` porque el juego reescribe la rotación al montar).
 - Jinete: `PegasusSeat` + mixins en `com.voley.mixin` (`voley.mixins.json`) giran el dibujo del jinete con el pegaso y abren la vista en el acelerón.
 - Sin jinete en el aire planea despacio hasta el suelo. Alas: postura de reposo y abierta en `PegasusWingsModel`.
+- Skins (gen `SKIN`, solo desde el editor, pestaña Skin): 1 fuego azul, 2 alma condenada; texturas y brillo generados en `PegasusTextures`; montado, R escupe (`Pegasus.breathe`, `PhoenixFire.blast`, partículas en `PhoenixControls.jet`).
 - UI: `PegasusHud` (alitas de estamina como las burbujas), `PegasusDnaMenu/Screen` (analizador), `PegasusEditorMenu/Screen` (editor creativo, ids de botón < 127), `PegasusUi` (dibujo común).
 
 ## Flujo de trabajo (IMPORTANTE)

@@ -624,7 +624,7 @@ public class Phoenix extends FlyingBird implements TiltedMount {
             entityData.set(BREATH, NO_BREATH);
             return;
         }
-        PhoenixFire.blast(this, attacker, jet[0], jet[1]);
+        PhoenixFire.blast(this, attacker, jet[0], jet[1], PhoenixFire.RANGE, 3f, true, PhoenixFire::ignite);
         if (tickCount % 6 == 0) {
             playSound(SoundEvents.FIRECHARGE_USE, 1.3f, 0.6f + random.nextFloat() * 0.2f);
         }

@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Menú del editor de genes. Sin ranuras: botones y valores sincronizados. */
 public class PegasusEditorMenu extends AbstractContainerMenu {
-    public static final int COUNT = 10;
+    public static final int COUNT = 11;
     public static final int ENTITY = 8;
 
     /** Botón de color: 1 + parte * 2 + (0 anterior, 1 siguiente). */
@@ -39,6 +39,9 @@ public class PegasusEditorMenu extends AbstractContainerMenu {
 
     /** Pestaña de la forma de las alas (se guarda como "parte" 4 en la selección). */
     public static final int SHAPE = 4;
+
+    /** Pestaña de los aspectos especiales ("parte" 5). */
+    public static final int SKIN = 5;
 
     /** Tira colores, marcas y estadísticas al azar. */
     public static final int RANDOM = 120;
@@ -89,7 +92,7 @@ public class PegasusEditorMenu extends AbstractContainerMenu {
             pegasus.setStat(stat, pegasus.stat(stat) + step);
             return true;
         }
-        if (id >= 10 && id <= 14) {
+        if (id >= 10 && id <= 15) {
             selected.set(0, id - 10);
             return true;
         }
@@ -101,7 +104,14 @@ public class PegasusEditorMenu extends AbstractContainerMenu {
                 pegasus.setWingType(value);
                 return true;
             }
+            if (part == SKIN) {
+                if (value >= PegasusGenes.SKIN_COUNT) return false;
+                pegasus.setSkin(value);
+                return true;
+            }
             if (value >= PegasusGenes.range(part)) return false;
+            // Elegir un color quita el aspecto especial, que lo taparía.
+            pegasus.setSkin(PegasusGenes.SKIN_NONE);
             pegasus.setColor(part, value);
             return true;
         }
@@ -110,6 +120,7 @@ public class PegasusEditorMenu extends AbstractContainerMenu {
             return true;
         }
         if (id == RANDOM) {
+            pegasus.setSkin(PegasusGenes.SKIN_NONE);
             int[] colors = PegasusGenes.rollColors(pegasus.getRandom());
             for (int i = 0; i < 4; i++) pegasus.setColor(i, colors[i]);
             for (int i = 0; i < 4; i++) pegasus.setStat(i, PegasusGenes.rollStat(pegasus.getRandom()));

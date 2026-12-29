@@ -59,6 +59,11 @@ public class Pegasus extends Horse implements TiltedMount {
     /** Apertura de las alas en reposo en el suelo: un poco sacadas, no pegadas al cuerpo. */
     public static final float REST_SPREAD = 0.5f;
 
+    private static final EntityDataAccessor<Integer> SKIN = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> BREATHING = SynchedEntityData.defineId(Pegasus.class, EntityDataSerializers.BOOLEAN);
+    private static final double BREATH_RANGE = 13;
+    private int breathTicks;
+
     private boolean genesRolled;
     private boolean forced;
     /** Estamina de vuelo en tics: baja al volar (cuatro veces más rápido al correr) y se recupera en el suelo. */
@@ -89,7 +94,7 @@ public class Pegasus extends Horse implements TiltedMount {
         super.defineSynchedData(builder);
         builder.define(COAT, 0).define(MANE, 0).define(WINGS, 0).define(MARKINGS, 0)
                 .define(S_SPEED, 7).define(S_JUMP, 7).define(S_FLIGHT, 7).define(S_STAMINA, 7).define(FLYING, false).define(SPRINT, 0).define(STAMINA_NOW, -1)
-                .define(WING_TYPE, 0);
+                .define(WING_TYPE, 0).define(SKIN, 0).define(BREATHING, false);
     }
 
     // ---- genes ----
@@ -101,6 +106,88 @@ public class Pegasus extends Horse implements TiltedMount {
     public void setWingType(int type) {
         genesRolled = true;
         entityData.set(WING_TYPE, Mth.clamp(type, 0, WingStyle.ALL.length - 1));
+    }
+
+    public int skin() {
+        return entityData.get(SKIN);
+    }
+
+    public void setSkin(int skin) {
+        genesRolled = true;
+        entityData.set(SKIN, Mth.clamp(skin, 0, PegasusGenes.SKIN_COUNT - 1));
+    }
+
+    // ---- aliento de los aspectos especiales ----
+
+    /** El jinete pide fuego (lo repite mientras mantiene la tecla). */
+    public void breathe(Player rider) {
+        if (skin() == PegasusGenes.SKIN_NONE || getControllingPassenger() != rider) return;
+        if (breathTicks == 0) playSound(skin() == PegasusGenes.SKIN_FIRE ? SoundEvents.BLAZE_SHOOT : SoundEvents.SOUL_ESCAPE.value(), 2f, 0.7f);
+        breathTicks = 5;
+        entityData.set(BREATHING, true);
+    }
+
+    public boolean breathing() {
+        return entityData.get(BREATHING);
+    }
+
+    /** Boca y dirección del chorro, hacia donde apunta la mira del jinete (sin girar el cuello hacia atrás). */
+    private Vec3[] breath() {
+        if (!(getControllingPassenger() instanceof Player rider)) return null;
+        float yaw = yBodyRot + Mth.clamp(Mth.wrapDegrees(rider.getYRot() - yBodyRot), -70, 70);
+        Vec3 mouth = position().add(Vec3.directionFromRotation(0, yBodyRot).scale(1.6)).add(0, 1.9, 0);
+        Vec3 aim = rider.getEyePosition().add(Vec3.directionFromRotation(Mth.clamp(rider.getXRot(), -60, 60), yaw).scale(14));
+        return new Vec3[] {mouth, aim.subtract(mouth).normalize()};
+    }
+
+    private void breathTick() {
+        if (breathTicks <= 0) return;
+        breathTicks--;
+        Vec3[] jet = breath();
+        if (jet == null || skin() == PegasusGenes.SKIN_NONE || breathTicks == 0) {
+            breathTicks = 0;
+            entityData.set(BREATHING, false);
+            return;
+        }
+        LivingEntity rider = getControllingPassenger();
+        boolean fire = skin() == PegasusGenes.SKIN_FIRE;
+        PhoenixFire.blast(this, rider, jet[0], jet[1], BREATH_RANGE, 3f, fire, target -> {
+            if (fire) {
+                target.igniteForSeconds(6);
+            } else {
+                // El aliento de alma no quema: marchita y frena.
+                target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WITHER, 80, 1));
+                target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+            }
+        });
+        if (tickCount % 8 == 0) {
+            playSound(fire ? SoundEvents.FIRECHARGE_USE : SoundEvents.SOUL_ESCAPE.value(), 1.2f, 0.6f + random.nextFloat() * 0.2f);
+        }
+    }
+
+    /** En el cliente: el chorro y las ascuas que desprende el cuerpo. */
+    private void skinParticles() {
+        int skin = skin();
+        if (skin == PegasusGenes.SKIN_NONE || isInvisible()) return;
+        Vec3 own = new Vec3(getX() - xo, getY() - yo, getZ() - zo);
+        Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot);
+        Vec3 side = new Vec3(ahead.z, 0, -ahead.x);
+        if (random.nextInt(2) == 0) {
+            // Crin, lomo y cascos.
+            double along = random.nextDouble() * 2 - 1;
+            boolean hoof = random.nextBoolean();
+            Vec3 at = position().add(ahead.scale(along * 0.8)).add(side.scale(random.nextGaussian() * 0.2))
+                    .add(0, hoof ? 0.1 : 1.45 + Math.max(0, along) * 0.6, 0);
+            PhoenixControls.jet.spawn(skin, at, own.add(0, 0.02, 0), 0.7f);
+        }
+        Vec3[] jet = breathing() ? breath() : null;
+        if (jet == null) return;
+        for (int i = 0; i < 12; i++) {
+            Vec3 way = jet[1].scale(0.5 + random.nextDouble() * 0.6)
+                    .add(random.nextGaussian() * 0.06, random.nextGaussian() * 0.06, random.nextGaussian() * 0.06);
+            PhoenixControls.jet.spawn(skin, jet[0].add(jet[1].scale(random.nextDouble() * 0.6)), way.add(own),
+                    1.5f + random.nextFloat() * 2f);
+        }
     }
 
     public int color(int part) {
@@ -203,6 +290,7 @@ public class Pegasus extends Horse implements TiltedMount {
         tag.putInt("StatFlight", stat(PegasusGenes.FLIGHT));
         tag.putInt("StatStamina", stat(PegasusGenes.STAMINA));
         tag.putInt("WingType", wingType());
+        tag.putInt("Skin", skin());
     }
 
     @Override
@@ -219,6 +307,7 @@ public class Pegasus extends Horse implements TiltedMount {
         entityData.set(S_FLIGHT, PegasusGenes.clampStat(tag.getInt("StatFlight")));
         entityData.set(S_STAMINA, PegasusGenes.clampStat(tag.getInt("StatStamina")));
         entityData.set(WING_TYPE, Mth.clamp(tag.getInt("WingType"), 0, WingStyle.ALL.length - 1));
+        entityData.set(SKIN, Mth.clamp(tag.getInt("Skin"), 0, PegasusGenes.SKIN_COUNT - 1));
         applyStats();
     }
 
@@ -367,7 +456,8 @@ public class Pegasus extends Horse implements TiltedMount {
     /** Las marcas (calcetines, manchas...) las dan los genes y las dibuja la capa de marcas del caballo. */
     @Override
     public net.minecraft.world.entity.animal.horse.Markings getMarkings() {
-        return net.minecraft.world.entity.animal.horse.Markings.byId(color(PegasusGenes.MARKINGS));
+        return skin() != PegasusGenes.SKIN_NONE ? net.minecraft.world.entity.animal.horse.Markings.NONE
+                : net.minecraft.world.entity.animal.horse.Markings.byId(color(PegasusGenes.MARKINGS));
     }
 
     /** Multiplicador de velocidad durante el acelerón y bajada (bloques/tic) al planear sin jinete. */
@@ -465,6 +555,8 @@ public class Pegasus extends Horse implements TiltedMount {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (level().isClientSide) skinParticles();
+        else breathTick();
         if (!isFlying()) {
             flyTicks = 0;
             flightYawSet = false;

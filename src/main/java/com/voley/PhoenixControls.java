@@ -18,6 +18,15 @@ public final class PhoenixControls {
     public static Flame flame = (at, motion, size) -> {
     };
 
+    /** Una partícula del aliento de un pegaso especial (según su aspecto). */
+    @FunctionalInterface
+    public interface Jet {
+        void spawn(int skin, Vec3 at, Vec3 motion, float size);
+    }
+
+    public static Jet jet = (skin, at, motion, size) -> {
+    };
+
     public static Function<Player, Keys> read = rider -> new Keys(false, false, false, rider.zza, rider.xxa);
 
     private PhoenixControls() {

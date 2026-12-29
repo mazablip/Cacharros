@@ -300,6 +300,7 @@ public class Shots implements ClientModInitializer {
         linksScript(mc);
         leverScript(mc);
         shakeScript(mc);
+        skinScript(mc);
     }
 
     // ---------- Campanilla y pelota elegida ----------
@@ -597,6 +598,72 @@ public class Shots implements ClientModInitializer {
         });
         shot(30, "203_pelotas_cabeza");
         cmd(1, "kill @e[type=!player]", "clear @a", "setblock 640 -60 603 minecraft:air");
+    }
+
+    // ---------- Skins del pegaso ----------
+
+    private static Pegasus SOULPEG;
+    private static net.minecraft.world.entity.LivingEntity DUMMY;
+
+    private static void dummy(double x, double z) {
+        ServerLevel level = serverPlayer().serverLevel();
+        var mob = net.minecraft.world.entity.EntityType.IRON_GOLEM.create(level);
+        mob.setNoAi(true);
+        mob.moveTo(x, -60, z, 180, 0);
+        level.addFreshEntity(mob);
+        DUMMY = mob;
+    }
+
+    private void skinScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "gamemode creative @a", "clear @a", "time set noon", "tp @a 780.5 -60 599.5 0 5");
+        server(20, () -> {
+            PEG = spawnPegasus(778.5, -60, 603.5, 120, 0, 0, 0, 1);
+            PEG.setSkin(PegasusGenes.SKIN_FIRE);
+            PEG.setNoAi(true);
+            SOULPEG = spawnPegasus(782.5, -60, 603.5, 240, 0, 0, 0, 1);
+            SOULPEG.setSkin(PegasusGenes.SKIN_SOUL);
+            SOULPEG.setNoAi(true);
+        });
+        then(10, () -> mc.options.hideGui = true);
+        shot(20, "220_skins_fuego_y_alma");
+        cmd(1, "time set midnight");
+        shot(30, "221_skins_de_noche");
+        cmd(1, "time set noon");
+        then(1, () -> mc.options.hideGui = false);
+        server(5, () -> serverPlayer().openMenu(new net.minecraft.world.SimpleMenuProvider(
+                (id, inv, p) -> new PegasusEditorMenu(id, inv, SOULPEG), net.minecraft.network.chat.Component.literal("Editor"))));
+        then(10, () -> mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, PegasusEditorMenu.selectButton(PegasusEditorMenu.SKIN)));
+        shot(10, "222_editor_skins");
+        then(1, () -> mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, PegasusEditorMenu.valueButton(PegasusGenes.SKIN_FIRE)));
+        check(10, "editor_cambia_la_skin", () -> SOULPEG.skin() == PegasusGenes.SKIN_FIRE);
+        then(1, () -> mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, PegasusEditorMenu.valueButton(PegasusGenes.SKIN_SOUL)));
+        then(10, () -> mc.player.closeContainer());
+        // Montado: el aliento de cada uno.
+        for (boolean fire : new boolean[] {true, false}) {
+            cmd(5, "kill @e[type=!player]", "tp @a 780.5 -60 600.5 0 5");
+            server(10, () -> {
+                PEG = spawnPegasus(780.5, -60, 600.5, 0, 0, 0, 0, 0);
+                PEG.setSkin(fire ? PegasusGenes.SKIN_FIRE : PegasusGenes.SKIN_SOUL);
+                PEG.setTamed(true);
+                PEG.equipSaddle(new ItemStack(Items.SADDLE), null);
+                serverPlayer().startRiding(PEG, true);
+                dummy(780.5, 607.5);
+            });
+            then(10, () -> {
+                look(mc, 0, 8);
+                sideCamera(mc, 789.0, -59.0, 604.0);
+                breathKey(mc).setDown(true);
+            });
+            shot(20, fire ? "223_aliento_azul" : "224_aliento_verde");
+            check(5, fire ? "fuego_azul_quema" : "aliento_de_alma_marchita", () -> DUMMY.getHealth() < DUMMY.getMaxHealth()
+                    && (fire ? DUMMY.getRemainingFireTicks() > 0 : DUMMY.hasEffect(net.minecraft.world.effect.MobEffects.WITHER)));
+            then(1, () -> {
+                breathKey(mc).setDown(false);
+                ownCamera(mc, net.minecraft.client.CameraType.FIRST_PERSON);
+            });
+            server(5, () -> serverPlayer().stopRiding());
+        }
+        cmd(1, "kill @e[type=!player]");
     }
 
     // ---------- Dos en el fénix y fuego por la boca ----------

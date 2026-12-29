@@ -34,6 +34,7 @@ public class PegasusRenderer extends AbstractHorseRenderer<Horse, HorseModel<Hor
     public PegasusRenderer(EntityRendererProvider.Context context) {
         super(context, new PegasusBodyModel(context.bakeLayer(ModelLayers.HORSE)), 1.1f);
         addLayer(new HorseMarkingLayer(this));
+        addLayer(new GlowLayer(this));
         addLayer(new ArmorLayer(this, new PegasusBodyModel(context.bakeLayer(ModelLayers.HORSE_ARMOR))));
         PegasusWingsModel[] wings = new PegasusWingsModel[WingStyle.ALL.length];
         for (int i = 0; i < wings.length; i++) wings[i] = new PegasusWingsModel(context.bakeLayer(WINGS_LAYERS[i]), WingStyle.ALL[i]);
@@ -57,9 +58,27 @@ public class PegasusRenderer extends AbstractHorseRenderer<Horse, HorseModel<Hor
     @Override
     public ResourceLocation getTextureLocation(Horse horse) {
         if (horse instanceof Pegasus pegasus) {
+            if (pegasus.skin() != PegasusGenes.SKIN_NONE) return PegasusTextures.skinBody(pegasus.skin(), false);
             return PegasusTextures.body(pegasus.color(PegasusGenes.COAT), pegasus.color(PegasusGenes.MANE));
         }
         return ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_white.png");
+    }
+
+    /** Lo que brilla en la oscuridad de los aspectos especiales: ojos, llamas y grietas. */
+    private static final class GlowLayer extends RenderLayer<Horse, HorseModel<Horse>> {
+        GlowLayer(RenderLayerParent<Horse, HorseModel<Horse>> parent) {
+            super(parent);
+        }
+
+        @Override
+        public void render(PoseStack pose, MultiBufferSource buffers, int light, Horse horse, float limbSwing,
+                float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
+            if (!(horse instanceof Pegasus pegasus) || pegasus.skin() == PegasusGenes.SKIN_NONE || horse.isInvisible()) return;
+            var texture = PegasusTextures.skinBody(pegasus.skin(), true);
+            getParentModel().renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)),
+                    net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+                    net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, -1);
+        }
     }
 
     /** Armadura de caballo sobre el mismo modelo que el cuerpo, para que siga a las patas recogidas. */
@@ -113,12 +132,15 @@ public class PegasusRenderer extends AbstractHorseRenderer<Horse, HorseModel<Hor
             int type = net.minecraft.util.Mth.clamp(pegasus.wingType(), 0, models.length - 1);
             PegasusWingsModel model = models[type];
             model.setupAnim(horse, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-            var texture = PegasusTextures.wing(type, pegasus.color(PegasusGenes.WINGS));
+            int skin = pegasus.skin();
+            var texture = skin == PegasusGenes.SKIN_NONE ? PegasusTextures.wing(type, pegasus.color(PegasusGenes.WINGS))
+                    : PegasusTextures.skinWing(type, skin);
             // Las de libélula dejan ver a través de la membrana.
             RenderType render = WingStyle.ALL[type] == WingStyle.DRAGONFLY
                     ? RenderType.entityTranslucent(texture) : RenderType.entityCutoutNoCull(texture);
             model.renderToBuffer(pose, buffers.getBuffer(render),
-                    light, LivingEntityRenderer.getOverlayCoords(horse, 0f), -1);
+                    skin == PegasusGenes.SKIN_NONE ? light : net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+                    LivingEntityRenderer.getOverlayCoords(horse, 0f), -1);
             pose.popPose();
         }
     }

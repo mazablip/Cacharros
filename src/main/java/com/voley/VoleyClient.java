@@ -41,7 +41,7 @@ public class VoleyClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
             boolean tapped = false;
             while (breath.consumeClick()) tapped = true;
-            if ((tapped || breath.isDown()) && client.player != null && client.player.getVehicle() instanceof Phoenix) {
+            if ((tapped || breath.isDown()) && client.player != null && (client.player.getVehicle() instanceof Phoenix || client.player.getVehicle() instanceof Pegasus)) {
                 net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new PhoenixBreathPayload());
             }
         });
@@ -57,6 +57,19 @@ public class VoleyClient implements ClientModInitializer {
             var particle = net.minecraft.client.Minecraft.getInstance().particleEngine.createParticle(
                     net.minecraft.core.particles.ParticleTypes.FLAME, at.x, at.y, at.z, motion.x, motion.y, motion.z);
             if (particle != null) particle.scale(size);
+        };
+        // Aliento de los pegasos especiales: llama de alma (azul) o vapor verde con almas.
+        PhoenixControls.jet = (skin, at, motion, size) -> {
+            var engine = net.minecraft.client.Minecraft.getInstance().particleEngine;
+            boolean fire = skin == PegasusGenes.SKIN_FIRE;
+            boolean soul = !fire && Math.random() < 0.15;
+            var particle = engine.createParticle(fire ? net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME
+                    : soul ? net.minecraft.core.particles.ParticleTypes.SCULK_SOUL : net.minecraft.core.particles.ParticleTypes.CLOUD,
+                    at.x, at.y, at.z, motion.x, motion.y, motion.z);
+            if (particle == null) return;
+            particle.scale(size);
+            // La nube es blanca: se tiñe de verde fantasmal.
+            if (!fire && !soul) particle.setColor(0.25f + (float) Math.random() * 0.25f, 1f, 0.45f + (float) Math.random() * 0.2f);
         };
         // Las teclas del jinete del fénix.
         PhoenixControls.read = rider -> {

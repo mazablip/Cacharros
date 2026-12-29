@@ -242,6 +242,7 @@ public class Voley implements ModInitializer {
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playC2S().register(PhoenixBreathPayload.TYPE, PhoenixBreathPayload.CODEC);
         net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(PhoenixBreathPayload.TYPE, (payload, context) -> {
             if (context.player().getVehicle() instanceof Phoenix phoenix) phoenix.breathe(context.player());
+            if (context.player().getVehicle() instanceof Pegasus pegasus) pegasus.breathe(context.player());
         });
         // De vez en cuando, un caballo salvaje recién cargado resulta ser un pegaso.
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {

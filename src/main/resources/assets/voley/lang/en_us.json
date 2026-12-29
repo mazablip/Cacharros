@@ -249,7 +249,7 @@
   "item.voley.vulture_egg": "Vulture Egg",
   "item.voley.sparrow_egg": "Sparrow Egg",
   "entity.voley.bird_egg": "Bird Egg",
-  "key.voley.phoenix_fire": "Spit fire (phoenix)",
+  "key.voley.phoenix_fire": "Breathe fire (phoenix and pegasus)",
   "key.categories.voley": "Pandora",
   "item.voley.pandora_box": "Pandora's Box",
   "item.voley.pandora_box.ayuda": "Right click: open it. Click a creature: its card.",
@@ -291,7 +291,7 @@
   "guide.voley.dna": "DNA scanner",
   "guide.voley.dna.text": "Right click a pegasus.\n\nShows its colours and its four strengths, 0 to 15: speed, jump, flight and stamina.",
   "guide.voley.editor": "Gene editor",
-  "guide.voley.editor.text": "Creative only.\n\nRight click a pegasus to change colours, markings, strengths and wing shape.\n\nBat, butterfly and dragonfly wings only come from here.",
+  "guide.voley.editor.text": "Creative only.\n\nRight click a pegasus: colors, markings, stats, wing shape and skin.\n\nSkins: Blue fire and Damned soul. While riding, R breathes blue fire (burns) or green breath (withers and slows).",
   "guide.voley.phoenix": "Phoenix",
   "guide.voley.phoenix.text": "• Tame with 8 blaze powder.\n• Empty hand: ride. Shift + click: sit.\n• Seats two: the first steers, the second rides behind.\n• Flying: look to steer, WASD, jump up, Shift down, sprint boosts. Diving gains speed.\n• %1$s: fire breath.\n• Hit it and it gets angry: only water puts out its fire.\n• On death it drops 1 to 3 feathers and ashes. Reborn after 10 s unless you wet them.\n• Immune to fire.",
   "item.voley.hand_bell": "Hand Bell",
@@ -335,5 +335,9 @@
   "message.voley.tube.palanca": "Lever chosen: now your sparrow",
   "message.voley.tube.boton_a": "Button linked %s",
   "message.voley.tube.palanca_a": "Lever linked %s",
-  "message.voley.tube.sentado_lejos": "It is sitting: the lever must be very close"
+  "message.voley.tube.sentado_lejos": "It is sitting: the lever must be very close",
+  "gui.voley.editor.tab.skin": "Skin",
+  "pegasus.skin.0": "Normal",
+  "pegasus.skin.1": "Blue fire",
+  "pegasus.skin.2": "Damned soul"
 }

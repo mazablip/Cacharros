@@ -38,6 +38,7 @@ public class GeneEditorItem extends Item {
                 if (index < 4) return pegasus.color(index);
                 if (index < 8) return pegasus.stat(index - 4);
                 if (index == 9) return pegasus.wingType();
+                if (index == 10) return pegasus.skin();
                 return pegasus.getId();
             }
 
