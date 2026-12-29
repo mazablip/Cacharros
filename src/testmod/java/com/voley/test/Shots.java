@@ -1452,6 +1452,8 @@ public class Shots implements ClientModInitializer {
                 "item replace entity @a weapon.mainhand with minecraft:pumpkin_seeds 64");
         server(10, () -> PET = spawnCrow(60.5, -60, 90.5, 0));
         check(30, "cuervo_no_huye_de_las_pipas", () -> !PET.airborne());
+        // Quieto mientras se le dan las pipas: si echa a volar por su cuenta, se sale del alcance y la prueba falla al azar.
+        server(1, () -> PET.setNoAi(true));
         then(1, () -> look(mc, 180, 35));
         for (int i = 0; i < 30; i++) then(3, () -> {
             if (!PET.isTamed()) useOnPet(mc);
@@ -1459,6 +1461,7 @@ public class Shots implements ClientModInitializer {
         check(5, "cuervo_se_domestica_con_pipas", () -> PET.isTamed() && serverPlayer().getUUID().equals(PET.owner())
                 && serverPlayer().getMainHandItem().getCount() < 64);
         shot(5, "135_cuervo_manso");
+        server(1, () -> PET.setNoAi(false));
         // Sigue a su dueño.
         cmd(1, "clear @a", "tp @a 60.5 -60 112.5 180 35");
         then(1, () -> OK_B = false);
