@@ -13,7 +13,8 @@
     "CreativeSectionsMixin",
     "HumanoidModelMixin",
     "LivingEntityRendererMixin",
-    "LevelRendererMixin"
+    "LevelRendererMixin",
+    "GlowMixin"
   ],
   "injectors": {
     "defaultRequire": 1

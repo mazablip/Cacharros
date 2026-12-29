@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 public class VoleyClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        LinkHighlight.register();
         EntityRendererRegistry.register(Voley.NET, NetRenderer::new);
         net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(Voley.CHALK_LINE,
                 net.minecraft.client.renderer.RenderType.cutout());

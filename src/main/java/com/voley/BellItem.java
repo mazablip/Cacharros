@@ -41,6 +41,11 @@ public class BellItem extends Item {
         return tag.hasUUID(DOLPHIN) ? tag.getUUID(DOLPHIN) : null;
     }
 
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, net.minecraft.world.entity.Entity holder, int slot, boolean selected) {
+        Links.refresh(stack, level, holder, dolphinOf(stack));
+    }
+
     private static void bind(ItemStack stack, UUID dolphin) {
         CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
             if (dolphin == null) tag.remove(DOLPHIN);
@@ -60,7 +65,7 @@ public class BellItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        if (dolphinOf(stack) != null) lines.add(Component.translatable("item.voley.hand_bell.asociada").withStyle(ChatFormatting.AQUA));
+        if (dolphinOf(stack) != null) lines.add(Component.translatable("item.voley.asociado", Links.to(stack, "delfin")).withStyle(ChatFormatting.AQUA));
         if (!Voley.SHIFT.getAsBoolean()) {
             lines.add(Component.translatable("item.voley.shift").withStyle(ChatFormatting.DARK_GRAY));
             return;
@@ -86,7 +91,8 @@ public class BellItem extends Item {
             return InteractionResult.SUCCESS;
         }
         bind(held, dolphin.getUUID());
-        player.displayClientMessage(Component.translatable("message.voley.bell.listo").withStyle(ChatFormatting.GREEN), true);
+        Links.edit(held, tag -> Links.name(tag, dolphin));
+        player.displayClientMessage(Component.translatable("message.voley.bell.listo", Links.to(held, "delfin")).withStyle(ChatFormatting.GREEN), true);
         ring(player.level(), player, 1.6f);
         ((ServerLevel) player.level()).sendParticles(ParticleTypes.NOTE, dolphin.getX(), dolphin.getY() + 1, dolphin.getZ(), 6, 0.4, 0.3, 0.4, 1);
         return InteractionResult.SUCCESS;

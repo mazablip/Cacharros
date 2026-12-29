@@ -165,6 +165,11 @@ public class Sparrow extends FlyingBird {
         return sitting || perched() || companion() != null;
     }
 
+    /** Echado en su sitio (no encima de nadie). */
+    public boolean satDown() {
+        return sitting && !perched();
+    }
+
     public boolean onErrand() {
         return button != null;
     }
@@ -232,13 +237,17 @@ public class Sparrow extends FlyingBird {
         errandTime++;
         if (!returning) {
             BlockState state = level().getBlockState(button);
-            if (!(state.getBlock() instanceof ButtonBlock block) || errandTime > 300) {
+            if (!TubeWhistleItem.presses(state) || errandTime > 300) {
                 errandTime = 0;
                 returning = true;
                 return;
             }
             if (dash(buttonPoint(state)) < 0.45) {
-                if (!state.getValue(ButtonBlock.POWERED)) block.press(state, level(), button, null);
+                if (state.getBlock() instanceof net.minecraft.world.level.block.LeverBlock lever) {
+                    lever.pull(state, level(), button, null);
+                } else if (state.getBlock() instanceof ButtonBlock block && !state.getValue(ButtonBlock.POWERED)) {
+                    block.press(state, level(), button, null);
+                }
                 pressed++;
                 playAmbientSound();
                 errandTime = 0;

@@ -297,6 +297,9 @@ public class Shots implements ClientModInitializer {
         twoRidersScript(mc);
         stepsScript(mc);
         nookScript(mc);
+        linksScript(mc);
+        leverScript(mc);
+        shakeScript(mc);
     }
 
     // ---------- Campanilla y pelota elegida ----------
@@ -343,6 +346,133 @@ public class Shots implements ClientModInitializer {
                 FRIEND.hits, FRIEND.isInWater(), FRIEND.position(), CHOSEN.position()));
         check(1, "delfin_juega_con_su_pelota_recogida_y_sacada", () -> FRIEND.hits >= 1 && CHOSEN.mark().equals(FRIEND.ballId()));
         cmd(1, "kill @e[type=!player]", "clear @a");
+    }
+
+    // ---------- Silbato con clics de verdad, nombres y brillo ----------
+
+    private static NetEntity LINKNET;
+
+    private static boolean glowing(Minecraft mc, Entity target) {
+        Entity seen = mc.level.getEntity(target.getId());
+        return seen != null && mc.shouldEntityAppearGlowing(seen);
+    }
+
+    private static void clickBlock(Minecraft mc, BlockPos pos) {
+        mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false));
+    }
+
+    private void linksScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "gamemode creative @a", "clear @a", "tp @a 720.5 -60 600.5 0 15",
+                "setblock 718 -60 603 minecraft:oak_fence", "setblock 722 -60 603 minecraft:oak_fence");
+        server(20, () -> {
+            ServerLevel level = serverPlayer().serverLevel();
+            LINKNET = Voley.createNet(level, new BlockPos(718, -60, 603), new BlockPos(722, -60, 603), DyeColor.WHITE);
+            FRIEND = Voley.DOLPHIN.create(level);
+            FRIEND.moveTo(721.5, -60, 602.0, 90, 0);
+            FRIEND.setNoAi(true);
+            FRIEND.setCustomName(net.minecraft.network.chat.Component.literal("Pepe"));
+            level.addFreshEntity(FRIEND);
+            CHOSEN = Voley.spawnBall(level, new Vec3(719.5, -60, 602.0), Vec3.ZERO, Voley.BALL_BASIC);
+        });
+        cmd(5, "item replace entity @a weapon.mainhand with voley:whistle");
+        then(20, () -> interact(mc, FRIEND));
+        then(10, () -> clickBlock(mc, new BlockPos(722, -60, 603)));
+        then(10, () -> interact(mc, CHOSEN));
+        check(10, "silbato_clic_delfin_red_y_pelota", () -> {
+            ItemStack held = serverPlayer().getMainHandItem();
+            LOG.info("SHOTS INFO silbato dolphin={} net={} ball={} mark={}", com.voley.WhistleItem.dolphinOf(held),
+                    FRIEND.netId(), FRIEND.ballId(), CHOSEN.mark());
+            return LINKNET.getUUID().equals(FRIEND.netId()) && CHOSEN.mark() != null && CHOSEN.mark().equals(FRIEND.ballId())
+                    && FRIEND.getUUID().equals(com.voley.WhistleItem.dolphinOf(held));
+        });
+        check(1, "silbato_dice_el_nombre", () -> com.voley.Links.to(mc.player.getMainHandItem(), "delfin").getString().equals("a Pepe")
+                || com.voley.Links.to(mc.player.getMainHandItem(), "delfin").getString().equals("to Pepe"));
+        check(10, "delfin_red_y_pelota_brillan", () -> glowing(mc, FRIEND) && glowing(mc, LINKNET) && glowing(mc, CHOSEN));
+        shot(5, "210_silbato_marcado");
+        cmd(1, "item replace entity @a weapon.mainhand with minecraft:air");
+        check(10, "sin_silbato_no_brillan", () -> !glowing(mc, FRIEND) && !glowing(mc, LINKNET) && !glowing(mc, CHOSEN));
+        cmd(1, "kill @e[type=!player]", "clear @a", "setblock 718 -60 603 minecraft:air", "setblock 722 -60 603 minecraft:air");
+    }
+
+    // ---------- Gorrión y palanca ----------
+
+    private static final BlockPos LEVER = new BlockPos(740, -59, 603);
+
+    private static boolean leverOn() {
+        var state = serverPlayer().serverLevel().getBlockState(LEVER);
+        return state.is(Blocks.LEVER) && state.getValue(net.minecraft.world.level.block.LeverBlock.POWERED);
+    }
+
+    private void leverScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "gamemode creative @a", "clear @a", "tp @a 740.5 -60 600.5 0 5");
+        cmd(20, "setblock 740 -59 604 minecraft:stone", "setblock 741 -59 604 minecraft:redstone_lamp",
+                "setblock 740 -59 603 minecraft:lever[face=wall,facing=north]");
+        server(10, () -> {
+            ServerPlayer p = serverPlayer();
+            ERRAND = Voley.SPARROW.create(p.serverLevel());
+            ERRAND.moveTo(736.5, -60, 601.5, 0, 0);
+            ERRAND.setCustomName(net.minecraft.network.chat.Component.literal("Pipo"));
+            p.serverLevel().addFreshEntity(ERRAND);
+            ERRAND.tame(p.getUUID());
+        });
+        server(10, () -> ERRAND.teleportTo(738.0, -60, 601.5));
+        then(10, () -> interact(mc, ERRAND));
+        server(3, () -> ERRAND.teleportTo(736.5, -60, 601.5));
+        cmd(3, "item replace entity @a weapon.mainhand with voley:tube_whistle");
+        server(3, () -> ERRAND.teleportTo(738.5, -60, 602.0));
+        then(10, () -> interact(mc, ERRAND));
+        then(10, () -> clickBlock(mc, LEVER));
+        check(10, "silbato_de_tubo_asocia_palanca", () -> LEVER.equals(com.voley.TubeWhistleItem.buttonOf(serverPlayer().getMainHandItem()))
+                && !leverOn() && ERRAND.isSitting());
+        check(5, "gorrion_y_palanca_marcados", () -> glowing(mc, ERRAND) && LEVER.equals(com.voley.LinkHighlight.marked()));
+        shot(5, "211_gorrion_y_palanca_marcados");
+        // Sentado y lejos: no hace nada.
+        server(3, () -> ERRAND.teleportTo(736.5, -60, 600.5));
+        then(10, () -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND));
+        check(60, "gorrion_sentado_lejos_no_va", () -> ERRAND.isSitting() && !ERRAND.onErrand() && !leverOn());
+        // Sentado y cerca: la activa y vuelve.
+        server(3, () -> ERRAND.teleportTo(739.5, -60, 602.0));
+        then(10, () -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND));
+        check(100, "gorrion_activa_la_palanca", () -> leverOn() && ERRAND.isSitting() && !ERRAND.onErrand());
+        shot(1, "212_palanca_activada");
+        then(30, () -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND));
+        check(100, "gorrion_desactiva_la_palanca", () -> !leverOn() && ERRAND.isSitting());
+        cmd(1, "kill @e[type=!player]", "clear @a", "setblock 740 -59 603 minecraft:air", "setblock 740 -59 604 minecraft:air",
+                "setblock 741 -59 604 minecraft:air");
+    }
+
+    // ---------- El fénix sin su dueño ----------
+
+    private void shakeScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "gamemode creative @a", "clear @a", "tp @a 760.5 -60 600.5 0 10");
+        server(30, () -> {
+            PHOENIX = spawnPhoenix(760.5, -60, 603.5, 0);
+            PHOENIX.tame(serverPlayer().getUUID());
+        });
+        then(10, () -> interact(mc, PHOENIX));
+        server(10, () -> {
+            SECOND = net.minecraft.world.entity.EntityType.PIG.create(serverPlayer().serverLevel());
+            SECOND.moveTo(PHOENIX.getX(), PHOENIX.getY(), PHOENIX.getZ(), 0, 0);
+            serverPlayer().serverLevel().addFreshEntity(SECOND);
+            SECOND.startRiding(PHOENIX, true);
+        });
+        server(10, () -> serverPlayer().stopRiding());
+        then(1, () -> sideCamera(mc, 769.0, -59.0, 603.5));
+        shot(4, "213_fenix_se_sacude");
+        check(30, "fenix_baja_al_otro_al_irse_el_dueno", () -> !SECOND.isPassenger() && PHOENIX.getPassengers().isEmpty());
+        then(1, () -> ownCamera(mc, net.minecraft.client.CameraType.FIRST_PERSON));
+        // Un jugador que no es el dueño, solo encima: no conduce y el fénix lo baja.
+        server(5, () -> {
+            SECOND.discard();
+            PHOENIX.tame(java.util.UUID.randomUUID());
+        });
+        server(5, () -> serverPlayer().startRiding(PHOENIX, true));
+        check(3, "segundo_jinete_no_conduce", () -> {
+            var bird = (com.voley.Phoenix) mc.level.getEntity(PHOENIX.getId());
+            return mc.player.getVehicle() == bird && bird.getControllingPassenger() == null && PHOENIX.getControllingPassenger() == null;
+        });
+        check(30, "el_extrano_acaba_en_el_suelo", () -> !serverPlayer().isPassenger() && !mc.player.isPassenger());
+        cmd(1, "kill @e[type=!player]");
     }
 
     // ---------- Silbato de tubo ----------
@@ -2476,6 +2606,7 @@ public class Shots implements ClientModInitializer {
             serverPlayer().serverLevel().addFreshEntity(whistled);
             ServerPlayer p = serverPlayer();
             ItemStack whistle = new ItemStack(Voley.WHISTLE);
+            p.setItemInHand(InteractionHand.MAIN_HAND, whistle);
             Voley.WHISTLE.interactLivingEntity(whistle, p, whistled, InteractionHand.MAIN_HAND);
             BlockPos fence = new BlockPos(3, -60, 6);
             Voley.WHISTLE.useOn(new net.minecraft.world.item.context.UseOnContext(p.level(), p, InteractionHand.MAIN_HAND, whistle,

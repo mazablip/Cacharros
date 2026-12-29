@@ -97,6 +97,12 @@ public class PhoenixModel extends HierarchicalModel<Phoenix> {
         if (open) wings(phoenix, partial, spread, air ? phoenix.flapPhase(partial) : age * 0.12f,
                 air ? phoenix.flapAmp(partial) : 0.35f * spread);
         crest(phoenix, partial, age);
+        if (phoenix.shaking() > 0) {
+            // Sacudida para quitarse de encima a quien no es su dueño.
+            float force = Math.min(1f, (phoenix.shaking() - partial) / (Phoenix.SHAKE_TICKS * 0.5f));
+            root.zRot += Mth.sin(age * 1.9f) * 0.16f * force;
+            root.yRot += Mth.sin(age * 1.3f) * 0.08f * force;
+        }
         if (riderEyes(phoenix)) {
             // Para quien lo monta en primera persona: sin penacho y con el cuello más bajo, que no tape el camino.
             for (ModelPart plume : crest) plume.visible = false;

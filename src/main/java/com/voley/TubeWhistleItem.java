@@ -21,6 +21,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.LeverBlock;
 
 /**
  * Silbato de tubo: se asocia a un gorrión propio y a un botón (en cualquier orden). Al soplarlo, el gorrión va
@@ -30,6 +31,7 @@ public class TubeWhistleItem extends Item {
     private static final String SPARROW = "Sparrow";
     private static final String BUTTON = "Button";
     private static final String DIMENSION = "Dimension";
+    public static final double SITTING_REACH = 3;
 
     public TubeWhistleItem() {
         super(new Item.Properties().stacksTo(1));
@@ -50,8 +52,8 @@ public class TubeWhistleItem extends Item {
         return tag.contains(BUTTON) ? BlockPos.of(tag.getLong(BUTTON)) : null;
     }
 
-    private static void say(Player player, String key, ChatFormatting color) {
-        player.displayClientMessage(Component.translatable("message.voley.tube." + key).withStyle(color), true);
+    private static void say(Player player, String key, ChatFormatting color, Object... args) {
+        player.displayClientMessage(Component.translatable("message.voley.tube." + key, args).withStyle(color), true);
     }
 
     private static void peep(Level level, Player player, float pitch) {
@@ -61,7 +63,7 @@ public class TubeWhistleItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        if (sparrowOf(stack) != null) lines.add(Component.translatable("item.voley.tube_whistle.gorrion").withStyle(ChatFormatting.AQUA));
+        if (sparrowOf(stack) != null) lines.add(Component.translatable("item.voley.asociado", Links.to(stack, "gorrion")).withStyle(ChatFormatting.AQUA));
         BlockPos button = buttonOf(stack);
         if (button != null) {
             lines.add(Component.translatable("item.voley.tube_whistle.boton", button.getX(), button.getY(), button.getZ()).withStyle(ChatFormatting.AQUA));
@@ -74,6 +76,16 @@ public class TubeWhistleItem extends Item {
     }
 
     @Override
+    public void inventoryTick(ItemStack stack, Level level, net.minecraft.world.entity.Entity holder, int slot, boolean selected) {
+        Links.refresh(stack, level, holder, sparrowOf(stack));
+    }
+
+    /** Lo que el gorrión sabe accionar: botones y palancas. */
+    public static boolean presses(net.minecraft.world.level.block.state.BlockState state) {
+        return state.getBlock() instanceof ButtonBlock || state.getBlock() instanceof LeverBlock;
+    }
+
+    @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         if (!(target instanceof Sparrow sparrow)) return InteractionResult.PASS;
         if (player.level().isClientSide) return InteractionResult.SUCCESS;
@@ -83,6 +95,7 @@ public class TubeWhistleItem extends Item {
                 tag.remove(SPARROW);
                 tag.remove(BUTTON);
                 tag.remove(DIMENSION);
+                Links.forget(tag);
             });
             say(player, "borrado", ChatFormatting.YELLOW);
             peep(player.level(), player, 0.7f);
@@ -92,8 +105,11 @@ public class TubeWhistleItem extends Item {
             say(player, "ajeno", ChatFormatting.RED);
             return InteractionResult.SUCCESS;
         }
-        CustomData.update(DataComponents.CUSTOM_DATA, held, tag -> tag.putUUID(SPARROW, sparrow.getUUID()));
-        say(player, buttonOf(held) == null ? "gorrion" : "listo", ChatFormatting.GREEN);
+        Links.edit(held, tag -> {
+            tag.putUUID(SPARROW, sparrow.getUUID());
+            Links.name(tag, sparrow);
+        });
+        say(player, buttonOf(held) == null ? "gorrion" : "listo", ChatFormatting.GREEN, Links.to(held, "gorrion"));
         sparrow.playAmbientSound();
         peep(player.level(), player, 1.8f);
         return InteractionResult.SUCCESS;
@@ -102,7 +118,7 @@ public class TubeWhistleItem extends Item {
     /** Clic en un botón con el silbato: lo apunta (lo llama el evento, antes de que el botón se pulse). */
     public static InteractionResult pickButton(Player player, Level level, InteractionHand hand, BlockPos pos) {
         ItemStack held = player.getItemInHand(hand);
-        if (!(held.getItem() instanceof TubeWhistleItem) || !(level.getBlockState(pos).getBlock() instanceof ButtonBlock)) {
+        if (!(held.getItem() instanceof TubeWhistleItem) || !presses(level.getBlockState(pos))) {
             return InteractionResult.PASS;
         }
         // El botón ya apuntado se deja pulsar con normalidad.
@@ -114,7 +130,9 @@ public class TubeWhistleItem extends Item {
                 tag.putLong(BUTTON, pos.asLong());
                 tag.putString(DIMENSION, level.dimension().location().toString());
             });
-            say(player, sparrowOf(held) == null ? "boton" : "listo", ChatFormatting.GREEN);
+            String what = level.getBlockState(pos).getBlock() instanceof LeverBlock ? "palanca" : "boton";
+            if (sparrowOf(held) == null) say(player, what, ChatFormatting.GREEN);
+            else say(player, what + "_a", ChatFormatting.GREEN, Links.to(held, "gorrion"));
             peep(level, player, 1.4f);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
@@ -147,8 +165,14 @@ public class TubeWhistleItem extends Item {
             say(player, "ajeno", ChatFormatting.RED);
             return;
         }
-        if (!level.hasChunkAt(button) || !(level.getBlockState(button).getBlock() instanceof ButtonBlock)) {
+        if (!level.hasChunkAt(button) || !presses(level.getBlockState(button))) {
             say(player, "no_boton", ChatFormatting.RED);
+            return;
+        }
+        // Sentado solo atiende palancas que tenga muy cerca.
+        if (level.getBlockState(button).getBlock() instanceof LeverBlock && sparrow.satDown()
+                && sparrow.position().distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(button)) > SITTING_REACH) {
+            say(player, "sentado_lejos", ChatFormatting.RED);
             return;
         }
         sparrow.errand(button);

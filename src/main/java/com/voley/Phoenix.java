@@ -45,6 +45,12 @@ import net.minecraft.world.phys.Vec3;
  * <p>Se domestica con polvo de blaze y entonces se monta. Montado, el vuelo lo calcula el cliente del jinete.
  */
 public class Phoenix extends FlyingBird implements TiltedMount {
+    private static final EntityDataAccessor<java.util.Optional<java.util.UUID>> MASTER =
+            SynchedEntityData.defineId(Phoenix.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final byte SHAKE_EVENT = 90;
+    public static final int SHAKE_TICKS = 20;
+    /** Ticks que quedan de sacudida (servidor: para bajar al otro; cliente: para la animación). */
+    private int shaking;
     private static final EntityDataAccessor<Boolean> ASHES = SynchedEntityData.defineId(Phoenix.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> ANGRY = SynchedEntityData.defineId(Phoenix.class, EntityDataSerializers.BOOLEAN);
     /** Hacia dónde echa la llamarada: a nadie, hacia donde mira su jinete o a una entidad (su id). */
@@ -126,6 +132,7 @@ public class Phoenix extends FlyingBird implements TiltedMount {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
+        builder.define(MASTER, java.util.Optional.empty());
         builder.define(ASHES, false);
         builder.define(ANGRY, false);
         builder.define(BREATH, NO_BREATH);
@@ -352,7 +359,42 @@ public class Phoenix extends FlyingBird implements TiltedMount {
 
     @Override
     public LivingEntity getControllingPassenger() {
-        return getFirstPassenger() instanceof Player player && isTamed() && !inAshes() ? player : null;
+        // Solo conduce su dueño: el segundo jinete nunca, aunque se quede solo encima.
+        return getFirstPassenger() instanceof Player player && isTamed() && !inAshes() && isMaster(player) ? player : null;
+    }
+
+    public boolean isMaster(Entity entity) {
+        return entityData.get(MASTER).map(entity.getUUID()::equals).orElse(false);
+    }
+
+    public int shaking() {
+        return shaking;
+    }
+
+    /** Sin su dueño encima, se sacude y baja a quien quede. */
+    private void shakeOff() {
+        boolean stranger = isVehicle() && getPassengers().stream().noneMatch(this::isMaster);
+        if (shaking == 0) {
+            if (!stranger) return;
+            shaking = SHAKE_TICKS;
+            level().broadcastEntityEvent(this, SHAKE_EVENT);
+            playSound(Voley.PHOENIX_AMBIENT, 1f, 0.8f);
+        }
+        shaking--;
+        if (shaking == SHAKE_TICKS / 2 && stranger) {
+            for (Entity rider : java.util.List.copyOf(getPassengers())) {
+                if (airborne() && rider instanceof LivingEntity living) {
+                    living.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 200));
+                }
+                rider.stopRiding();
+            }
+        }
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == SHAKE_EVENT) shaking = SHAKE_TICKS;
+        else super.handleEntityEvent(id);
     }
 
     /** Mientras sea cierto, agacharse baja en vez de desmontar. */
@@ -785,10 +827,13 @@ public class Phoenix extends FlyingBird implements TiltedMount {
             sneakLatch = false;
         }
         if (!level().isClientSide) {
+            entityData.set(MASTER, java.util.Optional.ofNullable(owner));
+            shakeOff();
             if (getControllingPassenger() instanceof Player rider) riddenTick(rider);
             breathTick();
             return;
         }
+        if (shaking > 0) shaking--;
         animatePhoenix();
         particles();
         breathFlames();
