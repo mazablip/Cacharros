@@ -2,7 +2,12 @@ package com.voley;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.model.SkullModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -38,10 +43,12 @@ public class BallRenderer extends EntityRenderer<BallEntity> {
     }
 
     private final ModelPart root;
+    private final SkullModel head;
 
     public BallRenderer(EntityRendererProvider.Context context) {
         super(context);
         root = context.bakeLayer(LAYER);
+        head = new SkullModel(context.bakeLayer(ModelLayers.PLAYER_HEAD));
         shadowRadius = 0.15f;
     }
 
@@ -111,13 +118,20 @@ public class BallRenderer extends EntityRenderer<BallEntity> {
         pose.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partial, ball.spinZo, ball.spinZ)));
         float[] shape = BallPatterns.scale(ball.pattern());
         pose.scale(-0.8f * k * shape[0], -0.8f * k * shape[1], 0.8f * k * shape[2]);
-        if (isPortal(ball)) {
+        ResolvableProfile profile = ball.head();
+        if (profile != null) {
+            // La caja de una cabeza cuelga de su base: se baja media para que gire por el centro.
+            pose.translate(0, 0.25, 0);
+            head.setupAnim(0, 0, 0);
+            head.renderToBuffer(pose, buffers.getBuffer(SkullBlockRenderer.getRenderType(SkullBlock.Types.PLAYER, profile)),
+                    light, OverlayTexture.NO_OVERLAY, -1);
+        } else if (isPortal(ball)) {
             // Textura real del portal del End: el fondo se desplaza con el punto de vista, como en el bloque.
             portal(pose, buffers.getBuffer(RenderType.endPortal()));
         } else {
             root.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(ball))), light, OverlayTexture.NO_OVERLAY);
         }
-        if (!ball.isCustom() && ball.design() == 4) {
+        if (profile == null && !ball.isCustom() && ball.design() == 4) {
             // Luz que parpadea como los puntos del sculk: dos capas que se alternan.
             ResourceLocation[] glow = GLOW[ball.design() - 3];
             float t = (ball.level().getGameTime() + partial) * 0.13f + ball.getId() * 1.7f;

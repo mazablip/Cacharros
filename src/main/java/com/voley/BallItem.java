@@ -2,6 +2,9 @@ package com.voley;
 
 import java.util.List;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -37,6 +40,15 @@ public class BallItem extends Item {
         return properties;
     }
 
+    /** Una cabeza guardada solo con el nombre pide el aspecto, como las cabezas normales. */
+    @Override
+    public void verifyComponentsAfterLoad(ItemStack stack) {
+        ResolvableProfile profile = stack.get(DataComponents.PROFILE);
+        if (profile != null && !profile.isResolved()) {
+            profile.resolve().thenAcceptAsync(found -> stack.set(DataComponents.PROFILE, found), SkullBlockEntity.CHECKED_MAIN_THREAD_EXECUTOR);
+        }
+    }
+
     public int design() {
         return design;
     }
@@ -67,6 +79,8 @@ public class BallItem extends Item {
         }
         int pattern = stack.getOrDefault(Voley.PATTERN, 0);
         if (pattern > 0) lines.add(Component.translatable("item.voley.ball.patron", Component.translatable("pattern.voley." + pattern)).withStyle(ChatFormatting.LIGHT_PURPLE));
+        ResolvableProfile head = stack.get(DataComponents.PROFILE);
+        if (head != null) head.name().ifPresent(name -> lines.add(Component.literal(name).withStyle(ChatFormatting.WHITE)));
         int size = stack.getOrDefault(Voley.SIZE, 0);
         if (size > 0) lines.add(Component.translatable("item.voley.ball.tamano", size).withStyle(ChatFormatting.GOLD));
     }

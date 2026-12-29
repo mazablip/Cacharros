@@ -28,6 +28,8 @@ public class VoleyDolphin extends Dolphin {
     public int hits;
     private int cooldown;
     private java.util.UUID netId;
+    /** Marca de la única pelota a la que juega (null: a cualquiera). */
+    private java.util.UUID ballId;
     private BlockPos lastWater;
     private int lastWaterTick;
 
@@ -48,16 +50,33 @@ public class VoleyDolphin extends Dolphin {
         netId = id;
     }
 
+    public java.util.UUID ballId() {
+        return ballId;
+    }
+
+    public void setBall(java.util.UUID mark) {
+        ballId = mark;
+    }
+
+    /** A quién se la pasa: quien lleve su campanilla y esté cerca; si no hay nadie, el jugador más cercano. */
+    public Player partner() {
+        Player holder = level().getNearestPlayer(getX(), getY(), getZ(), 32,
+                p -> !p.isSpectator() && BellItem.carries((Player) p, getUUID()));
+        return holder != null ? holder : level().getNearestPlayer(this, 32);
+    }
+
     @Override
     public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         if (netId != null) tag.putUUID("Net", netId);
+        if (ballId != null) tag.putUUID("Ball", ballId);
     }
 
     @Override
     public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         netId = tag.hasUUID("Net") ? tag.getUUID("Net") : null;
+        ballId = tag.hasUUID("Ball") ? tag.getUUID("Ball") : null;
     }
 
     public VoleyDolphin(EntityType<? extends Dolphin> type, Level level) {
@@ -227,7 +246,8 @@ public class VoleyDolphin extends Dolphin {
         }
 
         private boolean interesting(BallEntity b) {
-            return b.isAlive() && b.position().distanceToSqr(dolphin.position()) < 14 * 14;
+            return b.isAlive() && (dolphin.ballId == null || dolphin.ballId.equals(b.mark()))
+                    && b.position().distanceToSqr(dolphin.position()) < 14 * 14;
         }
 
         @Override
@@ -336,7 +356,7 @@ public class VoleyDolphin extends Dolphin {
             }
 
             if (distance < reach && dolphin.cooldown == 0 && ball.getBbWidth() > 0) {
-                Player player = level.getNearestPlayer(dolphin, 32);
+                Player player = dolphin.partner();
                 if (player != null) {
                     Vec3 aim = player.position().add((level.random.nextDouble() - 0.5) * 1.0, 1.0, (level.random.nextDouble() - 0.5) * 1.0);
                     ball.hitToward(aim, dolphin.net());

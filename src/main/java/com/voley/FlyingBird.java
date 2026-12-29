@@ -69,6 +69,11 @@ public abstract class FlyingBird extends PathfinderMob {
     protected int rest;
     private int legTime;
     protected int airTime;
+    /** Para detectar aves clavadas: dónde estaba hace un segundo y cuántas veces seguidas no ha avanzado. */
+    private Vec3 checkedAt;
+    private int jams;
+    /** Atascos deshechos (para las pruebas). */
+    public int unjammed;
 
     // Animación (cliente).
     private float flapPhase, oFlapPhase, flapAmp, oFlapAmp, bank, oBank, climb, oClimb, sit, oSit;
@@ -313,7 +318,7 @@ public abstract class FlyingBird extends PathfinderMob {
             if (Math.abs(y - from.y) > 12 || !level().getFluidState(new BlockPos(x, y - 1, z)).isEmpty()) continue;
             Vec3 spot = new Vec3(x + 0.5, y, z + 0.5);
             if (forbidden(spot) || (!forbidden(from) && forbiddenPath(from, spot))) continue;
-            if (level().noCollision(this, getBoundingBox().move(spot.subtract(position()))) && clear(from, spot.add(0, 0.5, 0))) {
+            if (level().noCollision(this, getBoundingBox().move(spot.subtract(position()))) && roomy(from, spot.add(0, 0.3, 0))) {
                 return spot;
             }
         }
@@ -325,6 +330,69 @@ public abstract class FlyingBird extends PathfinderMob {
             return forbidden(floor) ? null : floor;
         }
         return null;
+    }
+
+    /** ¿Cabe el cuerpo entero de aquí a allí? {@link #clear} solo mira una línea y roza las esquinas. */
+    protected boolean roomy(Vec3 from, Vec3 to) {
+        Vec3 step = to.subtract(from);
+        int n = Mth.ceil(step.length() / 0.4);
+        for (int i = 1; i <= n; i++) {
+            Vec3 at = from.add(step.scale(i / (double) n));
+            if (!level().noCollision(this, getBoundingBox().move(at.subtract(position())).deflate(0.02))) return false;
+        }
+        return true;
+    }
+
+    /** Un punto a unos pasos al que se puede ir en línea recta sin rozar nada, o null. */
+    private Vec3 wayOut() {
+        int start = random.nextInt(8);
+        for (double reach : new double[]{3, 1.5}) {
+            for (double up : new double[]{0, 1.5, -1.5}) {
+                for (int i = 0; i < 8; i++) {
+                    double a = (start + i) * Math.PI / 4;
+                    Vec3 to = position().add(Math.cos(a) * reach, up, Math.sin(a) * reach);
+                    if (roomy(position(), to)) return to;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Un ave que vuela pegada a algo y no avanza se saca de ahí; si no hay manera, se posa. */
+    private void unjam() {
+        if (!airborne() || perched() || isPassenger() || isVehicle() || noPhysics || isNoAi() || guided()) {
+            checkedAt = null;
+            jams = 0;
+            return;
+        }
+        if (tickCount % 20 != 0) return;
+        Vec3 at = position();
+        boolean still = checkedAt != null && at.distanceToSqr(checkedAt) < 0.36
+                && !level().noCollision(this, getBoundingBox().inflate(0.15));
+        checkedAt = at;
+        if (!still) {
+            jams = 0;
+            return;
+        }
+        unjammed++;
+        jams++;
+        // A la segunda se olvida de lo que perseguía: es lo que lo tenía empujando la pared.
+        if (jams >= 2) forgetTarget();
+        route.clear();
+        perch = null;
+        legTime = 0;
+        Vec3 way = jams < 4 ? wayOut() : null;
+        if (way == null) {
+            setDown();
+            jams = 0;
+            return;
+        }
+        route.add(way);
+        Vec3 push = way.subtract(at).normalize().scale(0.2);
+        float yaw = (float) (Mth.atan2(push.z, push.x) * Mth.RAD_TO_DEG) - 90f;
+        setYRot(yaw);
+        yBodyRot = yaw;
+        setDeltaMovement(push);
     }
 
     protected boolean clear(Vec3 from, Vec3 to) {
@@ -363,6 +431,7 @@ public abstract class FlyingBird extends PathfinderMob {
         if (level().isClientSide) {
             animate();
         } else {
+            unjam();
             entityData.set(SAT, sitting && !airborne() && !perched() && !isPassenger() && (onGround() || isNoAi()));
             if (isAlive()) growOrLay();
         }
@@ -457,6 +526,11 @@ public abstract class FlyingBird extends PathfinderMob {
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
         return super.mobInteract(player, hand);
+    }
+
+    /** ¿Va dirigida punto a punto (un recado)? Entonces no cuenta como atascada. */
+    protected boolean guided() {
+        return false;
     }
 
     /** Deja lo que estuviera yendo a buscar. */

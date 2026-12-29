@@ -1,5 +1,11 @@
 package com.voley;
 
+import com.mojang.authlib.properties.PropertyMap;
+import java.util.Optional;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -13,6 +19,8 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ResolvableProfile;
 
 /**
  * Mesa de pelotas. Ranuras: 0 pelota, 1-3 tintes (franjas), 4 resultado, 5 patrón, 6+ inventario.
@@ -39,6 +47,8 @@ public class TuneBenchMenu extends AbstractContainerMenu {
     };
     private final Container result = new ResultContainer();
     private boolean hadBall;
+    private String headName;
+    private ResolvableProfile head;
 
     public TuneBenchMenu(int id, Inventory inventory) {
         this(id, inventory, ContainerLevelAccess.NULL);
@@ -60,7 +70,7 @@ public class TuneBenchMenu extends AbstractContainerMenu {
             addSlot(new Slot(input, 1 + i, 47 + i * 18, 110) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return stack.getItem() instanceof DyeItem;
+                    return stack.getItem() instanceof DyeItem || playerName(stack) != null;
                 }
             });
         }
@@ -111,8 +121,55 @@ public class TuneBenchMenu extends AbstractContainerMenu {
             }
         }
         if (any) sample.set(Voley.STRIPES, new BallStripes(rgb[0], rgb[1], rgb[2]));
-        BallPatterns.set(sample, Math.max(0, patternId()));
+        BallPatterns.set(sample, patternId() == BallPatterns.HEAD ? 0 : Math.max(0, patternId()));
         return sample;
+    }
+
+    /** El nombre de jugador escrito en una etiqueta, o null si no es una etiqueta con un nombre válido. */
+    public static String playerName(ItemStack stack) {
+        if (!stack.is(Items.NAME_TAG)) return null;
+        Component name = stack.get(DataComponents.CUSTOM_NAME);
+        if (name == null) return null;
+        String text = name.getString().trim();
+        return text.matches("[A-Za-z0-9_]{1,16}") ? text : null;
+    }
+
+    /** Ranura de tinte que lleva la etiqueta, o -1. */
+    private int tagSlot() {
+        for (int i = 1; i <= 3; i++) {
+            if (playerName(input.getItem(i)) != null) return i;
+        }
+        return -1;
+    }
+
+    private int tagCount() {
+        int n = 0;
+        for (int i = 1; i <= 3; i++) {
+            if (playerName(input.getItem(i)) != null) n++;
+        }
+        return n;
+    }
+
+    /** El perfil del jugador de la etiqueta; el aspecto se pide una vez y, al llegar, se rehace el resultado. */
+    private ResolvableProfile profile(String name) {
+        if (name.equalsIgnoreCase(headName)) return head;
+        headName = name;
+        MinecraftServer server = player.getServer();
+        ServerPlayer online = server == null ? null : server.getPlayerList().getPlayerByName(name);
+        if (online != null) {
+            head = new ResolvableProfile(online.getGameProfile());
+            return head;
+        }
+        head = new ResolvableProfile(Optional.of(name), Optional.empty(), new PropertyMap());
+        if (server != null) {
+            head.resolve().thenAcceptAsync(found -> {
+                if (!name.equalsIgnoreCase(headName)) return;
+                head = found;
+                updateOutput();
+                broadcastChanges();
+            }, server);
+        }
+        return head;
     }
 
     private int dyeCount() {
@@ -127,6 +184,7 @@ public class TuneBenchMenu extends AbstractContainerMenu {
     public int patternId() {
         if (!(input.getItem(4).getItem() instanceof PatternItem pattern)) return 0;
         if (pattern.kind() != BallPatterns.PECULIAR) return pattern.kind();
+        if (tagSlot() > 0) return dyeCount() == 0 && tagCount() == 1 ? BallPatterns.HEAD : -1;
         if (dyeCount() != 1) return -1;
         for (int i = 1; i <= 3; i++) {
             if (input.getItem(i).getItem() instanceof DyeItem dye) return BallPatterns.peculiar(dye.getDyeColor());
@@ -192,7 +250,7 @@ public class TuneBenchMenu extends AbstractContainerMenu {
     public boolean dyeRejected() {
         ItemStack ball = input.getItem(0);
         if (!(ball.getItem() instanceof BallItem item) || item.isBasic()) return false;
-        return dyeCount() > 0 || !input.getItem(4).isEmpty();
+        return dyeCount() > 0 || tagCount() > 0 || !input.getItem(4).isEmpty();
     }
 
     public int ballSize() {
@@ -215,16 +273,20 @@ public class TuneBenchMenu extends AbstractContainerMenu {
             }
         }
         int pattern = patternId();
-        if ((dyes > 0 || !input.getItem(4).isEmpty()) && !item.isBasic()) return ItemStack.EMPTY;
+        if ((dyes > 0 || tagCount() > 0 || !input.getItem(4).isEmpty()) && !item.isBasic()) return ItemStack.EMPTY;
         if (pattern < 0) return ItemStack.EMPTY;
+        // Una etiqueta sin el patrón peculiar no hace nada (y así no se gasta).
+        if (tagCount() > 0 && pattern != BallPatterns.HEAD) return ItemStack.EMPTY;
         ItemStack out = ball.copyWithCount(1);
         if (pattern > 0) BallPatterns.set(out, pattern);
+        if (pattern == BallPatterns.HEAD) out.set(DataComponents.PROFILE, profile(playerName(input.getItem(tagSlot()))));
         if (dyes > 0 && !BallPatterns.isPeculiar(pattern)) out.set(Voley.STRIPES, new BallStripes(rgb[0], rgb[1], rgb[2]));
         out.set(Voley.TUNE, BallTune.of(values()));
         return ItemStack.isSameItemSameComponents(out, ball) ? ItemStack.EMPTY : out;
     }
 
     private void consume() {
+        if (patternId() == BallPatterns.HEAD) input.getItem(tagSlot()).shrink(1);
         input.getItem(0).shrink(1);
         for (int i = 1; i <= 3; i++) {
             if (input.getItem(i).getItem() instanceof DyeItem) input.getItem(i).shrink(1);
@@ -242,7 +304,7 @@ public class TuneBenchMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(stack, INV, INV + 36, true)) return ItemStack.EMPTY;
         } else if (index < INV) {
             if (!moveItemStackTo(stack, INV, INV + 36, false)) return ItemStack.EMPTY;
-        } else if (stack.getItem() instanceof DyeItem) {
+        } else if (stack.getItem() instanceof DyeItem || playerName(stack) != null) {
             if (!moveItemStackTo(stack, 1, 4, false)) return ItemStack.EMPTY;
         } else if (stack.getItem() instanceof PatternItem) {
             if (!moveItemStackTo(stack, PATTERN, PATTERN + 1, false)) return ItemStack.EMPTY;

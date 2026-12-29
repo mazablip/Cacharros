@@ -58,6 +58,15 @@ public class PhoenixModel extends HierarchicalModel<Phoenix> {
         }
     }
 
+    /** La punta del pico en las coordenadas de dibujo de {@code pose}, con la postura actual. */
+    public org.joml.Vector3f mouth(com.mojang.blaze3d.vertex.PoseStack pose) {
+        pose.pushPose();
+        for (ModelPart part : new ModelPart[]{root, body, neck1, neck2, neck3, head}) part.translateAndRotate(pose);
+        org.joml.Vector3f tip = pose.last().pose().transformPosition(new org.joml.Vector3f(0, -0.5f / 16f, -13f / 16f));
+        pose.popPose();
+        return tip;
+    }
+
     @Override
     public ModelPart root() {
         return root;

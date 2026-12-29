@@ -12,7 +12,8 @@
     "AbstractClientPlayerMixin",
     "CreativeSectionsMixin",
     "HumanoidModelMixin",
-    "LivingEntityRendererMixin"
+    "LivingEntityRendererMixin",
+    "LevelRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

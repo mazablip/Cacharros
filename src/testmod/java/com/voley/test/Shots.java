@@ -291,6 +291,377 @@ public class Shots implements ClientModInitializer {
         sitScript(mc);
         creativeRescueScript(mc);
         guideScript(mc);
+        bellScript(mc);
+        tubeScript(mc);
+        headScript(mc);
+        twoRidersScript(mc);
+        stepsScript(mc);
+        nookScript(mc);
+    }
+
+    // ---------- Campanilla y pelota elegida ----------
+
+    private static com.voley.VoleyDolphin FRIEND;
+    private static BallEntity CHOSEN;
+    private static BallEntity SPARE;
+
+    private void bellScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "gamemode creative @a", "clear @a", "tp @a 600.5 -60 599.5 0 10");
+        cmd(20, "fill 596 -63 608 604 -60 616 minecraft:stone", "fill 597 -62 609 603 -60 615 minecraft:water");
+        server(10, () -> {
+            ServerPlayer p = serverPlayer();
+            FRIEND = Voley.DOLPHIN.create(p.serverLevel());
+            FRIEND.moveTo(600.5, -61, 612.5, 0, 0);
+            p.serverLevel().addFreshEntity(FRIEND);
+            ItemStack bell = new ItemStack(Voley.HAND_BELL);
+            p.setItemInHand(InteractionHand.MAIN_HAND, bell);
+            Voley.HAND_BELL.interactLivingEntity(bell, p, FRIEND, InteractionHand.MAIN_HAND);
+        });
+        check(3, "campanilla_se_asocia", () -> com.voley.BellItem.carries(serverPlayer(), FRIEND.getUUID())
+                && FRIEND.partner() == serverPlayer());
+        server(3, () -> {
+            ServerPlayer p = serverPlayer();
+            ItemStack whistle = new ItemStack(Voley.WHISTLE);
+            p.getInventory().setItem(1, p.getMainHandItem());
+            p.setItemInHand(InteractionHand.MAIN_HAND, whistle);
+            CHOSEN = Voley.spawnBall(p.level(), new Vec3(600.5, -59, 585.5), Vec3.ZERO, Voley.BALL_BASIC);
+            Voley.WHISTLE.interactLivingEntity(whistle, p, FRIEND, InteractionHand.MAIN_HAND);
+            CHOSEN.interact(p, InteractionHand.MAIN_HAND);
+            FRIEND.hits = 0;
+            // Otra pelota le cae encima: no es la suya.
+            SPARE = Voley.spawnBall(p.level(), new Vec3(600.5, -58, 612.5), Vec3.ZERO, Voley.BALL_CLASSIC);
+        });
+        check(3, "silbato_une_delfin_y_pelota", () -> CHOSEN.mark() != null && CHOSEN.mark().equals(FRIEND.ballId()));
+        check(60, "delfin_ignora_las_demas_pelotas", () -> FRIEND.hits == 0);
+        server(1, () -> {
+            ItemStack back = CHOSEN.toStack();
+            SPARE.discard();
+            CHOSEN.discard();
+            CHOSEN = Voley.spawnBall(serverPlayer().level(), new Vec3(600.5, -58, 612.5), Vec3.ZERO, back);
+        });
+        for (int i = 0; i < 8; i++) then(10, () -> LOG.info("SHOTS INFO delfin elegido hits={} water={} pos={} ball={}",
+                FRIEND.hits, FRIEND.isInWater(), FRIEND.position(), CHOSEN.position()));
+        check(1, "delfin_juega_con_su_pelota_recogida_y_sacada", () -> FRIEND.hits >= 1 && CHOSEN.mark().equals(FRIEND.ballId()));
+        cmd(1, "kill @e[type=!player]", "clear @a");
+    }
+
+    // ---------- Silbato de tubo ----------
+
+    private static com.voley.Sparrow ERRAND;
+    private static final BlockPos PUSH = new BlockPos(620, -59, 603);
+
+    private static boolean pushed() {
+        var state = serverPlayer().serverLevel().getBlockState(PUSH);
+        return state.is(Blocks.OAK_BUTTON) && state.getValue(net.minecraft.world.level.block.ButtonBlock.POWERED);
+    }
+
+    private void tubeScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "gamemode creative @a", "clear @a", "tp @a 620.5 -60 600.5 0 5");
+        cmd(20, "setblock 620 -59 604 minecraft:stone", "setblock 621 -59 604 minecraft:redstone_lamp",
+                "setblock 620 -59 603 minecraft:oak_button[face=wall,facing=north]");
+        server(10, () -> {
+            ServerPlayer p = serverPlayer();
+            ERRAND = Voley.SPARROW.create(p.serverLevel());
+            ERRAND.moveTo(618.5, -60, 602.5, 0, 0);
+            p.serverLevel().addFreshEntity(ERRAND);
+            ERRAND.tame(p.getUUID());
+        });
+        then(10, () -> interact(mc, ERRAND));
+        check(5, "gorrion_quieto_para_el_recado", () -> ERRAND.isSitting());
+        cmd(1, "item replace entity @a weapon.mainhand with voley:tube_whistle");
+        then(10, () -> interact(mc, ERRAND));
+        then(10, () -> mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(PUSH), Direction.NORTH, PUSH, false)));
+        check(10, "silbato_de_tubo_asocia_gorrion_y_boton", () -> {
+            ItemStack held = serverPlayer().getMainHandItem();
+            return ERRAND.getUUID().equals(com.voley.TubeWhistleItem.sparrowOf(held))
+                    && PUSH.equals(com.voley.TubeWhistleItem.buttonOf(held)) && !pushed() && ERRAND.isSitting();
+        });
+        then(1, () -> {
+            OK_A = false;
+            mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+        });
+        shot(12, "200_gorrion_va_al_boton");
+        for (int i = 0; i < 40; i++) server(2, () -> OK_A |= pushed());
+        check(2, "gorrion_pulsa_el_boton", () -> OK_A && ERRAND.pressed == 1);
+        shot(1, "201_boton_pulsado");
+        check(120, "gorrion_vuelve_a_su_sitio", () -> {
+            LOG.info("SHOTS INFO recado vuelta pos={} sat={} air={}", ERRAND.position(), ERRAND.isSitting(), ERRAND.airborne());
+            return ERRAND.isSitting() && !ERRAND.airborne() && ERRAND.position().distanceTo(new Vec3(618.5, -60, 602.5)) < 0.8;
+        });
+        // Desde la cabeza: va, pulsa y vuelve a subirse.
+        server(1, () -> {
+            ServerPlayer p = serverPlayer();
+            ItemStack whistle = p.getMainHandItem();
+            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            p.setShiftKeyDown(true);
+            ERRAND.interact(p, InteractionHand.MAIN_HAND);
+            p.setShiftKeyDown(false);
+            p.setItemInHand(InteractionHand.MAIN_HAND, whistle);
+        });
+        check(5, "gorrion_en_la_cabeza_antes_del_recado", () -> ERRAND.perched());
+        then(30, () -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND));
+        check(200, "gorrion_pulsa_y_vuelve_a_la_cabeza", () -> {
+            LOG.info("SHOTS INFO recado cabeza pressed={} perched={} pos={}", ERRAND.pressed, ERRAND.perched(), ERRAND.position());
+            return ERRAND.pressed == 2 && ERRAND.perched();
+        });
+        cmd(1, "kill @e[type=!player]", "clear @a", "setblock 620 -59 603 minecraft:air", "setblock 620 -59 604 minecraft:air",
+                "setblock 621 -59 604 minecraft:air");
+    }
+
+    // ---------- Pelota con cabeza ----------
+
+    private static BallEntity HEADBALL;
+
+    private static String headName(ItemStack stack) {
+        var profile = stack.get(net.minecraft.core.component.DataComponents.PROFILE);
+        return profile == null ? "" : profile.name().orElse("");
+    }
+
+    private void headScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "gamemode creative @a", "clear @a", "tp @a 640.5 -60 600.5 0 5");
+        cmd(20, "setblock 640 -60 603 voley:ball_bench");
+        server(10, () -> serverPlayer().openMenu(Voley.benchProvider(serverPlayer().level(), new BlockPos(640, -60, 603))));
+        server(5, () -> {
+            ItemStack tag = new ItemStack(Items.NAME_TAG);
+            tag.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Notch"));
+            menu().getSlot(0).set(new ItemStack(Voley.BALL_BASIC));
+            menu().getSlot(TuneBenchMenu.PATTERN).set(new ItemStack(Voley.PATTERN_PECULIAR));
+            menu().getSlot(1).set(tag);
+        });
+        check(5, "etiqueta_y_peculiar_dan_cabeza", () -> {
+            ItemStack out = menu().getSlot(TuneBenchMenu.OUT).getItem();
+            return out.getOrDefault(Voley.PATTERN, 0) == BallPatterns.HEAD && headName(out).equalsIgnoreCase("Notch");
+        });
+        then(100, () -> LOG.info("SHOTS INFO perfil {}",
+                menu().getSlot(TuneBenchMenu.OUT).getItem().get(net.minecraft.core.component.DataComponents.PROFILE)));
+        shot(5, "202_mesa_cabeza");
+        server(1, () -> menu().clicked(TuneBenchMenu.OUT, 0, ClickType.PICKUP, serverPlayer()));
+        check(3, "la_etiqueta_se_gasta", () -> menu().getSlot(1).getItem().isEmpty() && menu().getSlot(0).getItem().isEmpty()
+                && headName(menu().getCarried()).equalsIgnoreCase("Notch"));
+        server(1, () -> {
+            ServerPlayer p = serverPlayer();
+            ItemStack mine = menu().getCarried().copy();
+            menu().setCarried(ItemStack.EMPTY);
+            p.closeContainer();
+            p.getInventory().setItem(0, mine);
+            ItemStack big = mine.copy();
+            big.set(Voley.SIZE, 4);
+            HEADBALL = Voley.spawnBall(p.level(), new Vec3(639.9, -59.2, 602.4), Vec3.ZERO, big);
+            HEADBALL.setNoGravity(true);
+            ItemStack other = mine.copy();
+            other.set(net.minecraft.core.component.DataComponents.PROFILE,
+                    new net.minecraft.world.item.component.ResolvableProfile(p.getGameProfile()));
+            other.set(Voley.SIZE, 4);
+            Voley.spawnBall(p.level(), new Vec3(641.3, -59.2, 602.4), Vec3.ZERO, other).setNoGravity(true);
+        });
+        check(5, "cabeza_ida_y_vuelta", () -> {
+            CompoundTag saved = new CompoundTag();
+            HEADBALL.save(saved);
+            BallEntity copy = new BallEntity(Voley.BALL, serverPlayer().level());
+            copy.load(saved);
+            return copy.head() != null && headName(copy.toStack()).equalsIgnoreCase("Notch")
+                    && ((BallEntity) Minecraft.getInstance().level.getEntity(HEADBALL.getId())).head() != null;
+        });
+        shot(30, "203_pelotas_cabeza");
+        cmd(1, "kill @e[type=!player]", "clear @a", "setblock 640 -60 603 minecraft:air");
+    }
+
+    // ---------- Dos en el fénix y fuego por la boca ----------
+
+    private static net.minecraft.world.entity.animal.Pig SECOND;
+
+    private static void sideCamera(Minecraft mc, double x, double y, double z) {
+        var eye = new net.minecraft.world.entity.decoration.ArmorStand(mc.level, x, y, z);
+        eye.moveTo(x, y, z, 90, 4);
+        eye.yHeadRot = eye.yHeadRotO = 90;
+        eye.setOldPosAndRot();
+        mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        mc.setCameraEntity(eye);
+    }
+
+    private static void ownCamera(Minecraft mc, net.minecraft.client.CameraType type) {
+        mc.setCameraEntity(mc.player);
+        mc.options.setCameraType(type);
+    }
+
+    private void twoRidersScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "gamemode creative @a", "clear @a", "tp @a 660.5 -60 600.5 0 10");
+        server(30, () -> {
+            PHOENIX = spawnPhoenix(660.5, -60, 603.5, 0);
+            PHOENIX.tame(serverPlayer().getUUID());
+        });
+        then(10, () -> interact(mc, PHOENIX));
+        then(1, () -> {
+            mc.player.input = new TestInput();
+            TestInput.fwd = 0;
+            TestInput.jump = false;
+            TestInput.sneak = false;
+            look(mc, 0, 0);
+        });
+        server(5, () -> {
+            SECOND = net.minecraft.world.entity.EntityType.PIG.create(serverPlayer().serverLevel());
+            SECOND.moveTo(PHOENIX.getX(), PHOENIX.getY(), PHOENIX.getZ(), 0, 0);
+            serverPlayer().serverLevel().addFreshEntity(SECOND);
+            // Un cerdo hace de segundo pasajero: la prueba solo tiene un jugador.
+            SECOND.startRiding(PHOENIX, true);
+        });
+        check(10, "fenix_lleva_a_dos", () -> PHOENIX.getPassengers().size() == 2 && PHOENIX.getFirstPassenger() == serverPlayer()
+                && SECOND.getZ() < serverPlayer().getZ() - 0.6);
+        then(1, () -> {
+            mc.options.hideGui = true;
+            sideCamera(mc, 669.0, -59.0, 603.5);
+        });
+        shot(20, "204_fenix_dos_jinetes");
+        then(1, () -> breathKey(mc).setDown(true));
+        shot(20, "205_fenix_fuego_por_la_boca");
+        check(1, "llamarada_sale_de_la_boca", () -> {
+            var bird = (com.voley.Phoenix) mc.level.getEntity(PHOENIX.getId());
+            Vec3 mouth = bird.mouthOffset;
+            if (mouth == null) return false;
+            float rad = bird.yBodyRot * net.minecraft.util.Mth.DEG_TO_RAD;
+            double ahead = -net.minecraft.util.Mth.sin(rad) * mouth.x + net.minecraft.util.Mth.cos(rad) * mouth.z;
+            LOG.info("SHOTS INFO boca offset={} delante={}", mouth, ahead);
+            return ahead > 1.8 && mouth.y > 1.5;
+        });
+        then(1, () -> {
+            breathKey(mc).setDown(false);
+            ownCamera(mc, net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        });
+        server(5, () -> {
+            SECOND.stopRiding();
+            SECOND.discard();
+            serverPlayer().stopRiding();
+        });
+        then(5, () -> {
+            mc.options.hideGui = false;
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        });
+        cmd(1, "kill @e[type=!player]");
+    }
+
+    // ---------- Pegaso subiendo escalones ----------
+
+    private static double SEAT_BASE;
+    private static double SEAT_ERROR;
+
+    private void stepsScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "gamemode survival @a", "clear @a", "tp @a 680.5 -60 598.5 0 0");
+        cmd(30, "fill 676 -60 606 684 -60 609 minecraft:grass_block", "fill 676 -60 610 684 -59 619 minecraft:grass_block",
+                "fill 676 -60 620 684 -57 640 minecraft:stone");
+        server(10, () -> {
+            PEG = spawnPegasus(680.5, -60, 600.5, 0, 8, 15, 15, 0);
+            PEG.setTamed(true);
+            PEG.setOwnerUUID(serverPlayer().getUUID());
+            PEG.equipSaddle(new ItemStack(Items.SADDLE), net.minecraft.sounds.SoundSource.NEUTRAL);
+            serverPlayer().startRiding(PEG, true);
+        });
+        then(10, () -> {
+            mc.player.input = new TestInput();
+            TestInput.fwd = 0;
+            TestInput.jump = false;
+            look(mc, 0, 5);
+            mc.options.hideGui = true;
+            sideCamera(mc, 691.0, -58.2, 608.5);
+            SEAT_BASE = mc.player.getY() - clientPeg().getY();
+            SEAT_ERROR = 0;
+        });
+        then(1, () -> TestInput.fwd = 0.5f);
+        for (int i = 0; i < 60; i++) {
+            int tick = i;
+            then(1, () -> {
+                Pegasus peg = clientPeg();
+                SEAT_ERROR = Math.max(SEAT_ERROR, Math.abs(mc.player.getY() - peg.getY() - SEAT_BASE));
+                if (tick % 2 == 0) {
+                    LOG.info("SHOTS INFO escalon t={} z={} y={} suelo={} jinete={}", tick, String.format("%.2f", peg.getZ()),
+                            String.format("%.2f", peg.getY()), peg.onGround(), String.format("%.2f", mc.player.getY() - peg.getY()));
+                }
+                if (peg.getZ() > 615) TestInput.fwd = 0;
+                if (tick == 12 || tick == 18 || tick == 24 || tick == 32) {
+                    Screenshot.grab(mc.gameDirectory, "206_escalones_" + tick + ".png", mc.getMainRenderTarget(), message -> {
+                    });
+                }
+            });
+        }
+        check(5, "pegaso_sube_dos_escalones", () -> Math.abs(clientPeg().getY() + 58) < 0.1);
+        check(1, "jinete_no_se_adelanta_al_pegaso", () -> {
+            LOG.info("SHOTS INFO escalon base={} error={}", SEAT_BASE, SEAT_ERROR);
+            return SEAT_ERROR < 0.1;
+        });
+        // Salto de dos bloques con la barra a medias.
+        then(1, () -> {
+            TestInput.fwd = 0.5f;
+            TestInput.jump = true;
+        });
+        then(5, () -> TestInput.jump = false);
+        for (int i = 0; i < 30; i++) {
+            int tick = i;
+            then(1, () -> {
+                Pegasus peg = clientPeg();
+                if (tick % 2 == 0) {
+                    LOG.info("SHOTS INFO salto t={} z={} y={} suelo={} vuela={}", tick, String.format("%.2f", peg.getZ()),
+                            String.format("%.2f", peg.getY()), peg.onGround(), peg.isFlying());
+                }
+                if (peg.getZ() > 624) TestInput.fwd = 0;
+                if (tick == 3 || tick == 7) {
+                    Screenshot.grab(mc.gameDirectory, "207_salto_" + tick + ".png", mc.getMainRenderTarget(), message -> {
+                    });
+                }
+            });
+        }
+        then(1, () -> {
+            TestInput.fwd = 0;
+            ownCamera(mc, net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.options.hideGui = false;
+        });
+        server(5, () -> serverPlayer().stopRiding());
+        cmd(5, "kill @e[type=!player]", "gamemode creative @a", "fill 676 -60 606 684 -57 640 minecraft:air");
+    }
+
+    // ---------- Aves en un rincón ----------
+
+    private static final List<com.voley.FlyingBird> NOOK = new java.util.ArrayList<>();
+    private static final java.util.Map<Integer, Vec3> NOOK_AT = new java.util.HashMap<>();
+    private static final java.util.Map<Integer, Integer> NOOK_STILL = new java.util.HashMap<>();
+    private static int NOOK_WORST;
+
+    private void nookScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "gamemode spectator @a", "tp @a 712.5 -54 598.5 45 20");
+        cmd(30, "fill 700 -60 610 707 -56 610 minecraft:stone", "fill 700 -60 603 700 -56 610 minecraft:stone",
+                "fill 700 -55 603 707 -55 610 minecraft:stone");
+        server(10, () -> {
+            NOOK.clear();
+            NOOK_AT.clear();
+            NOOK_STILL.clear();
+            NOOK_WORST = 0;
+            NOOK.add(bird(Voley.CROW, 701.5, 609.5, 45));
+            NOOK.add(bird(Voley.CROW, 701.5, 608.5, 90));
+            NOOK.add(bird(Voley.SPARROW, 702.5, 609.5, 0));
+            NOOK.add(bird(Voley.VULTURE, 702.5, 608.5, 45));
+        });
+        for (int i = 0; i < 600; i++) {
+            int tick = i;
+            server(1, () -> {
+                for (com.voley.FlyingBird bird : NOOK) {
+                    if (tick % 100 == 5 && !bird.airborne()) bird.takeOff();
+                    Vec3 before = NOOK_AT.put(bird.getId(), bird.position());
+                    int still = bird.airborne() && before != null && before.distanceTo(bird.position()) < 0.02
+                            ? NOOK_STILL.getOrDefault(bird.getId(), 0) + 1 : 0;
+                    NOOK_STILL.put(bird.getId(), still);
+                    NOOK_WORST = Math.max(NOOK_WORST, still);
+                }
+            });
+        }
+        shot(1, "208_rincon");
+        check(2, "las_aves_no_se_clavan_en_el_rincon", () -> {
+            for (com.voley.FlyingBird bird : NOOK) {
+                LOG.info("SHOTS INFO rincon {} pos={} air={} desatascos={}", bird.getType().toShortString(), bird.position(),
+                        bird.airborne(), bird.unjammed);
+            }
+            LOG.info("SHOTS INFO rincon peor={}", NOOK_WORST);
+            return NOOK_WORST < 60;
+        });
+        cmd(1, "kill @e[type=!player]", "gamemode creative @a", "fill 700 -60 603 707 -55 610 minecraft:air");
     }
 
     // ---------- Aves encima, echadas y cenizas ----------

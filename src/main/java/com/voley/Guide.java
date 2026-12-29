@@ -36,10 +36,12 @@ public final class Guide {
                     item("scoreboard", Voley.SCOREBOARD_ITEM),
                     item("racha", Items.ENCHANTED_BOOK),
                     item("whistle", Voley.WHISTLE),
+                    item("bell", Voley.HAND_BELL),
                     mob("dolphin", Voley.DOLPHIN, Voley.DOLPHIN_EGG))),
             new Section("nature", List.of(
                     mob("crow", Voley.CROW, Voley.CROW_EGG),
                     mob("sparrow", Voley.SPARROW, Voley.SPARROW_EGG),
+                    item("tube", Voley.TUBE_WHISTLE),
                     mob("vulture", Voley.VULTURE, Voley.VULTURE_EGG),
                     item("eggs", Voley.CROW_LAID_EGG, Voley.SPARROW_LAID_EGG, Voley.VULTURE_LAID_EGG))),
             new Section("fantasia", List.of(

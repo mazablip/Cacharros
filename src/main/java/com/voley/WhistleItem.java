@@ -24,11 +24,13 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * Silbato: clic a un delfín y clic a una valla con red (en cualquier orden) y el delfín medirá su fuerza para que
- * la pelota pase siempre por encima de esa red. Shift + clic al delfín borra la red.
+ * la pelota pase siempre por encima de esa red. Con una pelota en vez de la red, el delfín solo juega con ella.
+ * Shift + clic al delfín olvida las dos cosas.
  */
 public class WhistleItem extends Item {
     private static final Map<UUID, UUID> DOLPHINS = new HashMap<>();
     private static final Map<UUID, UUID> NETS = new HashMap<>();
+    private static final Map<UUID, UUID> BALLS = new HashMap<>();
 
     public WhistleItem() {
         super(new Item.Properties().stacksTo(1));
@@ -53,6 +55,7 @@ public class WhistleItem extends Item {
         if (player.level().isClientSide) return InteractionResult.SUCCESS;
         if (player.isShiftKeyDown()) {
             dolphin.setNet(null);
+            dolphin.setBall(null);
             say(player, "borrada", ChatFormatting.YELLOW);
             player.level().playSound(null, dolphin.blockPosition(), SoundEvents.NOTE_BLOCK_FLUTE.value(), SoundSource.PLAYERS, 0.8f, 0.7f);
             return InteractionResult.SUCCESS;
@@ -87,17 +90,28 @@ public class WhistleItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
+    /** Clic a una pelota con el silbato: el delfín elegido solo jugará con ella. */
+    static void pickBall(Player player, BallEntity ball) {
+        BALLS.put(player.getUUID(), ball.ensureMark());
+        say(player, "pelota", ChatFormatting.AQUA);
+        ball.level().playSound(null, ball.blockPosition(), SoundEvents.NOTE_BLOCK_FLUTE.value(), SoundSource.PLAYERS, 0.8f, 1.4f);
+        link(player);
+    }
+
     private static void link(Player player) {
         UUID dolphinId = DOLPHINS.get(player.getUUID());
         UUID netId = NETS.get(player.getUUID());
-        if (dolphinId == null || netId == null || !(player.level() instanceof ServerLevel server)) return;
+        UUID ballId = BALLS.get(player.getUUID());
+        if (dolphinId == null || (netId == null && ballId == null) || !(player.level() instanceof ServerLevel server)) return;
         if (server.getEntity(dolphinId) instanceof VoleyDolphin dolphin) {
-            dolphin.setNet(netId);
-            say(player, "listo", ChatFormatting.GREEN);
+            if (netId != null) dolphin.setNet(netId);
+            if (ballId != null) dolphin.setBall(ballId);
+            say(player, netId != null ? "listo" : "listo_pelota", ChatFormatting.GREEN);
             server.sendParticles(ParticleTypes.NOTE, dolphin.getX(), dolphin.getY() + 1, dolphin.getZ(), 6, 0.4, 0.3, 0.4, 1);
             server.playSound(null, dolphin.blockPosition(), SoundEvents.DOLPHIN_PLAY, SoundSource.NEUTRAL, 1f, 1.3f);
         }
         DOLPHINS.remove(player.getUUID());
         NETS.remove(player.getUUID());
+        BALLS.remove(player.getUUID());
     }
 }

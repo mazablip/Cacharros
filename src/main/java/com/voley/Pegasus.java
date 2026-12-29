@@ -348,7 +348,8 @@ public class Pegasus extends Horse implements TiltedMount {
             return;
         }
         if (power >= TAKEOFF_POWER && startFlight()) return;
-        super.handleStartJump(power);
+        // Salta sin encabritarse: encabritado, los cuartos traseros se hundían en el escalón y el jinete se adelantaba.
+        playJumpSound();
     }
 
     /** Lo llama el cliente del jinete al soltar el salto: en vuelo no hace el salto normal del caballo. */
@@ -476,7 +477,9 @@ public class Pegasus extends Horse implements TiltedMount {
             float turn = Mth.wrapDegrees(getYRot() - yRotO);
             bank += ((isFlying() ? Mth.clamp(turn * 3f, -26f, 26f) : 0f) - bank) * 0.15f;
             tiltO = tilt;
-            tilt += ((isFlying() ? Mth.clamp(-getXRot(), -25f, 25f) : 0f) - tilt) * 0.2f;
+            // Pegado al suelo casi no cabecea: inclinado, los cuartos traseros se meterían en la tierra.
+            float room = isFlying() && groundWithin(1.2) ? 0.25f : 1f;
+            tilt += ((isFlying() ? Mth.clamp(-getXRot(), -25f, 25f) * room : 0f) - tilt) * 0.2f;
             boostO = boost;
             boolean rushing = isFlying() && sprintLeft() > 0;
             boost += ((rushing ? 1f : 0f) - boost) * 0.35f;

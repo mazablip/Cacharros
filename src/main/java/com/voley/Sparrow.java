@@ -1,6 +1,14 @@
 package com.voley;
 
 import java.util.List;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -45,6 +53,15 @@ public class Sparrow extends FlyingBird {
     private static final int[] SLOTS = {2, 0, 1};
 
     private int chirp;
+
+    // Recado del silbato de tubo: pulsar un botón y volver donde estaba.
+    private BlockPos button;
+    private boolean returning;
+    private int errandTime;
+    private UUID host;
+    private Vec3 home;
+    /** Botones pulsados (para las pruebas). */
+    public int pressed;
 
     public Sparrow(EntityType<? extends Sparrow> type, Level level) {
         super(type, level);
@@ -112,7 +129,7 @@ public class Sparrow extends FlyingBird {
     public void takeOff() {
         Vec3 spot = spotNear(position());
         Vec3 middle = position().add(spot).scale(0.5).add(0, 1.0, 0);
-        takeOff(clear(position(), middle) ? List.of(middle) : List.of(), spot);
+        takeOff(roomy(position(), middle) ? List.of(middle) : List.of(), spot);
     }
 
     @Override
@@ -148,10 +165,118 @@ public class Sparrow extends FlyingBird {
         return sitting || perched() || companion() != null;
     }
 
+    public boolean onErrand() {
+        return button != null;
+    }
+
+    @Override
+    protected boolean guided() {
+        return onErrand();
+    }
+
+    /** Ir volando a pulsar un botón. Al terminar vuelve a donde estaba: encima del jugador o a su sitio. */
+    public void errand(BlockPos pos) {
+        if (button == null) {
+            host = perched() && level().getEntity(perchedOn()) instanceof Player player ? player.getUUID() : null;
+            home = sitting ? position() : null;
+        }
+        if (perched()) getDown();
+        sitting = false;
+        entityData.set(RESTING, false);
+        button = pos.immutable();
+        returning = false;
+        errandTime = 0;
+        getNavigation().stop();
+        playAmbientSound();
+    }
+
+    private void endErrand() {
+        button = null;
+        if (airborne()) setDown();
+    }
+
+    /** Un punto pegado a la cara visible del botón. */
+    private Vec3 buttonPoint(BlockState state) {
+        VoxelShape shape = state.getShape(level(), button);
+        Vec3 center = shape.isEmpty() ? new Vec3(0.5, 0.5, 0.5) : shape.bounds().getCenter();
+        AttachFace face = state.getValue(FaceAttachedHorizontalDirectionalBlock.FACE);
+        Direction out = face == AttachFace.FLOOR ? Direction.UP : face == AttachFace.CEILING ? Direction.DOWN
+                : state.getValue(FaceAttachedHorizontalDirectionalBlock.FACING);
+        return center.add(Vec3.atLowerCornerOf(button)).add(Vec3.atLowerCornerOf(out.getNormal()).scale(0.3));
+    }
+
+    /** Vuela derecho al punto. Devuelve la distancia que queda. */
+    private double dash(Vec3 point) {
+        if (!airborne()) takeOff(List.of(), null);
+        setState(FLYING);
+        airTime++;
+        fallDistance = 0;
+        Vec3 d = point.subtract(position().add(0, getBbHeight() / 2, 0));
+        double far = d.length();
+        if (far < 1.0e-4) return 0;
+        Vec3 want = d.scale(Math.min(0.24, 0.05 + far * 0.12) / far);
+        // Contra una pared, sube para saltarla.
+        if (horizontalCollision && Math.hypot(d.x, d.z) > 0.5) want = new Vec3(want.x, 0.18, want.z);
+        setDeltaMovement(getDeltaMovement().lerp(want, 0.5));
+        if (Math.hypot(d.x, d.z) > 0.2) {
+            float yaw = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f;
+            setYRot(yaw);
+            yBodyRot = yaw;
+            yHeadRot = yaw;
+        }
+        flapNoise(false, want.y);
+        return far;
+    }
+
+    private void runErrand() {
+        errandTime++;
+        if (!returning) {
+            BlockState state = level().getBlockState(button);
+            if (!(state.getBlock() instanceof ButtonBlock block) || errandTime > 300) {
+                errandTime = 0;
+                returning = true;
+                return;
+            }
+            if (dash(buttonPoint(state)) < 0.45) {
+                if (!state.getValue(ButtonBlock.POWERED)) block.press(state, level(), button, null);
+                pressed++;
+                playAmbientSound();
+                errandTime = 0;
+                returning = true;
+            }
+            return;
+        }
+        if (host != null) {
+            Player player = level().getPlayerByUUID(host);
+            if (player == null || !canCarry(player)) {
+                endErrand();
+                return;
+            }
+            Vec3 spot = player.position().add(0, player.getBbHeight() + 0.3, 0);
+            if (dash(spot) < 0.9 || errandTime > 200) {
+                button = null;
+                tryPerch(player);
+                if (!perched()) setDown();
+            }
+        } else if (home != null) {
+            if (dash(home.add(0, getBbHeight() / 2 + 0.05, 0)) < 0.3 || errandTime > 200) {
+                setPos(home.x, home.y, home.z);
+                sitting = true;
+                endErrand();
+            }
+        } else {
+            endErrand();
+        }
+    }
+
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
         entityData.set(RESTING, sitting && !airborne() && !perched() && onGround());
+        if (onErrand()) {
+            runErrand();
+            return;
+        }
         if (perched()) return;
         if (airborne()) {
             fly();

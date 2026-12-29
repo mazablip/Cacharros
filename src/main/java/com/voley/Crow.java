@@ -345,7 +345,7 @@ public class Crow extends FlyingBird {
             Vec3 at = mate.position();
             for (Vec3 point : points) {
                 Vec3 beside = point.add(side);
-                own.add(clear(at, beside) && !forbidden(beside) ? beside : point);
+                own.add(roomy(at, beside) && !forbidden(beside) ? beside : point);
                 at = point;
             }
             mate.takeOff(own, landing == null ? null : mate.spotNear(landing));
@@ -539,7 +539,7 @@ public class Crow extends FlyingBird {
             Vec3 spot = new Vec3(x, level().getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z)), z);
             if (nearPumpkin(spot) || Math.abs(spot.y - getY()) > 12) continue;
             Vec3 middle = position().add(spot).scale(0.5).add(0, 3, 0);
-            takeOff(clear(position(), middle) ? List.of(middle) : List.of(), spot);
+            takeOff(roomy(position(), middle) ? List.of(middle) : List.of(), spot);
             return;
         }
         takeOff();
@@ -557,7 +557,7 @@ public class Crow extends FlyingBird {
             double y = Mth.clamp(ground + 3 + random.nextDouble() * 5, from.y - 6, from.y + 6);
             Vec3 point = new Vec3(x, y, z);
             if (nearPumpkin(point) || (!nearPumpkin(from) && crossesPumpkin(from, point))) continue;
-            if (clear(from, point)) return point;
+            if (roomy(from, point)) return point;
         }
         return null;
     }

@@ -13,6 +13,8 @@ public final class BallPatterns {
     public static final int DOTS = 3;
     public static final int SPIRAL = 4;
     public static final int PECULIAR_BASE = 10;
+    /** Cabeza de un jugador: patrón peculiar más una etiqueta con su nombre. */
+    public static final int HEAD = 30;
 
     private BallPatterns() {
     }
@@ -54,6 +56,7 @@ public final class BallPatterns {
             stack.remove(Voley.PATTERN);
             stack.remove(DataComponents.CUSTOM_MODEL_DATA);
         }
+        if (pattern != HEAD) stack.remove(DataComponents.PROFILE);
         return stack;
     }
 }

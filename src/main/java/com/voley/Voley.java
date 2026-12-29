@@ -170,6 +170,8 @@ public class Voley implements ModInitializer {
     public static final PatternItem PATTERN_DOTS = Registry.register(BuiltInRegistries.ITEM, id("pattern_dots"), new PatternItem(BallPatterns.DOTS));
     public static final PatternItem PATTERN_SPIRAL = Registry.register(BuiltInRegistries.ITEM, id("pattern_spiral"), new PatternItem(BallPatterns.SPIRAL));
     public static final WhistleItem WHISTLE = Registry.register(BuiltInRegistries.ITEM, id("whistle"), new WhistleItem());
+    public static final Item HAND_BELL = Registry.register(BuiltInRegistries.ITEM, id("hand_bell"), new BellItem());
+    public static final Item TUBE_WHISTLE = Registry.register(BuiltInRegistries.ITEM, id("tube_whistle"), new TubeWhistleItem());
     public static final InflatorItem INFLATOR = Registry.register(BuiltInRegistries.ITEM, id("inflator"), new InflatorItem());
 
     public static final Block BENCH = Registry.register(BuiltInRegistries.BLOCK, id("ball_bench"),
@@ -252,6 +254,10 @@ public class Voley implements ModInitializer {
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, be) -> {
             if (world instanceof ServerLevel level && NetItem.isPost(state)) NetEntity.postBroken(level, pos, player);
         });
+        // Clic a un botón con el silbato de tubo: se apunta, en vez de pulsarlo.
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) ->
+                player.isSpectator() ? net.minecraft.world.InteractionResult.PASS
+                        : TubeWhistleItem.pickButton(player, level, hand, hit.getBlockPos()));
         // Shift + clic con la mano vacía borra la línea o la runa de tiza. Como evento, vale aunque se lleve algo en la otra mano.
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             BlockPos pos = hit.getBlockPos();

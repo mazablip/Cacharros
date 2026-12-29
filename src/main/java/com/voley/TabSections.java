@@ -33,7 +33,7 @@ public final class TabSections {
         add(out, Voley.PANDORA_BOX);
         for (DyeColor color : DyeColor.values()) add(out, Voley.NETS.get(color));
         add(out, Voley.BALL_BASIC, Voley.BALL_CLASSIC, Voley.BALL_TOURNAMENT, Voley.BALL_BEACH, Voley.BALL_PORTAL,
-                Voley.BALL_SCULK, Voley.INFLATOR, Voley.WHISTLE, Voley.CHALK, Voley.PATTERN_BEACH, Voley.PATTERN_PECULIAR,
+                Voley.BALL_SCULK, Voley.INFLATOR, Voley.WHISTLE, Voley.HAND_BELL, Voley.CHALK, Voley.PATTERN_BEACH, Voley.PATTERN_PECULIAR,
                 Voley.PATTERN_DOTS, Voley.PATTERN_SPIRAL, Voley.DOLPHIN_EGG);
         try {
             var racha = Voley.rachaHolder(params.holders());
@@ -53,8 +53,8 @@ public final class TabSections {
     }
 
     private static void nature(CreativeModeTab.ItemDisplayParameters params, List<ItemStack> out) {
-        add(out, Voley.CROW_EGG, Voley.VULTURE_EGG, Voley.SPARROW_EGG, Voley.CROW_LAID_EGG, Voley.VULTURE_LAID_EGG,
-                Voley.SPARROW_LAID_EGG);
+        add(out, Voley.CROW_EGG, Voley.VULTURE_EGG, Voley.SPARROW_EGG, Voley.TUBE_WHISTLE, Voley.CROW_LAID_EGG,
+                Voley.VULTURE_LAID_EGG, Voley.SPARROW_LAID_EGG);
     }
 
     private static void add(List<ItemStack> out, ItemLike... items) {

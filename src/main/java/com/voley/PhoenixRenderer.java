@@ -22,6 +22,7 @@ public class PhoenixRenderer extends FlyingBirdRenderer<Phoenix, PhoenixModel> {
     public PhoenixRenderer(EntityRendererProvider.Context context) {
         super(context, new PhoenixModel(context.bakeLayer(LAYER)), 1.5f);
         addLayer(new Glow(this));
+        addLayer(new Mouth(this));
     }
 
     @Override
@@ -55,6 +56,26 @@ public class PhoenixRenderer extends FlyingBirdRenderer<Phoenix, PhoenixModel> {
         pose.mulPose(Axis.ZP.rotationDegrees(-bank));
         pose.mulPose(Axis.XP.rotationDegrees(climb));
         pose.translate(0f, -phoenix.pivot(), 0f);
+    }
+
+    /** No dibuja nada: apunta dónde ha quedado el pico, para que de ahí salga la llamarada. */
+    private static final class Mouth extends RenderLayer<Phoenix, PhoenixModel> {
+        Mouth(RenderLayerParent<Phoenix, PhoenixModel> parent) {
+            super(parent);
+        }
+
+        @Override
+        public void render(PoseStack pose, MultiBufferSource buffers, int light, Phoenix phoenix, float limbSwing,
+                float limbSwingAmount, float partialTick, float age, float headYaw, float headPitch) {
+            org.joml.Vector3f tip = getParentModel().mouth(pose);
+            var camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            net.minecraft.world.phys.Vec3 offset = new net.minecraft.world.phys.Vec3(tip.x, tip.y, tip.z)
+                    .add(camera).subtract(phoenix.getPosition(partialTick));
+            // Dibujado en una pantalla las coordenadas no son del mundo: se descarta.
+            if (offset.lengthSqr() > 64) return;
+            phoenix.mouthOffset = offset;
+            phoenix.mouthSeen = phoenix.tickCount;
+        }
     }
 
     /** Ojos, ojos de la cola y filos encendidos, que brillan en la oscuridad. */

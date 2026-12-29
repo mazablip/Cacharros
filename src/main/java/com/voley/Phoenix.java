@@ -62,6 +62,13 @@ public class Phoenix extends FlyingBird implements TiltedMount {
     private static final double SEAT_HEIGHT = 2.25;
     private static final double SEAT_FORWARD = 0.3;
     private static final float CENTER = 1.8f;
+    /** Cuánto va el segundo jinete por detrás del primero. */
+    private static final double SECOND_SEAT = 0.95;
+    /** Boca respecto a los pies (la altura y lo que se adelanta), posado y en vuelo. Las usa el servidor. */
+    private static final double MOUTH_UP = 3.55, MOUTH_AHEAD = 2.7, AIR_MOUTH_UP = 2.35, AIR_MOUTH_AHEAD = 3.4;
+    /** Boca real, medida por el cliente al dibujar el modelo (respecto a los pies). */
+    public Vec3 mouthOffset;
+    public int mouthSeen = -100;
     // Vuelo montado: velocidades en bloques por tick.
     public static final double CRUISE_SPEED = 1.0;
     public static final double BOOST_SPEED = 1.85;
@@ -98,6 +105,8 @@ public class Phoenix extends FlyingBird implements TiltedMount {
 
     public Phoenix(EntityType<? extends Phoenix> type, Level level) {
         super(type, level);
+        // Las alas sobresalen mucho de la caja: no se recorta por encuadre.
+        noCulling = true;
     }
 
     public static AttributeSupplier.Builder attributes() {
@@ -175,7 +184,7 @@ public class Phoenix extends FlyingBird implements TiltedMount {
             double z = center.z + Math.sin(angle) * radius;
             if (!loaded(x, z)) continue;
             Vec3 point = new Vec3(x, Math.min(top, from.y + i * 3) + Math.sin(i * 1.2) * 2, z);
-            if (!clear(last, point)) continue;
+            if (!roomy(last, point)) continue;
             points.add(point);
             last = point;
         }
@@ -235,6 +244,13 @@ public class Phoenix extends FlyingBird implements TiltedMount {
         if (airTime % (braking ? 16 : 26) == 1) playSound(Voley.PHOENIX_FLAP, 1.2f, 0.65f + random.nextFloat() * 0.15f);
     }
 
+    /** Tan grande se ve de lejos: el juego la dejaría de dibujar antes que de enviarla. */
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        double range = 220 * getViewScale();
+        return distance < range * range;
+    }
+
     @Override
     public AABB getBoundingBoxForCulling() {
         return super.getBoundingBoxForCulling().inflate(6, 2.5, 6);
@@ -264,6 +280,11 @@ public class Phoenix extends FlyingBird implements TiltedMount {
         ItemStack stack = player.getItemInHand(hand);
         if (stack.is(Items.BLAZE_POWDER)) return feed(player, stack);
         if (isTamed() && hand == InteractionHand.MAIN_HAND && stack.isEmpty()) {
+            // Con alguien montado, cualquier otro jugador puede subirse detrás.
+            if (isVehicle() && !hasPassenger(player) && !player.isShiftKeyDown()) {
+                if (!level().isClientSide && getPassengers().size() < 2 && !isAngry()) player.startRiding(this);
+                return InteractionResult.sidedSuccess(level().isClientSide);
+            }
             if (!level().isClientSide && player.getUUID().equals(owner)) {
                 if (player.isShiftKeyDown()) {
                     sitting = !sitting;
@@ -340,8 +361,15 @@ public class Phoenix extends FlyingBird implements TiltedMount {
     }
 
     @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        return passenger instanceof Player && getPassengers().size() < 2;
+    }
+
+    @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
-        return new Vec3(0, SEAT_HEIGHT, SEAT_FORWARD).yRot(-getYRot() * Mth.DEG_TO_RAD);
+        boolean behind = getPassengers().indexOf(passenger) > 0;
+        double up = behind && !airborne() ? SEAT_HEIGHT - 0.25 : SEAT_HEIGHT;
+        return new Vec3(0, up, behind ? SEAT_FORWARD - SECOND_SEAT : SEAT_FORWARD).yRot(-getYRot() * Mth.DEG_TO_RAD);
     }
 
     @Override
@@ -489,7 +517,7 @@ public class Phoenix extends FlyingBird implements TiltedMount {
             sneakLatch = true;
         }
         fallDistance = 0;
-        rider.resetFallDistance();
+        for (Entity passenger : getPassengers()) passenger.resetFallDistance();
     }
 
     /** El jinete pide fuego: mientras siga pidiéndolo, el chorro no se corta. */
@@ -510,7 +538,7 @@ public class Phoenix extends FlyingBird implements TiltedMount {
         if (at == NO_BREATH) return null;
         if (at == RIDER_BREATH) {
             if (!(getFirstPassenger() instanceof Player rider)) return null;
-            Vec3 mouth = position().add(0, 1.9, 0).add(Vec3.directionFromRotation(getXRot(), getYRot()).scale(3.2));
+            Vec3 mouth = mouth(getYRot());
             Vec3 aim = rider.pick(24, 1f, false).getLocation();
             if (aim.distanceTo(mouth) < 8) aim = rider.getEyePosition().add(rider.getLookAngle().scale(14));
             Vec3 way = aim.subtract(mouth).normalize();
@@ -519,14 +547,28 @@ public class Phoenix extends FlyingBird implements TiltedMount {
             float pitch = (float) -(Math.asin(Mth.clamp(way.y, -1, 1)) * Mth.RAD_TO_DEG);
             yaw = getYRot() + Mth.clamp(Mth.wrapDegrees(yaw - getYRot()), -60f, 60f);
             // Posado, no se la echa a los pies aunque la cámara mire hacia abajo.
-            if (!airborne()) pitch = Math.min(pitch, 11f);
+            if (!airborne()) pitch = Math.min(pitch, 25f);
             return new Vec3[] {mouth, Vec3.directionFromRotation(pitch, yaw)};
         }
         Entity target = level().getEntity(at);
         if (target == null) return null;
-        Vec3 toward = target.position().subtract(position()).multiply(1, 0, 1).normalize();
-        Vec3 mouth = position().add(toward.scale(3)).add(0, 1.8, 0);
+        float yaw = (float) (Mth.atan2(target.getZ() - getZ(), target.getX() - getX()) * Mth.RAD_TO_DEG) - 90f;
+        Vec3 mouth = mouth(yaw);
         return new Vec3[] {mouth, target.position().add(0, target.getBbHeight() * 0.6, 0).subtract(mouth).normalize()};
+    }
+
+    /** Dónde está la boca mirando hacia {@code yaw}: la medida al dibujar o, sin ella, la calculada. */
+    private Vec3 mouth(float yaw) {
+        if (mouthOffset != null && level().isClientSide && tickCount - mouthSeen < 5) return position().add(mouthOffset);
+        boolean air = airborne();
+        double up = air ? AIR_MOUTH_UP : MOUTH_UP;
+        double ahead = air ? AIR_MOUTH_AHEAD : MOUTH_AHEAD;
+        // En vuelo el cuerpo entero cabecea alrededor de su centro.
+        float pitch = air ? getXRot() * Mth.DEG_TO_RAD : 0;
+        double high = up - CENTER;
+        double forward = ahead * Mth.cos(pitch) + high * Mth.sin(pitch);
+        double height = CENTER - ahead * Mth.sin(pitch) + high * Mth.cos(pitch);
+        return position().add(Vec3.directionFromRotation(0, yaw).scale(forward)).add(0, height, 0);
     }
 
     /** En el servidor: quema, suena y apaga el chorro cuando se acaba. */
@@ -551,10 +593,12 @@ public class Phoenix extends FlyingBird implements TiltedMount {
         Vec3[] jet = breath();
         if (jet == null) return;
         Vec3 own = new Vec3(getX() - xo, getY() - yo, getZ() - zo);
+        // La boca medida es la del dibujo: las llamas nacen ahí y luego avanzan con el ave.
+        Vec3 from = mouthOffset != null && tickCount - mouthSeen < 5 ? new Vec3(xo, yo, zo).add(mouthOffset) : jet[0];
         for (int i = 0; i < 14; i++) {
             Vec3 way = jet[1].scale(0.6 + random.nextDouble() * 0.6)
                     .add(random.nextGaussian() * 0.07, random.nextGaussian() * 0.07, random.nextGaussian() * 0.07);
-            Vec3 at = jet[0].add(jet[1].scale(random.nextDouble() * 0.9));
+            Vec3 at = from.add(jet[1].scale(random.nextDouble() * 0.6));
             PhoenixControls.flame.spawn(at, way.add(own), 1.5f + random.nextFloat() * 2.5f);
         }
         if (random.nextInt(3) == 0) {

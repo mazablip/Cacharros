@@ -119,6 +119,12 @@
         "custom_model_data": 25
       },
       "model": "voley:item/ball_peculiar_black"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 30
+      },
+      "model": "voley:item/ball_head"
     }
   ]
 }

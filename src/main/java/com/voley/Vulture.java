@@ -241,7 +241,7 @@ public class Vulture extends FlyingBird {
         double z = center.z + Math.sin(angle) * radius;
         if (!loaded(x, z)) return last;
         Vec3 point = new Vec3(x, y, z);
-        if (!clear(last, point)) return last;
+        if (!roomy(last, point)) return last;
         points.add(point);
         return point;
     }

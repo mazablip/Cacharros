@@ -1,6 +1,11 @@
 package com.voley;
 
 import java.util.UUID;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -36,6 +41,8 @@ public class BallEntity extends Entity {
     private static final EntityDataAccessor<Integer> PATTERN = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> FIRE = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> SIZE = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.INT);
+    /** Cabeza de jugador con la que se dibuja (vacío: pelota normal). Se sincroniza como objeto. */
+    private static final EntityDataAccessor<ItemStack> HEAD = SynchedEntityData.defineId(BallEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final double GRAVITY = 0.045;
     /** Diámetro (y hitbox) de cada nivel del inflador. */
     public static final float[] SIZES = {0.4f, 0.55f, 0.7f, 0.85f, 1.0f};
@@ -150,6 +157,33 @@ public class BallEntity extends Entity {
         tune = value.toArray();
     }
 
+    /** Marca que la distingue de las demás cuando un delfín solo juega con ella. Viaja con el objeto. */
+    private UUID mark;
+
+    public UUID mark() {
+        return mark;
+    }
+
+    /** La marca, creándola si no tenía. */
+    public UUID ensureMark() {
+        if (mark == null) mark = UUID.randomUUID();
+        return mark;
+    }
+
+    /** De qué jugador es la cabeza, o null si no tiene forma de cabeza. */
+    public ResolvableProfile head() {
+        return entityData.get(HEAD).get(DataComponents.PROFILE);
+    }
+
+    public void setHead(ResolvableProfile profile) {
+        ItemStack stack = ItemStack.EMPTY;
+        if (profile != null) {
+            stack = new ItemStack(Items.PLAYER_HEAD);
+            stack.set(DataComponents.PROFILE, profile);
+        }
+        entityData.set(HEAD, stack);
+    }
+
     /** Copia diseño, franjas y ajustes desde el objeto. */
     public void apply(ItemStack stack) {
         if (!(stack.getItem() instanceof BallItem item)) return;
@@ -157,6 +191,10 @@ public class BallEntity extends Entity {
             setStripes(stack.getOrDefault(Voley.STRIPES, BallStripes.DEFAULT));
             setPattern(stack.getOrDefault(Voley.PATTERN, 0));
         } else setDesign(item.design());
+        setHead(item.isBasic() ? stack.get(DataComponents.PROFILE) : null);
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        CompoundTag extra = data == null ? new CompoundTag() : data.copyTag();
+        mark = extra.hasUUID("BallMark") ? extra.getUUID("BallMark") : null;
         setTune(stack.getOrDefault(Voley.TUNE, item.baseTune()));
         try {
             rachaLevel = net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(Voley.rachaHolder(level().registryAccess()), stack);
@@ -171,6 +209,8 @@ public class BallEntity extends Entity {
         ItemStack stack = new ItemStack(isCustom() ? Voley.BALL_BASIC : Voley.DESIGNS[Mth.clamp(design(), 0, Voley.DESIGNS.length - 1)]);
         if (isCustom()) stack.set(Voley.STRIPES, new BallStripes(stripe(0), stripe(1), stripe(2)));
         if (isCustom()) BallPatterns.set(stack, pattern());
+        if (head() != null) stack.set(DataComponents.PROFILE, head());
+        if (mark != null) CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putUUID("BallMark", mark));
         if (rachaLevel > 0) {
             try {
                 int lvl = rachaLevel;
@@ -198,6 +238,7 @@ public class BallEntity extends Entity {
         builder.define(STRIPE_A, -1);
         builder.define(STRIPE_B, -1);
         builder.define(STRIPE_C, -1);
+        builder.define(HEAD, ItemStack.EMPTY);
     }
 
     @Override
@@ -508,6 +549,11 @@ public class BallEntity extends Entity {
     /** Clic derecho: toque de dedos (colocación) hacia arriba. Con Shift se recoge. */
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
+        // Con el silbato en la mano: se le enseña esta pelota a un delfín.
+        if (player.getItemInHand(hand).getItem() instanceof WhistleItem) {
+            if (!level().isClientSide) WhistleItem.pickBall(player, this);
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         // Con el inflador en la mano: hincha (o con Shift, deshincha).
         if (player.getItemInHand(hand).getItem() instanceof InflatorItem) {
             if (level().isClientSide) return InteractionResult.SUCCESS;
@@ -552,6 +598,8 @@ public class BallEntity extends Entity {
         int[] saved = tag.getIntArray("Tune");
         tune = saved.length == BallTune.N ? BallTune.of(saved).toArray() : BallTune.DEFAULT.toArray();
         mode = tag.getInt("Mode");
+        mark = tag.hasUUID("Mark") ? tag.getUUID("Mark") : null;
+        setHead(tag.contains("Head") ? ResolvableProfile.CODEC.parse(NbtOps.INSTANCE, tag.get("Head")).result().orElse(null) : null);
     }
 
     @Override
@@ -566,5 +614,9 @@ public class BallEntity extends Entity {
         tag.putInt("SC", entityData.get(STRIPE_C));
         tag.putIntArray("Tune", tune);
         tag.putInt("Mode", mode);
+        if (mark != null) tag.putUUID("Mark", mark);
+        if (head() != null) {
+            ResolvableProfile.CODEC.encodeStart(NbtOps.INSTANCE, head()).result().ifPresent(value -> tag.put("Head", value));
+        }
     }
 }

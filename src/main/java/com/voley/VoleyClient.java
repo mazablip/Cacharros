@@ -69,6 +69,18 @@ public class VoleyClient implements ClientModInitializer {
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.SCORE_MENU, ScoreboardScreen::new);
         Voley.SHIFT = net.minecraft.client.gui.screens.Screen::hasShiftDown;
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.BENCH_MENU, TuneBenchScreen::new);
+        // Las pelotas con forma de cabeza se dibujan en el inventario como las cabezas.
+        net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(Voley.BALL_BASIC,
+                (stack, mode, pose, buffers, light, overlay) -> {
+                    var profile = stack.get(net.minecraft.core.component.DataComponents.PROFILE);
+                    if (profile == null) return;
+                    var models = net.minecraft.client.Minecraft.getInstance().getEntityModels();
+                    var head = new net.minecraft.client.model.SkullModel(
+                            models.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER_HEAD));
+                    net.minecraft.client.renderer.blockentity.SkullBlockRenderer.renderSkull(null, 180f, 0f, pose, buffers, light, head,
+                            net.minecraft.client.renderer.blockentity.SkullBlockRenderer.getRenderType(
+                                    net.minecraft.world.level.block.SkullBlock.Types.PLAYER, profile));
+                });
         // Las tres franjas del objeto se tiñen con los colores guardados.
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((stack, tint) -> {
             if (BallPatterns.isPeculiar(stack.getOrDefault(Voley.PATTERN, 0))) return 0xFFFFFFFF;
