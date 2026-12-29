@@ -29,7 +29,11 @@ jobs:
         run: |
           rm -rf dist && mkdir dist
           cp build.log dist/
-          if [ -f test.log ]; then grep -E -B2 -A12 'SHOTS|Exception|ERROR|FATAL|voley|salio con error' test.log | head -900 > dist/test.log || true; fi
+          if [ -f test.log ]; then
+            # Primero todos los resultados (no se cortan) y después, acotados, los errores.
+            grep -E 'SHOTS|salio con error' test.log | cut -c1-400 > dist/test.log || true
+            grep -E -B2 -A12 'Exception|ERROR|FATAL|SHOTS FAIL excepcion' test.log | cut -c1-400 | head -400 >> dist/test.log || true
+          fi
           if [ -d run/screenshots ]; then cp -r run/screenshots dist/shots; fi
           find build/libs -name '*.jar' ! -name '*-sources.jar' -exec cp {} dist/ \; 2>/dev/null || true
           git config user.name github-actions

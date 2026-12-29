@@ -349,6 +349,7 @@ public class Shots implements ClientModInitializer {
 
     private static com.voley.Sparrow ERRAND;
     private static final BlockPos PUSH = new BlockPos(620, -59, 603);
+    private static Vec3 PERCHED_AT;
 
     private static boolean pushed() {
         var state = serverPlayer().serverLevel().getBlockState(PUSH);
@@ -379,6 +380,7 @@ public class Shots implements ClientModInitializer {
         });
         then(1, () -> {
             OK_A = false;
+            PERCHED_AT = ERRAND.position();
             mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
         });
         shot(12, "200_gorrion_va_al_boton");
@@ -387,7 +389,7 @@ public class Shots implements ClientModInitializer {
         shot(1, "201_boton_pulsado");
         check(120, "gorrion_vuelve_a_su_sitio", () -> {
             LOG.info("SHOTS INFO recado vuelta pos={} sat={} air={}", ERRAND.position(), ERRAND.isSitting(), ERRAND.airborne());
-            return ERRAND.isSitting() && !ERRAND.airborne() && ERRAND.position().distanceTo(new Vec3(618.5, -60, 602.5)) < 0.8;
+            return ERRAND.isSitting() && !ERRAND.airborne() && ERRAND.position().distanceTo(PERCHED_AT) < 0.5;
         });
         // Desde la cabeza: va, pulsa y vuelve a subirse.
         server(1, () -> {
@@ -545,6 +547,18 @@ public class Shots implements ClientModInitializer {
     private static double SEAT_BASE;
     private static double SEAT_ERROR;
 
+    /** Un tick antes de cada foto pasa a la cámara lateral y justo después vuelve al jinete. */
+    private static void sideShot(Minecraft mc, int tick, int[] wanted, String name, double x, double y) {
+        for (int at : wanted) {
+            if (tick == at - 1) sideCamera(mc, x, y, clientPeg().getZ());
+            if (tick == at) {
+                Screenshot.grab(mc.gameDirectory, name + at + ".png", mc.getMainRenderTarget(), message -> {
+                });
+                ownCamera(mc, net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            }
+        }
+    }
+
     private void stepsScript(Minecraft mc) {
         cmd(5, "kill @e[type=!player]", "gamemode survival @a", "clear @a", "tp @a 680.5 -60 598.5 0 0");
         cmd(30, "fill 676 -60 606 684 -60 609 minecraft:grass_block", "fill 676 -60 610 684 -59 619 minecraft:grass_block",
@@ -562,7 +576,6 @@ public class Shots implements ClientModInitializer {
             TestInput.jump = false;
             look(mc, 0, 5);
             mc.options.hideGui = true;
-            sideCamera(mc, 691.0, -58.2, 608.5);
             SEAT_BASE = mc.player.getY() - clientPeg().getY();
             SEAT_ERROR = 0;
         });
@@ -577,10 +590,7 @@ public class Shots implements ClientModInitializer {
                             String.format("%.2f", peg.getY()), peg.onGround(), String.format("%.2f", mc.player.getY() - peg.getY()));
                 }
                 if (peg.getZ() > 615) TestInput.fwd = 0;
-                if (tick == 12 || tick == 18 || tick == 24 || tick == 32) {
-                    Screenshot.grab(mc.gameDirectory, "206_escalones_" + tick + ".png", mc.getMainRenderTarget(), message -> {
-                    });
-                }
+                sideShot(mc, tick, new int[]{12, 20, 28, 40}, "206_escalones_", 690.0, -58.2);
             });
         }
         check(5, "pegaso_sube_dos_escalones", () -> Math.abs(clientPeg().getY() + 58) < 0.1);
@@ -603,10 +613,7 @@ public class Shots implements ClientModInitializer {
                             String.format("%.2f", peg.getY()), peg.onGround(), peg.isFlying());
                 }
                 if (peg.getZ() > 624) TestInput.fwd = 0;
-                if (tick == 3 || tick == 7) {
-                    Screenshot.grab(mc.gameDirectory, "207_salto_" + tick + ".png", mc.getMainRenderTarget(), message -> {
-                    });
-                }
+                sideShot(mc, tick, new int[]{4, 9}, "207_salto_", 690.0, -56.5);
             });
         }
         then(1, () -> {
