@@ -757,7 +757,12 @@ public class Shots implements ClientModInitializer {
             });
             server(5, () -> serverPlayer().stopRiding());
         }
-        cmd(1, "kill @e[type=!player]");
+        cmd(1, "kill @e[type=!player]", "clear @a", "gamemode survival @a");
+        String[] icons = {"whistle", "tube_whistle", "hand_bell", "inflator", "gene_editor", "dna_scanner", "phoenix_feather"};
+        for (int i = 0; i < icons.length; i++) cmd(1, "item replace entity @a hotbar." + i + " with voley:" + icons[i]);
+        then(20, () -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+        shot(20, "243_iconos");
+        then(1, () -> mc.player.closeContainer());
     }
 
     // ---------- Dos en el fénix y fuego por la boca ----------
