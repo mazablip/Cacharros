@@ -14,7 +14,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 
-/** Editor de genes (solo creativo): clic derecho a un pegaso abre un menú para cambiar estadísticas y colores. */
+/**
+ * Editor de genes (solo creativo): clic derecho a un pegaso abre un menú para cambiar estadísticas y colores; a un
+ * fénix, su aspecto.
+ */
 public class GeneEditorItem extends Item {
     public GeneEditorItem() {
         super(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
@@ -55,14 +58,19 @@ public class GeneEditorItem extends Item {
 
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
-        if (!(target instanceof Pegasus pegasus)) return InteractionResult.PASS;
+        if (!(target instanceof Pegasus || target instanceof Phoenix)) return InteractionResult.PASS;
         if (player.level().isClientSide) return InteractionResult.SUCCESS;
         if (!player.getAbilities().instabuild) {
             player.displayClientMessage(Component.translatable("message.voley.editor.creativo").withStyle(ChatFormatting.RED), true);
             return InteractionResult.SUCCESS;
         }
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new PegasusEditorMenu(id, inventory, pegasus),
-                Component.translatable("container.voley.pegasus_editor")));
+        if (target instanceof Phoenix phoenix) {
+            player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new PhoenixSkinMenu(id, inventory, phoenix),
+                    Component.translatable("container.voley.phoenix_editor")));
+        } else if (target instanceof Pegasus pegasus) {
+            player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new PegasusEditorMenu(id, inventory, pegasus),
+                    Component.translatable("container.voley.pegasus_editor")));
+        }
         return InteractionResult.SUCCESS;
     }
 }

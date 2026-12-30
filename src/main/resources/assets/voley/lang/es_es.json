@@ -163,7 +163,7 @@
   "item.voley.dna_scanner.ayuda1": "Clic derecho a un pegaso: muestra su velocidad, salto,",
   "item.voley.dna_scanner.ayuda2": "velocidad de vuelo y estamina (0-15) y sus colores",
   "item.voley.gene_editor": "Editor de genes",
-  "item.voley.gene_editor.ayuda1": "Clic derecho a un pegaso: cambia sus estadísticas y colores",
+  "item.voley.gene_editor.ayuda1": "Clic derecho a un pegaso o a un fénix: cambia sus genes y su skin",
   "item.voley.gene_editor.ayuda2": "Solo funciona en modo creativo",
   "container.voley.pegasus_editor": "Editor de genes",
   "message.voley.editor.creativo": "El editor de genes solo funciona en modo creativo",
@@ -291,7 +291,7 @@
   "guide.voley.dna": "Analizador de ADN",
   "guide.voley.dna.text": "Clic derecho a un pegaso.\n\nMuestra sus colores y sus cuatro fuerzas, de 0 a 15: velocidad, salto, vuelo y estamina.",
   "guide.voley.editor": "Editor de genes",
-  "guide.voley.editor.text": "Solo en creativo.\n\nClic derecho a un pegaso: colores, marcas, fuerzas, forma de las alas y skin.\n\nSkins: Fuego azul y Alma condenada. Montado, la tecla R escupe fuego azul (quema) o aliento verde (marchita y frena).",
+  "guide.voley.editor.text": "Solo en creativo.\n\nClic derecho a un pegaso: colores, marcas, fuerzas, alas y skin. A un fénix: su skin.\n\nSkins: Fuego azul (su aliento quema) y Alma condenada (marchita y frena).",
   "guide.voley.phoenix": "Ave fénix",
   "guide.voley.phoenix.text": "• Dómalo con 8 de polvo de blaze.\n• Mano vacía: montar. Shift + clic: se sienta.\n• Caben dos: el primero conduce, el segundo va detrás.\n• Volando: miras para girar, WASD, salto sube, Shift baja, sprint acelera. En picado gana velocidad.\n• %1$s: llamarada.\n• Si le golpeas se enfada: su fuego solo se apaga con agua.\n• Al morir deja 1 a 3 plumas y cenizas. Renace a los 10 s, salvo que las mojes.\n• Es inmune al fuego.",
   "item.voley.hand_bell": "Campanilla",
@@ -339,5 +339,6 @@
   "gui.voley.editor.tab.skin": "Skin",
   "pegasus.skin.0": "Normal",
   "pegasus.skin.1": "Fuego azul",
-  "pegasus.skin.2": "Alma condenada"
+  "pegasus.skin.2": "Alma condenada",
+  "container.voley.phoenix_editor": "Skins del fénix"
 }

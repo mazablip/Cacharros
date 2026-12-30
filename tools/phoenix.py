@@ -3,7 +3,8 @@
 Una sola descripción de las piezas genera:
   - src/main/java/com/voley/PhoenixMesh.java (la geometría, la anima PhoenixModel),
   - textures/entity/phoenix.png y phoenix_glow.png (lo que brilla),
-  - textures/item/phoenix_feather.png.
+  - textures/item/phoenix_feather.png,
+  - phoenix_fire*.png y phoenix_soul*.png: los aspectos de fuego azul y alma condenada (mismo modelo).
 
 Coordenadas de modelo (píxeles): y hacia abajo, suelo en y=24, frente hacia -z, +x es la izquierda del ave.
 
@@ -24,6 +25,29 @@ STOPS = [(0.00, (48, 2, 18)), (0.14, (96, 6, 22)), (0.28, (158, 16, 20)), (0.42,
          (0.56, (242, 88, 10)), (0.70, (255, 140, 14)), (0.82, (255, 190, 36)), (0.92, (255, 228, 96)),
          (1.00, (255, 252, 214))]
 TEAL = [(10, 38, 74), (20, 92, 150), (36, 170, 200), (176, 250, 236)]
+
+
+# Aspectos: 0 el de siempre, 1 fuego azul, 2 alma condenada. Cambian la paleta y algunos detalles.
+FIRE, SOUL = 1, 2
+SKIN_NAMES = ('', '_fire', '_soul')
+SKIN = 0
+PALETTES = (
+    (STOPS, TEAL),
+    ([(0.00, (4, 6, 34)), (0.14, (10, 16, 76)), (0.28, (14, 36, 134)), (0.42, (18, 72, 200)),
+      (0.56, (22, 124, 240)), (0.70, (40, 178, 255)), (0.82, (104, 224, 255)), (0.92, (186, 248, 255)),
+      (1.00, (246, 255, 255))],
+     [(30, 8, 76), (88, 36, 196), (186, 116, 255), (244, 228, 255)]),
+    ([(0.00, (3, 9, 7)), (0.14, (6, 22, 16)), (0.28, (12, 42, 29)), (0.42, (21, 70, 46)),
+      (0.56, (36, 106, 66)), (0.70, (58, 148, 88)), (0.82, (98, 198, 118)), (0.92, (156, 240, 152)),
+      (1.00, (224, 255, 210))],
+     [(2, 8, 5), (12, 44, 28), (96, 222, 118), (214, 255, 196)]),
+)
+
+
+def use_skin(n):
+    global SKIN, STOPS, TEAL
+    SKIN = n
+    STOPS, TEAL = PALETTES[n]
 
 
 def heat(t):
@@ -132,6 +156,7 @@ def body_paint(base_top=0.26, base_bottom=0.72, scale=5, tufts=False):
             k = j / max(1, fh - 1)
             t = base_top + (base_bottom - base_top) * k ** 1.25
         return scales(u, v, t, scale, scale)
+    paint.kind = 'body'
     return paint
 
 
@@ -163,6 +188,7 @@ def neck_paint(low, high):
             front = a if face == 'west' else 1 - a
             t = low + (high - low) * front
         return scales(u, -v if face in ('top', 'bottom') else v, t, 4, 4)
+    paint.kind = 'neck'
     return paint
 
 
@@ -205,6 +231,8 @@ def vane(axis, base, tip, seed=0, round_tip=False, eye=False, ragged=True, sign=
                 t = 1 - t
             cross = (pt[2] - o[2]) / s[2] * 2 - 1
         c = flame_feather(t, cross, base, tip, seed, round_tip, ragged)
+        if c and eye and SKIN == SOUL:
+            return ghost_face(t, cross) or c
         if c and eye:
             # Ojo de pavo real: oro, azul profundo y corazón turquesa.
             r = math.hypot(cross * 1.05, (t - 0.66) * 3.6)
@@ -219,7 +247,14 @@ def vane(axis, base, tip, seed=0, round_tip=False, eye=False, ragged=True, sign=
             if r < 0.86:
                 return heat(0.95)
         return c
+    def along(pt, o, s):
+        if axis == 'z':
+            return (pt[2] - o[2]) / s[2]
+        t = (pt[0] - o[0]) / s[0]
+        return 1 - t if sign < 0 else t
     paint.wants_box = True
+    paint.along = along
+    paint.kind = 'feather'
     return paint
 
 
@@ -246,6 +281,8 @@ def chord(width, base, tip, count_w=4, seed=0, fringe=0.45):
             k -= 0.13
         return heat(k)
     paint.wants_box = True
+    paint.along = lambda pt, o, s: (pt[2] - o[2]) / s[2]
+    paint.kind = 'feather'
     return paint
 
 
@@ -253,6 +290,7 @@ def bone_paint(base):
     def paint(face, i, j, fw, fh, pt):
         u, v = surface_uv(face, pt)
         return scales(u, v, base + (0.1 if face == 'front' else 0), 4, 4)
+    paint.kind = 'bone'
     return paint
 
 
@@ -375,6 +413,224 @@ def fringe_paint(face, i, j, fw, fh, pt, box=None):
 
 
 fringe_paint.wants_box = True
+
+
+# ---------------------------------------------------------------- aspectos
+
+
+def kind(paint, name):
+    paint.kind = name
+    return paint
+
+
+chest_paint.kind = 'chest'
+head_paint.kind = 'head'
+beak_paint.kind = hook_paint.kind = 'beak'
+jaw_paint.kind = 'jaw'
+leg_paint.kind = foot_paint.kind = toe_paint.kind = claw_paint.kind = fringe_paint.kind = 'leg'
+brow_paint.kind = 'brow'
+
+BONE = (146, 176, 130)
+VOID = (3, 10, 7)
+
+
+def mix(a, b, k):
+    k = max(0.0, min(1.0, k))
+    return tuple(int(x + (y - x) * k) for x, y in zip(a, b))
+
+
+def ramp(stops, t):
+    for (a, ca), (b, cb) in zip(stops, stops[1:]):
+        if t <= b:
+            return mix(ca, cb, (t - a) / (b - a))
+    return stops[-1][1]
+
+
+def lum(col):
+    return (0.3 * col[0] + 0.59 * col[1] + 0.11 * col[2]) / 255
+
+
+def smooth(x, y, z):
+    """Ruido suave en tres dimensiones, entre 0 y 1."""
+    ix, iy, iz = math.floor(x), math.floor(y), math.floor(z)
+    fx, fy, fz = x - ix, y - iy, z - iz
+    total = 0.0
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1):
+                w = (fx if dx else 1 - fx) * (fy if dy else 1 - fy) * (fz if dz else 1 - fz)
+                total += w * noise(ix + dx + 101, iy + dy + 101, iz + dz + 101)
+    return total
+
+
+def ghost_face(t, cross):
+    """En los «ojos» de la cola del alma condenada: una cara que grita."""
+    u, v = cross, (t - 0.65) * 4.2
+    d = (u / 0.66) ** 2 + (v / 0.86) ** 2
+    if d > 1.55:
+        return None
+    if d > 1.0:
+        return TEAL[0]
+    if ((abs(u) - 0.27) / 0.18) ** 2 + ((v + 0.22) / 0.2) ** 2 < 1:
+        return TEAL[0]
+    if (u / 0.17) ** 2 + ((v - 0.37) / 0.3) ** 2 < 1:
+        return TEAL[0]
+    return TEAL[3] if d < 0.45 else TEAL[2]
+
+
+# Del azul noche de la base al blanco de las puntas.
+BLAZE = [(0.0, (6, 8, 48)), (0.3, (12, 34, 140)), (0.52, (18, 92, 232)), (0.7, (34, 172, 255)),
+         (0.85, (122, 232, 255)), (1.0, (240, 255, 255))]
+
+
+def tongue(a, seed=0):
+    """Lenguas de fuego: dientes afilados de alto variable (0 en el valle, 1 en la punta)."""
+    cell = math.floor(a)
+    tall = 0.55 + 0.45 * noise(cell, seed, 41)
+    return tall * (1 - abs((a - cell) - 0.5) * 2) ** 1.6
+
+
+def fire_pixel(c, face, i, j, fw, fh, pt, col, part):
+    """Fuego azul: llamas dibujadas, que suben por el cuerpo y salen por la punta de cada pluma."""
+    x, y, z = pt
+    if part == 'leg':
+        return ramp([(0, (4, 6, 26)), (0.4, (14, 26, 82)), (0.65, (30, 76, 170)), (1, (150, 224, 255))], lum(col)), 0
+    if part in ('beak', 'jaw'):
+        return ramp([(0, (6, 8, 30)), (0.4, (30, 46, 110)), (0.68, (96, 150, 224)), (1, (226, 248, 255))], lum(col)), 0
+    if part == 'head' and col == (255, 250, 210):
+        return (255, 255, 255), 1.0
+    if part == 'head' and col == (20, 2, 6):
+        return (48, 22, 150), 0
+    if col in TEAL:
+        return col, 1.0 if col in TEAL[2:] else 0
+    detail = (lum(col) - 0.45) * 0.2            # conserva raquis, barbas y filos
+    if part == 'feather':
+        t = c.paint.along(pt, c.o, c.s)
+        across = (x + y if c.s[2] >= c.s[0] else z)
+        v = t * 0.82 + tongue(across * 0.42 + smooth(x * 0.3, y * 0.3, z * 0.3), int(c.o[0] + c.s[2])) * 0.42 * t
+        v += (smooth(x * 0.7, y * 0.7, z * 0.14) - 0.5) * 0.35 + detail
+    elif face == 'top':
+        v = 0.2 + tongue(x * 0.3 + smooth(x * 0.2, 3, z * 0.2) * 1.5, 7) * 0.3 + detail
+        v += (smooth(x * 0.6, y, z * 0.12) - 0.5) * 0.4
+    else:
+        # Las llamas nacen en la panza, brillantes, y suben hacia el lomo oscuro.
+        k = 1.0 if face == 'bottom' else (j + 0.5) / fh
+        lick = tongue((z if face in ('west', 'east') else x) * 0.34 + smooth(x * 0.2, y * 0.2, z * 0.2), 3)
+        v = 0.22 + k * 0.42 + max(0.0, lick - (1 - k)) * 0.75 + detail
+        if part == 'chest' and face == 'front':
+            heart = math.hypot(x / 4.5, (y - 1.5) / 6.0)
+            v = max(v, 1.12 - heart * 0.55 + lick * 0.12)
+    col = ramp(BLAZE, max(0.0, min(1.0, v)))
+    return col, (0.5 if v > 0.86 else 0.3 if v > 0.7 else 0)
+
+
+def bone(k):
+    return mix((58, 88, 62), (182, 206, 158), k)
+
+
+def soul_pixel(c, face, i, j, fw, fh, pt, col, part):
+    """Alma condenada: calavera, huesos a la vista, plumas rotas y patas negras."""
+    x, y, z = pt
+    if part in ('leg', 'thigh'):
+        dark = ramp([(0, (1, 2, 2)), (0.45, (8, 11, 9)), (0.7, (17, 23, 20)), (1, (52, 70, 58))], lum(col))
+        # El muslo se funde con el verde del cuerpo.
+        if part == 'thigh' and y < 0:
+            dark = mix(dark, col, -y / 4)
+        return dark, 0
+    if part == 'beak':
+        return ramp([(0, (6, 9, 6)), (0.4, (44, 54, 38)), (0.68, (118, 138, 96)), (1, (204, 220, 168))], lum(col)), 0
+    if part == 'jaw':
+        if face in ('west', 'east') and j == 0:
+            return ((214, 232, 184) if i % 2 == 0 else VOID), 0
+        return ramp([(0, VOID), (1, (104, 126, 90))], lum(col)), 0
+    if part == 'brow':
+        return bone(0.9 if face == 'top' else 0.62 - (i % 3 == 0) * 0.35), 0
+    if part == 'head':
+        # Calavera con la cuenca hueca y una pupila encendida.
+        if face in ('west', 'east'):
+            ez, ey = z + 3.0, y + 3.2
+            d = (ez / 3.0) ** 2 + (ey / 2.7) ** 2
+            if d < 1:
+                if abs(ez) < 1.0 and abs(ey) < 1.0:
+                    return (210, 255, 130), 1.0
+                if abs(ez) < 1.9 and abs(ey) < 1.9:
+                    return (20, 70, 30), 0.3
+                return (0, 2, 1), 0
+            if abs(ez + 0.5) < 0.6 and 0 < ey < 4.2:
+                return (96, 232, 112), 0.7          # lágrima
+            if d < 1.45:
+                return (24, 42, 28), 0
+        if face == 'top' and y < -7 and z > -2:
+            return mix(col, VOID, 0.4), 0
+        if face == 'front' and y < -5.5 and 1 < abs(x) < 4.5 and y > -7:
+            return (90, 220, 100), 0.8               # ojos vistos de frente
+        if face == 'front' and y < -4.5 and 0.6 < abs(x) < 4.6:
+            return VOID, 0
+        k = 0.82 - max(0.0, z + 1) * 0.09 + (noise(i, j, 7) - 0.5) * 0.22
+        if abs(smooth(x * 0.5 + 9, y * 0.5, z * 0.5) - 0.5) < 0.03:
+            return (26, 48, 32), 0                   # fisuras
+        return bone(k), 0
+    if part == 'bone':
+        # El esqueleto del ala: huesos pálidos con sus coyunturas.
+        if int(math.floor(x)) % 7 in (0, 6):
+            return bone(1.0), 0
+        return bone(0.62 + (noise(i, j, 13) - 0.5) * 0.3), 0
+    if part == 'feather':
+        if col in TEAL:
+            return col, 1.0 if col in TEAL[2:] else 0
+        t = c.paint.along(pt, c.o, c.s)
+        h = smooth(x * 0.5 + c.o[0], y * 0.5, z * 0.3)
+        hole = 0.75 - 0.2 * t
+        if t > 0.28 and h > hole:
+            return None, 0                          # jirón
+        if t > 0.45 and h > hole - 0.018:
+            return (84, 190, 104), 0.45             # borde que aún arde
+        dark = mix(col, VOID, 0.62 - 0.5 * smooth(x * 0.25, y * 0.25, z * 0.1))
+        if t > 0.86:
+            dark = mix(dark, (110, 214, 130), (t - 0.86) * 4)
+        return dark, 0.3 if t > 0.93 else 0
+    if face == 'front' and (part == 'chest' or (part == 'neck' and c.s[0] == 11)):
+        # La caja torácica abierta, con el alma ardiendo dentro. El arranque del cuello tapa parte del pecho,
+        # así que se pinta en los dos.
+        h = y - (0.5 if part == 'chest' else -2.5)
+        core = (x / 2.0) ** 2 + (h / 2.4) ** 2
+        if core < 1:
+            return ramp([(0, (240, 255, 214)), (0.45, (150, 255, 140)), (1, (34, 150, 70))], core), 1.0
+        if abs(x) < 5.2 and -5.5 < h < 5.5:
+            if abs(x) < 0.6:
+                return bone(0.95), 0                 # esternón
+            if (h - abs(x) * 0.45) % 3.0 < 1.0:
+                return bone(1.05 - abs(x) / 8), 0    # costillas
+            return mix((22, 96, 46), (0, 3, 2), core / 3), 0.35 if core < 2.4 else 0
+        if abs(x) >= 5.2:
+            return mix(col, VOID, 0.6), 0
+    if part == 'body' and face in ('west', 'east') and -12 < z < 1 and -5.5 < y < 5:
+        # Costillar: costillas curvas y, entre ellas, el resplandor de dentro.
+        if (z + (y * y) * 0.09) % 3.6 < 1.3:
+            return bone(0.75 - (y + 5) / 22), 0
+        deep = math.hypot((z + 6) / 6, y / 5)
+        return mix((30, 128, 62), VOID, deep), 0.35 if deep < 0.7 else 0
+    if part in ('body', 'neck') and face in ('top', 'back') and abs(x) < 1.6 and (z if face == 'top' else y) % 3 < 1.8:
+        return bone(0.8 - abs(x) / 4), 0             # vértebras
+    crack = smooth(x * 0.22 + 17, y * 0.22, z * 0.22)
+    if abs(crack - 0.5) < 0.011:
+        return (156, 250, 156), 0.8
+    return mix(col, VOID, 0.62 - 0.55 * smooth(x * 0.25, y * 0.25, z * 0.18)), 0
+
+
+def skin_pixel(c, face, i, j, fw, fh, pt, col):
+    part = getattr(c.paint, 'kind', 'ash')
+    ember = col in EMBER
+    hot = [(30, 70, 210), (50, 160, 255), (200, 250, 255)] if SKIN == FIRE else [(30, 130, 60), (90, 220, 110), (214, 255, 180)]
+    if ember:
+        return hot[EMBER.index(col)], 0.6
+    if part == 'ash':
+        return col, 0
+    if part == 'lost':
+        return ramp([(0, VOID), (0.3, hot[0]), (0.65, hot[1]), (1, hot[2])], lum(col)), 0.4
+    if SKIN == FIRE:
+        return fire_pixel(c, face, i, j, fw, fh, pt, col, part)
+    return soul_pixel(c, face, i, j, fw, fh, pt, col, part)
 
 
 # ---------------------------------------------------------------- modelo
@@ -510,7 +766,7 @@ def build():
 
     # ---- patas
     leg = Part('legL', (5.5, 7, 2), cubes=[
-        Cube(-3.5, -4, -4, 7, 10, 8, body_paint(0.4, 0.74, 4, True)),
+        Cube(-3.5, -4, -4, 7, 10, 8, kind(body_paint(0.4, 0.74, 4, True), 'thigh')),
         vplane(3.55, 3, -4, 6, 8, fringe_paint), vplane(-3.55, 3, -4, 6, 8, fringe_paint)])
     shank = leg.add(Part('shank', (0, 5, 1), cubes=[Cube(-2, 0, -2, 4, 11, 4, leg_paint)]))
     foot = shank.add(Part('foot', (0, 10, 0), cubes=[Cube(-2.5, -0.5, -2.5, 5, 2, 5, foot_paint)]))
@@ -655,6 +911,7 @@ def ash(seed, height, ember=0.0):
         # En los costados, más oscura cuanto más abajo.
         return ASH[max(0, min(4, int(r * 2.5) + (2 if j == 0 else 1 if j == 1 else 0)))]
 
+    paint.kind = 'ash'
     return paint
 
 
@@ -670,6 +927,10 @@ def lost_feather(face, i, j, fw, fh, pt):
     shape = ['.r.', 'ryr', 'rqr', 'oqy', 'yqr', 'rqo', 'rqr', '.q.', '.q.', '.q.']
     colors = {'o': (150, 24, 18), 'r': (226, 52, 14), 'y': (255, 150, 20), 'q': (255, 224, 130)}
     return colors.get(shape[min(j, len(shape) - 1)][min(i, 2)])
+
+
+lost_feather.kind = 'lost'
+twig.kind = 'ash'
 
 
 def ash_pile():
@@ -711,6 +972,9 @@ def paint_all(unique):
                         col = c.paint(face, i, j, fw, fh, pt, box=(c.o, c.s))
                     else:
                         col = c.paint(face, i, j, fw, fh, pt)
+                    shine = 0
+                    if col and SKIN:
+                        col, shine = skin_pixel(c, face, i, j, fw, fh, pt, col)
                     if not col:
                         continue
                     n = 0 if getattr(c.paint, 'exact', False) else int((noise(x0 + i, y0 + j) - 0.5) * 12)
@@ -719,7 +983,10 @@ def paint_all(unique):
                     r, g, b = rgb
                     eye = col in (TEAL[2], TEAL[3], (255, 250, 210))
                     ember = r > 244 and g > 196
-                    if eye:
+                    if SKIN:
+                        if shine:
+                            glow.putpixel((x0 + i, y0 + j), tuple(int(q * shine) for q in rgb) + (255,))
+                    elif eye:
                         glow.putpixel((x0 + i, y0 + j), rgb + (255,))
                     elif ember:
                         glow.putpixel((x0 + i, y0 + j), (r * 2 // 5, g * 2 // 5, b * 2 // 5, 255))
@@ -880,12 +1147,26 @@ def main():
     img.save(ROOT + 'entity/phoenix.png')
     glow.save(ROOT + 'entity/phoenix_glow.png')
     feather_item()
+    skins = []
+    for n in (FIRE, SOUL):
+        use_skin(n)
+        skin, shine = paint_all(unique)
+        skin.save(ROOT + 'entity/phoenix%s.png' % SKIN_NAMES[n])
+        shine.save(ROOT + 'entity/phoenix%s_glow.png' % SKIN_NAMES[n])
+        skins.append((n, skin, shine))
+    use_skin(0)
     java(root)
     used = max(c.uv[1] + int(c.s[1]) + int(c.s[2]) for c in unique)
     print('piezas', len(list(root.walk())), 'cubos únicos', len(unique), 'alto usado', used)
     if len(sys.argv) > 2 and sys.argv[1] == '--preview':
         import phoenix_preview
         phoenix_preview.sheet(root, img, sys.argv[2])
+        from PIL import ImageChops
+        for n, skin, shine in skins:
+            # Como en el juego: lo que brilla se suma encima.
+            lit = ImageChops.add(skin.convert('RGB'), shine.convert('RGB')).convert('RGBA')
+            lit.putalpha(skin.getchannel('A'))
+            phoenix_preview.sheet(root, lit, sys.argv[2].replace('.png', SKIN_NAMES[n] + '.png'))
 
 
 if __name__ == '__main__':

@@ -15,9 +15,15 @@ import net.minecraft.resources.ResourceLocation;
 /** Dibuja el ave fénix, que brilla con luz propia mientras no sea ceniza. */
 public class PhoenixRenderer extends FlyingBirdRenderer<Phoenix, PhoenixModel> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Voley.id("phoenix"), "main");
-    private static final ResourceLocation TEXTURE = Voley.id("textures/entity/phoenix.png");
-    private static final ResourceLocation GLOW = Voley.id("textures/entity/phoenix_glow.png");
+    /** Por aspecto: el de siempre, fuego azul y alma condenada. */
+    private static final ResourceLocation[] TEXTURES = textures("");
+    private static final ResourceLocation[] GLOWS = textures("_glow");
     private static final float SCALE = 1.1f;
+
+    private static ResourceLocation[] textures(String suffix) {
+        return new ResourceLocation[] {Voley.id("textures/entity/phoenix" + suffix + ".png"),
+                Voley.id("textures/entity/phoenix_fire" + suffix + ".png"), Voley.id("textures/entity/phoenix_soul" + suffix + ".png")};
+    }
 
     public PhoenixRenderer(EntityRendererProvider.Context context) {
         super(context, new PhoenixModel(context.bakeLayer(LAYER)), 1.5f);
@@ -38,7 +44,7 @@ public class PhoenixRenderer extends FlyingBirdRenderer<Phoenix, PhoenixModel> {
 
     @Override
     public ResourceLocation getTextureLocation(Phoenix phoenix) {
-        return TEXTURE;
+        return TEXTURES[phoenix.skin()];
     }
 
     @Override
@@ -88,7 +94,7 @@ public class PhoenixRenderer extends FlyingBirdRenderer<Phoenix, PhoenixModel> {
         public void render(PoseStack pose, MultiBufferSource buffers, int light, Phoenix phoenix, float limbSwing,
                 float limbSwingAmount, float partialTick, float age, float headYaw, float headPitch) {
             if (phoenix.isInvisible()) return;
-            getParentModel().renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(GLOW)), 0xF00000, OverlayTexture.NO_OVERLAY, -1);
+            getParentModel().renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(GLOWS[phoenix.skin()])), 0xF00000, OverlayTexture.NO_OVERLAY, -1);
         }
     }
 }

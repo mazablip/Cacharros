@@ -42,6 +42,13 @@ public final class PhoenixFire {
         }
     }
 
+    /** El aliento del alma condenada: no quema, marchita y frena. */
+    public static void wither(LivingEntity target) {
+        if (target instanceof Player player && (player.isCreative() || player.isSpectator())) return;
+        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WITHER, 80, 1));
+        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+    }
+
     public static void ignite(LivingEntity target) {
         if (target instanceof Player player && (player.isCreative() || player.isSpectator())) return;
         target.addTag(TAG);

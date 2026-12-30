@@ -152,15 +152,9 @@ public class Pegasus extends Horse implements TiltedMount {
         }
         LivingEntity rider = getControllingPassenger();
         boolean fire = skin() == PegasusGenes.SKIN_FIRE;
-        PhoenixFire.blast(this, rider, jet[0], jet[1], BREATH_RANGE, 3f, fire, target -> {
-            if (fire) {
-                target.igniteForSeconds(6);
-            } else {
-                // El aliento de alma no quema: marchita y frena.
-                target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WITHER, 80, 1));
-                target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
-            }
-        });
+        // El aliento de alma no quema: marchita y frena.
+        PhoenixFire.blast(this, rider, jet[0], jet[1], BREATH_RANGE, 3f, fire,
+                fire ? target -> target.igniteForSeconds(6) : PhoenixFire::wither);
         if (tickCount % 8 == 0) {
             playSound(fire ? SoundEvents.FIRECHARGE_USE : SoundEvents.SOUL_ESCAPE.value(), 1.2f, 0.6f + random.nextFloat() * 0.2f);
         }

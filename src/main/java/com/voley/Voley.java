@@ -145,6 +145,8 @@ public class Voley implements ModInitializer {
             new Item(new Item.Properties()));
     public static final Item DNA_SCANNER = Registry.register(BuiltInRegistries.ITEM, id("dna_scanner"), new DnaScannerItem());
     public static final Item GENE_EDITOR = Registry.register(BuiltInRegistries.ITEM, id("gene_editor"), new GeneEditorItem());
+    public static final MenuType<PhoenixSkinMenu> PHOENIX_MENU = Registry.register(BuiltInRegistries.MENU, id("phoenix_skins"),
+            new MenuType<>(PhoenixSkinMenu::new, FeatureFlags.VANILLA_SET));
     public static final MenuType<PegasusEditorMenu> EDITOR_MENU = Registry.register(BuiltInRegistries.MENU, id("pegasus_editor"),
             new MenuType<>(PegasusEditorMenu::new, FeatureFlags.VANILLA_SET));
     public static final MenuType<PegasusDnaMenu> DNA_MENU = Registry.register(BuiltInRegistries.MENU, id("pegasus_dna"),

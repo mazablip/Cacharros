@@ -51,6 +51,8 @@ public class Phoenix extends FlyingBird implements TiltedMount {
     public static final int SHAKE_TICKS = 20;
     /** Ticks que quedan de sacudida (servidor: para bajar al otro; cliente: para la animación). */
     private int shaking;
+    /** Aspecto ({@link PegasusGenes#SKIN_FIRE}, {@link PegasusGenes#SKIN_SOUL}): solo con el editor de genes. */
+    private static final EntityDataAccessor<Integer> SKIN = SynchedEntityData.defineId(Phoenix.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> ASHES = SynchedEntityData.defineId(Phoenix.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> ANGRY = SynchedEntityData.defineId(Phoenix.class, EntityDataSerializers.BOOLEAN);
     /** Hacia dónde echa la llamarada: a nadie, hacia donde mira su jinete o a una entidad (su id). */
@@ -120,6 +122,20 @@ public class Phoenix extends FlyingBird implements TiltedMount {
                 .add(Attributes.STEP_HEIGHT, 1.1);
     }
 
+    public int skin() {
+        return entityData.get(SKIN);
+    }
+
+    public void setSkin(int skin) {
+        entityData.set(SKIN, Mth.clamp(skin, 0, PegasusGenes.SKIN_COUNT - 1));
+    }
+
+    /** Las llamas de un aspecto especial son de su color: azules o almas. */
+    private ParticleOptions tinted(ParticleOptions particle) {
+        if (skin() == PegasusGenes.SKIN_NONE || (particle != ParticleTypes.FLAME && particle != ParticleTypes.LAVA)) return particle;
+        return skin() == PegasusGenes.SKIN_FIRE ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.SCULK_SOUL;
+    }
+
     public boolean inAshes() {
         return entityData.get(ASHES);
     }
@@ -133,6 +149,7 @@ public class Phoenix extends FlyingBird implements TiltedMount {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(MASTER, java.util.Optional.empty());
+        builder.define(SKIN, PegasusGenes.SKIN_NONE);
         builder.define(ASHES, false);
         builder.define(ANGRY, false);
         builder.define(BREATH, NO_BREATH);
@@ -141,6 +158,7 @@ public class Phoenix extends FlyingBird implements TiltedMount {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.putInt("Skin", skin());
         if (inAshes()) tag.putInt("Ashes", ashTime);
         tag.putInt("Blaze", fed);
     }
@@ -148,6 +166,7 @@ public class Phoenix extends FlyingBird implements TiltedMount {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        setSkin(tag.getInt("Skin"));
         entityData.set(ASHES, tag.contains("Ashes"));
         ashTime = tag.getInt("Ashes");
         fed = tag.getInt("Blaze");
@@ -342,7 +361,7 @@ public class Phoenix extends FlyingBird implements TiltedMount {
     }
 
     private void hearts(ParticleOptions particle, int count) {
-        ((ServerLevel) level()).sendParticles(particle, getX(), getY() + 2.2, getZ(), count, 0.9, 0.7, 0.9, 0.02);
+        ((ServerLevel) level()).sendParticles(tinted(particle), getX(), getY() + 2.2, getZ(), count, 0.9, 0.7, 0.9, 0.02);
     }
 
     private void mount(Player player) {
@@ -624,9 +643,11 @@ public class Phoenix extends FlyingBird implements TiltedMount {
             entityData.set(BREATH, NO_BREATH);
             return;
         }
-        PhoenixFire.blast(this, attacker, jet[0], jet[1], PhoenixFire.RANGE, 3f, true, PhoenixFire::ignite);
+        boolean soul = skin() == PegasusGenes.SKIN_SOUL;
+        // El aliento de alma no quema: marchita y frena.
+        PhoenixFire.blast(this, attacker, jet[0], jet[1], PhoenixFire.RANGE, 3f, !soul, soul ? PhoenixFire::wither : PhoenixFire::ignite);
         if (tickCount % 6 == 0) {
-            playSound(SoundEvents.FIRECHARGE_USE, 1.3f, 0.6f + random.nextFloat() * 0.2f);
+            playSound(soul ? SoundEvents.SOUL_ESCAPE.value() : SoundEvents.FIRECHARGE_USE, 1.3f, 0.6f + random.nextFloat() * 0.2f);
         }
     }
 
@@ -641,11 +662,13 @@ public class Phoenix extends FlyingBird implements TiltedMount {
             Vec3 way = jet[1].scale(0.6 + random.nextDouble() * 0.6)
                     .add(random.nextGaussian() * 0.07, random.nextGaussian() * 0.07, random.nextGaussian() * 0.07);
             Vec3 at = from.add(jet[1].scale(random.nextDouble() * 0.6));
-            PhoenixControls.flame.spawn(at, way.add(own), 1.5f + random.nextFloat() * 2.5f);
+            float size = 1.5f + random.nextFloat() * 2.5f;
+            if (skin() == PegasusGenes.SKIN_NONE) PhoenixControls.flame.spawn(at, way.add(own), size);
+            else PhoenixControls.jet.spawn(skin(), at, way.add(own), size);
         }
         if (random.nextInt(3) == 0) {
             Vec3 at = jet[0].add(jet[1].scale(2 + random.nextDouble() * 4));
-            level().addParticle(random.nextBoolean() ? ParticleTypes.LAVA : ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 0, 0.02, 0);
+            level().addParticle(skin() == PegasusGenes.SKIN_NONE && random.nextBoolean() ? ParticleTypes.LAVA : ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 0, 0.02, 0);
         }
     }
 
@@ -690,7 +713,7 @@ public class Phoenix extends FlyingBird implements TiltedMount {
     }
 
     private void burst(ParticleOptions particle, int count, double speed) {
-        ((ServerLevel) level()).sendParticles(particle, getX(), getY() + 1, getZ(), count, 0.8, 0.7, 0.8, speed);
+        ((ServerLevel) level()).sendParticles(tinted(particle), getX(), getY() + 1, getZ(), count, 0.8, 0.7, 0.8, speed);
     }
 
     // ---------- Enfado ----------
@@ -866,8 +889,8 @@ public class Phoenix extends FlyingBird implements TiltedMount {
                 sound(SoundEvents.FIRECHARGE_USE, 0.8f, 0.7f);
                 for (int i = 0; i < 60; i++) {
                     double a = i * Math.PI / 30;
-                    level().addParticle(ParticleTypes.FLAME, getX() + Math.cos(a) * 1.5, getY() + 0.2,
-                            getZ() + Math.sin(a) * 1.5, Math.cos(a) * 0.3, 0.02, Math.sin(a) * 0.3);
+                    flare(ParticleTypes.FLAME, new Vec3(getX() + Math.cos(a) * 1.5, getY() + 0.2, getZ() + Math.sin(a) * 1.5),
+                            new Vec3(Math.cos(a) * 0.3, 0.02, Math.sin(a) * 0.3));
                 }
             }
             if (rush > 0.5f && oRush <= 0.5f) sound(SoundEvents.BLAZE_SHOOT, 0.9f, 0.6f);
@@ -906,8 +929,17 @@ public class Phoenix extends FlyingBird implements TiltedMount {
     private void spark(ParticleOptions particle, double ahead, double side, double height, double spread, double rise) {
         Vec3 forward = Vec3.directionFromRotation(0, yBodyRot);
         Vec3 at = position().add(forward.scale(ahead)).add(right(yBodyRot).scale(side)).add(0, height, 0);
-        level().addParticle(particle, at.x + (random.nextDouble() - 0.5) * spread, at.y + (random.nextDouble() - 0.5) * spread,
-                at.z + (random.nextDouble() - 0.5) * spread, 0, rise, 0);
+        flare(particle, at.add((random.nextDouble() - 0.5) * spread, (random.nextDouble() - 0.5) * spread,
+                (random.nextDouble() - 0.5) * spread), new Vec3(0, rise, 0));
+    }
+
+    /** Una chispa del cuerpo en el cliente, del color del aspecto. */
+    private void flare(ParticleOptions particle, Vec3 at, Vec3 motion) {
+        if (skin() != PegasusGenes.SKIN_NONE && particle != ParticleTypes.SMOKE) {
+            PhoenixControls.jet.spawn(skin(), at, motion, particle == ParticleTypes.SMALL_FLAME ? 0.7f : 1.1f);
+        } else {
+            level().addParticle(particle, at.x, at.y, at.z, motion.x, motion.y, motion.z);
+        }
     }
 
     public float spread(float partial) {
