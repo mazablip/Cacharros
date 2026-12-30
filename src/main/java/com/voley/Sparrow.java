@@ -181,6 +181,7 @@ public class Sparrow extends FlyingBird {
 
     /** Ir volando a pulsar un botón. Al terminar vuelve a donde estaba: encima del jugador o a su sitio. */
     public void errand(BlockPos pos) {
+        leaveHouse();
         if (button == null) {
             host = perched() && level().getEntity(perchedOn()) instanceof Player player ? player.getUUID() : null;
             home = sitting ? position() : null;
@@ -287,6 +288,7 @@ public class Sparrow extends FlyingBird {
             return;
         }
         if (perched()) return;
+        if (homeStep()) return;
         if (airborne()) {
             fly();
             return;

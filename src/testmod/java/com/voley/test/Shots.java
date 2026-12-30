@@ -302,6 +302,7 @@ public class Shots implements ClientModInitializer {
         shakeScript(mc);
         skinScript(mc);
         phoenixSkinScript(mc);
+        birdHouseScript(mc);
     }
 
     // ---------- Campanilla y pelota elegida ----------
@@ -1758,6 +1759,68 @@ public class Shots implements ClientModInitializer {
             mc.options.fov().set(70);
         });
         cmd(1, "kill @e[type=!player]", "gamemode creative @a");
+    }
+
+    // ---------- Casetas de pájaro ----------
+
+    private static com.voley.Sparrow TENANT;
+    private static com.voley.Crow LODGER;
+    private static com.voley.Vulture ROOMER;
+
+    private void birdHouseScript(Minecraft mc) {
+        cmd(5, "kill @e[type=!player]", "gamemode creative @a", "clear @a", "time set noon", "tp @a 900.5 -60 896.5 0 20");
+        cmd(20, "fill 897 -60 904 903 -57 904 minecraft:stone_bricks");
+        server(10, () -> {
+            java.util.UUID me = serverPlayer().getUUID();
+            TENANT = spawnSparrow(898.5, -60, 899.0, 0);
+            TENANT.tame(me);
+            LODGER = spawnCrow(900.5, -60, 899.0, 0);
+            LODGER.tame(me);
+            ROOMER = spawnVulture(903.5, -60, 899.5, 0);
+            ROOMER.tame(me);
+        });
+        // Gorrión: caseta en el suelo. Cuervo y buitre: en la pared.
+        houseStep(mc, () -> TENANT, new BlockPos(897, -61, 901), Direction.UP);
+        check(10, "caseta_en_el_suelo_con_su_gorrion", () -> new BlockPos(897, -60, 901).equals(TENANT.house()));
+        houseStep(mc, () -> LODGER, new BlockPos(899, -59, 904), Direction.NORTH);
+        check(10, "caseta_en_la_pared_con_su_cuervo", () -> new BlockPos(899, -59, 903).equals(LODGER.house()));
+        houseStep(mc, () -> ROOMER, new BlockPos(902, -59, 904), Direction.NORTH);
+        check(10, "caseta_del_buitre", () -> new BlockPos(902, -59, 903).equals(ROOMER.house()));
+        cmd(3, "clear @a", "tp @a 900.0 -60 898.0 0 5");
+        shot(20, "244_casetas_vacias");
+        cmd(1, "time set midnight");
+        check(300, "de_noche_entran_en_su_caseta", () -> TENANT.housed() && LODGER.housed() && ROOMER.housed());
+        shot(10, "245_casetas_ocupadas_de_noche");
+        cmd(1, "time set noon");
+        check(40, "de_dia_salen", () -> !TENANT.housed() && !LODGER.housed() && !ROOMER.housed());
+        // Mandado a quedarse cerca: va a su caseta aunque sea de día.
+        then(20, () -> {
+            look(mc, 0, 5);
+        });
+        server(5, () -> LODGER.moveTo(900.0, -60, 899.5, 0, 0));
+        then(15, () -> interact(mc, LODGER));
+        check(200, "sentado_cerca_va_a_su_caseta", () -> LODGER.housed());
+        shot(5, "246_cuervo_sentado_en_casa");
+        then(5, () -> mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(new Vec3(899.5, -58.5, 903.3), Direction.NORTH, new BlockPos(899, -59, 903), false)));
+        check(10, "clic_en_la_caseta_sale", () -> !LODGER.housed() && !LODGER.isSitting());
+        // Al romperla, el objeto recuerda a su ave.
+        cmd(5, "setblock 899 -59 904 minecraft:air");
+        check(10, "caseta_rota_recuerda_al_cuervo", () -> serverPlayer().serverLevel()
+                .getEntitiesOfClass(ItemEntity.class, new AABB(896, -61, 900, 904, -56, 905),
+                        e -> e.getItem().is(Voley.BIRDHOUSE_ITEM)).stream()
+                .anyMatch(e -> LODGER.getUUID().equals(com.voley.Links.uuid(e.getItem(), "Bird"))));
+        cmd(3, "kill @e[type=!player]");
+    }
+
+    /** Se asocia la caseta con un clic de verdad al ave y se coloca en la cara dada del bloque. */
+    private void houseStep(Minecraft mc, java.util.function.Supplier<Entity> bird, BlockPos on, Direction face) {
+        cmd(2, "item replace entity @a weapon.mainhand with voley:birdhouse",
+                "tp @a " + (on.getX() + 0.5) + " -60 " + (face == Direction.UP ? on.getZ() - 2.0 : 900.5) + " 0 20");
+        server(3, () -> bird.get().moveTo(on.getX() + 0.5, -60, face == Direction.UP ? on.getZ() - 1.0 : 902.0, 0, 0));
+        then(10, () -> interact(mc, bird.get()));
+        then(5, () -> mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(
+                Vec3.atCenterOf(on).add(Vec3.atLowerCornerOf(face.getNormal()).scale(0.5)), face, on, false)));
     }
 
     private static void interact(Minecraft mc, Entity target) {

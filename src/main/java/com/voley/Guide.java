@@ -43,7 +43,8 @@ public final class Guide {
                     mob("sparrow", Voley.SPARROW, Voley.SPARROW_EGG),
                     item("tube", Voley.TUBE_WHISTLE),
                     mob("vulture", Voley.VULTURE, Voley.VULTURE_EGG),
-                    item("eggs", Voley.CROW_LAID_EGG, Voley.SPARROW_LAID_EGG, Voley.VULTURE_LAID_EGG))),
+                    item("eggs", Voley.CROW_LAID_EGG, Voley.SPARROW_LAID_EGG, Voley.VULTURE_LAID_EGG),
+                    item("birdhouse", Voley.BIRDHOUSE_ITEM))),
             new Section("fantasia", List.of(
                     mob("pegasus", Voley.PEGASUS, Voley.PEGASUS_EGG),
                     mob("phoenix", Voley.PHOENIX, Voley.PHOENIX_EGG),

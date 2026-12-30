@@ -19,6 +19,12 @@ public abstract class FlyingBirdRenderer<T extends FlyingBird, M extends EntityM
         super(context, model, shadow);
     }
 
+    /** Dentro de la caseta no se dibuja nada suyo (ni lo que lleve en el pico). */
+    @Override
+    public boolean shouldRender(T bird, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
+        return !bird.housed() && super.shouldRender(bird, frustum, x, y, z);
+    }
+
     /** ¿Posada se dibuja como parte del jugador ({@link PerchedBirdsLayer}) en vez de por su cuenta? */
     protected boolean onPlayerModel() {
         return false;

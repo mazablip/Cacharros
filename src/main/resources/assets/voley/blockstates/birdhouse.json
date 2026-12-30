@@ -1,0 +1,68 @@
+{
+ "variants": {
+  "facing=north,occupied=false,wall=false": {
+   "model": "voley:block/birdhouse",
+   "y": 0
+  },
+  "facing=north,occupied=true,wall=false": {
+   "model": "voley:block/birdhouse_occupied",
+   "y": 0
+  },
+  "facing=north,occupied=false,wall=true": {
+   "model": "voley:block/birdhouse_wall",
+   "y": 0
+  },
+  "facing=north,occupied=true,wall=true": {
+   "model": "voley:block/birdhouse_wall_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=false": {
+   "model": "voley:block/birdhouse",
+   "y": 90
+  },
+  "facing=east,occupied=true,wall=false": {
+   "model": "voley:block/birdhouse_occupied",
+   "y": 90
+  },
+  "facing=east,occupied=false,wall=true": {
+   "model": "voley:block/birdhouse_wall",
+   "y": 90
+  },
+  "facing=east,occupied=true,wall=true": {
+   "model": "voley:block/birdhouse_wall_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=false": {
+   "model": "voley:block/birdhouse",
+   "y": 180
+  },
+  "facing=south,occupied=true,wall=false": {
+   "model": "voley:block/birdhouse_occupied",
+   "y": 180
+  },
+  "facing=south,occupied=false,wall=true": {
+   "model": "voley:block/birdhouse_wall",
+   "y": 180
+  },
+  "facing=south,occupied=true,wall=true": {
+   "model": "voley:block/birdhouse_wall_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=false": {
+   "model": "voley:block/birdhouse",
+   "y": 270
+  },
+  "facing=west,occupied=true,wall=false": {
+   "model": "voley:block/birdhouse_occupied",
+   "y": 270
+  },
+  "facing=west,occupied=false,wall=true": {
+   "model": "voley:block/birdhouse_wall",
+   "y": 270
+  },
+  "facing=west,occupied=true,wall=true": {
+   "model": "voley:block/birdhouse_wall_occupied",
+   "y": 270
+  }
+ }
+}

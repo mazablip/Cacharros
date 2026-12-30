@@ -191,6 +191,13 @@ public class Voley implements ModInitializer {
     public static final MenuType<ScoreboardMenu> SCORE_MENU = Registry.register(BuiltInRegistries.MENU, id("scoreboard"),
             new MenuType<>(ScoreboardMenu::new, FeatureFlags.VANILLA_SET));
 
+    public static final Block BIRDHOUSE = Registry.register(BuiltInRegistries.BLOCK, id("birdhouse"),
+            new BirdHouseBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0f).sound(SoundType.WOOD).noOcclusion().ignitedByLava()));
+    public static final Item BIRDHOUSE_ITEM = Registry.register(BuiltInRegistries.ITEM, id("birdhouse"), new BirdHouseItem(BIRDHOUSE));
+    public static final net.minecraft.world.level.block.entity.BlockEntityType<BirdHouseBlockEntity> BIRDHOUSE_BE = Registry.register(
+            BuiltInRegistries.BLOCK_ENTITY_TYPE, id("birdhouse"),
+            net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(BirdHouseBlockEntity::new, BIRDHOUSE).build(null));
+
     public static final Block CHALK_LINE = Registry.register(BuiltInRegistries.BLOCK, id("chalk_line"),
             new ChalkLineBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).noCollission().instabreak().noLootTable()
                     .replaceable().sound(SoundType.CALCITE).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));

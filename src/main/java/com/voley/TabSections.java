@@ -54,7 +54,8 @@ public final class TabSections {
 
     private static void nature(CreativeModeTab.ItemDisplayParameters params, List<ItemStack> out) {
         add(out, Voley.CROW_EGG, Voley.VULTURE_EGG, Voley.SPARROW_EGG, Voley.TUBE_WHISTLE, Voley.CROW_LAID_EGG,
-                Voley.VULTURE_LAID_EGG, Voley.SPARROW_LAID_EGG);
+                Voley.VULTURE_LAID_EGG, Voley.SPARROW_LAID_EGG,
+                Voley.BIRDHOUSE_ITEM);
     }
 
     private static void add(List<ItemStack> out, ItemLike... items) {

@@ -685,6 +685,7 @@ public class Vulture extends FlyingBird {
     protected void customServerAiStep() {
         super.customServerAiStep();
         if (rescued != null) {
+            leaveHouse();
             rescue();
             return;
         }
@@ -694,6 +695,7 @@ public class Vulture extends FlyingBird {
             ejectPassengers();
         }
         if (perched()) return;
+        if (prey == null && !returning && homeStep()) return;
         if (huntCooldown > 0) huntCooldown--;
         if (calm > 0) calm--;
         if (!isTamed()) {

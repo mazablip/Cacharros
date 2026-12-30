@@ -13,6 +13,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -54,6 +55,19 @@ public abstract class FlyingBird extends PathfinderMob {
 
     /** Mandada a quedarse y ya en el suelo: se echa, y así se distingue de la que te sigue. */
     private static final EntityDataAccessor<Boolean> SAT = SynchedEntityData.defineId(FlyingBird.class, EntityDataSerializers.BOOLEAN);
+
+    /** Metida en su caseta: no se ve, no se toca y no hace ruido. */
+    private static final EntityDataAccessor<Boolean> HOUSED = SynchedEntityData.defineId(FlyingBird.class, EntityDataSerializers.BOOLEAN);
+    private static final double HOUSE_NEAR = 16;
+    private static final double HOUSE_RANGE = 64;
+
+    // Caseta (servidor).
+    private BlockPos house;
+    private String houseWorld = "";
+    private boolean heading;
+    private int headingTime;
+    /** Sacada de la caseta de noche: no vuelve a entrar sola hasta el día siguiente. */
+    private boolean outTonight;
 
     // Cría y huevos (servidor).
     private int growTime;
@@ -139,6 +153,7 @@ public abstract class FlyingBird extends PathfinderMob {
         builder.define(PERCH_SLOT, (byte) 0);
         builder.define(BABY, false);
         builder.define(SAT, false);
+        builder.define(HOUSED, false);
     }
 
     public int state() {
@@ -360,7 +375,7 @@ public abstract class FlyingBird extends PathfinderMob {
 
     /** Un ave que vuela pegada a algo y no avanza se saca de ahí; si no hay manera, se posa. */
     private void unjam() {
-        if (!airborne() || perched() || isPassenger() || isVehicle() || noPhysics || isNoAi() || guided()) {
+        if (!airborne() || perched() || isPassenger() || isVehicle() || noPhysics || isNoAi() || guided() || heading) {
             checkedAt = null;
             jams = 0;
             return;
@@ -402,7 +417,7 @@ public abstract class FlyingBird extends PathfinderMob {
 
     @Override
     public void travel(Vec3 input) {
-        if (perched()) return;
+        if (perched() || housed()) return;
         if (airborne() && !level().isClientSide) {
             move(MoverType.SELF, getDeltaMovement());
             return;
@@ -437,6 +452,136 @@ public abstract class FlyingBird extends PathfinderMob {
         }
     }
 
+    // ---------- Caseta ----------
+
+    public boolean housed() {
+        return entityData.get(HOUSED);
+    }
+
+    public BlockPos house() {
+        return house;
+    }
+
+    public void setHouse(BlockPos pos) {
+        leaveHouse();
+        house = pos.immutable();
+        houseWorld = level().dimension().location().toString();
+        heading = false;
+        outTonight = false;
+        setPersistenceRequired();
+    }
+
+    /** La llaman a la puerta: sale y deja de estar mandada a quedarse. */
+    public void callOut() {
+        sitting = false;
+        outTonight = night();
+        leaveHouse();
+    }
+
+    private boolean night() {
+        long time = level().getDayTime() % 24000;
+        return level().dimensionType().natural() && time >= 12500 && time < 23500;
+    }
+
+    /** Ir a la caseta y quedarse dentro. Devuelve true mientras sea eso lo que está haciendo. */
+    protected boolean homeStep() {
+        if (house == null || !level().dimension().location().toString().equals(houseWorld)) return false;
+        if (!level().hasChunkAt(house)) return housed();
+        BlockState state = level().getBlockState(house);
+        if (!(state.getBlock() instanceof BirdHouseBlock)) {
+            leaveHouse();
+            house = null;
+            heading = false;
+            return false;
+        }
+        boolean night = night();
+        if (!night) outTonight = false;
+        double away = position().distanceTo(Vec3.atCenterOf(house));
+        boolean wants = (night && !outTonight && away < HOUSE_RANGE) || (sitting && away < HOUSE_NEAR);
+        if (housed()) {
+            if (!wants) {
+                leaveHouse();
+                return false;
+            }
+            noPhysics = true;
+            setNoGravity(true);
+            setDeltaMovement(Vec3.ZERO);
+            return true;
+        }
+        if (!wants) {
+            heading = false;
+            return false;
+        }
+        if (!heading) {
+            heading = true;
+            headingTime = 0;
+        }
+        getNavigation().stop();
+        Vec3 door = BirdHouseBlock.door(state, house);
+        // Si en diez segundos no encuentra la puerta (algo por medio), entra igual.
+        if (position().distanceTo(door) < 0.8 || ++headingTime > 200) {
+            enter(state);
+            return true;
+        }
+        if (!airborne()) takeOff(List.of(), door);
+        double flat = Math.hypot(door.x - getX(), door.z - getZ());
+        Vec3 aim = flat > 2.5 ? door.add(0, 1.5, 0) : door;
+        Flight f = flight();
+        steer(aim, aim.y - getY(), 25f, Mth.clamp(flat * 0.1, 0.05, f.cruise()), f.rise(), f.sink());
+        setState(flat < 1.5 ? LANDING : FLYING);
+        flapNoise(flat < 1.5, getDeltaMovement().y);
+        return true;
+    }
+
+    private void enter(BlockState state) {
+        heading = false;
+        setState(GROUND);
+        route.clear();
+        perch = null;
+        setNoGravity(true);
+        noPhysics = true;
+        setDeltaMovement(Vec3.ZERO);
+        moveTo(house.getX() + 0.5, house.getY() + 0.3, house.getZ() + 0.5, getYRot(), 0);
+        entityData.set(HOUSED, true);
+        level().setBlock(house, state.setValue(BirdHouseBlock.OCCUPIED, true), 3);
+        level().playSound(null, house, SoundEvents.WOOD_PLACE, getSoundSource(), 0.4f, 1.6f);
+    }
+
+    public void leaveHouse() {
+        if (!housed()) return;
+        entityData.set(HOUSED, false);
+        noPhysics = false;
+        setNoGravity(false);
+        rest = nextRest();
+        if (house == null || !level().dimension().location().toString().equals(houseWorld)) return;
+        BlockState state = level().getBlockState(house);
+        if (!(state.getBlock() instanceof BirdHouseBlock)) return;
+        level().setBlock(house, state.setValue(BirdHouseBlock.OCCUPIED, false), 3);
+        Vec3 door = BirdHouseBlock.door(state, house);
+        Vec3 spot = door;
+        for (int up = 0; up < 3; up++) {
+            spot = door.add(0, up, 0);
+            if (level().noCollision(this, getBoundingBox().move(spot.subtract(position())))) break;
+        }
+        moveTo(spot.x, spot.y, spot.z, state.getValue(BirdHouseBlock.FACING).toYRot(), 0);
+        level().playSound(null, house, SoundEvents.WOOD_BREAK, getSoundSource(), 0.3f, 1.6f);
+    }
+
+    @Override
+    public boolean isInvisible() {
+        return housed() || super.isInvisible();
+    }
+
+    @Override
+    public boolean isSilent() {
+        return housed() || super.isSilent();
+    }
+
+    @Override
+    public boolean canBeSeenAsEnemy() {
+        return !housed() && super.canBeSeenAsEnemy();
+    }
+
     // ---------- Huevos y crías ----------
 
     /** El huevo que pone esta especie; null si no pone. */
@@ -455,6 +600,7 @@ public abstract class FlyingBird extends PathfinderMob {
     }
 
     private void growOrLay() {
+        if (housed()) return;
         if (isBaby()) {
             rest = Math.max(rest, 100);
             if (--growTime <= 0) setBaby(false);
@@ -655,23 +801,24 @@ public abstract class FlyingBird extends PathfinderMob {
 
     @Override
     public boolean isPickable() {
-        return !perched() && super.isPickable();
+        return !perched() && !housed() && super.isPickable();
     }
 
     @Override
     public boolean isPushable() {
-        return !perched() && super.isPushable();
+        return !perched() && !housed() && super.isPushable();
     }
 
     @Override
     protected void doPush(Entity entity) {
-        if (!perched()) super.doPush(entity);
+        if (!perched() && !housed()) super.doPush(entity);
     }
 
     /** Posada no se asfixia ni la hiere (ni de rebote) quien la lleva. */
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
-        return (perched() && (source.is(DamageTypes.IN_WALL)
+        return (housed() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY))
+                || (perched() && (source.is(DamageTypes.IN_WALL)
                 || (source.getEntity() != null && source.getEntity().getId() == perchedOn())))
                 || super.isInvulnerableTo(source);
     }
@@ -751,6 +898,12 @@ public abstract class FlyingBird extends PathfinderMob {
         tag.putBoolean("Sitting", sitting);
         tag.putInt("EggTime", eggTime);
         if (isBaby()) tag.putInt("Growing", growTime);
+        if (house != null) {
+            tag.putLong("House", house.asLong());
+            tag.putString("HouseWorld", houseWorld);
+            tag.putBoolean("Housed", housed());
+            tag.putBoolean("OutTonight", outTonight);
+        }
     }
 
     @Override
@@ -763,5 +916,14 @@ public abstract class FlyingBird extends PathfinderMob {
         growTime = tag.getInt("Growing");
         // Si se guardó en pleno vuelo, que no se quede flotando.
         setNoGravity(false);
+        if (tag.contains("House")) {
+            house = BlockPos.of(tag.getLong("House"));
+            houseWorld = tag.getString("HouseWorld");
+            outTonight = tag.getBoolean("OutTonight");
+            boolean inside = tag.getBoolean("Housed");
+            entityData.set(HOUSED, inside);
+            noPhysics = inside;
+            setNoGravity(inside);
+        }
     }
 }

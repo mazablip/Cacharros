@@ -362,6 +362,7 @@ public class Crow extends FlyingBird {
     protected void customServerAiStep() {
         super.customServerAiStep();
         if (perched()) return;
+        if (homeStep()) return;
         if (level().getGameTime() >= nextScan) scanPumpkins();
         if (airborne()) {
             fly();
