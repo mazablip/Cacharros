@@ -19,12 +19,6 @@ public abstract class FlyingBirdRenderer<T extends FlyingBird, M extends EntityM
         super(context, model, shadow);
     }
 
-    /** Dentro de la caseta no se dibuja nada suyo (ni lo que lleve en el pico). */
-    @Override
-    public boolean shouldRender(T bird, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
-        return !bird.housed() && super.shouldRender(bird, frustum, x, y, z);
-    }
-
     /** ¿Posada se dibuja como parte del jugador ({@link PerchedBirdsLayer}) en vez de por su cuenta? */
     protected boolean onPlayerModel() {
         return false;
@@ -59,6 +53,8 @@ public abstract class FlyingBirdRenderer<T extends FlyingBird, M extends EntityM
     @Override
     public boolean shouldRender(T bird, Frustum frustum, double x, double y, double z) {
         Minecraft mc = Minecraft.getInstance();
+        // Dentro de la caseta no se dibuja nada suyo (ni lo que lleve en el pico).
+        if (bird.housed()) return false;
         if (bird.perched() && onPlayerModel()) return false;
         // En primera persona las propias no tapan la vista.
         if (bird.perched() && mc.player != null && bird.perchedOn() == mc.player.getId() && mc.getCameraEntity() == mc.player
