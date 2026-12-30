@@ -3719,7 +3719,7 @@ public class Shots implements ClientModInitializer {
                         bars++;
                     }
                 }
-                ok &= bars == 9 * com.voley.TabSections.SECTIONS.size() && items.get(items.size() - 1).is(Voley.SPARROW_LAID_EGG);
+                ok &= bars == 9 * com.voley.TabSections.SECTIONS.size() && items.get(items.size() - 1).is(Voley.BIRDHOUSE_ITEM);
                 var click = screen.getClass().getDeclaredMethod("slotClicked", net.minecraft.world.inventory.Slot.class,
                         int.class, int.class, ClickType.class);
                 click.setAccessible(true);
