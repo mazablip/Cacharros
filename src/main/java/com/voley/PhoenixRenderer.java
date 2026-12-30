@@ -22,7 +22,8 @@ public class PhoenixRenderer extends FlyingBirdRenderer<Phoenix, PhoenixModel> {
 
     private static ResourceLocation[] textures(String suffix) {
         return new ResourceLocation[] {Voley.id("textures/entity/phoenix" + suffix + ".png"),
-                Voley.id("textures/entity/phoenix_fire" + suffix + ".png"), Voley.id("textures/entity/phoenix_soul" + suffix + ".png")};
+                Voley.id("textures/entity/phoenix_fire" + suffix + ".png"), Voley.id("textures/entity/phoenix_soul" + suffix + ".png"),
+                Voley.id("textures/entity/phoenix_frost" + suffix + ".png"), Voley.id("textures/entity/phoenix_void" + suffix + ".png")};
     }
 
     public PhoenixRenderer(EntityRendererProvider.Context context) {

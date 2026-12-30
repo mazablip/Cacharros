@@ -28,6 +28,8 @@ public final class PegasusGenes {
 
     /** Aspectos especiales: solo se consiguen con el editor de genes. Tapan los colores y marcas. */
     public static final int SKIN_NONE = 0, SKIN_FIRE = 1, SKIN_SOUL = 2, SKIN_COUNT = 3;
+    /** Aspectos solo del fénix: van detrás de los que comparte con el pegaso. */
+    public static final int SKIN_FROST = 3, SKIN_VOID = 4, PHOENIX_SKINS = 5;
 
     private PegasusGenes() {
     }

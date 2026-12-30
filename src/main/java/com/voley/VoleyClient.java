@@ -59,18 +59,30 @@ public class VoleyClient implements ClientModInitializer {
                     net.minecraft.core.particles.ParticleTypes.FLAME, at.x, at.y, at.z, motion.x, motion.y, motion.z);
             if (particle != null) particle.scale(size);
         };
-        // Aliento de los pegasos especiales: llama de alma (azul) o vapor verde con almas.
+        // Aliento de los aspectos especiales: llama de alma (azul), vapor verde con almas, ventisca o aliento del End.
         PhoenixControls.jet = (skin, at, motion, size) -> {
             var engine = net.minecraft.client.Minecraft.getInstance().particleEngine;
-            boolean fire = skin == PegasusGenes.SKIN_FIRE;
-            boolean soul = !fire && Math.random() < 0.15;
-            var particle = engine.createParticle(fire ? net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME
-                    : soul ? net.minecraft.core.particles.ParticleTypes.SCULK_SOUL : net.minecraft.core.particles.ParticleTypes.CLOUD,
-                    at.x, at.y, at.z, motion.x, motion.y, motion.z);
+            double roll = Math.random();
+            net.minecraft.core.particles.ParticleOptions kind = switch (skin) {
+                case PegasusGenes.SKIN_FIRE -> net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME;
+                case PegasusGenes.SKIN_FROST -> roll < 0.45 ? net.minecraft.core.particles.ParticleTypes.SNOWFLAKE
+                        : net.minecraft.core.particles.ParticleTypes.CLOUD;
+                case PegasusGenes.SKIN_VOID -> roll < 0.12 ? net.minecraft.core.particles.ParticleTypes.END_ROD
+                        : net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH;
+                default -> roll < 0.15 ? net.minecraft.core.particles.ParticleTypes.SCULK_SOUL
+                        : net.minecraft.core.particles.ParticleTypes.CLOUD;
+            };
+            var particle = engine.createParticle(kind, at.x, at.y, at.z, motion.x, motion.y, motion.z);
             if (particle == null) return;
             particle.scale(size);
-            // La nube es blanca: se tiñe de verde fantasmal.
-            if (!fire && !soul) particle.setColor(0.25f + (float) Math.random() * 0.25f, 1f, 0.45f + (float) Math.random() * 0.2f);
+            float shade = (float) Math.random();
+            // La nube es blanca: se tiñe de verde fantasmal o de azul hielo. Las chispas del End, de magenta.
+            if (kind == net.minecraft.core.particles.ParticleTypes.CLOUD) {
+                if (skin == PegasusGenes.SKIN_FROST) particle.setColor(0.55f + shade * 0.4f, 0.82f + shade * 0.16f, 1f);
+                else particle.setColor(0.25f + shade * 0.25f, 1f, 0.45f + shade * 0.2f);
+            } else if (kind == net.minecraft.core.particles.ParticleTypes.END_ROD) {
+                particle.setColor(0.9f, 0.45f + shade * 0.3f, 1f);
+            }
         };
         // Las teclas del jinete del fénix.
         PhoenixControls.read = rider -> {

@@ -670,6 +670,8 @@ public class Shots implements ClientModInitializer {
     // ---------- Skins del fénix ----------
 
     private static com.voley.Phoenix SOULBIRD;
+    private static com.voley.Phoenix ICEBIRD;
+    private static com.voley.Phoenix VOIDBIRD;
 
     private void phoenixSkinScript(Minecraft mc) {
         cmd(5, "kill @e[type=!player]", "gamemode creative @a", "clear @a", "time set noon", "tp @a 800.5 -60 596.5 0 -5");
@@ -687,7 +689,29 @@ public class Shots implements ClientModInitializer {
         shot(30, "231_fenix_de_noche");
         cmd(1, "time set noon", "tp @a 805.5 -60 603.0 0 -12");
         shot(30, "232_fenix_condenado_de_cerca");
+        cmd(1, "kill @e[type=!player]", "tp @a 850.5 -60 596.5 0 -5");
+        server(20, () -> {
+            ICEBIRD = spawnPhoenix(845.5, -60, 608.5, -120);
+            ICEBIRD.setSkin(PegasusGenes.SKIN_FROST);
+            ICEBIRD.setNoAi(true);
+            VOIDBIRD = spawnPhoenix(855.5, -60, 608.5, 120);
+            VOIDBIRD.setSkin(PegasusGenes.SKIN_VOID);
+            VOIDBIRD.setNoAi(true);
+        });
+        shot(30, "236_fenix_escarcha_y_vacio");
+        cmd(1, "time set midnight");
+        shot(30, "237_fenix_escarcha_y_vacio_de_noche");
+        cmd(1, "time set noon", "tp @a 845.5 -60 603.0 0 -12");
+        shot(30, "238_fenix_escarcha_de_cerca");
+        cmd(1, "tp @a 855.5 -60 603.0 0 -12");
+        shot(30, "239_fenix_vacio_de_cerca");
         then(1, () -> mc.options.hideGui = false);
+        cmd(1, "kill @e[type=!player]", "tp @a 800.5 -60 596.5 0 -5");
+        server(20, () -> {
+            SOULBIRD = spawnPhoenix(805.5, -60, 608.5, 120);
+            SOULBIRD.setSkin(PegasusGenes.SKIN_SOUL);
+            SOULBIRD.setNoAi(true);
+        });
         // El editor de genes abre las skins con clic de verdad.
         cmd(1, "item replace entity @a weapon.mainhand with voley:gene_editor");
         server(5, () -> SOULBIRD.moveTo(800.5, -60, 599.5, 180, 0));
@@ -698,12 +722,15 @@ public class Shots implements ClientModInitializer {
         shot(10, "233_editor_skins_fenix");
         then(1, () -> mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, PegasusGenes.SKIN_FIRE));
         check(10, "editor_cambia_la_skin_del_fenix", () -> SOULBIRD.skin() == PegasusGenes.SKIN_FIRE);
+        then(1, () -> mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, PegasusGenes.SKIN_VOID));
+        check(10, "editor_pone_la_skin_del_vacio", () -> SOULBIRD.skin() == PegasusGenes.SKIN_VOID);
+        shot(10, "240_editor_skin_vacio");
         then(1, () -> mc.player.closeContainer());
-        for (boolean fire : new boolean[] {true, false}) {
+        for (int skin : new int[] {PegasusGenes.SKIN_FIRE, PegasusGenes.SKIN_SOUL, PegasusGenes.SKIN_FROST, PegasusGenes.SKIN_VOID}) {
             cmd(10, "kill @e[type=!player]", "clear @a", "tp @a 800.5 -60 600.5 0 15");
             server(10, () -> {
                 PHOENIX = spawnPhoenix(800.5, -60, 600.5, 0);
-                PHOENIX.setSkin(fire ? PegasusGenes.SKIN_FIRE : PegasusGenes.SKIN_SOUL);
+                PHOENIX.setSkin(skin);
                 PHOENIX.tame(serverPlayer().getUUID());
                 serverPlayer().startRiding(PHOENIX, true);
                 dummy(800.5, 609.5);
@@ -713,10 +740,17 @@ public class Shots implements ClientModInitializer {
                 sideCamera(mc, 812.0, -58.0, 606.0);
                 breathKey(mc).setDown(true);
             });
-            shot(20, fire ? "234_fenix_aliento_azul" : "235_fenix_aliento_verde");
-            check(5, fire ? "fenix_azul_quema" : "fenix_condenado_marchita", () -> DUMMY.getHealth() < DUMMY.getMaxHealth()
-                    && (fire ? DUMMY.getRemainingFireTicks() > 0
-                    : DUMMY.hasEffect(net.minecraft.world.effect.MobEffects.WITHER) && DUMMY.getRemainingFireTicks() <= 0));
+            String[] names = {"234_fenix_aliento_azul", "235_fenix_aliento_verde", "241_fenix_aliento_escarcha", "242_fenix_aliento_vacio"};
+            String[] checks = {"fenix_azul_quema", "fenix_condenado_marchita", "fenix_escarcha_congela", "fenix_vacio_hace_levitar"};
+            shot(20, names[skin - 1]);
+            check(5, checks[skin - 1], () -> DUMMY.getHealth() < DUMMY.getMaxHealth() && switch (skin) {
+                case PegasusGenes.SKIN_FIRE -> DUMMY.getRemainingFireTicks() > 0;
+                case PegasusGenes.SKIN_SOUL -> DUMMY.hasEffect(net.minecraft.world.effect.MobEffects.WITHER)
+                        && DUMMY.getRemainingFireTicks() <= 0;
+                case PegasusGenes.SKIN_FROST -> DUMMY.getTicksFrozen() > 0
+                        && DUMMY.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN);
+                default -> DUMMY.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION);
+            });
             then(1, () -> {
                 breathKey(mc).setDown(false);
                 ownCamera(mc, net.minecraft.client.CameraType.FIRST_PERSON);

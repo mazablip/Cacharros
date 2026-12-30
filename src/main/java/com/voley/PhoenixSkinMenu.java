@@ -53,7 +53,7 @@ public class PhoenixSkinMenu extends AbstractContainerMenu {
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (phoenix == null || !phoenix.isAlive() || !player.getAbilities().instabuild) return false;
-        if (id < 0 || id >= PegasusGenes.SKIN_COUNT) return false;
+        if (id < 0 || id >= PegasusGenes.PHOENIX_SKINS) return false;
         phoenix.setSkin(id);
         return true;
     }

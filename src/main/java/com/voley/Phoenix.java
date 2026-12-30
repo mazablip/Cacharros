@@ -51,7 +51,8 @@ public class Phoenix extends FlyingBird implements TiltedMount {
     public static final int SHAKE_TICKS = 20;
     /** Ticks que quedan de sacudida (servidor: para bajar al otro; cliente: para la animación). */
     private int shaking;
-    /** Aspecto ({@link PegasusGenes#SKIN_FIRE}, {@link PegasusGenes#SKIN_SOUL}): solo con el editor de genes. */
+    /** Aspecto ({@link PegasusGenes#SKIN_FIRE}, {@link PegasusGenes#SKIN_SOUL}, {@link PegasusGenes#SKIN_FROST},
+     * {@link PegasusGenes#SKIN_VOID}): solo con el editor de genes. */
     private static final EntityDataAccessor<Integer> SKIN = SynchedEntityData.defineId(Phoenix.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> ASHES = SynchedEntityData.defineId(Phoenix.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> ANGRY = SynchedEntityData.defineId(Phoenix.class, EntityDataSerializers.BOOLEAN);
@@ -127,13 +128,19 @@ public class Phoenix extends FlyingBird implements TiltedMount {
     }
 
     public void setSkin(int skin) {
-        entityData.set(SKIN, Mth.clamp(skin, 0, PegasusGenes.SKIN_COUNT - 1));
+        entityData.set(SKIN, Mth.clamp(skin, 0, PegasusGenes.PHOENIX_SKINS - 1));
     }
 
     /** Las llamas de un aspecto especial son de su color: azules o almas. */
     private ParticleOptions tinted(ParticleOptions particle) {
         if (skin() == PegasusGenes.SKIN_NONE || (particle != ParticleTypes.FLAME && particle != ParticleTypes.LAVA)) return particle;
-        return skin() == PegasusGenes.SKIN_FIRE ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.SCULK_SOUL;
+        boolean flame = particle == ParticleTypes.FLAME;
+        return switch (skin()) {
+            case PegasusGenes.SKIN_FIRE -> ParticleTypes.SOUL_FIRE_FLAME;
+            case PegasusGenes.SKIN_FROST -> flame ? ParticleTypes.SNOWFLAKE : ParticleTypes.ITEM_SNOWBALL;
+            case PegasusGenes.SKIN_VOID -> flame ? ParticleTypes.DRAGON_BREATH : ParticleTypes.PORTAL;
+            default -> ParticleTypes.SCULK_SOUL;
+        };
     }
 
     public boolean inAshes() {
@@ -643,11 +650,22 @@ public class Phoenix extends FlyingBird implements TiltedMount {
             entityData.set(BREATH, NO_BREATH);
             return;
         }
-        boolean soul = skin() == PegasusGenes.SKIN_SOUL;
-        // El aliento de alma no quema: marchita y frena.
-        PhoenixFire.blast(this, attacker, jet[0], jet[1], PhoenixFire.RANGE, 3f, !soul, soul ? PhoenixFire::wither : PhoenixFire::ignite);
+        // Solo el fuego (naranja o azul) quema; los demás alientos dejan su propio efecto.
+        boolean fire = skin() == PegasusGenes.SKIN_NONE || skin() == PegasusGenes.SKIN_FIRE;
+        PhoenixFire.blast(this, attacker, jet[0], jet[1], PhoenixFire.RANGE, 3f, fire, switch (skin()) {
+            case PegasusGenes.SKIN_SOUL -> PhoenixFire::wither;
+            case PegasusGenes.SKIN_FROST -> PhoenixFire::freeze;
+            case PegasusGenes.SKIN_VOID -> PhoenixFire::abyss;
+            default -> PhoenixFire::ignite;
+        });
         if (tickCount % 6 == 0) {
-            playSound(soul ? SoundEvents.SOUL_ESCAPE.value() : SoundEvents.FIRECHARGE_USE, 1.3f, 0.6f + random.nextFloat() * 0.2f);
+            SoundEvent roar = switch (skin()) {
+                case PegasusGenes.SKIN_SOUL -> SoundEvents.SOUL_ESCAPE.value();
+                case PegasusGenes.SKIN_FROST -> SoundEvents.PLAYER_HURT_FREEZE;
+                case PegasusGenes.SKIN_VOID -> SoundEvents.ENDERMAN_TELEPORT;
+                default -> SoundEvents.FIRECHARGE_USE;
+            };
+            playSound(roar, 1.3f, 0.6f + random.nextFloat() * 0.2f);
         }
     }
 

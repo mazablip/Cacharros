@@ -11,12 +11,12 @@ import net.minecraft.world.entity.player.Inventory;
 
 /** Aspectos del fénix: el ave a la izquierda y un botón por aspecto. */
 public class PhoenixSkinScreen extends AbstractContainerScreen<PhoenixSkinMenu> {
-    private static final int[] SWATCH = {0xFFF2720A, 0xFF22A8FF, 0xFF3E9A5A};
+    private static final int[] SWATCH = {0xFFF2720A, 0xFF22A8FF, 0xFF3E9A5A, 0xFFC8F0FF, 0xFF7A24B0};
 
     public PhoenixSkinScreen(PhoenixSkinMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = 280;
-        imageHeight = 162;
+        imageHeight = 176;
     }
 
     private boolean over(double mx, double my, int row) {
@@ -27,7 +27,7 @@ public class PhoenixSkinScreen extends AbstractContainerScreen<PhoenixSkinMenu> 
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        for (int i = 0; button == 0 && i < PegasusGenes.SKIN_COUNT; i++) {
+        for (int i = 0; button == 0 && i < PegasusGenes.PHOENIX_SKINS; i++) {
             if (over(mx, my, i)) {
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, i);
                 minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
@@ -43,11 +43,11 @@ public class PhoenixSkinScreen extends AbstractContainerScreen<PhoenixSkinMenu> 
         int y = topPos;
         PegasusUi.panel(g, x, y, imageWidth, imageHeight, 0xFF3A2B54, 0xFF5A4580, 0xFF2B1F3F, 0xFF1A1228);
         g.drawString(font, title, x + 8, y + 7, PegasusUi.INK, false);
-        PegasusUi.inset(g, x + 8, y + 20, 132, 134, 0xFF22183A, 0xFF1A1228);
+        PegasusUi.inset(g, x + 8, y + 20, 132, 148, 0xFF22183A, 0xFF1A1228);
         if (minecraft.level != null && minecraft.level.getEntity(menu.entityId()) instanceof LivingEntity phoenix) {
-            InventoryScreen.renderEntityInInventoryFollowsMouse(g, x + 9, y + 21, x + 139, y + 153, 22, 0.0625f, mouseX, mouseY, phoenix);
+            InventoryScreen.renderEntityInInventoryFollowsMouse(g, x + 9, y + 21, x + 139, y + 167, 22, 0.0625f, mouseX, mouseY, phoenix);
         }
-        for (int i = 0; i < PegasusGenes.SKIN_COUNT; i++) {
+        for (int i = 0; i < PegasusGenes.PHOENIX_SKINS; i++) {
             int by = y + 22 + i * 30;
             boolean on = i == menu.skin();
             PegasusUi.panel(g, x + 146, by, 126, 26, on ? 0xFF7C5CB8 : over(mouseX, mouseY, i) ? 0xFF54407A : 0xFF45346A,

@@ -49,6 +49,21 @@ public final class PhoenixFire {
         target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
     }
 
+    /** El aliento de escarcha: apaga, congela y deja casi parado. */
+    public static void freeze(LivingEntity target) {
+        if (target instanceof Player player && (player.isCreative() || player.isSpectator())) return;
+        target.clearFire();
+        target.setTicksFrozen(target.getTicksRequiredToFreeze() + 100);
+        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 80, 3));
+    }
+
+    /** El aliento del vacío: levanta del suelo y oscurece la vista. */
+    public static void abyss(LivingEntity target) {
+        if (target instanceof Player player && (player.isCreative() || player.isSpectator())) return;
+        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.LEVITATION, 40, 1));
+        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DARKNESS, 80, 0));
+    }
+
     public static void ignite(LivingEntity target) {
         if (target instanceof Player player && (player.isCreative() || player.isSpectator())) return;
         target.addTag(TAG);

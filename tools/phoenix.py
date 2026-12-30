@@ -27,9 +27,9 @@ STOPS = [(0.00, (48, 2, 18)), (0.14, (96, 6, 22)), (0.28, (158, 16, 20)), (0.42,
 TEAL = [(10, 38, 74), (20, 92, 150), (36, 170, 200), (176, 250, 236)]
 
 
-# Aspectos: 0 el de siempre, 1 fuego azul, 2 alma condenada. Cambian la paleta y algunos detalles.
-FIRE, SOUL = 1, 2
-SKIN_NAMES = ('', '_fire', '_soul')
+# Aspectos: 0 el de siempre, 1 fuego azul, 2 alma condenada, 3 escarcha, 4 vacío. Cambian la paleta y algunos detalles.
+FIRE, SOUL, FROST, ABYSS = 1, 2, 3, 4
+SKIN_NAMES = ('', '_fire', '_soul', '_frost', '_void')
 SKIN = 0
 PALETTES = (
     (STOPS, TEAL),
@@ -41,6 +41,14 @@ PALETTES = (
       (0.56, (36, 106, 66)), (0.70, (58, 148, 88)), (0.82, (98, 198, 118)), (0.92, (156, 240, 152)),
       (1.00, (224, 255, 210))],
      [(2, 8, 5), (12, 44, 28), (96, 222, 118), (214, 255, 196)]),
+    ([(0.00, (14, 28, 60)), (0.14, (28, 54, 98)), (0.28, (46, 86, 136)), (0.42, (74, 124, 172)),
+      (0.56, (110, 166, 204)), (0.70, (150, 204, 230)), (0.82, (190, 230, 244)), (0.92, (224, 246, 253)),
+      (1.00, (255, 255, 255))],
+     [(16, 44, 88), (48, 110, 170), (120, 220, 255), (240, 254, 255)]),
+    ([(0.00, (4, 1, 10)), (0.14, (12, 4, 28)), (0.28, (26, 9, 52)), (0.42, (46, 14, 84)),
+      (0.56, (76, 24, 124)), (0.70, (118, 36, 168)), (0.82, (172, 62, 210)), (0.92, (224, 128, 244)),
+      (1.00, (252, 222, 255))],
+     [(2, 0, 6), (92, 24, 140), (214, 84, 240), (255, 214, 255)]),
 )
 
 
@@ -231,8 +239,8 @@ def vane(axis, base, tip, seed=0, round_tip=False, eye=False, ragged=True, sign=
                 t = 1 - t
             cross = (pt[2] - o[2]) / s[2] * 2 - 1
         c = flame_feather(t, cross, base, tip, seed, round_tip, ragged)
-        if c and eye and SKIN == SOUL:
-            return ghost_face(t, cross) or c
+        if c and eye and SKIN in TAIL_MARKS:
+            return TAIL_MARKS[SKIN](t, cross) or c
         if c and eye:
             # Ojo de pavo real: oro, azul profundo y corazón turquesa.
             r = math.hypot(cross * 1.05, (t - 0.66) * 3.6)
@@ -618,19 +626,238 @@ def soul_pixel(c, face, i, j, fw, fh, pt, col, part):
     return mix(col, VOID, 0.62 - 0.55 * smooth(x * 0.25, y * 0.25, z * 0.18)), 0
 
 
+def flake_mark(t, cross):
+    """En los «ojos» de la cola de escarcha: un copo de nieve sobre hielo oscuro."""
+    u, v = cross, (t - 0.65) * 3.6
+    r = math.hypot(u, v)
+    if r > 1.22:
+        return None
+    if r > 1.04:
+        return TEAL[1]
+    turn = (math.atan2(v, u) - math.pi / 2 + math.pi / 6) % (math.pi / 3) - math.pi / 6
+    if r < 0.24:
+        return TEAL[2]
+    if r < 0.96 and r * abs(math.sin(turn)) < 0.13:
+        return TEAL[3]
+    if 0.55 < r < 0.74 and r * abs(math.sin(turn)) < 0.32:
+        return TEAL[2]                               # ramitas
+    return TEAL[0]
+
+
+def eclipse_mark(t, cross):
+    """En los «ojos» de la cola del vacío: un agujero negro con su corona y su disco."""
+    u, v = cross, (t - 0.65) * 4.0
+    r = math.hypot(u * 1.05, v)
+    if r < 0.56:
+        return TEAL[0]
+    if r < 0.74:
+        return TEAL[3]
+    if abs(v - u * 0.35) < 0.16 and r < 1.35:
+        return TEAL[2]
+    if r < 0.9:
+        return TEAL[2]
+    if r < 1.1:
+        return TEAL[1]
+    return None
+
+
+TAIL_MARKS = {SOUL: ghost_face, FROST: flake_mark, ABYSS: eclipse_mark}
+
+
+def facets(x, y, z, size):
+    """Cristales: tono de la cara del cristal más cercano (0 a 1) y distancia a su arista."""
+    x, y, z = x / size, y / size, z / size
+    ix, iy, iz = math.floor(x), math.floor(y), math.floor(z)
+    best, second, tone = 9.0, 9.0, 0.0
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                a, b, c = ix + dx, iy + dy, iz + dz
+                d = math.dist((x, y, z), (a + noise(a, b, c, 1), b + noise(a, b, c, 2), c + noise(a, b, c, 3)))
+                if d < best:
+                    best, second, tone = d, best, noise(a, b, c, 4)
+                elif d < second:
+                    second = d
+    return tone, second - best
+
+
+FROSTY = [(0.0, (14, 28, 60)), (0.25, (36, 72, 122)), (0.45, (76, 130, 180)), (0.62, (128, 186, 220)),
+          (0.78, (180, 224, 242)), (0.9, (220, 244, 253)), (1.0, (255, 255, 255))]
+SNOWFLAKE = (
+    '....#....',
+    '..#.#.#..',
+    '.#.###.#.',
+    '..#.#.#..',
+    '###.o.###',
+    '..#.#.#..',
+    '.#.###.#.',
+    '..#.#.#..',
+    '....#....',
+)
+
+
+def emblem(c, face, part, x, y):
+    """El pecho (y el arranque del cuello, que lo tapa en parte): coordenadas centradas para un dibujo, o None."""
+    if face != 'front' or not (part == 'chest' or (part == 'neck' and c.s[0] == 11)):
+        return None
+    return x, y - (0.5 if part == 'chest' else -2.5)
+
+
+def frost_pixel(c, face, i, j, fw, fh, pt, col, part):
+    """Escarcha: cristales de hielo, nieve en el lomo, carámbanos y un copo en el pecho."""
+    x, y, z = pt
+    if col in TEAL:
+        return col, 0.9 if col in TEAL[2:] else 0
+    seed = int(c.o[0] * 3 + c.o[2] * 5 + c.s[2])
+    tone, edge = facets(x + c.o[0], y, z * 0.55, 3.2)
+    detail = (lum(col) - 0.5) * 0.3
+    if part in ('leg', 'thigh'):
+        v = 0.04 + lum(col) * 0.75 + (tone - 0.5) * 0.14
+        out = ramp(FROSTY, max(0.0, min(1.0, v)))
+        if part == 'thigh' and y < 0:
+            out = mix(out, ramp(FROSTY, 0.55), -y / 4)
+        return out, 0
+    if part in ('beak', 'jaw'):
+        if part == 'jaw' and face in ('west', 'east') and j == 0:
+            return ((255, 255, 255) if i % 2 == 0 else (30, 64, 108)), 0
+        return ramp(FROSTY, max(0.0, min(1.0, 0.05 + lum(col) * 0.95 + (0.12 if face == 'top' else 0)))), 0
+    if part == 'brow':
+        return ((255, 255, 255) if face == 'top' else ramp(FROSTY, 0.78 - (i % 3 == 0) * 0.2)), 0
+    if part == 'head':
+        if face in ('west', 'east'):
+            ez, ey = z + 3.0, y + 3.4
+            if abs(ey) < 1.1 and abs(ez) < 1.6:
+                return ((255, 255, 255) if abs(ez) < 0.6 else (64, 208, 255)), 1.0
+            if (ez / 2.9) ** 2 + (ey / 2.3) ** 2 < 1:
+                return (20, 46, 92), 0
+        if face == 'front' and -5.5 < y < -3.2 and 1 < abs(x) < 4.5:
+            return (96, 220, 255), 0.9
+        v = 0.86 - max(0.0, z + 1) * 0.05 + (tone - 0.5) * 0.2 + (0.1 if edge < 0.13 else 0)
+    elif part == 'feather':
+        t = c.paint.along(pt, c.o, c.s)
+        across = x + y if c.s[2] >= c.s[0] else z
+        if t > 0.7 and (t - 0.7) / 0.3 > 0.3 + tongue(across * 0.5, seed):
+            return None, 0                          # punta en carámbano
+        v = 0.24 + t * 0.56 + (tone - 0.5) * 0.32 + detail
+        v += 0.22 if edge < 0.1 else 0
+    else:
+        spot = emblem(c, face, part, x, y)
+        if spot:
+            u, h = math.floor(spot[0] + 0.5), math.floor(spot[1] + 0.5)
+            if abs(u) <= 4 and abs(h) <= 4:
+                k = SNOWFLAKE[h + 4][u + 4]
+                if k == '#':
+                    return (236, 255, 255), 0.8
+                if k == 'o':
+                    return (64, 208, 255), 1.0
+            if abs(u) <= 5 and abs(h) <= 5:
+                return ramp(FROSTY, 0.2 + tone * 0.14), 0
+        if face == 'top':
+            v = 0.9 + (tone - 0.5) * 0.16 + (noise(i, j, 33) - 0.5) * 0.1
+        else:
+            k = 1.0 if face == 'bottom' else (j + 0.5) / fh
+            v = 0.66 - k * 0.3 + (tone - 0.5) * 0.36 + detail + (0.2 if edge < 0.13 else 0)
+            # Nieve acumulada arriba, que cuelga en carámbanos.
+            along = z if face in ('west', 'east') else x
+            drip = tongue(along * 0.5 + noise(seed, 8), 9)
+            if face != 'bottom' and j < 1 + drip * fh * 0.55:
+                v = 0.95 + (noise(i, j, 3) - 0.5) * 0.1
+    if noise(int(x * 2), int(y * 2), int(z * 2), seed, 71) > 0.978:
+        return (255, 255, 255), 0.8                  # destello
+    return ramp(FROSTY, max(0.0, min(1.0, v))), (0.15 if v > 0.93 else 0)
+
+
+NEBULA = [(0.0, (6, 2, 14)), (0.3, (18, 6, 40)), (0.5, (50, 14, 92)), (0.68, (108, 30, 158)),
+          (0.84, (196, 70, 222)), (1.0, (252, 208, 255))]
+ENDSTONE = (222, 224, 160)
+
+
+def void_pixel(c, face, i, j, fw, fh, pt, col, part):
+    """Vacío del End: noche casi negra con nebulosas y estrellas, ojos de enderman y un remolino en el pecho."""
+    x, y, z = pt
+    if col in TEAL:
+        return col, 0.9 if col in TEAL[2:] else 0
+    seed = int(c.o[0] * 3 + c.o[2] * 5 + c.s[2])
+    cloud = smooth(x * 0.2 + 31 + c.o[0] * 0.1, y * 0.2, z * 0.11)
+    blue = smooth(x * 0.16, y * 0.16 + 50, z * 0.14)
+    if part in ('leg', 'thigh'):
+        if lum(col) > 0.72:
+            return ENDSTONE, 0                       # garras
+        if abs(smooth(x * 0.9 + 5, y * 0.5, z * 0.9) - 0.5) < 0.035:
+            return (176, 64, 226), 0.8               # grietas
+        return ramp([(0, (2, 0, 4)), (0.6, (18, 10, 28)), (1, (58, 38, 82))], lum(col)), 0
+    if part in ('beak', 'jaw'):
+        if part == 'jaw' and face in ('west', 'east') and j == 0:
+            return (ENDSTONE if i % 2 == 0 else (2, 0, 4)), 0
+        return ramp([(0, (4, 1, 8)), (0.5, (30, 14, 52)), (0.78, (86, 46, 130)), (1, (188, 140, 236))], lum(col)), 0
+    if part == 'brow':
+        return ((188, 90, 232), 0.6) if face == 'top' else ((26, 10, 44), 0)
+    if part == 'head':
+        if face in ('west', 'east'):
+            ez, ey = z + 3.0, y + 3.4
+            if abs(ey) < 0.8 and abs(ez) < 2.6:
+                return ((252, 214, 255) if abs(ez) < 0.9 else (224, 110, 250)), 1.0
+            if abs(ey) < 1.9 and abs(ez) < 3.6:
+                return (2, 0, 4), 0
+        if face == 'front' and -5.2 < y < -3.6 and 0.8 < abs(x) < 4.6:
+            return (224, 110, 250), 1.0
+        v = 0.14 + max(0.0, cloud - 0.5) * 0.8 + (noise(i, j, 7) - 0.5) * 0.08
+        return ramp(NEBULA, max(0.0, min(1.0, v))), 0
+    if part == 'bone':
+        if int(math.floor(x)) % 7 == 0:
+            return (206, 108, 240), 0.8
+        return ramp(NEBULA, 0.14 + noise(i, j, 13) * 0.14), 0
+    spot = emblem(c, face, part, x, y)
+    if spot:
+        r = math.hypot(*spot) / 5.4
+        if r < 1:
+            if r < 0.2:
+                return (0, 0, 0), 0
+            if r < 0.37:
+                return (255, 220, 255), 1.0
+            arm = math.sin(math.atan2(spot[1], spot[0]) * 3 + r * 8)
+            if arm > 0.2:
+                return ramp(NEBULA, 0.98 - r * 0.32), 0.7
+            return ramp(NEBULA, 0.3 - r * 0.2), 0
+    detail = max(0.0, lum(col) - 0.55) * 0.35
+    if part == 'feather':
+        t = c.paint.along(pt, c.o, c.s)
+        v = 0.1 + t * 0.36 + (cloud - 0.4) * 0.95 + detail
+        if t > 0.86:
+            v += (t - 0.86) * 4.6                    # filo encendido
+        glow = 0.6 if t > 0.92 else 0
+    else:
+        v = 0.13 + max(0.0, cloud - 0.34) * 1.7 + detail
+        glow = 0
+    out = ramp(NEBULA, max(0.0, min(1.0, v)))
+    if blue > 0.5 and glow == 0:
+        out = mix(out, (24, 74, 172), (blue - 0.5) * 3.2)
+    star = noise(int(x * 2), int(y * 2), int(z * 2), seed, 97)
+    if star > 0.992:
+        return (255, 255, 255), 1.0
+    if star > 0.977:
+        return ((150, 214, 255) if star > 0.984 else (236, 160, 255)), 0.7
+    return out, glow
+
+
+HOT = {FIRE: [(30, 70, 210), (50, 160, 255), (200, 250, 255)],
+       SOUL: [(30, 130, 60), (90, 220, 110), (214, 255, 180)],
+       FROST: [(70, 130, 184), (150, 212, 242), (242, 255, 255)],
+       ABYSS: [(74, 22, 132), (182, 62, 232), (250, 204, 255)]}
+PAINTERS = {FIRE: fire_pixel, SOUL: soul_pixel, FROST: frost_pixel, ABYSS: void_pixel}
+
+
 def skin_pixel(c, face, i, j, fw, fh, pt, col):
     part = getattr(c.paint, 'kind', 'ash')
     ember = col in EMBER
-    hot = [(30, 70, 210), (50, 160, 255), (200, 250, 255)] if SKIN == FIRE else [(30, 130, 60), (90, 220, 110), (214, 255, 180)]
+    hot = HOT[SKIN]
     if ember:
         return hot[EMBER.index(col)], 0.6
     if part == 'ash':
         return col, 0
     if part == 'lost':
         return ramp([(0, VOID), (0.3, hot[0]), (0.65, hot[1]), (1, hot[2])], lum(col)), 0.4
-    if SKIN == FIRE:
-        return fire_pixel(c, face, i, j, fw, fh, pt, col, part)
-    return soul_pixel(c, face, i, j, fw, fh, pt, col, part)
+    return PAINTERS[SKIN](c, face, i, j, fw, fh, pt, col, part)
 
 
 # ---------------------------------------------------------------- modelo
@@ -1148,7 +1375,7 @@ def main():
     glow.save(ROOT + 'entity/phoenix_glow.png')
     feather_item()
     skins = []
-    for n in (FIRE, SOUL):
+    for n in PAINTERS:
         use_skin(n)
         skin, shine = paint_all(unique)
         skin.save(ROOT + 'entity/phoenix%s.png' % SKIN_NAMES[n])

@@ -15,7 +15,7 @@ Pegaso (`Pegasus extends Horse`, todo en `src/main/java/com/voley/`):
 - Jinete: `PegasusSeat` + mixins en `com.voley.mixin` (`voley.mixins.json`) giran el dibujo del jinete con el pegaso y abren la vista en el acelerón.
 - Sin jinete en el aire planea despacio hasta el suelo. Alas: postura de reposo y abierta en `PegasusWingsModel`.
 - Skins (gen `SKIN`, solo desde el editor, pestaña Skin): 1 fuego azul, 2 alma condenada; texturas y brillo generados en `PegasusTextures`; montado, R escupe (`Pegasus.breathe`, `PhoenixFire.blast`, partículas en `PhoenixControls.jet`).
-- El fénix tiene las mismas skins (`Phoenix.SKIN`), con textura propia: `tools/phoenix.py` genera también `phoenix_fire*.png` y `phoenix_soul*.png` (vista previa: `..._fire.png` y `..._soul.png` junto a la normal). Se eligen con el editor de genes (`PhoenixSkinMenu/Screen`); aliento y chispas del color de la skin.
+- El fénix tiene las mismas skins (`Phoenix.SKIN`), con textura propia: `tools/phoenix.py` genera también `phoenix_fire*.png` y `phoenix_soul*.png` (vista previa: `..._fire.png` y `..._soul.png` junto a la normal). Se eligen con el editor de genes (`PhoenixSkinMenu/Screen`); aliento y chispas del color de la skin. Solo el fénix tiene además 3 escarcha (congela) y 4 vacío del End (levita): pintores `frost_pixel`/`void_pixel`.
 - UI: `PegasusHud` (alitas de estamina como las burbujas), `PegasusDnaMenu/Screen` (analizador), `PegasusEditorMenu/Screen` (editor creativo, ids de botón < 127), `PegasusUi` (dibujo común).
 
 ## Flujo de trabajo (IMPORTANTE)
