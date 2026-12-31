@@ -303,6 +303,7 @@ public class Shots implements ClientModInitializer {
         skinScript(mc);
         phoenixSkinScript(mc);
         birdHouseScript(mc);
+        scoreDropScript(mc);
     }
 
     // ---------- Campanilla y pelota elegida ----------
@@ -4124,6 +4125,36 @@ public class Shots implements ClientModInitializer {
         }
         check(2, "buitre_ataca_al_jugador_herido", () -> OK_B);
         cmd(1, "kill @e[type=!player]", "gamerule naturalRegeneration true", "gamemode spectator @a");
+    }
+
+    /** El marcador ocupa dos bloques, pero al romperlo por cualquiera de los dos solo debe salir un objeto. */
+    private void scoreDropScript(Minecraft mc) {
+        String[] place = {"kill @e[type=!player]", "setblock 840 -60 600 minecraft:air", "setblock 839 -60 600 minecraft:air",
+                "setblock 840 -60 600 voley:scoreboard[facing=north,part=left]",
+                "setblock 839 -60 600 voley:scoreboard[facing=north,part=right]"};
+        cmd(5, "kill @e[type=!player]", "clear @a", "gamemode survival @a", "tp @a 840.5 -60 592.5 0 20");
+        String[] mode = {"survival", "survival", "creative", "creative"};
+        int[] half = {840, 839, 840, 839};
+        int[] expected = {1, 1, 0, 0};
+        String[] name = {"marcador_suelta_uno_izquierda", "marcador_suelta_uno_derecha",
+                "marcador_creativo_izquierda_no_suelta", "marcador_creativo_derecha_no_suelta"};
+        for (int i = 0; i < 4; i++) {
+            int x = half[i], want = expected[i];
+            String test = name[i];
+            cmd(10, "gamemode " + mode[i] + " @a");
+            cmd(3, place);
+            server(10, () -> serverPlayer().gameMode.destroyBlock(new BlockPos(x, -60, 600)));
+            server(5, () -> {
+                int got = serverPlayer().serverLevel().getEntitiesOfClass(ItemEntity.class,
+                        new AABB(836, -61, 597, 844, -57, 604), e -> e.getItem().is(Voley.SCOREBOARD_ITEM))
+                        .stream().mapToInt(e -> e.getItem().getCount()).sum();
+                boolean gone = serverPlayer().level().getBlockState(new BlockPos(839, -60, 600)).isAir()
+                        && serverPlayer().level().getBlockState(new BlockPos(840, -60, 600)).isAir();
+                LOG.info("SHOTS INFO {} objetos={}", test, got);
+                LOG.info("SHOTS {} {}", got == want && gone ? "PASS" : "FAIL", test);
+            });
+        }
+        cmd(5, "kill @e[type=!player]", "gamemode spectator @a");
     }
 
     private static void dropSeeds(double x, double z, int count) {
