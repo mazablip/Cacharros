@@ -1,89 +1,76 @@
-"""Texturas 16x16 de la caseta de pájaro: tablas solapadas, frente con agujero (vacío u ocupado), tejas y listón.
-
-Los modelos toman de cada textura el trozo que coincide con la posición de la cara; el frente usa x 3..12, y 4..10.
-"""
+"""Modelos de la caseta de pájaro (texturas vanilla: casita de aldea) y sus dos texturas propias del agujero."""
+import json
 import os
-import random
 
 from PIL import Image
 
-OUT = os.path.join(os.path.dirname(__file__), '..', 'src', 'main', 'resources', 'assets', 'voley', 'textures', 'block')
+ASSETS = os.path.join(os.path.dirname(__file__), '..', 'src', 'main', 'resources', 'assets', 'voley')
+
+TEXTURES = {
+    'wall': 'minecraft:block/oak_planks',
+    'beam': 'minecraft:block/oak_log',
+    'beam_end': 'minecraft:block/oak_log_top',
+    'base': 'minecraft:block/spruce_planks',
+    'roof': 'minecraft:block/dark_oak_planks',
+    'particle': 'minecraft:block/oak_planks',
+}
 
 
-def shade(colour, delta):
-    return tuple(max(0, min(255, c + delta)) for c in colour) + (255,)
+def box(start, end, side, cap=None):
+    faces = {face: {'texture': '#' + side} for face in ('north', 'south', 'east', 'west')}
+    for face in ('up', 'down'):
+        faces[face] = {'texture': '#' + (cap or side)}
+    return {'from': start, 'to': end, 'faces': faces}
 
 
-def wood():
-    """Tablas horizontales de 3 px: canto claro arriba, sombra del solape abajo, veta, nudos y clavos."""
-    rng = random.Random(11)
-    img = Image.new('RGBA', (16, 16))
-    tones = [(186, 134, 78), (172, 121, 68), (194, 143, 86)]
-    for y in range(16):
-        board, row = (y + 2) // 3, (y + 2) % 3
-        base = tones[board % len(tones)]
-        streak = 0
-        for x in range(16):
-            if rng.random() < 0.3:
-                streak = rng.choice((-12, -5, 0, 6))
-            img.putpixel((x, y), shade(base, streak + (16, 0, -38)[row]))
-        if row == 1:
-            img.putpixel(((board * 7 + 3) % 16, y), shade(base, -52))
-    for x in (3, 12):
-        for y in range(2, 16, 3):
-            img.putpixel((x, y), (78, 74, 80, 255))
-    return img
+def house(z, wall):
+    """Casita con el fondo en z+13; z=3 la pega a la pared."""
+    back = lambda v: min(16, v + z)
+    parts = [box([2, 3, back(2)], [14, 4, back(14)], 'base')]
+    parts.append(box([4, 4, back(4)], [12, 10, back(12)], 'wall'))
+    for x in (3, 11):
+        for depth in (3, 11):
+            parts.append(box([x, 4, back(depth)], [x + 2, 10, back(depth + 2)], 'beam', 'beam_end'))
+    # Tejado escalonado, como de escaleras, con el hastial de tablas debajo.
+    for y, left, right in ((10, 1, 15), (12, 3, 13)):
+        for x0, x1 in ((left, left + 3), (right - 3, right)):
+            parts.append(box([x0, y, back(2)], [x1, y + 2, back(14)], 'roof'))
+        parts.append(box([left + 3, y, back(4)], [right - 3, y + 2, back(12)], 'wall'))
+    parts.append(box([5, 14, back(2)], [11, 16, back(14)], 'roof'))
+    # Percha y agujero (una placa apenas saliente).
+    parts.append(box([7, 4, back(1)], [9, 5, back(3)], 'base'))
+    parts.append({'from': [6, 5, back(4) - 0.05], 'to': [10, 9, back(4)],
+                  'faces': {'north': {'texture': '#hole', 'uv': [0, 0, 16, 16]}}})
+    if wall:
+        parts.append(box([7, 0, 14], [9, 3, 16], 'base'))
+        parts.append(box([7, 2, 10], [9, 3, 14], 'base'))
+    else:
+        parts.append(box([6, 0, 6], [10, 3, 10], 'beam', 'beam_end'))
+    return parts
 
 
-def front(occupied):
-    img = wood()
-    hole = {'o': (228, 182, 116), 'r': (146, 98, 52), 'd': (66, 40, 22), 'k': (22, 14, 12), 'K': (44, 28, 20)}
-    rows = ('.oooo.', 'odkkdr', 'okkkkr', 'okkkkr', 'oKkkKr', '.rrrr.')
-    for dy, row in enumerate(rows):
-        for dx, ch in enumerate(row):
-            if ch != '.':
-                img.putpixel((5 + dx, 4 + dy), hole[ch] + (255,))
+def hole(occupied):
+    """Agujero cuadrado de 4x4 píxeles; ocupado, asoman ojos y pico."""
+    img = Image.new('RGBA', (4, 4), (28, 18, 10, 255))
+    for x in range(4):
+        img.putpixel((x, 3), (52, 36, 20, 255))
     if occupied:
-        for x, y, colour in ((6, 6, (255, 232, 120)), (9, 6, (255, 232, 120)), (7, 7, (240, 150, 36)), (8, 7, (240, 150, 36))):
+        for x, y, colour in ((0, 1, (255, 232, 120)), (3, 1, (255, 232, 120)), (1, 2, (240, 150, 36)), (2, 2, (240, 150, 36))):
             img.putpixel((x, y), colour + (255,))
-    return img
-
-
-def roof():
-    """Tejas redondeadas al tresbolillo."""
-    img = Image.new('RGBA', (16, 16))
-    reds = [(178, 58, 46), (192, 68, 50), (164, 48, 44)]
-    for x in range(16):
-        for y in range(16):
-            course = y // 3
-            u = (x + 2 * (course % 2)) % 4
-            tile = (x + 2 * (course % 2)) // 4
-            base = reds[(tile * 2 + course) % len(reds)]
-            delta = (30, 4, -16)[y % 3]
-            if u == 3:
-                delta = -55
-            elif y % 3 == 2 and u in (0, 2):
-                delta = -55
-            elif u == 0:
-                delta += 14
-            img.putpixel((x, y), shade(base, delta))
-    return img
-
-
-def trim():
-    rng = random.Random(5)
-    img = Image.new('RGBA', (16, 16))
-    for x in range(16):
-        for y in range(16):
-            delta = rng.randint(-6, 6) + (18 if y % 4 == 0 else -14 if y % 4 == 3 else 0)
-            img.putpixel((x, y), shade((104, 66, 40), delta))
-    return img
+    return img.resize((16, 16), Image.NEAREST)
 
 
 def main():
-    os.makedirs(OUT, exist_ok=True)
-    for name, img in (('wood', wood()), ('front', front(False)), ('occupied', front(True)), ('roof', roof()), ('trim', trim())):
-        img.save(os.path.join(OUT, 'birdhouse_%s.png' % name))
+    textures = os.path.join(ASSETS, 'textures', 'block')
+    hole(False).save(os.path.join(textures, 'birdhouse_hole.png'))
+    hole(True).save(os.path.join(textures, 'birdhouse_hole_occupied.png'))
+    for suffix, z, wall in (('', 0, False), ('_wall', 3, True)):
+        for state, texture in (('', 'birdhouse_hole'), ('_occupied', 'birdhouse_hole_occupied')):
+            model = {'parent': 'minecraft:block/block',
+                     'textures': dict(TEXTURES, hole='voley:block/' + texture),
+                     'elements': house(z, wall)}
+            with open(os.path.join(ASSETS, 'models', 'block', 'birdhouse%s%s.json' % (suffix, state)), 'w') as out:
+                json.dump(model, out, indent=1)
 
 
 if __name__ == '__main__':
