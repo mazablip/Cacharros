@@ -471,6 +471,12 @@ public abstract class FlyingBird extends PathfinderMob {
         setPersistenceRequired();
     }
 
+    /** Aparece ya metida en la caseta (venía guardada dentro del objeto). */
+    void moveIn(BlockPos pos, BlockState state) {
+        setHouse(pos);
+        enter(state);
+    }
+
     /** La llaman a la puerta: sale y deja de estar mandada a quedarse. */
     public void callOut() {
         sitting = false;

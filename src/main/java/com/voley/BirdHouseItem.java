@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.Block;
 public class BirdHouseItem extends BlockItem {
     public static final String BIRD = "Bird";
     private static final String KIND = "Kind";
+    /** El ave entera, cuando se rompió la caseta con ella dentro. */
+    public static final String STORED = "Stored";
 
     public BirdHouseItem(Block block) {
         super(block, new Properties().stacksTo(1));
@@ -31,6 +33,11 @@ public class BirdHouseItem extends BlockItem {
         if (!(target instanceof FlyingBird bird)) return InteractionResult.PASS;
         if (player.level().isClientSide) return InteractionResult.SUCCESS;
         ItemStack held = player.getItemInHand(hand);
+        // Con un ave dentro no se cambia ni se borra: se perdería.
+        if (Links.data(held).contains(STORED)) {
+            player.displayClientMessage(Component.translatable("message.voley.birdhouse.ocupada").withStyle(ChatFormatting.RED), true);
+            return InteractionResult.SUCCESS;
+        }
         if (player.isShiftKeyDown()) {
             Links.edit(held, tag -> {
                 tag.remove(BIRD);
@@ -61,6 +68,9 @@ public class BirdHouseItem extends BlockItem {
         if (Links.uuid(stack, BIRD) != null) {
             lines.add(Component.translatable("item.voley.asociado", Links.to(stack, Links.data(stack).getString(KIND)))
                     .withStyle(ChatFormatting.AQUA));
+        }
+        if (Links.data(stack).contains(STORED)) {
+            lines.add(Component.translatable("block.voley.birdhouse.dentro").withStyle(ChatFormatting.GOLD));
         }
         if (!Voley.SHIFT.getAsBoolean()) {
             lines.add(Component.translatable("item.voley.shift").withStyle(ChatFormatting.DARK_GRAY));

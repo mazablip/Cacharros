@@ -1810,7 +1810,34 @@ public class Shots implements ClientModInitializer {
                 .getEntitiesOfClass(ItemEntity.class, new AABB(896, -61, 900, 904, -56, 905),
                         e -> e.getItem().is(Voley.BIRDHOUSE_ITEM)).stream()
                 .anyMatch(e -> LODGER.getUUID().equals(com.voley.Links.uuid(e.getItem(), "Bird"))));
+        // Rota con el ave dentro: se va con el objeto. Gorrión: a mano. Buitre: quitándole la pared.
+        cmd(3, "kill @e[type=item]", "time set midnight", "clear @a", "tp @a 897.5 -60 899.0 0 30");
+        check(300, "vuelven_a_entrar", () -> TENANT.housed() && ROOMER.housed());
+        then(5, () -> mc.gameMode.startDestroyBlock(new BlockPos(897, -60, 901), Direction.NORTH));
+        check(10, "rota_a_mano_el_gorrion_va_dentro", () -> TENANT.isRemoved() && storedIn(TENANT) != null);
+        cmd(3, "setblock 902 -59 904 minecraft:air");
+        check(10, "sin_pared_el_buitre_va_dentro", () -> ROOMER.isRemoved() && storedIn(ROOMER) != null);
+        server(5, () -> serverPlayer().setItemInHand(InteractionHand.MAIN_HAND, storedIn(TENANT).copy()));
+        shot(20, "247_caseta_con_ave_en_la_mano");
+        then(5, () -> mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(
+                new Vec3(897.5, -60, 901.5), Direction.UP, new BlockPos(897, -61, 901), false)));
+        check(10, "al_colocarla_el_gorrion_sigue_dentro", () -> serverPlayer().serverLevel().getEntity(TENANT.getUUID())
+                instanceof com.voley.Sparrow back && back.housed() && back.isTamed()
+                && new BlockPos(897, -60, 901).equals(back.house()));
+        cmd(3, "kill @e[type=item]", "clear @a", "time set noon", "tp @a 897.5 -60 899.2 0 15");
+        then(1, () -> mc.options.hideGui = true);
+        shot(30, "248_caseta_de_cerca");
+        then(1, () -> mc.options.hideGui = false);
         cmd(3, "kill @e[type=!player]");
+    }
+
+    /** El objeto caseta tirado en el suelo que lleva dentro a esta ave. */
+    private static ItemStack storedIn(Entity bird) {
+        return serverPlayer().serverLevel()
+                .getEntitiesOfClass(ItemEntity.class, new AABB(894, -61, 896, 908, -55, 908),
+                        e -> com.voley.Links.data(e.getItem()).getCompound("Stored").hasUUID("UUID")
+                                && com.voley.Links.data(e.getItem()).getCompound("Stored").getUUID("UUID").equals(bird.getUUID()))
+                .stream().map(ItemEntity::getItem).findFirst().orElse(null);
     }
 
     /** Se asocia la caseta con un clic de verdad al ave y se coloca en la cara dada del bloque. */

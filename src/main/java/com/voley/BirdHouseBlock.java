@@ -12,6 +12,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -45,11 +47,11 @@ public class BirdHouseBlock extends BaseEntityBlock {
     public static final BooleanProperty WALL = BooleanProperty.create("wall");
     public static final BooleanProperty OCCUPIED = BooleanProperty.create("occupied");
 
-    private static final VoxelShape FLOOR = Block.box(2, 0, 2, 14, 16, 14);
-    private static final VoxelShape NORTH = Block.box(2, 3, 5, 14, 15, 16);
-    private static final VoxelShape SOUTH = Block.box(2, 3, 0, 14, 15, 11);
-    private static final VoxelShape EAST = Block.box(0, 3, 2, 11, 15, 14);
-    private static final VoxelShape WEST = Block.box(5, 3, 2, 16, 15, 14);
+    private static final VoxelShape FLOOR = Block.box(1, 0, 1, 15, 16, 15);
+    private static final VoxelShape NORTH = Block.box(1, 1, 4, 15, 16, 16);
+    private static final VoxelShape SOUTH = Block.box(1, 1, 0, 15, 16, 12);
+    private static final VoxelShape EAST = Block.box(0, 1, 1, 12, 16, 15);
+    private static final VoxelShape WEST = Block.box(4, 1, 1, 16, 16, 15);
 
     public BirdHouseBlock(Properties properties) {
         super(properties);
@@ -130,12 +132,33 @@ public class BirdHouseBlock extends BaseEntityBlock {
 
     @Override
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        ItemStack stack = new ItemStack(Voley.BIRDHOUSE_ITEM);
-        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof BirdHouseBlockEntity house) {
-            CompoundTag link = house.data();
-            if (!link.isEmpty()) stack.set(DataComponents.CUSTOM_DATA, CustomData.of(link));
+        if (!(params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof BirdHouseBlockEntity house)) {
+            return List.of(new ItemStack(Voley.BIRDHOUSE_ITEM));
         }
-        return List.of(stack);
+        // Sin botín de bloques el objeto no saldría: el ave se queda en el mundo.
+        if (params.getLevel().getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)) house.capture();
+        return List.of(drop(house));
+    }
+
+    private static ItemStack drop(BirdHouseBlockEntity house) {
+        ItemStack stack = new ItemStack(Voley.BIRDHOUSE_ITEM);
+        CompoundTag link = house.data();
+        if (!link.isEmpty()) stack.set(DataComponents.CUSTOM_DATA, CustomData.of(link));
+        // Con el ave dentro, el icono enseña sus ojos.
+        if (link.contains(BirdHouseItem.STORED)) stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(1));
+        return stack;
+    }
+
+    /** La rompe un jugador: el ave que esté dentro se va con el objeto, también en creativo. */
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof BirdHouseBlockEntity house
+                && level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)) {
+            house.capture();
+            // En creativo no hay botín: se suelta aquí para no perder al ave.
+            if (player.isCreative() && house.data().contains(BirdHouseItem.STORED)) popResource(level, pos, drop(house));
+        }
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override

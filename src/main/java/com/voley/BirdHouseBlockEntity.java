@@ -5,6 +5,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -26,8 +27,41 @@ public class BirdHouseBlockEntity extends BlockEntity {
 
     void link(CompoundTag link) {
         data = link.copy();
-        pending = data.hasUUID(BirdHouseItem.BIRD);
+        if (data.contains(BirdHouseItem.STORED) && release(data.getCompound(BirdHouseItem.STORED))) {
+            data.remove(BirdHouseItem.STORED);
+            pending = false;
+        } else {
+            pending = data.hasUUID(BirdHouseItem.BIRD);
+        }
         setChanged();
+    }
+
+    /** Si el ave está dentro, la guarda en los datos de la caseta (y de ahí al objeto) y la quita del mundo. */
+    void capture() {
+        FlyingBird bird = bird();
+        if (bird == null || !bird.housed() || !worldPosition.equals(bird.house())) return;
+        CompoundTag saved = new CompoundTag();
+        if (!bird.save(saved)) return;
+        // La caseta vieja no viaja con el ave.
+        saved.remove("House");
+        saved.remove("HouseWorld");
+        saved.remove("Housed");
+        data.put(BirdHouseItem.STORED, saved);
+        bird.discard();
+        setChanged();
+    }
+
+    /** Devuelve al mundo, dentro de esta caseta, al ave que venía en el objeto. */
+    private boolean release(CompoundTag saved) {
+        if (!(level instanceof ServerLevel server) || !saved.hasUUID("UUID")
+                || server.getEntity(saved.getUUID("UUID")) != null) {
+            return false;
+        }
+        if (!(EntityType.create(saved, server).orElse(null) instanceof FlyingBird bird)) return false;
+        bird.moveTo(worldPosition.getX() + 0.5, worldPosition.getY() + 0.3, worldPosition.getZ() + 0.5, bird.getYRot(), 0);
+        if (!server.addFreshEntity(bird)) return false;
+        bird.moveIn(worldPosition, getBlockState());
+        return true;
     }
 
     private FlyingBird bird() {

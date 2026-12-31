@@ -1,4 +1,6 @@
 {
+  "block.voley.birdhouse.dentro": "With the bird inside",
+  "message.voley.birdhouse.ocupada": "There is already a bird inside",
   "block.voley.birdhouse": "Bird house",
   "block.voley.birdhouse.ayuda1": "Before placing it, click a crow, vulture or sparrow",
   "block.voley.birdhouse.ayuda2": "It goes in at night, or when told to stay nearby. Click the house: it comes out",
@@ -11,7 +13,7 @@
   "message.voley.birdhouse.vacia": "No bird linked to this house",
   "message.voley.birdhouse.fuera": "Not at home",
   "guide.voley.birdhouse": "Bird house",
-  "guide.voley.birdhouse.text": "Before placing it, click a crow, vulture or sparrow.\n\nIt goes on the floor or on a wall. The bird goes in at night, or when told to stay within 16 blocks.\n\nClick the house: it comes out.",
+  "guide.voley.birdhouse.text": "Before placing it, click a crow, vulture or sparrow.\n\nIt goes on the floor or on a wall. The bird goes in at night, or when told to stay within 16 blocks.\n\nClick the house: it comes out. Break it with the bird inside and you carry it with you.",
   "entity.voley.sparrow": "Sparrow",
   "item.voley.sparrow_spawn_egg": "Sparrow Spawn Egg",
   "subtitles.voley.sparrow.ambient": "Sparrow chirps",

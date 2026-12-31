@@ -1,1 +1,1 @@
-{"parent": "voley:block/birdhouse"}
+{"parent": "voley:block/birdhouse", "overrides": [{"predicate": {"custom_model_data": 1}, "model": "voley:block/birdhouse_occupied"}]}
