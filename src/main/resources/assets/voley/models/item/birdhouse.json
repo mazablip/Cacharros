@@ -1,1 +1,143 @@
-{"parent": "voley:block/birdhouse", "overrides": [{"predicate": {"custom_model_data": 1}, "model": "voley:block/birdhouse_occupied"}]}
+{
+ "parent": "voley:block/birdhouse",
+ "overrides": [
+  {
+   "predicate": {
+    "custom_model_data": 1
+   },
+   "model": "voley:block/birdhouse_occupied"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2
+   },
+   "model": "voley:block/birdhouse_oak"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 3
+   },
+   "model": "voley:block/birdhouse_oak_occupied"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 4
+   },
+   "model": "voley:block/birdhouse_spruce"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 5
+   },
+   "model": "voley:block/birdhouse_spruce_occupied"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 6
+   },
+   "model": "voley:block/birdhouse_birch"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7
+   },
+   "model": "voley:block/birdhouse_birch_occupied"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 8
+   },
+   "model": "voley:block/birdhouse_jungle"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9
+   },
+   "model": "voley:block/birdhouse_jungle_occupied"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 10
+   },
+   "model": "voley:block/birdhouse_acacia"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 11
+   },
+   "model": "voley:block/birdhouse_acacia_occupied"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 12
+   },
+   "model": "voley:block/birdhouse_dark_oak"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 13
+   },
+   "model": "voley:block/birdhouse_dark_oak_occupied"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 14
+   },
+   "model": "voley:block/birdhouse_mangrove"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 15
+   },
+   "model": "voley:block/birdhouse_mangrove_occupied"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 16
+   },
+   "model": "voley:block/birdhouse_cherry"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 17
+   },
+   "model": "voley:block/birdhouse_cherry_occupied"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 18
+   },
+   "model": "voley:block/birdhouse_bamboo"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 19
+   },
+   "model": "voley:block/birdhouse_bamboo_occupied"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 20
+   },
+   "model": "voley:block/birdhouse_crimson"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 21
+   },
+   "model": "voley:block/birdhouse_crimson_occupied"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 22
+   },
+   "model": "voley:block/birdhouse_warped"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 23
+   },
+   "model": "voley:block/birdhouse_warped_occupied"
+  }
+ ]
+}

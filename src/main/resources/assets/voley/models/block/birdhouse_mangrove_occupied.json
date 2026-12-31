@@ -1,0 +1,11 @@
+{
+ "parent": "voley:block/birdhouse_occupied",
+ "textures": {
+  "wall": "minecraft:block/mangrove_planks",
+  "base": "minecraft:block/mangrove_planks",
+  "roof": "minecraft:block/mangrove_planks",
+  "particle": "minecraft:block/mangrove_planks",
+  "beam": "minecraft:block/mangrove_log",
+  "beam_end": "minecraft:block/mangrove_log_top"
+ }
+}

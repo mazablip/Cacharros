@@ -1828,7 +1828,25 @@ public class Shots implements ClientModInitializer {
         then(1, () -> mc.options.hideGui = true);
         shot(30, "248_caseta_de_cerca");
         then(1, () -> mc.options.hideGui = false);
-        cmd(3, "kill @e[type=!player]");
+        // Cambio de madera: clic con tablones, se conserva al romperla.
+        cmd(3, "gamemode survival @a", "item replace entity @a weapon.mainhand with minecraft:cherry_planks 3");
+        then(10, () -> mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(
+                new Vec3(897.5, -59.6, 901.3), Direction.NORTH, new BlockPos(897, -60, 901), false)));
+        check(10, "tablones_cambian_la_madera", () -> serverPlayer().serverLevel().getBlockState(new BlockPos(897, -60, 901))
+                .getValue(com.voley.BirdHouseBlock.WOOD) == com.voley.BirdHouseWood.CHERRY
+                && serverPlayer().getMainHandItem().getCount() == 2);
+        cmd(3, "setblock 897 -60 901 minecraft:air destroy");
+        check(10, "rota_conserva_la_madera", () -> serverPlayer().serverLevel()
+                .getEntitiesOfClass(ItemEntity.class, new AABB(894, -61, 896, 908, -55, 908), e -> e.getItem().is(Voley.BIRDHOUSE_ITEM))
+                .stream().anyMatch(e -> e.getItem().has(net.minecraft.core.component.DataComponents.BLOCK_STATE)));
+        cmd(3, "kill @e[type=!player]", "gamemode creative @a", "clear @a", "tp @a 900.5 -60 896.5 0 15");
+        String[] woods = {"natural", "oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "bamboo", "crimson", "warped"};
+        for (int i = 0; i < woods.length; i++) {
+            cmd(1, "setblock " + (895 + i % 6 * 2) + " -60 " + (900 + i / 6 * 2) + " voley:birdhouse[wood=" + woods[i] + "]");
+        }
+        then(1, () -> mc.options.hideGui = true);
+        shot(30, "249_casetas_de_cada_madera");
+        then(1, () -> mc.options.hideGui = false);
     }
 
     /** El objeto caseta tirado en el suelo que lleva dentro a esta ave. */

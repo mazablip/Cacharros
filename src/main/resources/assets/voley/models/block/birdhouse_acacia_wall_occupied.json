@@ -1,0 +1,11 @@
+{
+ "parent": "voley:block/birdhouse_wall_occupied",
+ "textures": {
+  "wall": "minecraft:block/acacia_planks",
+  "base": "minecraft:block/acacia_planks",
+  "roof": "minecraft:block/acacia_planks",
+  "particle": "minecraft:block/acacia_planks",
+  "beam": "minecraft:block/acacia_log",
+  "beam_end": "minecraft:block/acacia_log_top"
+ }
+}

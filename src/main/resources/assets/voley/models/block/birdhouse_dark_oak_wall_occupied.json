@@ -1,0 +1,11 @@
+{
+ "parent": "voley:block/birdhouse_wall_occupied",
+ "textures": {
+  "wall": "minecraft:block/dark_oak_planks",
+  "base": "minecraft:block/dark_oak_planks",
+  "roof": "minecraft:block/dark_oak_planks",
+  "particle": "minecraft:block/dark_oak_planks",
+  "beam": "minecraft:block/dark_oak_log",
+  "beam_end": "minecraft:block/dark_oak_log_top"
+ }
+}

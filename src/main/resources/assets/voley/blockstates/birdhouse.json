@@ -1,67 +1,771 @@
 {
  "variants": {
-  "facing=north,occupied=false,wall=false": {
+  "facing=north,occupied=false,wall=false,wood=natural": {
    "model": "voley:block/birdhouse",
    "y": 0
   },
-  "facing=north,occupied=true,wall=false": {
-   "model": "voley:block/birdhouse_occupied",
-   "y": 0
-  },
-  "facing=north,occupied=false,wall=true": {
-   "model": "voley:block/birdhouse_wall",
-   "y": 0
-  },
-  "facing=north,occupied=true,wall=true": {
-   "model": "voley:block/birdhouse_wall_occupied",
-   "y": 0
-  },
-  "facing=east,occupied=false,wall=false": {
+  "facing=east,occupied=false,wall=false,wood=natural": {
    "model": "voley:block/birdhouse",
    "y": 90
   },
-  "facing=east,occupied=true,wall=false": {
-   "model": "voley:block/birdhouse_occupied",
-   "y": 90
-  },
-  "facing=east,occupied=false,wall=true": {
-   "model": "voley:block/birdhouse_wall",
-   "y": 90
-  },
-  "facing=east,occupied=true,wall=true": {
-   "model": "voley:block/birdhouse_wall_occupied",
-   "y": 90
-  },
-  "facing=south,occupied=false,wall=false": {
+  "facing=south,occupied=false,wall=false,wood=natural": {
    "model": "voley:block/birdhouse",
    "y": 180
   },
-  "facing=south,occupied=true,wall=false": {
-   "model": "voley:block/birdhouse_occupied",
-   "y": 180
-  },
-  "facing=south,occupied=false,wall=true": {
-   "model": "voley:block/birdhouse_wall",
-   "y": 180
-  },
-  "facing=south,occupied=true,wall=true": {
-   "model": "voley:block/birdhouse_wall_occupied",
-   "y": 180
-  },
-  "facing=west,occupied=false,wall=false": {
+  "facing=west,occupied=false,wall=false,wood=natural": {
    "model": "voley:block/birdhouse",
    "y": 270
   },
-  "facing=west,occupied=true,wall=false": {
+  "facing=north,occupied=true,wall=false,wood=natural": {
+   "model": "voley:block/birdhouse_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=false,wood=natural": {
+   "model": "voley:block/birdhouse_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=false,wood=natural": {
+   "model": "voley:block/birdhouse_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=false,wood=natural": {
    "model": "voley:block/birdhouse_occupied",
    "y": 270
   },
-  "facing=west,occupied=false,wall=true": {
+  "facing=north,occupied=false,wall=true,wood=natural": {
+   "model": "voley:block/birdhouse_wall",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=true,wood=natural": {
+   "model": "voley:block/birdhouse_wall",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=true,wood=natural": {
+   "model": "voley:block/birdhouse_wall",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=true,wood=natural": {
    "model": "voley:block/birdhouse_wall",
    "y": 270
   },
-  "facing=west,occupied=true,wall=true": {
+  "facing=north,occupied=true,wall=true,wood=natural": {
    "model": "voley:block/birdhouse_wall_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=true,wood=natural": {
+   "model": "voley:block/birdhouse_wall_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=true,wood=natural": {
+   "model": "voley:block/birdhouse_wall_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=true,wood=natural": {
+   "model": "voley:block/birdhouse_wall_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=false,wood=oak": {
+   "model": "voley:block/birdhouse_oak",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=false,wood=oak": {
+   "model": "voley:block/birdhouse_oak",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=false,wood=oak": {
+   "model": "voley:block/birdhouse_oak",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=false,wood=oak": {
+   "model": "voley:block/birdhouse_oak",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=false,wood=oak": {
+   "model": "voley:block/birdhouse_oak_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=false,wood=oak": {
+   "model": "voley:block/birdhouse_oak_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=false,wood=oak": {
+   "model": "voley:block/birdhouse_oak_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=false,wood=oak": {
+   "model": "voley:block/birdhouse_oak_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=true,wood=oak": {
+   "model": "voley:block/birdhouse_oak_wall",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=true,wood=oak": {
+   "model": "voley:block/birdhouse_oak_wall",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=true,wood=oak": {
+   "model": "voley:block/birdhouse_oak_wall",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=true,wood=oak": {
+   "model": "voley:block/birdhouse_oak_wall",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=true,wood=oak": {
+   "model": "voley:block/birdhouse_oak_wall_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=true,wood=oak": {
+   "model": "voley:block/birdhouse_oak_wall_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=true,wood=oak": {
+   "model": "voley:block/birdhouse_oak_wall_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=true,wood=oak": {
+   "model": "voley:block/birdhouse_oak_wall_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=false,wood=spruce": {
+   "model": "voley:block/birdhouse_spruce",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=false,wood=spruce": {
+   "model": "voley:block/birdhouse_spruce",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=false,wood=spruce": {
+   "model": "voley:block/birdhouse_spruce",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=false,wood=spruce": {
+   "model": "voley:block/birdhouse_spruce",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=false,wood=spruce": {
+   "model": "voley:block/birdhouse_spruce_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=false,wood=spruce": {
+   "model": "voley:block/birdhouse_spruce_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=false,wood=spruce": {
+   "model": "voley:block/birdhouse_spruce_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=false,wood=spruce": {
+   "model": "voley:block/birdhouse_spruce_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=true,wood=spruce": {
+   "model": "voley:block/birdhouse_spruce_wall",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=true,wood=spruce": {
+   "model": "voley:block/birdhouse_spruce_wall",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=true,wood=spruce": {
+   "model": "voley:block/birdhouse_spruce_wall",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=true,wood=spruce": {
+   "model": "voley:block/birdhouse_spruce_wall",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=true,wood=spruce": {
+   "model": "voley:block/birdhouse_spruce_wall_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=true,wood=spruce": {
+   "model": "voley:block/birdhouse_spruce_wall_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=true,wood=spruce": {
+   "model": "voley:block/birdhouse_spruce_wall_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=true,wood=spruce": {
+   "model": "voley:block/birdhouse_spruce_wall_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=false,wood=birch": {
+   "model": "voley:block/birdhouse_birch",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=false,wood=birch": {
+   "model": "voley:block/birdhouse_birch",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=false,wood=birch": {
+   "model": "voley:block/birdhouse_birch",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=false,wood=birch": {
+   "model": "voley:block/birdhouse_birch",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=false,wood=birch": {
+   "model": "voley:block/birdhouse_birch_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=false,wood=birch": {
+   "model": "voley:block/birdhouse_birch_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=false,wood=birch": {
+   "model": "voley:block/birdhouse_birch_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=false,wood=birch": {
+   "model": "voley:block/birdhouse_birch_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=true,wood=birch": {
+   "model": "voley:block/birdhouse_birch_wall",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=true,wood=birch": {
+   "model": "voley:block/birdhouse_birch_wall",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=true,wood=birch": {
+   "model": "voley:block/birdhouse_birch_wall",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=true,wood=birch": {
+   "model": "voley:block/birdhouse_birch_wall",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=true,wood=birch": {
+   "model": "voley:block/birdhouse_birch_wall_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=true,wood=birch": {
+   "model": "voley:block/birdhouse_birch_wall_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=true,wood=birch": {
+   "model": "voley:block/birdhouse_birch_wall_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=true,wood=birch": {
+   "model": "voley:block/birdhouse_birch_wall_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=false,wood=jungle": {
+   "model": "voley:block/birdhouse_jungle",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=false,wood=jungle": {
+   "model": "voley:block/birdhouse_jungle",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=false,wood=jungle": {
+   "model": "voley:block/birdhouse_jungle",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=false,wood=jungle": {
+   "model": "voley:block/birdhouse_jungle",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=false,wood=jungle": {
+   "model": "voley:block/birdhouse_jungle_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=false,wood=jungle": {
+   "model": "voley:block/birdhouse_jungle_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=false,wood=jungle": {
+   "model": "voley:block/birdhouse_jungle_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=false,wood=jungle": {
+   "model": "voley:block/birdhouse_jungle_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=true,wood=jungle": {
+   "model": "voley:block/birdhouse_jungle_wall",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=true,wood=jungle": {
+   "model": "voley:block/birdhouse_jungle_wall",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=true,wood=jungle": {
+   "model": "voley:block/birdhouse_jungle_wall",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=true,wood=jungle": {
+   "model": "voley:block/birdhouse_jungle_wall",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=true,wood=jungle": {
+   "model": "voley:block/birdhouse_jungle_wall_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=true,wood=jungle": {
+   "model": "voley:block/birdhouse_jungle_wall_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=true,wood=jungle": {
+   "model": "voley:block/birdhouse_jungle_wall_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=true,wood=jungle": {
+   "model": "voley:block/birdhouse_jungle_wall_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=false,wood=acacia": {
+   "model": "voley:block/birdhouse_acacia",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=false,wood=acacia": {
+   "model": "voley:block/birdhouse_acacia",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=false,wood=acacia": {
+   "model": "voley:block/birdhouse_acacia",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=false,wood=acacia": {
+   "model": "voley:block/birdhouse_acacia",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=false,wood=acacia": {
+   "model": "voley:block/birdhouse_acacia_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=false,wood=acacia": {
+   "model": "voley:block/birdhouse_acacia_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=false,wood=acacia": {
+   "model": "voley:block/birdhouse_acacia_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=false,wood=acacia": {
+   "model": "voley:block/birdhouse_acacia_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=true,wood=acacia": {
+   "model": "voley:block/birdhouse_acacia_wall",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=true,wood=acacia": {
+   "model": "voley:block/birdhouse_acacia_wall",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=true,wood=acacia": {
+   "model": "voley:block/birdhouse_acacia_wall",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=true,wood=acacia": {
+   "model": "voley:block/birdhouse_acacia_wall",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=true,wood=acacia": {
+   "model": "voley:block/birdhouse_acacia_wall_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=true,wood=acacia": {
+   "model": "voley:block/birdhouse_acacia_wall_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=true,wood=acacia": {
+   "model": "voley:block/birdhouse_acacia_wall_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=true,wood=acacia": {
+   "model": "voley:block/birdhouse_acacia_wall_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=false,wood=dark_oak": {
+   "model": "voley:block/birdhouse_dark_oak",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=false,wood=dark_oak": {
+   "model": "voley:block/birdhouse_dark_oak",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=false,wood=dark_oak": {
+   "model": "voley:block/birdhouse_dark_oak",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=false,wood=dark_oak": {
+   "model": "voley:block/birdhouse_dark_oak",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=false,wood=dark_oak": {
+   "model": "voley:block/birdhouse_dark_oak_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=false,wood=dark_oak": {
+   "model": "voley:block/birdhouse_dark_oak_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=false,wood=dark_oak": {
+   "model": "voley:block/birdhouse_dark_oak_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=false,wood=dark_oak": {
+   "model": "voley:block/birdhouse_dark_oak_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=true,wood=dark_oak": {
+   "model": "voley:block/birdhouse_dark_oak_wall",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=true,wood=dark_oak": {
+   "model": "voley:block/birdhouse_dark_oak_wall",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=true,wood=dark_oak": {
+   "model": "voley:block/birdhouse_dark_oak_wall",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=true,wood=dark_oak": {
+   "model": "voley:block/birdhouse_dark_oak_wall",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=true,wood=dark_oak": {
+   "model": "voley:block/birdhouse_dark_oak_wall_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=true,wood=dark_oak": {
+   "model": "voley:block/birdhouse_dark_oak_wall_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=true,wood=dark_oak": {
+   "model": "voley:block/birdhouse_dark_oak_wall_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=true,wood=dark_oak": {
+   "model": "voley:block/birdhouse_dark_oak_wall_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=false,wood=mangrove": {
+   "model": "voley:block/birdhouse_mangrove",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=false,wood=mangrove": {
+   "model": "voley:block/birdhouse_mangrove",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=false,wood=mangrove": {
+   "model": "voley:block/birdhouse_mangrove",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=false,wood=mangrove": {
+   "model": "voley:block/birdhouse_mangrove",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=false,wood=mangrove": {
+   "model": "voley:block/birdhouse_mangrove_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=false,wood=mangrove": {
+   "model": "voley:block/birdhouse_mangrove_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=false,wood=mangrove": {
+   "model": "voley:block/birdhouse_mangrove_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=false,wood=mangrove": {
+   "model": "voley:block/birdhouse_mangrove_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=true,wood=mangrove": {
+   "model": "voley:block/birdhouse_mangrove_wall",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=true,wood=mangrove": {
+   "model": "voley:block/birdhouse_mangrove_wall",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=true,wood=mangrove": {
+   "model": "voley:block/birdhouse_mangrove_wall",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=true,wood=mangrove": {
+   "model": "voley:block/birdhouse_mangrove_wall",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=true,wood=mangrove": {
+   "model": "voley:block/birdhouse_mangrove_wall_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=true,wood=mangrove": {
+   "model": "voley:block/birdhouse_mangrove_wall_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=true,wood=mangrove": {
+   "model": "voley:block/birdhouse_mangrove_wall_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=true,wood=mangrove": {
+   "model": "voley:block/birdhouse_mangrove_wall_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=false,wood=cherry": {
+   "model": "voley:block/birdhouse_cherry",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=false,wood=cherry": {
+   "model": "voley:block/birdhouse_cherry",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=false,wood=cherry": {
+   "model": "voley:block/birdhouse_cherry",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=false,wood=cherry": {
+   "model": "voley:block/birdhouse_cherry",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=false,wood=cherry": {
+   "model": "voley:block/birdhouse_cherry_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=false,wood=cherry": {
+   "model": "voley:block/birdhouse_cherry_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=false,wood=cherry": {
+   "model": "voley:block/birdhouse_cherry_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=false,wood=cherry": {
+   "model": "voley:block/birdhouse_cherry_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=true,wood=cherry": {
+   "model": "voley:block/birdhouse_cherry_wall",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=true,wood=cherry": {
+   "model": "voley:block/birdhouse_cherry_wall",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=true,wood=cherry": {
+   "model": "voley:block/birdhouse_cherry_wall",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=true,wood=cherry": {
+   "model": "voley:block/birdhouse_cherry_wall",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=true,wood=cherry": {
+   "model": "voley:block/birdhouse_cherry_wall_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=true,wood=cherry": {
+   "model": "voley:block/birdhouse_cherry_wall_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=true,wood=cherry": {
+   "model": "voley:block/birdhouse_cherry_wall_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=true,wood=cherry": {
+   "model": "voley:block/birdhouse_cherry_wall_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=false,wood=bamboo": {
+   "model": "voley:block/birdhouse_bamboo",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=false,wood=bamboo": {
+   "model": "voley:block/birdhouse_bamboo",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=false,wood=bamboo": {
+   "model": "voley:block/birdhouse_bamboo",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=false,wood=bamboo": {
+   "model": "voley:block/birdhouse_bamboo",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=false,wood=bamboo": {
+   "model": "voley:block/birdhouse_bamboo_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=false,wood=bamboo": {
+   "model": "voley:block/birdhouse_bamboo_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=false,wood=bamboo": {
+   "model": "voley:block/birdhouse_bamboo_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=false,wood=bamboo": {
+   "model": "voley:block/birdhouse_bamboo_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=true,wood=bamboo": {
+   "model": "voley:block/birdhouse_bamboo_wall",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=true,wood=bamboo": {
+   "model": "voley:block/birdhouse_bamboo_wall",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=true,wood=bamboo": {
+   "model": "voley:block/birdhouse_bamboo_wall",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=true,wood=bamboo": {
+   "model": "voley:block/birdhouse_bamboo_wall",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=true,wood=bamboo": {
+   "model": "voley:block/birdhouse_bamboo_wall_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=true,wood=bamboo": {
+   "model": "voley:block/birdhouse_bamboo_wall_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=true,wood=bamboo": {
+   "model": "voley:block/birdhouse_bamboo_wall_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=true,wood=bamboo": {
+   "model": "voley:block/birdhouse_bamboo_wall_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=false,wood=crimson": {
+   "model": "voley:block/birdhouse_crimson",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=false,wood=crimson": {
+   "model": "voley:block/birdhouse_crimson",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=false,wood=crimson": {
+   "model": "voley:block/birdhouse_crimson",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=false,wood=crimson": {
+   "model": "voley:block/birdhouse_crimson",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=false,wood=crimson": {
+   "model": "voley:block/birdhouse_crimson_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=false,wood=crimson": {
+   "model": "voley:block/birdhouse_crimson_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=false,wood=crimson": {
+   "model": "voley:block/birdhouse_crimson_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=false,wood=crimson": {
+   "model": "voley:block/birdhouse_crimson_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=true,wood=crimson": {
+   "model": "voley:block/birdhouse_crimson_wall",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=true,wood=crimson": {
+   "model": "voley:block/birdhouse_crimson_wall",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=true,wood=crimson": {
+   "model": "voley:block/birdhouse_crimson_wall",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=true,wood=crimson": {
+   "model": "voley:block/birdhouse_crimson_wall",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=true,wood=crimson": {
+   "model": "voley:block/birdhouse_crimson_wall_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=true,wood=crimson": {
+   "model": "voley:block/birdhouse_crimson_wall_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=true,wood=crimson": {
+   "model": "voley:block/birdhouse_crimson_wall_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=true,wood=crimson": {
+   "model": "voley:block/birdhouse_crimson_wall_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=false,wood=warped": {
+   "model": "voley:block/birdhouse_warped",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=false,wood=warped": {
+   "model": "voley:block/birdhouse_warped",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=false,wood=warped": {
+   "model": "voley:block/birdhouse_warped",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=false,wood=warped": {
+   "model": "voley:block/birdhouse_warped",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=false,wood=warped": {
+   "model": "voley:block/birdhouse_warped_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=false,wood=warped": {
+   "model": "voley:block/birdhouse_warped_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=false,wood=warped": {
+   "model": "voley:block/birdhouse_warped_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=false,wood=warped": {
+   "model": "voley:block/birdhouse_warped_occupied",
+   "y": 270
+  },
+  "facing=north,occupied=false,wall=true,wood=warped": {
+   "model": "voley:block/birdhouse_warped_wall",
+   "y": 0
+  },
+  "facing=east,occupied=false,wall=true,wood=warped": {
+   "model": "voley:block/birdhouse_warped_wall",
+   "y": 90
+  },
+  "facing=south,occupied=false,wall=true,wood=warped": {
+   "model": "voley:block/birdhouse_warped_wall",
+   "y": 180
+  },
+  "facing=west,occupied=false,wall=true,wood=warped": {
+   "model": "voley:block/birdhouse_warped_wall",
+   "y": 270
+  },
+  "facing=north,occupied=true,wall=true,wood=warped": {
+   "model": "voley:block/birdhouse_warped_wall_occupied",
+   "y": 0
+  },
+  "facing=east,occupied=true,wall=true,wood=warped": {
+   "model": "voley:block/birdhouse_warped_wall_occupied",
+   "y": 90
+  },
+  "facing=south,occupied=true,wall=true,wood=warped": {
+   "model": "voley:block/birdhouse_warped_wall_occupied",
+   "y": 180
+  },
+  "facing=west,occupied=true,wall=true,wood=warped": {
+   "model": "voley:block/birdhouse_warped_wall_occupied",
    "y": 270
   }
  }

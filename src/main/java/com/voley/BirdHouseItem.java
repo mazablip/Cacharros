@@ -76,7 +76,7 @@ public class BirdHouseItem extends BlockItem {
             lines.add(Component.translatable("item.voley.shift").withStyle(ChatFormatting.DARK_GRAY));
             return;
         }
-        for (int i = 1; i <= 3; i++) lines.add(Component.translatable("block.voley.birdhouse.ayuda" + i).withStyle(ChatFormatting.GRAY));
+        for (int i = 1; i <= 4; i++) lines.add(Component.translatable("block.voley.birdhouse.ayuda" + i).withStyle(ChatFormatting.GRAY));
     }
 
     @Override

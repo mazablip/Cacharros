@@ -16,6 +16,24 @@ TEXTURES = {
 }
 
 
+# Cada madera: tablones en paredes, tejado y base; su tronco en las esquinas y el poste.
+WOODS = ['oak', 'spruce', 'birch', 'jungle', 'acacia', 'dark_oak', 'mangrove', 'cherry', 'bamboo', 'crimson', 'warped']
+LOGS = {'bamboo': 'bamboo_block', 'crimson': 'crimson_stem', 'warped': 'warped_stem'}
+
+
+def textures_of(wood):
+    if wood == 'natural':
+        return TEXTURES
+    planks = 'minecraft:block/%s_planks' % wood
+    log = 'minecraft:block/' + LOGS.get(wood, wood + '_log')
+    return {'wall': planks, 'base': planks, 'roof': planks, 'particle': planks, 'beam': log, 'beam_end': log + '_top'}
+
+
+def write(path, data):
+    with open(os.path.join(ASSETS, path), 'w') as out:
+        json.dump(data, out, indent=1)
+
+
 def box(start, end, side, cap=None):
     faces = {face: {'texture': '#' + side} for face in ('north', 'south', 'east', 'west')}
     for face in ('up', 'down'):
@@ -64,13 +82,32 @@ def main():
     textures = os.path.join(ASSETS, 'textures', 'block')
     hole(False).save(os.path.join(textures, 'birdhouse_hole.png'))
     hole(True).save(os.path.join(textures, 'birdhouse_hole_occupied.png'))
-    for suffix, z, wall in (('', 0, False), ('_wall', 3, True)):
-        for state, texture in (('', 'birdhouse_hole'), ('_occupied', 'birdhouse_hole_occupied')):
-            model = {'parent': 'minecraft:block/block',
-                     'textures': dict(TEXTURES, hole='voley:block/' + texture),
-                     'elements': house(z, wall)}
-            with open(os.path.join(ASSETS, 'models', 'block', 'birdhouse%s%s.json' % (suffix, state)), 'w') as out:
-                json.dump(model, out, indent=1)
+    shapes = (('', 0, False), ('_wall', 3, True))
+    states = (('', 'birdhouse_hole'), ('_occupied', 'birdhouse_hole_occupied'))
+    for suffix, z, wall in shapes:
+        for state, texture in states:
+            write('models/block/birdhouse%s%s.json' % (suffix, state), {
+                'parent': 'minecraft:block/block', 'textures': dict(TEXTURES, hole='voley:block/' + texture),
+                'elements': house(z, wall)})
+    variants = {}
+    overrides = []
+    for index, wood in enumerate(['natural'] + WOODS):
+        tail = '' if wood == 'natural' else '_' + wood
+        for suffix, _, wall in shapes:
+            for state, _ in states:
+                name = 'birdhouse%s%s%s' % (tail, suffix, state)
+                if tail:
+                    write('models/block/%s.json' % name, {'parent': 'voley:block/birdhouse%s%s' % (suffix, state),
+                                                          'textures': textures_of(wood)})
+                for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
+                    key = 'facing=%s,occupied=%s,wall=%s,wood=%s' % (facing, str(bool(state)).lower(), str(wall).lower(), wood)
+                    variants[key] = {'model': 'voley:block/' + name, 'y': y}
+        for eyes, state in enumerate(('', '_occupied')):
+            if index * 2 + eyes:
+                overrides.append({'predicate': {'custom_model_data': index * 2 + eyes},
+                                  'model': 'voley:block/birdhouse%s%s' % (tail, state)})
+    write('blockstates/birdhouse.json', {'variants': variants})
+    write('models/item/birdhouse.json', {'parent': 'voley:block/birdhouse', 'overrides': overrides})
 
 
 if __name__ == '__main__':

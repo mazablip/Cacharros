@@ -1,0 +1,11 @@
+{
+ "parent": "voley:block/birdhouse_occupied",
+ "textures": {
+  "wall": "minecraft:block/warped_planks",
+  "base": "minecraft:block/warped_planks",
+  "roof": "minecraft:block/warped_planks",
+  "particle": "minecraft:block/warped_planks",
+  "beam": "minecraft:block/warped_stem",
+  "beam_end": "minecraft:block/warped_stem_top"
+ }
+}

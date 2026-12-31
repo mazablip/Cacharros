@@ -1,0 +1,11 @@
+{
+ "parent": "voley:block/birdhouse",
+ "textures": {
+  "wall": "minecraft:block/crimson_planks",
+  "base": "minecraft:block/crimson_planks",
+  "roof": "minecraft:block/crimson_planks",
+  "particle": "minecraft:block/crimson_planks",
+  "beam": "minecraft:block/crimson_stem",
+  "beam_end": "minecraft:block/crimson_stem_top"
+ }
+}

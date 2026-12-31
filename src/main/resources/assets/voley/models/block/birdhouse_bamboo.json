@@ -1,0 +1,11 @@
+{
+ "parent": "voley:block/birdhouse",
+ "textures": {
+  "wall": "minecraft:block/bamboo_planks",
+  "base": "minecraft:block/bamboo_planks",
+  "roof": "minecraft:block/bamboo_planks",
+  "particle": "minecraft:block/bamboo_planks",
+  "beam": "minecraft:block/bamboo_block",
+  "beam_end": "minecraft:block/bamboo_block_top"
+ }
+}

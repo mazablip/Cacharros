@@ -7,6 +7,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -46,6 +52,7 @@ public class BirdHouseBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty WALL = BooleanProperty.create("wall");
     public static final BooleanProperty OCCUPIED = BooleanProperty.create("occupied");
+    public static final EnumProperty<BirdHouseWood> WOOD = EnumProperty.create("wood", BirdHouseWood.class);
 
     private static final VoxelShape FLOOR = Block.box(1, 0, 1, 15, 16, 15);
     private static final VoxelShape NORTH = Block.box(1, 1, 4, 15, 16, 16);
@@ -56,7 +63,7 @@ public class BirdHouseBlock extends BaseEntityBlock {
     public BirdHouseBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WALL, false)
-                .setValue(OCCUPIED, false));
+                .setValue(OCCUPIED, false).setValue(WOOD, BirdHouseWood.NATURAL));
     }
 
     @Override
@@ -66,7 +73,7 @@ public class BirdHouseBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, WALL, OCCUPIED);
+        builder.add(FACING, WALL, OCCUPIED, WOOD);
     }
 
     @Override
@@ -123,6 +130,20 @@ public class BirdHouseBlock extends BaseEntityBlock {
         }
     }
 
+    /** Con tablones o troncos en la mano, la caseta se rehace con esa madera y gasta uno (salvo en creativo). */
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+            InteractionHand hand, BlockHitResult hit) {
+        BirdHouseWood wood = BirdHouseWood.of(stack);
+        if (wood == null || wood == state.getValue(WOOD)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!level.isClientSide) {
+            level.setBlock(pos, state.setValue(WOOD, wood), Block.UPDATE_ALL);
+            level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1, 1.2f);
+            stack.consume(1, player);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
@@ -144,8 +165,13 @@ public class BirdHouseBlock extends BaseEntityBlock {
         ItemStack stack = new ItemStack(Voley.BIRDHOUSE_ITEM);
         CompoundTag link = house.data();
         if (!link.isEmpty()) stack.set(DataComponents.CUSTOM_DATA, CustomData.of(link));
-        // Con el ave dentro, el icono enseña sus ojos.
-        if (link.contains(BirdHouseItem.STORED)) stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(1));
+        BirdHouseWood wood = house.getBlockState().getValue(WOOD);
+        if (wood != BirdHouseWood.NATURAL) {
+            stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(WOOD, wood));
+        }
+        // El icono enseña la madera y, con el ave dentro, sus ojos.
+        int model = wood.ordinal() * 2 + (link.contains(BirdHouseItem.STORED) ? 1 : 0);
+        if (model > 0) stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(model));
         return stack;
     }
 
