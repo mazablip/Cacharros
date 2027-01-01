@@ -29,7 +29,6 @@ public class VoleyClient implements ClientModInitializer {
         EntityRendererRegistry.register(Voley.VULTURE, VultureRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(PhoenixRenderer.LAYER, PhoenixMesh::createLayer);
         EntityRendererRegistry.register(Voley.PHOENIX, PhoenixRenderer::new);
-        net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(SharkRenderer.LAYER, SharkMesh::createLayer);
         EntityRendererRegistry.register(Voley.SHARK, SharkRenderer::new);
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.SHARK_MENU, SharkMouthScreen::new);
         net.minecraft.client.gui.screens.MenuScreens.register(Voley.PHOENIX_MENU, PhoenixSkinScreen::new);

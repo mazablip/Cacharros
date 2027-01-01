@@ -1,63 +1,121 @@
 package com.voley;
 
-import net.minecraft.client.model.HierarchicalModel;
-import net.minecraft.client.model.geom.ModelPart;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.util.Mth;
 
-/** Nado en onda de la cabeza a la cola, aletas que acompañan y boca que se abre al filtrar. */
-public class SharkModel extends HierarchicalModel<Shark> {
-    private final ModelPart root, body, gills, head, jaw, cheekL, cheekR, dorsal, finL, finR, rear, tail1, tail2, caudal;
+/**
+ * Malla lisa y continua (la genera tools/shark.py) que se deforma vértice a vértice: nado en onda de la cabeza a la
+ * cola y boca que pasa de cerrada a un aro abierto. Al no haber piezas sueltas, no quedan huecos.
+ */
+public class SharkModel extends EntityModel<Shark> {
+    /** Rejilla de filas x columnas. Por vértice: posición cerrada (3), abierta (3), u, v y cuánto aletea. */
+    private static final class Surface {
+        final int rows, cols, side;
+        final float[] data;
+        final float[] pos, normal;
 
-    public SharkModel(ModelPart root) {
-        this.root = root;
-        body = root.getChild("body");
-        gills = body.getChild("gills");
-        head = gills.getChild("head");
-        jaw = gills.getChild("jaw");
-        cheekL = gills.getChild("cheekL");
-        cheekR = gills.getChild("cheekR");
-        dorsal = body.getChild("dorsal");
-        finL = body.getChild("finL");
-        finR = body.getChild("finR");
-        rear = body.getChild("rear");
-        tail1 = rear.getChild("tail1");
-        tail2 = tail1.getChild("tail2");
-        caudal = tail2.getChild("caudal");
+        Surface(int rows, int cols, int side) {
+            this.rows = rows;
+            this.cols = cols;
+            this.side = side;
+            data = new float[rows * cols * 9];
+            pos = new float[rows * cols * 3];
+            normal = new float[rows * cols * 3];
+        }
     }
 
-    @Override
-    public ModelPart root() {
-        return root;
+    private static final Surface[] SURFACES = load();
+
+    private static Surface[] load() {
+        try (InputStream stream = SharkModel.class.getResourceAsStream("/assets/voley/shark_mesh.bin")) {
+            DataInputStream in = new DataInputStream(new java.io.BufferedInputStream(stream));
+            Surface[] surfaces = new Surface[in.readInt()];
+            for (int s = 0; s < surfaces.length; s++) {
+                Surface surface = new Surface(in.readInt(), in.readInt(), in.readByte());
+                for (int i = 0; i < surface.data.length; i++) surface.data[i] = in.readFloat();
+                surfaces[s] = surface;
+            }
+            return surfaces;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
+
+    private float phase, sway, gape;
 
     @Override
     public void setupAnim(Shark shark, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch) {
-        root.getAllParts().forEach(ModelPart::resetPose);
         float partial = age - shark.tickCount;
-        float phase = shark.phase(partial);
-        float amount = shark.sway(partial);
-        float gape = shark.gape(partial);
-        // La onda crece hacia la cola; tools/shark.py (swim_pose) repite estos números.
-        body.yRot += wave(phase, 0, 0.05f, amount);
-        gills.yRot -= wave(phase, -0.6f, 0.06f, amount);
-        rear.yRot += wave(phase, 1.0f, 0.14f, amount);
-        tail1.yRot += wave(phase, 1.9f, 0.22f, amount);
-        tail2.yRot += wave(phase, 2.7f, 0.26f, amount);
-        caudal.yRot += wave(phase, 3.5f, 0.36f, amount);
-        dorsal.zRot += wave(phase, 1.2f, 0.04f, amount);
-        finL.zRot += Mth.sin(phase * 0.5f) * 0.09f;
-        finR.zRot -= Mth.sin(phase * 0.5f) * 0.09f;
-        float open = gape * (0.55f + Mth.sin(age * 0.08f) * 0.03f);
-        head.xRot -= gape * 0.13f;
-        jaw.xRot += open;
-        float gap = Math.max(0.02f, Mth.sin(open) * 20 / 13);
-        cheekL.yScale = cheekR.yScale = gap;
-        cheekL.visible = cheekR.visible = gape > 0.03f;
-        // Las branquias se hinchan al filtrar.
-        gills.xScale = 1 + gape * (0.03f + Mth.sin(age * 0.15f) * 0.025f);
+        phase = shark.phase(partial);
+        sway = shark.sway(partial);
+        gape = Mth.clamp(shark.gape(partial) * (1 + Mth.sin(age * 0.08f) * 0.04f), 0, 1);
     }
 
-    private static float wave(float phase, float lag, float size, float amount) {
-        return Mth.sin(phase - lag) * size * amount;
+    @Override
+    public void renderToBuffer(PoseStack stack, VertexConsumer buffer, int light, int overlay, int color) {
+        PoseStack.Pose pose = stack.last();
+        for (Surface surface : SURFACES) {
+            deform(surface);
+            normals(surface);
+            for (int i = 0; i < surface.rows - 1; i++) {
+                for (int j = 0; j < surface.cols - 1; j++) {
+                    int a = i * surface.cols + j, b = a + surface.cols;
+                    vertex(surface, a, pose, buffer, light, overlay, color);
+                    vertex(surface, b, pose, buffer, light, overlay, color);
+                    vertex(surface, b + 1, pose, buffer, light, overlay, color);
+                    vertex(surface, a + 1, pose, buffer, light, overlay, color);
+                }
+            }
+        }
+    }
+
+    private static void vertex(Surface s, int v, PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay,
+            int color) {
+        buffer.addVertex(pose, s.pos[v * 3] / 16, s.pos[v * 3 + 1] / 16, s.pos[v * 3 + 2] / 16)
+                .setColor(color)
+                .setUv(s.data[v * 9 + 6], s.data[v * 9 + 7])
+                .setOverlay(overlay)
+                .setLight(light)
+                .setNormal(pose, s.normal[v * 3], s.normal[v * 3 + 1], s.normal[v * 3 + 2]);
+    }
+
+    /** Igual que deform() en tools/shark.py. */
+    private void deform(Surface s) {
+        for (int v = 0; v < s.rows * s.cols; v++) {
+            int d = v * 9;
+            float x = Mth.lerp(gape, s.data[d], s.data[d + 3]);
+            float y = Mth.lerp(gape, s.data[d + 1], s.data[d + 4]);
+            float z = Mth.lerp(gape, s.data[d + 2], s.data[d + 5]);
+            float k = Mth.clamp((z + 40) / 115, 0, 1);
+            s.pos[v * 3] = x + sway * (0.8f - 3 * k + 13 * k * k) * Mth.sin(phase - z * 0.045f);
+            s.pos[v * 3 + 1] = y + s.data[d + 8] * Mth.sin(phase * 0.5f) * 2.5f;
+            s.pos[v * 3 + 2] = z;
+        }
+    }
+
+    /** Normales suaves a partir de los vecinos de la rejilla. */
+    private static void normals(Surface s) {
+        int cols = s.cols;
+        for (int i = 0; i < s.rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                int up = (Math.max(i - 1, 0) * cols + j) * 3, down = (Math.min(i + 1, s.rows - 1) * cols + j) * 3;
+                int left = (i * cols + Math.max(j - 1, 0)) * 3, right = (i * cols + Math.min(j + 1, cols - 1)) * 3;
+                float ax = s.pos[down] - s.pos[up], ay = s.pos[down + 1] - s.pos[up + 1], az = s.pos[down + 2] - s.pos[up + 2];
+                float bx = s.pos[right] - s.pos[left], by = s.pos[right + 1] - s.pos[left + 1],
+                        bz = s.pos[right + 2] - s.pos[left + 2];
+                float nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+                float length = Math.max(Mth.sqrt(nx * nx + ny * ny + nz * nz), 1e-6f) * s.side;
+                int n = (i * cols + j) * 3;
+                s.normal[n] = nx / length;
+                s.normal[n + 1] = ny / length;
+                s.normal[n + 2] = nz / length;
+            }
+        }
     }
 }

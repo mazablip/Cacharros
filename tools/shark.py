@@ -1,32 +1,33 @@
 """Modelo y textura del tiburón peregrino.
 
-Una sola descripción de las piezas genera:
-  - src/main/java/com/voley/SharkMesh.java (la geometría, la anima SharkModel),
-  - textures/entity/basking_shark.png.
+No son cubos: el cuerpo y las aletas son una malla lisa y continua (rejillas de vértices), así no quedan huecos
+al nadar ni al abrir la boca. Genera:
+  - assets/voley/shark_mesh.bin (la malla; la deforma SharkModel),
+  - textures/entity/basking_shark.png,
+  - textures/gui/shark_mouth.png.
 
 Coordenadas de modelo (píxeles): y hacia abajo, suelo en y=24, frente hacia -z, +x es la izquierda.
-Las piezas se describen en coordenadas del animal entero; el pivote de cada una se resta al construirlas,
-y así las manchas de la piel continúan de una pieza a la siguiente.
+Cada vértice tiene dos posiciones, boca cerrada y boca abierta.
 
-Vista previa sin compilar Minecraft:  PYTHONPATH=tools python3 tools/shark.py --preview salida.png
+Vista previa sin compilar Minecraft:  python3 tools/shark.py --preview salida.png
 """
 import math
+import struct
 import sys
 import numpy as np
 from PIL import Image, ImageDraw
 
-import phoenix as ph
-import phoenix_preview as pv
-
-ph.TEX_W, ph.TEX_H = 512, 256
-ROOT = 'src/main/resources/assets/voley/textures/'
+ROOT = 'src/main/resources/assets/voley/'
+TEX = 512
+COLS = 48
 
 
-# ---------------------------------------------------------------- color
+# ---------------------------------------------------------------- color y ruido
 
-def mix(a, b, k):
-    k = max(0.0, min(1.0, k))
-    return tuple(int(x + (y - x) * k) for x, y in zip(a, b))
+def noise(x, y=0, z=0):
+    n = (int(x) * 374761393 + int(y) * 668265263 + int(z) * 2147483647) & 0xffffffff
+    n = ((n ^ (n >> 13)) * 1274126177) & 0xffffffff
+    return ((n ^ (n >> 16)) & 0xffff) / 65535
 
 
 def value(x, y, z):
@@ -38,325 +39,435 @@ def value(x, y, z):
         for dy in (0, 1):
             for dz in (0, 1):
                 w = (fx if dx else 1 - fx) * (fy if dy else 1 - fy) * (fz if dz else 1 - fz)
-                total += w * ph.noise(ix + dx + 64, iy + dy + 64, iz + dz + 64)
+                total += w * noise(ix + dx + 64, iy + dy + 64, iz + dz + 64)
     return total
 
 
-BACK, SIDE, FLANK, BELLY = (40, 47, 55), (78, 82, 82), (116, 112, 102), (188, 182, 168)
+def mix(a, b, k):
+    k = max(0.0, min(1.0, k))
+    return tuple(x + (y - x) * k for x, y in zip(a, b))
 
 
-def skin(x, y, z):
-    """Piel: lomo oscuro, costados pardos con vetas y vientre claro."""
-    wave = (value(x / 9, y / 9, z / 9) - 0.5) * 7
-    h = y + wave
-    if h < 5:
-        col = mix(BACK, SIDE, (h + 4) / 9)
-    elif h < 15:
-        col = mix(SIDE, FLANK, (h - 5) / 10)
-    else:
-        col = mix(FLANK, BELLY, (h - 15) / 6)
-    # Manchas grandes y vetas a lo largo del cuerpo.
-    blot = value(x / 5, y / 4, z / 8)
-    if h < 19:
-        if blot > 0.62:
-            col = mix(col, (150, 140, 120), (blot - 0.62) * 2.2)
-        elif blot < 0.36:
-            col = mix(col, (26, 30, 38), (0.36 - blot) * 2.0)
-        streak = value(x / 3, y / 1.6, z / 13)
-        if streak > 0.68:
-            col = mix(col, (164, 156, 140), (streak - 0.68) * 1.7)
-    # Pecas claras y cicatrices.
-    if ph.noise(x * 3, y * 3, z * 3) > 0.975 and h < 17:
-        col = mix(col, (186, 180, 166), 0.55)
-    return col
+def smooth(k):
+    k = max(0.0, min(1.0, k))
+    return k * k * (3 - 2 * k)
 
 
-# ---------------------------------------------------------------- pintores (reciben el desplazamiento de la pieza)
-
-def hide(o):
-    def paint(face, i, j, fw, fh, pt):
-        return skin(pt[0] + o[0], pt[1] + o[1], pt[2] + o[2])
-    return paint
-
-
-def gills(o):
-    """Piel con las cinco branquias enormes, que casi rodean la cabeza."""
-    def paint(face, i, j, fw, fh, pt):
-        x, y, z = (pt[k] + o[k] for k in range(3))
-        col = skin(x, y, z)
-        if face in ('west', 'east', 'bottom') or (face == 'top' and abs(x) > 6):
-            curve = z - ((y - 10) ** 2) / 60 if face != 'bottom' else z - 2.8
-            for slit in (-28, -25, -22, -19, -16):
-                d = curve - (slit - 1.5)
-                if y > -1 and -0.6 <= d < 0.6:
-                    return mix((52, 22, 28), (20, 14, 20), ph.noise(x, y, z))
-                if y > -1 and 0.6 <= d < 1.6:
-                    return mix(col, (180, 172, 160), 0.3)
-        return col
-    return paint
+def spline(points, t):
+    """Catmull-Rom por los puntos dados, t entre 0 y 1."""
+    n = len(points) - 1
+    i = min(int(t * n), n - 1)
+    u = t * n - i
+    p0, p1, p2, p3 = (np.array(points[max(0, min(n, i + k))], float) for k in (-1, 0, 1, 2))
+    return 0.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u
+                  + (3 * p1 - p0 - 3 * p2 + p3) * u ** 3)
 
 
-def mouth_inside(x, y, z):
-    """Dentro de la boca: arcos branquiales claros sobre carne oscura."""
-    deep = max(0.0, min(1.0, (z + 54) / 22))  # 0 en los labios, 1 en la garganta
-    base = mix((150, 104, 104), (44, 20, 30), deep)
-    arch = (z + abs(x) * 0.25 + abs(y - 13) * 0.45) % 4
-    if arch < 1:
-        base = mix((224, 208, 190), (120, 88, 90), deep)
-    elif arch < 2 and ph.noise(x, y, z) > 0.5:
-        base = mix(base, (196, 168, 156), 0.5 * (1 - deep))
-    return base
+# ---------------------------------------------------------------- cuerpo
+
+#           z,   lomo, vientre, medio ancho
+STATIONS = [(-30, -4.0, 23.5, 11.0), (-18, -5.0, 24.5, 11.8), (-6, -4.8, 24.0, 11.6), (6, -2.8, 22.0, 10.4),
+            (18, 0.4, 19.4, 8.2), (30, 3.6, 16.6, 5.6), (42, 6.4, 13.8, 3.2), (50, 7.2, 12.8, 2.4),
+            (58, 6.6, 12.6, 1.6), (63, 8.0, 11.0, 0.3)]
+JOIN = STATIONS[0][0]
 
 
-def head_part(o, inner, lip_y):
-    """Cabeza: piel por fuera, boca en las caras de dentro, labio, ojo y orificio nasal."""
-    def paint(face, i, j, fw, fh, pt):
-        x, y, z = (pt[k] + o[k] for k in range(3))
-        if face in inner:
-            return mouth_inside(x, y, z)
-        if face == 'front' and z > -52.5 and z < -51.5 and lip_y is None:
-            return mouth_inside(x, y, z)
-        if face in ('west', 'east'):
-            ey, ez = y - 2.5, z + 49
-            if abs(ey) < 1.2 and abs(ez) < 1.2:
-                return (236, 240, 232) if (ey < 0 and ez < 0) else (10, 12, 16)
-            if abs(ey) < 2.4 and abs(ez) < 2.4:
-                return (168, 158, 136)
-            if abs(y - 2) < 0.7 and abs(z + 55) < 0.7:
-                return (20, 20, 26)
-        col = skin(x, y, z)
-        if lip_y is not None and face not in ('top', 'bottom') and abs(y - lip_y) < 1.1:
-            return mix(col, (206, 196, 182), 0.65)
-        return col
-    return paint
+def station(z):
+    for a, b in zip(STATIONS, STATIONS[1:]):
+        if a[0] <= z <= b[0]:
+            i = STATIONS.index(a)
+            k = (z - a[0]) / (b[0] - a[0])
+            p0, p3 = STATIONS[max(0, i - 1)], STATIONS[min(len(STATIONS) - 1, i + 2)]
+            return [0.5 * (2 * a[j] + (b[j] - p0[j]) * k + (2 * p0[j] - 5 * a[j] + 4 * b[j] - p3[j]) * k * k
+                           + (3 * a[j] - p0[j] - 3 * b[j] + p3[j]) * k ** 3) for j in (1, 2, 3)]
+    return list(STATIONS[-1][1:])
 
 
-def throat(o):
-    """Fondo de la garganta: anillos de branquias que se pierden en lo oscuro."""
-    def paint(face, i, j, fw, fh, pt):
-        x, y = pt[0] + o[0], pt[1] + o[1]
-        if face != 'front':
-            return skin(x, y, pt[2] + o[2])
-        if y < 6 or y > 21 or abs(x) > 11:
-            return skin(x, y, pt[2] + o[2])
-        r = math.hypot(x / 1.1, (y - 13.5) * 1.35)
-        col = mix((22, 8, 16), (120, 70, 78), (r - 2) / 10)
-        if int(r) % 3 == 0 and r > 3:
-            col = mix(col, (222, 204, 188), 0.35 + r / 22)
-        if abs(x) < 0.8:
-            col = mix(col, (40, 16, 24), 0.6)
-        return col
-    return paint
+def ring(z, th, gape):
+    top, bottom, half = station(z)
+    s, c = math.sin(th), math.cos(th)
+    x = half * math.copysign(abs(s) ** 0.9, s)
+    y = (top + bottom) / 2 - (bottom - top) / 2 * math.copysign(abs(c) ** 0.9, c)
+    # Quillas del pedúnculo.
+    x += math.copysign(abs(s) ** 10, s) * 2.6 * math.exp(-((z - 49) / 7) ** 2)
+    # Las branquias se hinchan al filtrar.
+    flare = 1 + gape * 0.1 * math.exp(-((z + 26) / 9) ** 2)
+    return np.array((x * flare, 11 + (y - 11) * flare, z))
 
 
-def cheek(o):
-    """Membrana lateral de la boca: un triángulo que se estira al abrirla."""
-    def paint(face, i, j, fw, fh, pt):
-        z = pt[2] + o[2]
-        k = (-32 - z) / 20  # 0 atrás, 1 delante
-        if (j + 0.5) / fh > k + 0.2:
-            return None
-        # Por fuera es piel, con pliegues.
-        return mix(skin(11, 13, z), (40, 36, 42), 0.35 if j % 4 == 0 else 0.0)
-    return paint
+def rim(th, gape):
+    """Borde de la boca. Cerrada es una U por debajo del morro; abierta, un aro enorme."""
+    s, c = math.sin(th), math.cos(th)
+    if not gape:
+        a = abs(s)
+        return np.array((8.8 * s, 11 + 2.2 * a * a + (0.3 if c < 0 else 0), -51.5 + 12 * a ** 2.2))
+    return np.array((14.0 * math.copysign(abs(s) ** 0.85, s),
+                     13.5 - 16.0 * math.copysign(abs(c) ** 0.85, c), -51.5 + 3.5 * c))
 
 
-def fin(o, axis):
-    """Aleta: más oscura hacia la punta y con radios; el borde de ataque, claro."""
-    def paint(face, i, j, fw, fh, pt):
-        x, y, z = (pt[k] + o[k] for k in range(3))
-        col = skin(x, min(y, 9) if axis != 'x' else 6, z)
-        if axis == 'x':
-            far = (abs(x) - 13) / 22
-            if face == 'bottom':
-                col = mix((170, 164, 152), (60, 62, 68), far)
-        elif axis == 'up':
-            far = (-5 - y) / 22
-        else:
-            far = abs(y - 9) / 30
-        col = mix(col, (24, 28, 36), far * 0.75)
-        if axis != 'x' and int(z - abs(y) * 0.5) % 4 == 0:
-            col = mix(col, (130, 126, 116), 0.18)
-        if face == 'front':
-            col = mix(col, (150, 148, 140), 0.35)
-        return col
-    return paint
+# Perfiles de la cabeza, del borde de la boca a la unión con el cuerpo: por arriba (el morro), de lado y por debajo.
+HEAD = {
+    False: {
+        'top': [(0, 11, -51.5), (0, 9.6, -56), (0, 8.0, -61), (0, 6.0, -65.5), (0, 3.4, -62.5), (0, 1.0, -54),
+                (0, -1.6, -44), (0, -4.0, -30)],
+        'side': [(8.8, 13.2, -39.5), (9.6, 12.8, -38), (10.2, 12.2, -36.5), (10.6, 11.6, -35),
+                 (10.9, 11.0, -34), (11.0, 10.4, -32.5), (11.0, 10.0, -31), (11.0, 9.75, -30)],
+        'bottom': [(0, 11.3, -51.5), (0, 13.4, -50.8), (0, 16.0, -48.5), (0, 18.5, -45.5), (0, 20.4, -42),
+                   (0, 22.0, -38), (0, 23.1, -34), (0, 23.5, -30)],
+    },
+    True: {
+        'top': [(0, -2.5, -48), (0, -3.2, -53), (0, -4.4, -58), (0, -6.6, -61.5), (0, -9.0, -58),
+                (0, -9.4, -50), (0, -7.4, -41), (0, -4.0, -30)],
+        'side': [(14.0, 13.5, -51.5), (14.2, 13.2, -48), (13.8, 12.6, -44), (13.2, 12.0, -41),
+                 (12.4, 11.4, -38), (11.8, 10.6, -35), (11.3, 10.0, -32), (11.0, 9.75, -30)],
+        'bottom': [(0, 29.5, -55), (0, 31.0, -53), (0, 31.2, -49), (0, 30.2, -45), (0, 28.6, -41),
+                   (0, 26.6, -37), (0, 24.6, -33), (0, 23.5, -30)],
+    },
+}
 
 
-# ---------------------------------------------------------------- modelo
-
-def box(pivot, x0, y0, z0, x1, y1, z1, factory, *args):
-    """Cubo dado en coordenadas del animal, relativo al pivote de su pieza."""
-    o = (x0 - pivot[0], y0 - pivot[1], z0 - pivot[2])
-    return ph.Cube(o[0], o[1], o[2], x1 - x0, y1 - y0, z1 - z0, factory(pivot, *args))
-
-
-def part(parent, parent_pivot, name, pivot, rot=(0, 0, 0)):
-    p = ph.Part(name, tuple(pivot[k] - parent_pivot[k] for k in range(3)), rot)
-    parent.add(p)
+def head(th, t, gape):
+    """Superficie de la cabeza: interpola rim(th) con el anillo de unión, con la forma de los tres perfiles."""
+    a, b = rim(th, gape), ring(JOIN, th, gape)
+    c = math.cos(th)
+    wt, wb = max(c, 0) ** 2, max(-c, 0) ** 2
+    ws = 1 - wt - wb
+    p = a + (b - a) * t
+    for name, w in (('top', wt), ('side', ws), ('bottom', wb)):
+        pts = HEAD[gape][name]
+        off = spline(pts, t) - (np.array(pts[0], float) + (np.array(pts[-1], float) - np.array(pts[0], float)) * t)
+        if name == 'side':
+            off[0] *= math.sin(th)
+        p = p + off * w
     return p
 
 
-def build():
-    root = ph.Part('root')
-    zero = (0, 0, 0)
+def angles():
+    return [math.pi + 2 * math.pi * j / COLS for j in range(COLS + 1)]  # la costura, en el vientre
 
-    # ---- cuerpo central
-    mid = (0, 10, -6)
-    body = part(root, zero, 'body', mid)
-    body.cubes += [box(mid, -14, -2, -18, 14, 21, 8, hide), box(mid, -11, -5, -18, 11, 24, 8, hide)]
 
-    # ---- branquias y garganta (delante del cuerpo)
-    gp = (0, 10, -18)
-    neck = part(body, mid, 'gills', gp)
-    neck.cubes += [box(gp, -13, -3, -32, 13, 22, -18, gills), box(gp, -10, -5, -32, 10, 25, -18, gills),
-                   box(gp, -11, 6, -32.2, 11, 21, -31.2, throat)]
+def body_grid():
+    head_t = [(k / 20) for k in range(20)]
+    body_z = list(np.linspace(JOIN, 63, 45))
+    grids = []
+    for gape in (False, True):
+        rows = [[head(th, t, gape) for th in angles()] for t in head_t]
+        rows += [[ring(z, th, gape) for th in angles()] for z in body_z]
+        grids.append(np.array(rows))
+    return grids
 
-    # ---- mandíbula de arriba: hocico cónico
-    hp = (0, 6, -31)
-    head = part(neck, gp, 'head', hp)
-    head.cubes += [
-        box(hp, -12, -2, -52, 12, 7, -31, head_part, ('bottom',), 6),
-        box(hp, -9, -4, -46, 9, -2, -31, head_part, (), None),
-        box(hp, -9, -1, -58, 9, 6, -52, head_part, ('bottom',), 5),
-        box(hp, -6, 0, -63, 6, 5, -58, head_part, (), 4),
-        box(hp, -3, 1, -67, 3, 4, -63, head_part, (), None),
-    ]
-    # ---- mandíbula de abajo: una pala con su suelo y sus paredes
-    jp = (0, 17, -31)
-    jaw = part(neck, gp, 'jaw', jp)
-    jaw.cubes += [
-        box(jp, -12, 18, -52, 12, 23, -31, head_part, ('top',), 19),
-        box(jp, -9, 23, -48, 9, 25, -31, hide),
-        box(jp, 10, 7, -52, 12, 18, -31, head_part, ('west',), 8),
-        box(jp, -12, 7, -52, -10, 18, -31, head_part, ('east',), 8),
-        box(jp, -10, 19, -54, 10, 22, -52, head_part, ('top',), 19),
-    ]
-    for side, name in ((1, 'cheekL'), (-1, 'cheekR')):
-        cp = (side * 11, 7, -31)
-        c = part(neck, gp, name, cp)
-        c.cubes.append(box(cp, side * 11, 7, -51, side * 11, 20, -31, cheek))
 
-    # ---- aleta dorsal, alta y triangular (rodajas de 2 px para que el filo salga suave)
-    dp = (0, -5, -2)
-    dorsal = part(body, mid, 'dorsal', dp)
-    for k in range(10):
-        half = 1.5 if k < 5 else 1
-        dorsal.cubes.append(box(dp, -half, -7 - 2 * k, round(-1 + 1.9 * k), half, -5 - 2 * k,
-                                round(21 + 0.45 * k - (k == 9) * 3), fin, 'up'))
-    # ---- pectorales largas, caídas hacia los lados
-    for side, name in ((1, 'finL'), (-1, 'finR')):
-        fp = (side * 13, 18, -14)
-        f = part(body, mid, name, fp, (0, -side * 0.12, side * 0.42))
-        for k in range(12):
-            a, b = side * (13 + 2 * k), side * (15 + 2 * k)
-            f.cubes.append(box(fp, min(a, b), 17 if k < 6 else 17.5, round(-16 + 1.6 * k), max(a, b),
-                               20 if k < 6 else 19.5, round(1 + 0.75 * k), fin, 'x'))
+def mouth_grid():
+    """Interior: del borde de la boca a la garganta."""
+    grids = []
+    for gape in (False, True):
+        rows = []
+        for k in range(13):
+            s = k / 12
+            row = []
+            for th in angles():
+                if k == 12:
+                    row.append(np.array((0, 13.0, -27.0)))
+                    continue
+                a = rim(th, gape)
+                rx, ry = (6.5, 7.0) if gape else (4.0, 0.3)
+                b = np.array((rx * math.sin(th), 13.0 - ry * math.cos(th), -30.0))
+                p = a + (b - a) * s
+                if gape:
+                    p[0] += math.sin(th) * math.sin(math.pi * s) * 0.6
+                row.append(p)
+            rows.append(row)
+        grids.append(np.array(rows))
+    return grids
 
-    # ---- parte trasera
-    rp = (0, 10, 8)
-    rear = part(body, mid, 'rear', rp)
-    rear.cubes += [box(rp, -11, 0, 8, 11, 19, 28, hide), box(rp, -8, -3, 8, 8, 22, 28, hide)]
-    for side, name in ((1, 'pelvicL'), (-1, 'pelvicR')):
-        pp = (side * 7, 21, 16)
-        f = part(rear, rp, name, pp, (0, 0, side * 0.6))
-        for k in range(3):
-            a, b = side * (7 + 3 * k), side * (10 + 3 * k)
-            f.cubes.append(box(pp, min(a, b), 20, 13 + 2 * k, max(a, b), 22, 23 + k, fin, 'x'))
 
-    t1 = (0, 10, 28)
-    tail1 = part(rear, rp, 'tail1', t1)
-    tail1.cubes += [box(t1, -7, 3, 28, 7, 16, 44, hide), box(t1, -5, 1, 28, 5, 18, 44, hide)]
-    for k in range(3):
-        tail1.cubes.append(box(t1, -1, -2 - 2 * k, 32 + 3 * k, 1, 1 - 2 * k if k else 1, 41 + k, fin, 'up'))
-        tail1.cubes.append(box(t1, -1, 18 + 2 * k, 33 + 3 * k, 1, 20 + 2 * k, 41 + k, fin, 'tail'))
+# ---------------------------------------------------------------- aletas
 
-    t2 = (0, 10, 44)
-    tail2 = part(tail1, t1, 'tail2', t2)
-    tail2.cubes += [box(t2, -4, 5, 44, 4, 14, 58, hide), box(t2, -7, 8.5, 46, 7, 10.5, 60, hide)]
-
-    # ---- cola en media luna, con el lóbulo de arriba más largo
-    tp = (0, 9, 56)
-    tail = part(tail2, t2, 'caudal', tp)
-    tail.cubes.append(box(tp, -2, 4, 54, 2, 15, 64, fin, 'tail'))
+def fin_grid(le, te, thick, normal, side=1):
+    """Aleta: borde de ataque y de salida (de la raíz a la punta) y una sección en forma de ala."""
+    n = np.array(normal, float)
+    n /= np.linalg.norm(n)
+    rows = []
     for k in range(15):
-        half = 1.5 if k < 8 else 1
-        tail.cubes.append(box(tp, -half, 3 - 2 * k, 55 + round(1.75 * k), half, 5 - 2 * k,
-                              68 + round(1.25 * k), fin, 'tail'))
-    for k in range(10):
-        half = 1.5 if k < 5 else 1
-        tail.cubes.append(box(tp, -half, 14 + 2 * k, 55 + round(1.6 * k), half, 16 + 2 * k,
-                              66 + round(0.9 * k), fin, 'tail'))
-    return root
+        u = k / 14
+        a, b = spline(le, u), spline(te, u)
+        t = thick * (1 - u) ** 0.8 + 0.15
+        row = []
+        for j in range(17):
+            phi = 2 * math.pi * j / 16
+            c = (1 - math.cos(phi)) / 2
+            p = a + (b - a) * c + n * math.sin(phi) * t * (1 - 0.55 * c)
+            p[0] *= side
+            row.append(p)
+        rows.append(row)
+    # La punta se cierra.
+    mid = (spline(le, 1) + spline(te, 1)) / 2 + (spline(le, 1) - spline(le, 0.93)) * 0.3
+    mid[0] *= side
+    rows.append([mid] * 17)
+    return np.array(rows)
+
+
+FINS = [
+    # nombre, borde de ataque, borde de salida, grosor, normal, lados, aleteo
+    ('dorsal', [(0, -1.5, -6), (0, -12, 2), (0, -21, 8), (0, -28, 14.5)],
+     [(0, 2.5, 18), (0, -10, 15), (0, -19, 15.5), (0, -27, 17)], 2.0, (1, 0, 0), (1,), 0),
+    ('pectoral', [(8, 17, -23), (17, 22, -18), (25, 25.5, -10), (31, 28, 1)],
+     [(8, 20, -7), (13, 22.5, -6), (21, 25.5, -2), (30, 28, 3.5)], 1.7, (-0.5, 0.87, 0), (1, -1), 1),
+    ('pelvica', [(4, 16, 15), (8, 21, 19), (11, 23, 24), (13, 24, 29)],
+     [(3, 14.5, 27), (6, 20.5, 26), (9, 22.5, 27), (12.5, 24, 30)], 0.8, (-0.6, 0.8, 0), (1, -1), 0),
+    ('dorsal2', [(0, 6.5, 29), (0, 0.5, 33), (0, -2.5, 36), (0, -3, 39)],
+     [(0, 9, 40), (0, 2.5, 39), (0, -1, 40), (0, -3, 41)], 0.8, (1, 0, 0), (1,), 0),
+    ('anal', [(0, 13.5, 33), (0, 17.5, 36.5), (0, 19.5, 39), (0, 20.5, 42)],
+     [(0, 11, 43), (0, 16, 42), (0, 18.5, 43), (0, 20.5, 44)], 0.7, (1, 0, 0), (1,), 0),
+    ('cola_arriba', [(0, 7.0, 51), (0, -3, 61), (0, -14, 69), (0, -23, 80)],
+     [(0, 10.5, 65), (0, 3, 67), (0, -10, 72), (0, -22, 82)], 1.6, (1, 0, 0), (1,), 0),
+    ('cola_abajo', [(0, 12.0, 51), (0, 18, 59), (0, 24, 65), (0, 30, 73)],
+     [(0, 9.0, 65), (0, 15, 66), (0, 22, 69), (0, 30, 75)], 1.4, (1, 0, 0), (1,), 0),
+]
+
+
+# ---------------------------------------------------------------- superficies
+
+class Surface:
+    def __init__(self, name, closed, opened, rect, flap=False):
+        self.name, self.closed, self.opened, self.rect = name, closed, opened, rect
+        rows, cols = closed.shape[:2]
+        x, y, w, h = rect
+        # Filas a lo largo de u, columnas a lo largo de v.
+        self.uv = np.array([[((x + 0.5 + (w - 1) * i / (rows - 1)) / TEX, (y + 0.5 + (h - 1) * j / (cols - 1)) / TEX)
+                             for j in range(cols)] for i in range(rows)])
+        u = np.linspace(0, 1, rows)[:, None]
+        self.flap = (u ** 1.5 if flap else 0 * u) * np.ones((1, cols))
+        self.flip = False
+
+
+def normals(grid, flip):
+    di, dj = np.gradient(grid, axis=0), np.gradient(grid, axis=1)
+    n = np.cross(di, dj)
+    n /= np.maximum(np.linalg.norm(n, axis=2), 1e-6)[..., None]
+    return -n if flip else n
+
+
+def orient(s, inward=False):
+    """Decide el sentido de las normales: hacia fuera del eje de la superficie (o hacia dentro)."""
+    g = s.opened
+    centre = g.mean(axis=1, keepdims=True)
+    score = (normals(g, False) * (g - centre)).sum()
+    s.flip = bool(score < 0) != inward
+
+
+def build():
+    out = []
+    closed, opened = body_grid()
+    out.append(Surface('cuerpo', closed, opened, (0, 0, 512, 256)))
+    closed, opened = mouth_grid()
+    out.append(Surface('boca', closed, opened, (0, 256, 128, 160)))
+    orient(out[0])
+    orient(out[1], inward=True)
+    x, y = 128, 256
+    for name, le, te, thick, normal, sides, flap in FINS:
+        for side in sides:
+            g = fin_grid(le, te, thick, normal, side)
+            w, h = (96, 80) if name.startswith(('dorsal', 'pectoral', 'cola')) and name != 'dorsal2' else (48, 40)
+            if x + w > TEX:
+                x, y = 128, y + 80
+            s = Surface(name, g, g, (x, y, w, h), flap)
+            orient(s)
+            out.append(s)
+            x += w
+    return out
 
 
 # ---------------------------------------------------------------- textura
 
-def paint_all(unique):
-    img = Image.new('RGBA', (ph.TEX_W, ph.TEX_H), (0, 0, 0, 0))
-    for c in unique:
-        w, h, d = c.s
-        for face, (x0, y0, fw, fh) in ph.regions(c).items():
-            if (h == 0 and face != 'top') or (w == 0 and face != 'west'):
-                continue
-            for j in range(fh):
-                for i in range(fw):
-                    col = c.paint(face, i, j, fw, fh, ph.point(c, face, i, j, fw, fh))
-                    if not col:
-                        continue
-                    n = int((ph.noise(x0 + i, y0 + j) - 0.5) * 11)
-                    img.putpixel((x0 + i, y0 + j), tuple(max(0, min(255, q + n)) for q in col) + (255,))
+BACK, SIDE, BELLY = (52, 56, 60), (88, 86, 80), (132, 126, 114)
+GILL_Z = (-29.0, -25.0, -21.0, -17.0, -13.5)
+
+
+class Marks:
+    """Puntos de la cara, tomados de la propia superficie."""
+    def __init__(self):
+        self.eye = head(math.radians(62), 0.36, False)
+        self.nostril = head(math.radians(38), 0.14, False)
+
+
+def skin(p, up):
+    """Piel gris parda moteada, algo más clara por debajo. up: cuánto mira hacia arriba (1) o abajo (-1)."""
+    x, y, z = p
+    col = mix(SIDE, BACK, smooth(up * 1.4)) if up > 0 else mix(SIDE, BELLY, smooth(-up * 1.25))
+    blot = value(x / 5.5, y / 5.5, z / 7.5)
+    if blot > 0.58:
+        col = mix(col, (150, 140, 118), (blot - 0.58) * 2.0 * (0.4 + 0.6 * (up > -0.5)))
+    elif blot < 0.4:
+        col = mix(col, (34, 36, 42), (0.4 - blot) * 1.7)
+    streak = value(x / 2.6, y / 1.5, z / 11)
+    if streak > 0.66 and abs(up) < 0.75:
+        col = mix(col, (176, 168, 148), (streak - 0.66) * 1.8)
+    fine = value(x * 1.3, y * 1.3, z * 1.3)
+    return mix(col, (20, 22, 26) if fine < 0.5 else (190, 184, 168), abs(fine - 0.5) * 0.22)
+
+
+def paint_body(p, up, marks, side_k):
+    x, y, z = p
+    col = skin(p, up)
+    # Cinco hendiduras branquiales enormes, que casi rodean la cabeza.
+    if up < 0.82:
+        bend = 4.0 * (1 - up * up) - 3.0
+        for i, g in enumerate(GILL_Z):
+            d = z - (g - bend * (1 - i * 0.08))
+            fade = smooth((0.82 - up) * 5)
+            if -0.75 <= d < 0.55:
+                col = mix(col, (34, 16, 20), fade * (0.95 if abs(d) < 0.45 else 0.7))
+            elif 0.55 <= d < 1.5:
+                col = mix(col, (168, 160, 146), fade * 0.45)
+    ex = np.array((abs(x), y, z))
+    d = np.linalg.norm(ex - marks.eye)
+    if d < 1.25:
+        col = (12, 13, 16)
+        if np.linalg.norm(ex - marks.eye - (0.3, -0.5, -0.5)) < 0.55:
+            col = (225, 232, 232)
+    elif d < 2.1:
+        col = mix(col, (170, 160, 136), 0.75)
+    if np.linalg.norm(ex - marks.nostril) < 0.75:
+        col = (24, 22, 26)
+    return col
+
+
+def paint_mouth(p, s, th):
+    """Boca pálida con los arcos branquiales claros y la garganta oscura."""
+    x, y, z = p
+    col = mix((168, 128, 126), (56, 30, 40), smooth((s - 0.15) * 1.25))
+    arch = (s * 6.5 + 0.22 * math.cos(th * 2)) % 1
+    if 0.16 < s < 0.7:
+        if arch < 0.22:
+            col = mix((232, 220, 204), (120, 96, 98), s * 0.9)
+        elif arch < 0.5 and int(th * 26) % 2 == 0:
+            col = mix(col, (214, 192, 180), 0.55 * (1 - s))
+        elif arch > 0.82:
+            col = mix(col, (44, 18, 28), 0.55)
+    if s < 0.09:
+        col = mix((196, 180, 166), col, s / 0.09)
+    return mix(col, (90, 60, 66), (value(x, y, z) - 0.5) * 0.5)
+
+
+def paint_fin(p, u, c, name, under):
+    base = skin(p, 0.15 if not under else -0.2)
+    col = mix(base, (36, 38, 44), 0.25 + u * 0.55)
+    if name == 'pectoral' and under:
+        col = mix((140, 134, 122), (60, 60, 64), u)
+    if c < 0.12:
+        col = mix(col, (150, 146, 136), 0.35)
+    ray = (c * 9 + u * 1.5) % 1
+    if c > 0.5 and ray < 0.22:
+        col = mix(col, (130, 124, 110), 0.22)
+    return col
+
+
+def sample(grid, fi, fj):
+    i, j = min(int(fi), grid.shape[0] - 2), min(int(fj), grid.shape[1] - 2)
+    a, b = fi - i, fj - j
+    return (grid[i, j] * (1 - a) * (1 - b) + grid[i + 1, j] * a * (1 - b)
+            + grid[i, j + 1] * (1 - a) * b + grid[i + 1, j + 1] * a * b)
+
+
+def paint_all(surfaces):
+    img = Image.new('RGBA', (TEX, TEX), (0, 0, 0, 0))
+    marks = Marks()
+    for s in surfaces:
+        x0, y0, w, h = s.rect
+        rows, cols = s.closed.shape[:2]
+        for i in range(w):
+            for j in range(h):
+                fi, fj = i / (w - 1) * (rows - 1), j / (h - 1) * (cols - 1)
+                p = sample(s.closed, fi, fj)
+                if s.name == 'cuerpo':
+                    th = math.pi + 2 * math.pi * j / (h - 1)
+                    col = paint_body(p, math.cos(th), marks, math.sin(th))
+                    if fi < 0.7:  # labio
+                        col = mix(col, (188, 172, 156), 0.7)
+                    elif fi < 1.5:
+                        col = mix(col, (44, 32, 36), 0.5)
+                elif s.name == 'boca':
+                    col = paint_mouth(p, i / (w - 1), math.pi + 2 * math.pi * j / (h - 1))
+                else:
+                    phi = j / (h - 1) * 2 * math.pi
+                    col = paint_fin(p, i / (w - 1), (1 - math.cos(phi)) / 2, s.name, math.sin(phi) > 0)
+                n = (noise(x0 + i, y0 + j) - 0.5) * 8
+                img.putpixel((x0 + i, y0 + j), tuple(max(0, min(255, int(q + n))) for q in col) + (255,))
     return img
 
 
-# ---------------------------------------------------------------- vista previa (las posturas de SharkModel)
+# ---------------------------------------------------------------- deformación (igual que SharkModel)
 
-def gather(p, matrix, offset, pose, out, tex):
-    q = pose.get(p.path, {})
-    pivot = np.array(p.pivot, float)
-    rot = [q.get('xr', p.rot[0]), q.get('yr', p.rot[1]), q.get('zr', p.rot[2])]
-    offset = offset + matrix @ pivot
-    matrix = matrix @ pv.rot_matrix(*rot) @ np.diag([1.0, q.get('ys', 1.0), 1.0])
-    for c in p.cubes:
-        for verts, uvs in pv.faces(c, *tex):
-            out.append(((matrix @ verts.T).T + offset, uvs))
-    for child in p.children:
-        gather(child, matrix, offset, pose, out, tex)
+def deform(s, phase, sway, gape, flap_phase):
+    p = s.closed + (s.opened - s.closed) * gape
+    p = p.copy()
+    z = p[..., 2]
+    k = np.clip((z + 40) / 115, 0, 1)
+    p[..., 0] += sway * (0.8 - 3 * k + 13 * k * k) * np.sin(phase - z * 0.045)
+    p[..., 1] += s.flap * math.sin(flap_phase) * 2.5
+    return p
 
 
-def swim_pose(phase, amount, mouth):
-    """Igual que SharkModel.setupAnim."""
-    wave = lambda lag, k: math.sin(phase - lag) * k * amount
-    jaw = mouth * 0.55
-    pose = {
-        'body': {'yr': wave(0.0, 0.05)},
-        'body/gills': {'yr': -wave(-0.6, 0.06)},
-        'body/gills/head': {'xr': -mouth * 0.13},
-        'body/gills/jaw': {'xr': jaw},
-        'body/rear': {'yr': wave(1.0, 0.14)},
-        'body/rear/tail1': {'yr': wave(1.9, 0.22)},
-        'body/rear/tail1/tail2': {'yr': wave(2.7, 0.26)},
-        'body/rear/tail1/tail2/caudal': {'yr': wave(3.5, 0.36)},
-        'body/dorsal': {'zr': wave(1.2, 0.04)},
-    }
-    gap = max(0.02, math.sin(jaw) * 20 / 13)
-    pose['body/gills/cheekL'] = {'ys': gap}
-    pose['body/gills/cheekR'] = {'ys': gap}
-    return pose
+# ---------------------------------------------------------------- vista previa
+
+def render(surfaces, tex, pose, yaw, pitch, size=(700, 440), zoom=4.0, centre=(0, 9, 6)):
+    tex = np.array(tex.convert('RGB'), float)
+    w, h = size
+    img = np.zeros((h, w, 3)) + (150, 186, 214)
+    depth = np.full((h, w), 1e9)
+    cy, sy, cp, sp = math.cos(yaw), math.sin(yaw), math.cos(pitch), math.sin(pitch)
+    m = np.array(((1, 0, 0), (0, cp, -sp), (0, sp, cp))) @ np.array(((cy, 0, sy), (0, 1, 0), (-sy, 0, cy)))
+    light = np.array((-0.35, -0.75, -0.55))
+    light /= np.linalg.norm(light)
+    for s in surfaces:
+        grid = deform(s, *pose)
+        n = normals(grid, s.flip) @ m.T
+        v = (grid - centre) @ m.T
+        scr = np.stack((v[..., 0] * zoom + w / 2, v[..., 1] * zoom + h / 2), -1)
+        shade = 0.55 + 0.55 * np.maximum(n @ light, 0)
+        rows, cols = grid.shape[:2]
+        for i in range(rows - 1):
+            for j in range(cols - 1):
+                q = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))
+                for tri in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
+                    a, b, c = (scr[t] for t in tri)
+                    den = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+                    if abs(den) < 1e-9:
+                        continue
+                    x0, x1 = int(max(0, min(a[0], b[0], c[0]))), int(min(w - 1, max(a[0], b[0], c[0]) + 1))
+                    y0, y1 = int(max(0, min(a[1], b[1], c[1]))), int(min(h - 1, max(a[1], b[1], c[1]) + 1))
+                    if x1 < x0 or y1 < y0:
+                        continue
+                    gx, gy = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+                    l0 = ((b[1] - c[1]) * (gx - c[0]) + (c[0] - b[0]) * (gy - c[1])) / den
+                    l1 = ((c[1] - a[1]) * (gx - c[0]) + (a[0] - c[0]) * (gy - c[1])) / den
+                    l2 = 1 - l0 - l1
+                    inside = (l0 >= -1e-4) & (l1 >= -1e-4) & (l2 >= -1e-4)
+                    z = l0 * v[tri[0]][2] + l1 * v[tri[1]][2] + l2 * v[tri[2]][2]
+                    sel = inside & (z < depth[y0:y1 + 1, x0:x1 + 1])
+                    if not sel.any():
+                        continue
+                    uv = (l0[..., None] * s.uv[tri[0]] + l1[..., None] * s.uv[tri[1]] + l2[..., None] * s.uv[tri[2]])
+                    tx = np.clip((uv * TEX).astype(int), 0, TEX - 1)
+                    sh = l0 * shade[tri[0]] + l1 * shade[tri[1]] + l2 * shade[tri[2]]
+                    col = tex[tx[..., 1], tx[..., 0]] * sh[..., None]
+                    depth[y0:y1 + 1, x0:x1 + 1][sel] = z[sel]
+                    img[y0:y1 + 1, x0:x1 + 1][sel] = col[sel]
+    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
 
 
-def sheet(root, tex, path):
-    pv.gather = gather
-    closed, open_ = swim_pose(1.0, 0.8, 0.0), swim_pose(1.0, 0.8, 1.0)
-    view = lambda pose, yaw, pitch, zoom, center=(0, 14, -2): pv.render(
-        root, tex, pose, math.radians(yaw), math.radians(pitch), size=(700, 440), zoom=zoom, center=center)
+def sheet(surfaces, tex, path):
+    closed, opened = (1.0, 0.25, 0.0, 0.0), (1.0, 0.25, 1.0, 0.0)
+    view = lambda pose, yaw, pitch, zoom, **kw: render(surfaces, tex, pose, math.radians(yaw), math.radians(pitch),
+                                                       zoom=zoom, **kw)
     views = [
-        ('perfil', view(closed, 90, 2, 4.0)),
-        ('3/4 boca abierta', view(open_, 142, 10, 3.8)),
-        ('frente boca abierta', view(open_, 180, 6, 5.5, (0, 10, 30))),
-        ('desde arriba', view(swim_pose(2.4, 1.0, 0.0), 90, 85, 3.8)),
-        ('3/4 trasera', view(closed, 38, 18, 3.6)),
-        ('perfil boca abierta', view(open_, 90, 2, 4.0)),
+        ('perfil', view(closed, 90, 0, 4.4)),
+        ('perfil boca abierta', view(opened, 90, 0, 4.4)),
+        ('3/4 delante abierta', view(opened, 35, 8, 4.4)),
+        ('frente abierta', view(opened, 0, 0, 7.0, centre=(0, 9, 0))),
+        ('desde arriba, nadando', view((2.0, 1.0, 0.0, 0.0), 90, -89, 4.4)),
+        ('3/4 trasera', view(closed, 140, 18, 4.0)),
     ]
     w, h = views[0][1].size
     out = Image.new('RGB', (w * 2, h * 3))
@@ -364,6 +475,19 @@ def sheet(root, tex, path):
         ImageDraw.Draw(im).text((8, 8), name, fill=(0, 0, 0))
         out.paste(im, ((k % 2) * w, (k // 2) * h))
     out.save(path)
+
+
+# ---------------------------------------------------------------- salida
+
+def export(surfaces, path):
+    """Por superficie: filas, columnas, sentido; por vértice: cerrada (3), abierta (3), u, v, aleteo."""
+    with open(path, 'wb') as f:
+        f.write(struct.pack('>i', len(surfaces)))
+        for s in surfaces:
+            rows, cols = s.closed.shape[:2]
+            f.write(struct.pack('>iib', rows, cols, -1 if s.flip else 1))
+            data = np.concatenate((s.closed, s.opened, s.uv, s.flap[..., None]), axis=2)
+            f.write(data.astype('>f4').tobytes())
 
 
 # ---------------------------------------------------------------- fondo de la boca (la UI)
@@ -378,8 +502,8 @@ def gui():
             col = mix((36, 12, 22), (126, 68, 78), r / 90)
             if int(r) % 13 < 3 and r > 12:
                 col = mix(col, (214, 190, 174), 0.4 if int(r) % 13 == 1 else 0.22)
-            n = int((ph.noise(x // 2, y // 2) - 0.5) * 12)
-            img.putpixel((x, y), tuple(max(0, min(255, q + n)) for q in col) + (255,))
+            n = int((noise(x // 2, y // 2) - 0.5) * 12)
+            img.putpixel((x, y), tuple(max(0, min(255, int(q) + n)) for q in col) + (255,))
     draw.rectangle((0, 0, 175, 165), outline=(34, 38, 46), width=1)
     draw.rectangle((1, 1, 174, 164), outline=(108, 112, 112), width=2)
     slots = [(8 + c * 18, 18 + r * 18) for r in range(3) for c in range(9)]
@@ -388,19 +512,17 @@ def gui():
         draw.rectangle((x - 1, y - 1, x + 16, y + 16), fill=(214, 196, 184))
         draw.rectangle((x - 1, y - 1, x + 15, y + 15), fill=(40, 18, 26))
         draw.rectangle((x, y, x + 15, y + 15), fill=(146, 112, 112))
-    img.save(ROOT + 'gui/shark_mouth.png')
+    img.save(ROOT + 'textures/gui/shark_mouth.png')
 
 
 def main():
     gui()
-    root = build()
-    unique = ph.pack(root)
-    img = paint_all(unique)
-    img.save(ROOT + 'entity/basking_shark.png')
-    ph.java(root, 'src/main/java/com/voley/SharkMesh.java', 'SharkMesh', 'del tiburón peregrino', 'tools/shark.py')
-    print('cubos', len(unique), 'alto usado', max(c.uv[1] + int(math.ceil(c.s[1])) + int(math.ceil(c.s[2])) for c in unique))
+    surfaces = build()
+    tex = paint_all(surfaces)
+    tex.save(ROOT + 'textures/entity/basking_shark.png')
+    export(surfaces, ROOT + 'shark_mesh.bin')
     if len(sys.argv) > 2 and sys.argv[1] == '--preview':
-        sheet(root, img, sys.argv[2])
+        sheet(surfaces, tex, sys.argv[2])
 
 
 if __name__ == '__main__':

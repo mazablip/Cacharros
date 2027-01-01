@@ -4303,6 +4303,10 @@ public class Shots implements ClientModInitializer {
         for (int i = 0; i < 70; i++) server(1, () -> SHARK.setPos(900.5, -58.5, SHARK.getZ() + 0.025));
         shot(0, "225_tiburon_boca_abierta");
         check(1, "tiburon_boca_abierta_al_filtrar", () -> SHARK.isFeeding());
+        camera(mc, 900.5, -57.6, 619.0, 900.5, -58.0, 612.5);
+        for (int i = 0; i < 40; i++) server(1, () -> SHARK.setPos(900.5, -58.5, SHARK.getZ() + 0.025));
+        shot(0, "229_tiburon_boca_de_frente");
+        server(1, () -> SHARK.setPos(900.5, -58.5, 610.5));
         // De costado, para ver los laterales de la boca.
         server(1, () -> SHARK.setPos(900.5, -58.5, 610.5));
         camera(mc, 908.5, -58.0, 614.0, 900.5, -58.0, 614.0);
