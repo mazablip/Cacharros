@@ -54,7 +54,7 @@ public class Shark extends WaterAnimal implements HasCustomInventoryScreen {
     public static final int PICKLES_NEEDED = 8;
     public static final int MOUTH_SIZE = 27;
     private static final double SEAT_HEIGHT = 1.85;
-    private static final double[] SEATS = {1.55, 0.65};
+    private static final double[] SEATS = {1.65, 0.8};
 
     /** Lo que lleva en la boca. */
     public final SimpleContainer mouth = new SimpleContainer(MOUTH_SIZE);

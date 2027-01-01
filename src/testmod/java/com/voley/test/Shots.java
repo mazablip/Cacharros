@@ -4223,6 +4223,9 @@ public class Shots implements ClientModInitializer {
         });
         then(40, () -> ownCamera(mc, net.minecraft.client.CameraType.THIRD_PERSON_BACK));
         shot(5, "223_tiburon_montado_nadando");
+        // Los dos jinetes, de costado.
+        then(1, () -> sideCamera(mc, mc.player.getX() + 7, mc.player.getY() - 1.2, mc.player.getZ()));
+        shot(1, "227_tiburon_dos_jinetes");
         then(1, () -> ownCamera(mc, net.minecraft.client.CameraType.FIRST_PERSON));
         check(1, "tiburon_nada_con_w", () -> {
             LOG.info("SHOTS INFO tiburon avance={} y={}", mc.player.getZ() - SHARK_Z, SHARK.getY());
@@ -4294,10 +4297,10 @@ public class Shots implements ClientModInitializer {
         shot(0, "225_tiburon_boca_abierta");
         check(1, "tiburon_boca_abierta_al_filtrar", () -> SHARK.isFeeding());
         // De costado, para ver los laterales de la boca.
-        camera(mc, 907.5, -58.0, 613.5, 900.5, -58.0, 613.5);
-        for (int i = 0; i < 70; i++) server(1, () -> SHARK.setPos(900.5, -58.5, SHARK.getZ() + 0.004));
-        server(1, () -> SHARK.setPos(900.5, -58.5, 610.8));
-        shot(1, "226_tiburon_boca_costado");
+        server(1, () -> SHARK.setPos(900.5, -58.5, 610.5));
+        camera(mc, 908.5, -58.0, 614.0, 900.5, -58.0, 614.0);
+        for (int i = 0; i < 70; i++) server(1, () -> SHARK.setPos(900.5, -58.5, SHARK.getZ() + 0.025));
+        shot(0, "226_tiburon_boca_costado");
         then(1, () -> {
             mc.options.hideGui = false;
             mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);

@@ -239,10 +239,10 @@ def build():
     # ---- aleta dorsal, alta y triangular (rodajas de 2 px para que el filo salga suave)
     dp = (0, -5, -2)
     dorsal = part(body, mid, 'dorsal', dp)
-    for k in range(12):
-        half = 1.5 if k < 6 else 1
-        dorsal.cubes.append(box(dp, -half, -7 - 2 * k, round(-10 + 1.9 * k), half, -5 - 2 * k,
-                                round(13 + 0.45 * k - (k == 11) * 3), fin, 'up'))
+    for k in range(10):
+        half = 1.5 if k < 5 else 1
+        dorsal.cubes.append(box(dp, -half, -7 - 2 * k, round(-1 + 1.9 * k), half, -5 - 2 * k,
+                                round(21 + 0.45 * k - (k == 9) * 3), fin, 'up'))
     # ---- pectorales largas, caídas hacia los lados
     for side, name in ((1, 'finL'), (-1, 'finR')):
         fp = (side * 13, 18, -14)
