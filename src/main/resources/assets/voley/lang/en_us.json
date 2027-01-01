@@ -358,5 +358,14 @@
   "pegasus.skin.0": "Normal",
   "pegasus.skin.1": "Blue fire",
   "pegasus.skin.2": "Damned soul",
-  "container.voley.phoenix_editor": "Phoenix skins"
+  "container.voley.phoenix_editor": "Phoenix skins",
+  "entity.voley.basking_shark": "Basking Shark",
+  "item.voley.basking_shark_spawn_egg": "Basking Shark Spawn Egg",
+  "entity.voley.basking_shark.fed": "The shark eats sea pickles (%s/%s)",
+  "entity.voley.basking_shark.tamed": "The shark trusts you. Empty hand: ride; sneaking: open its mouth; stick: stay.",
+  "entity.voley.basking_shark.ride": "Look up or down to rise and dive · Inventory: mouth · Sneak: dismount",
+  "entity.voley.basking_shark.sit": "The shark stays put",
+  "entity.voley.basking_shark.follow": "The shark follows you",
+  "guide.voley.basking_shark": "Basking Shark",
+  "guide.voley.basking_shark.text": "• Tame it with 8 sea pickles.\n• Empty hand: ride. Two fit; the owner steers.\n• WASD to swim; look up or down to rise and dive. Riders never drown.\n• Swimming in the ocean it filters fish, kelp, ink, prismarine and sometimes treasure.\n• Mouth: sneak with an empty hand, or press inventory while riding.\n• Use a stick to make it stay."
 }

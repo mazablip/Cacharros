@@ -106,6 +106,11 @@ public class Voley implements ModInitializer {
     public static final Item CROW_LAID_EGG = Registry.register(BuiltInRegistries.ITEM, id("crow_egg"), new BirdEggItem(CROW));
     public static final Item VULTURE_LAID_EGG = Registry.register(BuiltInRegistries.ITEM, id("vulture_egg"), new BirdEggItem(VULTURE));
     public static final Item SPARROW_LAID_EGG = Registry.register(BuiltInRegistries.ITEM, id("sparrow_egg"), new BirdEggItem(SPARROW));
+    public static final EntityType<Shark> SHARK = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("basking_shark"),
+            EntityType.Builder.<Shark>of(Shark::new, MobCategory.WATER_CREATURE).sized(2.6f, 1.8f)
+                    .eyeHeight(1.1f).clientTrackingRange(10).updateInterval(2).build("basking_shark"));
+    public static final Item SHARK_EGG = Registry.register(BuiltInRegistries.ITEM, id("basking_shark_spawn_egg"),
+            new net.minecraft.world.item.SpawnEggItem(SHARK, 0x3A4048, 0xC4BCAC, new Item.Properties()));
     public static final EntityType<Phoenix> PHOENIX = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("phoenix"),
             EntityType.Builder.<Phoenix>of(Phoenix::new, MobCategory.CREATURE).sized(1.8f, 2.4f)
                     .eyeHeight(2.0f).fireImmune().clientTrackingRange(10).updateInterval(1).build("phoenix"));
@@ -149,6 +154,8 @@ public class Voley implements ModInitializer {
             new MenuType<>(PhoenixSkinMenu::new, FeatureFlags.VANILLA_SET));
     public static final MenuType<PegasusEditorMenu> EDITOR_MENU = Registry.register(BuiltInRegistries.MENU, id("pegasus_editor"),
             new MenuType<>(PegasusEditorMenu::new, FeatureFlags.VANILLA_SET));
+    public static final MenuType<SharkMouthMenu> SHARK_MENU = Registry.register(BuiltInRegistries.MENU, id("shark_mouth"),
+            new MenuType<>(SharkMouthMenu::new, FeatureFlags.VANILLA_SET));
     public static final MenuType<PegasusDnaMenu> DNA_MENU = Registry.register(BuiltInRegistries.MENU, id("pegasus_dna"),
             new MenuType<>(PegasusDnaMenu::new, FeatureFlags.VANILLA_SET));
 
@@ -243,6 +250,7 @@ public class Voley implements ModInitializer {
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(CROW, Crow.attributes());
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(SPARROW, Sparrow.attributes());
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(VULTURE, Vulture.attributes());
+        net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(SHARK, Shark.attributes());
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(PHOENIX, Phoenix.attributes());
         for (Item egg : new Item[]{CROW_LAID_EGG, VULTURE_LAID_EGG, SPARROW_LAID_EGG}) {
             net.minecraft.world.level.block.DispenserBlock.registerProjectileBehavior(egg);

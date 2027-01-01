@@ -46,7 +46,7 @@ public class GuideScreen extends Screen {
 
     /** Tamaño en pantalla de cada bicho (píxeles por bloque). */
     private static final Map<String, Integer> SCALES = Map.of("dolphin", 30, "crow", 72, "sparrow", 100,
-            "vulture", 44, "pegasus", 30, "phoenix", 15);
+            "vulture", 44, "pegasus", 30, "phoenix", 15, "basking_shark", 14);
 
     private static int lastSection;
     private static final int[] lastEntry = new int[Guide.SECTIONS.size()];

@@ -358,5 +358,14 @@
   "pegasus.skin.0": "Normal",
   "pegasus.skin.1": "Fuego azul",
   "pegasus.skin.2": "Alma condenada",
-  "container.voley.phoenix_editor": "Skins del fénix"
+  "container.voley.phoenix_editor": "Skins del fénix",
+  "entity.voley.basking_shark": "Tiburón peregrino",
+  "item.voley.basking_shark_spawn_egg": "Huevo generador de tiburón peregrino",
+  "entity.voley.basking_shark.fed": "El tiburón come pepinos de mar (%s/%s)",
+  "entity.voley.basking_shark.tamed": "El tiburón confía en ti. Mano vacía: montar; agachado: abrir su boca; con un palo: quieto.",
+  "entity.voley.basking_shark.ride": "Mira arriba o abajo para subir y bajar · Inventario: boca · Agacharse: bajar",
+  "entity.voley.basking_shark.sit": "El tiburón se queda quieto",
+  "entity.voley.basking_shark.follow": "El tiburón te sigue",
+  "guide.voley.basking_shark": "Tiburón peregrino",
+  "guide.voley.basking_shark.text": "• Dómalo con 8 pepinos de mar.\n• Mano vacía: montar. Caben dos; conduce el dueño.\n• WASD para nadar; mira arriba o abajo para subir y sumergirte. Montado no te ahogas.\n• Nadando por el océano filtra peces, algas, tinta, prismarina y, a veces, tesoros.\n• Boca: agáchate con la mano vacía, o pulsa inventario montado.\n• Con un palo se queda quieto."
 }

@@ -304,6 +304,7 @@ public class Shots implements ClientModInitializer {
         phoenixSkinScript(mc);
         birdHouseScript(mc);
         scoreDropScript(mc);
+        sharkScript(mc);
     }
 
     // ---------- Campanilla y pelota elegida ----------
@@ -4155,6 +4156,146 @@ public class Shots implements ClientModInitializer {
             });
         }
         cmd(5, "kill @e[type=!player]", "gamemode spectator @a");
+    }
+
+    private static com.voley.Shark SHARK;
+    private static double SHARK_Z, SHARK_Y;
+
+    private static com.voley.Shark spawnShark(double x, double y, double z, float yaw) {
+        ServerLevel level = serverPlayer().serverLevel();
+        com.voley.Shark shark = Voley.SHARK.create(level);
+        shark.moveTo(x, y, z, yaw, 0);
+        shark.yBodyRot = shark.yHeadRot = yaw;
+        level.addFreshEntity(shark);
+        return shark;
+    }
+
+    /** Tiburón peregrino: aspecto, doma, monta, filtrado y boca. */
+    private void sharkScript(Minecraft mc) {
+        // Posado en seco, para verlo bien.
+        cmd(3, "kill @e[type=!player]", "gamemode spectator @a", "clear @a", "weather clear", "time set noon",
+                "tp @a 900.5 -55 590.5");
+        server(40, () -> {
+            SHARK = spawnShark(900.5, -60, 600.5, 0);
+            SHARK.setNoAi(true);
+        });
+        then(1, () -> mc.options.hideGui = true);
+        camera(mc, 909.5, -58.5, 600.5, 900.5, -59.0, 600.5);
+        shot(40, "220_tiburon_perfil");
+        camera(mc, 906.0, -57.5, 607.0, 900.5, -59.2, 601.0);
+        shot(20, "221_tiburon_delante");
+        camera(mc, 894.5, -55.5, 593.5, 900.5, -59.2, 599.5);
+        shot(20, "222_tiburon_detras");
+        // Piscina con bioma de océano.
+        cmd(3, "kill @e[type=!player]", "fill 888 -61 588 912 -55 660 minecraft:stone hollow",
+                "fill 889 -55 589 911 -55 659 minecraft:air", "fill 889 -60 589 911 -56 659 minecraft:water",
+                "fillbiome 888 -61 588 912 -50 660 minecraft:ocean", "gamemode survival @a", "tp @a 900.5 -55 595.5 0 20",
+                "effect give @a minecraft:water_breathing 600 0 true");
+        server(40, () -> SHARK = spawnShark(900.5, -58, 600.5, 0));
+        cmd(3, "give @a minecraft:sea_pickle 10");
+        server(5, () -> SHARK.setNoAi(true));
+        then(10, () -> interact(mc, SHARK));
+        check(10, "tiburon_se_domestica_con_pepinos", () -> SHARK.isTamed() && serverPlayer().getUUID().equals(SHARK.owner())
+                && serverPlayer().getMainHandItem().getCount() == 2);
+        cmd(2, "clear @a");
+        server(2, () -> SHARK.setNoAi(false));
+        then(10, () -> interact(mc, SHARK));
+        check(10, "tiburon_se_monta", () -> serverPlayer().getVehicle() == SHARK);
+        server(2, () -> {
+            SECOND = net.minecraft.world.entity.EntityType.PIG.create(serverPlayer().serverLevel());
+            SECOND.moveTo(SHARK.getX(), SHARK.getY(), SHARK.getZ(), 0, 0);
+            serverPlayer().serverLevel().addFreshEntity(SECOND);
+            // Un cerdo hace de segundo pasajero: la prueba solo tiene un jugador.
+            SECOND.startRiding(SHARK, true);
+        });
+        check(10, "tiburon_lleva_a_dos", () -> SHARK.getPassengers().size() == 2 && SHARK.getFirstPassenger() == serverPlayer()
+                && SECOND.getZ() < serverPlayer().getZ() - 0.5);
+        then(1, () -> {
+            mc.player.input = new TestInput();
+            TestInput.fwd = 0;
+            TestInput.jump = false;
+            TestInput.sneak = false;
+            look(mc, 0, 0);
+            SHARK_Z = mc.player.getZ();
+            TestInput.fwd = 1;
+        });
+        then(40, () -> ownCamera(mc, net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        shot(5, "223_tiburon_montado_nadando");
+        then(1, () -> ownCamera(mc, net.minecraft.client.CameraType.FIRST_PERSON));
+        check(1, "tiburon_nada_con_w", () -> {
+            LOG.info("SHOTS INFO tiburon avance={} y={}", mc.player.getZ() - SHARK_Z, SHARK.getY());
+            return mc.player.getZ() - SHARK_Z > 8 && SHARK.isFeeding();
+        });
+        server(1, () -> SHARK_Y = SHARK.getY());
+        then(1, () -> look(mc, 0, 45));
+        then(25, () -> {
+            TestInput.fwd = 0;
+            look(mc, 0, 0);
+        });
+        check(5, "tiburon_se_sumerge_mirando_abajo", () -> SHARK.getY() < SHARK_Y - 0.5 || SHARK.getY() < -59.5);
+        // Traga lo que tiene delante y encuentra cosas.
+        server(20, () -> {
+            serverPlayer().setYRot(0);
+            ServerLevel level = serverPlayer().serverLevel();
+            ItemEntity item = new ItemEntity(level, SHARK.getX(), SHARK.getY() + 0.5, SHARK.getZ() + 6,
+                    new ItemStack(Items.DIAMOND, 3), 0, 0, 0);
+            item.setNoGravity(true);
+            item.setNoPickUpDelay();
+            level.addFreshEntity(item);
+        });
+        then(1, () -> TestInput.fwd = 1);
+        then(25, () -> TestInput.fwd = 0);
+        check(10, "tiburon_traga_lo_de_delante", () -> SHARK.mouth.countItem(Items.DIAMOND) == 3);
+        server(2, () -> {
+            for (int i = 0; i < 40; i++) SHARK.catchSomething();
+        });
+        server(5, () -> SHARK.openCustomInventoryScreen(serverPlayer()));
+        check(10, "tiburon_abre_la_boca_en_pantalla", () -> mc.screen instanceof com.voley.SharkMouthScreen);
+        then(1, () -> mc.options.hideGui = false);
+        shot(10, "224_tiburon_boca_ui");
+        // Sacar con shift funciona y meter no.
+        then(2, () -> mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, 0, 0,
+                net.minecraft.world.inventory.ClickType.QUICK_MOVE, mc.player));
+        check(10, "tiburon_boca_se_saca", () -> !serverPlayer().getInventory().isEmpty());
+        server(2, () -> {
+            serverPlayer().getInventory().clearContent();
+            serverPlayer().getInventory().setItem(0, new ItemStack(Items.DIRT, 5));
+            serverPlayer().containerMenu.broadcastChanges();
+        });
+        // Ranura 54: la primera de la barra.
+        then(10, () -> mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, 54, 0,
+                net.minecraft.world.inventory.ClickType.QUICK_MOVE, mc.player));
+        check(10, "tiburon_boca_no_admite_meter", () -> SHARK.mouth.countItem(Items.DIRT) == 0
+                && serverPlayer().getInventory().countItem(Items.DIRT) == 5);
+        then(1, () -> mc.player.closeContainer());
+        // La tecla de inventario, montado, abre la boca.
+        then(10, () -> mc.player.sendOpenInventory());
+        check(10, "tiburon_boca_con_tecla_inventario", () -> mc.screen instanceof com.voley.SharkMouthScreen);
+        then(1, () -> mc.player.closeContainer());
+        server(5, () -> {
+            SECOND.stopRiding();
+            SECOND.discard();
+            serverPlayer().stopRiding();
+        });
+        // Boca abierta: se le desplaza a pasitos para que filtre y se fotografía de frente.
+        cmd(5, "fill 888 -55 588 912 -50 660 minecraft:air", "gamemode spectator @a", "effect give @a minecraft:night_vision 60 0 true");
+        server(5, () -> {
+            SHARK.setNoAi(true);
+            SHARK.moveTo(900.5, -58.5, 610.5, 0, 0);
+            SHARK.yBodyRot = SHARK.yHeadRot = 0;
+            while (!SHARK.hasRoom()) SHARK.mouth.removeItemNoUpdate(0);
+            SHARK.mouth.clearContent();
+        });
+        then(1, () -> mc.options.hideGui = true);
+        camera(mc, 904.5, -57.6, 618.0, 900.5, -58.0, 612.5);
+        for (int i = 0; i < 70; i++) server(1, () -> SHARK.setPos(900.5, -58.5, SHARK.getZ() + 0.025));
+        shot(0, "225_tiburon_boca_abierta");
+        check(1, "tiburon_boca_abierta_al_filtrar", () -> SHARK.isFeeding());
+        then(1, () -> {
+            mc.options.hideGui = false;
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        });
+        cmd(1, "kill @e[type=!player]", "effect clear @a", "gamemode spectator @a");
     }
 
     private static void dropSeeds(double x, double z, int count) {
