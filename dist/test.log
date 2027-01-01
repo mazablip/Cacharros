@@ -1,461 +1,462 @@
-[01:26:42] [Render thread/INFO] (shots) SHOTS PASS una_seleccion_no_crea_red
-[01:26:43] [Render thread/INFO] (shots) SHOTS PASS red_creada
-[01:26:43] [Render thread/INFO] (shots) SHOTS PASS red_consume_item
-[01:26:43] [Server thread/INFO] (shots) SHOTS INFO red half=2.5 alongX=true box=AABB[0.3799999999999999, -60.0, 4.43] -> [5.62, -59.0, 4.57]
-[01:26:43] [Render thread/INFO] (shots) SHOTS PASS red_tiene_colision
-[01:26:44] [Render thread/INFO] (shots) SHOTS PASS no_alineadas_no_crea
-[01:26:45] [Render thread/INFO] (shots) SHOTS PASS red_se_tiñe
-[01:26:45] [Render thread/INFO] (shots) SHOTS PASS red_ignora_golpes
-[01:26:45] [Render thread/INFO] (shots) SHOTS PASS red_se_rompe
-[01:26:45] [Render thread/INFO] (shots) SHOTS PASS red_suelta_objeto
-[01:26:46] [Render thread/INFO] (shots) SHOTS PASS seleccion_guardada
-[01:26:48] [Render thread/INFO] (shots) SHOTS INFO pick=net.minecraft.world.phys.BlockHitResult@2914dc99 yaw=-71.6 pitch=11.0 pos=(2.5, -60.0, 0.5)
-[01:26:48] [Render thread/INFO] (shots) SHOTS PASS apunta_a_valla_invalida
-[01:26:48] [Render thread/INFO] (shots) SHOTS PASS seleccion_cancelada
-[01:26:48] [Render thread/INFO] (shots) SHOTS PASS red_creada_por_codigo
-[01:26:50] [Render thread/INFO] (shots) SHOTS PASS red_cae_sin_valla
-[01:26:53] [Render thread/INFO] (shots) SHOTS PASS dieciseis_redes
-[01:26:54] [Render thread/INFO] (shots) SHOTS PASS pelotas_traen_ajustes_de_fabrica
-[01:26:57] [Render thread/INFO] (shots) SHOTS PASS tamanos_cambian_la_hitbox
-[01:26:57] [Render thread/INFO] (shots) SHOTS PASS inflador_llega_a_un_bloque
-[01:26:57] [Render thread/INFO] (shots) SHOTS PASS inflador_deshincha_con_shift
-[01:26:58] [Render thread/INFO] (shots) SHOTS PASS inflador_con_pelota_en_la_otra_mano
-[01:27:01] [Render thread/INFO] (shots) SHOTS PASS pelota_rebota
-[01:27:04] [Render thread/INFO] (shots) SHOTS PASS pelota_se_para
-[01:27:04] [Render thread/INFO] (shots) SHOTS PASS golpe_lanza_hacia_delante
-[01:27:07] [Render thread/INFO] (shots) SHOTS PASS shift_sube_a_la_cabeza
-[01:27:10] [Render thread/INFO] (shots) SHOTS PASS toque_de_dedos_sube
-[01:27:12] [Render thread/INFO] (shots) SHOTS PASS recoger_pelota
-[01:27:12] [Render thread/INFO] (shots) SHOTS PASS objeto_coloca_pelota
-[01:27:14] [Render thread/INFO] (shots) SHOTS PASS red_rebota_la_pelota
-[01:27:16] [Render thread/INFO] (shots) SHOTS PASS pelota_alta_cruza_la_red
-[01:27:17] [Render thread/INFO] (shots) SHOTS PASS mesa_franjas_personalizadas
-[01:27:17] [Render thread/INFO] (shots) SHOTS PASS mesa_guarda_ajustes
-[01:27:18] [Render thread/INFO] (shots) SHOTS PASS mesa_entrega_y_consume
-[01:27:18] [Render thread/INFO] (shots) SHOTS PASS mesa_un_tinte_una_franja
-[01:27:18] [Render thread/INFO] (shots) SHOTS PASS mesa_ajustes_normales_son_los_de_fabrica
-[01:27:18] [Render thread/INFO] (shots) SHOTS PASS mesa_sin_cambios_no_da_nada
-[01:27:18] [Render thread/INFO] (shots) SHOTS PASS mesa_carga_ajustes_de_la_pelota
-[01:27:19] [Render thread/INFO] (shots) SHOTS PASS mesa_no_tine_diseno_fijo
-[01:27:19] [Render thread/INFO] (shots) SHOTS PASS mesa_ajusta_diseno_fijo
-[01:27:20] [Render thread/INFO] (shots) SHOTS PASS mesa_devuelve_objetos
-[01:27:20] [Render thread/INFO] (shots) SHOTS PASS peso_ligera_cae_menos
-[01:27:22] [Render thread/INFO] (shots) SHOTS PASS suelo_resbala_mas
-[01:27:22] [Render thread/INFO] (shots) SHOTS PASS aire_frena
-[01:27:24] [Render thread/INFO] (shots) SHOTS PASS remate_y_saque_usan_su_perfil
-[01:27:24] [Render thread/INFO] (shots) SHOTS PASS pelota_conserva_ajustes_al_guardar
-[01:27:26] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(2.3716076425257957, -61.17732247310911, 12.904133514806453) water=true hits=0 balls=[(0.5, -56.14119380680979, 6.342307181023907) v=(0.0, 0.07578260183259626, 0.3216867887045172)]
-[01:27:26] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(2.571601495008193, -60.32210965957003, 10.930494305083974) water=true hits=0 balls=[(0.5, -57.8109025143664, 9.414238792245705) v=(0.0, -0.3600730323510711, 0.2956639715057849)]
-[01:27:27] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(1.0193042667358723, -57.506029058342044, 10.091894046072865) water=false hits=1 balls=[(0.62005306834219, -57.13355530827437, 7.392515781820707) v=(0.016719488002106177, 0.14585485890929484, -0.4030256984447189)]
-[01:27:27] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(0.3124606638877083, -59.27768130233955, 9.718034757010162) water=true hits=1 balls=[(0.7797149678064258, -58.134112564350964, 3.543842393109393) v=(0.015366966869089262, -0.2956692627616981, -0.3704229791373622)]
-[01:27:28] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-1.005057452889647, -61.9298886263583, 9.807325949727943) water=true hits=1 balls=[(0.9156199449811909, -58.161987774052754, 0.2678330834299681) v=(0.012614046443244072, -0.016773854964257335, -0.30406343049273715)]
-[01:27:28] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-2.522226558724568, -61.425135320623674, 9.449999988079071) water=true hits=1 balls=[(1.6725706030782654, -59.754182629826886, -2.1415167719865216) v=(0.07669195910261116, 0.24581737017311311, -0.2026120008722473)]
-[01:27:29] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-0.7660539827899127, -61.07589966034189, 9.454843377007606) water=true hits=1 balls=[(2.4049365620366916, -59.80015297381708, -4.076349759063477) v=(0.07048797155193474, -0.20379320779227858, -0.18622172546740026)]
-[01:27:29] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(1.0760650961005187, -60.90398023153623, 9.45565294365473) water=true hits=1 balls=[(3.001151594344456, -59.93909552734603, -5.651486475604532) v=(0.05167522466607369, 0.007918696065312252, -0.1365204486575649)]
-[01:27:30] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(1.7183723030064835, -60.846493517798486, 9.45565294365473) water=true hits=1 balls=[(3.3477202129872063, -60.0, -6.567083913515696) v=(0.01922455397550715, 0.0, -0.05078922735097271)]
-[01:27:30] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(1.9423309779754434, -60.79649351779846, 9.45565294365473) water=true hits=1 balls=[(3.4523809474550635, -60.0, -6.843586444829565) v=(0.005704693967464137, 0.0, -0.015071194850626706)]
-[01:27:31] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(2.0204205394104835, -60.746493517798434, 9.45565294365473) water=true hits=1 balls=[(3.4658694239192678, -60.0, -6.879221565344274) v=(0.0, 0.0, 0.0)]
-[01:27:31] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(2.034797093400524, -60.69649351779841, 9.45565294365473) water=true hits=1 balls=[(3.4658694239192678, -60.0, -6.879221565344274) v=(0.0, 0.0, 0.0)]
-[01:27:32] [Render thread/INFO] (shots) SHOTS PASS delfin_devuelve_la_pelota
-[01:27:32] [Render thread/INFO] (shots) SHOTS PASS delfin_envia_hacia_el_jugador
-[01:27:32] [Render thread/INFO] (shots) SHOTS PASS delfin_sigue_en_el_agua
-[01:27:33] [Render thread/INFO] (shots) SHOTS INFO tamano [(-2.5, -59.55394201222907, -9.443507982874296), (3.5, -59.55394201222907, -9.443507982874296)]
-[01:27:34] [Render thread/INFO] (shots) SHOTS INFO tamano [(-2.5, -59.975120583641456, -13.323839263161922), (3.5, -59.975120583641456, -13.323839263161922)]
-[01:27:35] [Render thread/INFO] (shots) SHOTS INFO tamano [(-2.5, -60.0, -14.529331916611243), (3.5, -60.0, -14.529331916611243)]
-[01:27:35] [Render thread/INFO] (shots) SHOTS INFO tamano small=(-2.5, -60.0, -14.564884147903927) big=(3.5, -60.0, -14.564884147903927)
-[01:27:35] [Render thread/INFO] (shots) SHOTS PASS pelota_grande_vuela_igual
-[01:27:36] [Render thread/INFO] (shots) SHOTS INFO varado pos=(0.9016681874786916, -58.57840000152588, 9.347317694065417) water=false ground=false target=null goals=(-0.026649432809070516, 0.3347680050201416, -0.05438635527112371)
-[01:27:37] [Render thread/INFO] (shots) SHOTS INFO varado pos=(1.3013583358580372, -57.82768014670696, 8.23169953058142) water=false ground=false target=null goals=(0.11604337213215184, 0.08455361766497141, -0.14247884449374001)
-[01:27:38] [Render thread/INFO] (shots) SHOTS INFO varado pos=(1.7239839300919788, -58.74312652904199, 7.72489594728091) water=false ground=false target=BlockPos{x=2, y=-60, z=9} goals=(-0.027032152417596787, 0.004462545398525343, 0.14713217069717083)
-[01:27:39] [Render thread/INFO] (shots) SHOTS INFO varado pos=(3.03767062987568, -58.862761550584366, 10.007246730861944) water=false ground=false target=BlockPos{x=2, y=-60, z=9} goals=(-0.03698531657968481, -0.44354478468124386, -0.07888126384562194)
-[01:27:39] [Render thread/INFO] (shots) SHOTS INFO varado pos=(2.4494974736000756, -62.0, 9.449999988079071) water=true ground=false target=BlockPos{x=2, y=-60, z=9} goals=(-0.015270884669485094, -0.005, 0.0)
-[01:27:40] [Render thread/INFO] (shots) SHOTS INFO varado pos=(2.328230024232096, -62.0, 9.449999988079071) water=true ground=false target=BlockPos{x=2, y=-60, z=9} goals=(-0.0031441397326871074, -0.005, 0.0)
-[01:27:41] [Render thread/INFO] (shots) SHOTS INFO varado pos=(2.23082643825443, -61.99169052068465, 9.449999988079071) water=true ground=false target=BlockPos{x=2, y=-60, z=9} goals=(-0.025280947161953015, 5.562118823007854E-4, 0.0)
-[01:27:42] [Render thread/INFO] (shots) SHOTS INFO varado pos=(2.9521112565416674, -60.877731840788165, 9.553819344835707) water=true ground=false target=BlockPos{x=2, y=-60, z=9} goals=(0.09083317724678719, 0.10739708767271088, 0.03668444376279041)
-[01:27:42] [Render thread/INFO] (shots) SHOTS INFO varado pos=(3.351799344067057, -59.41254583242371, 11.157580016024827) water=true ground=false target=BlockPos{x=2, y=-60, z=9} goals=(-0.06022358342685445, 0.024995947764498806, 0.12108196406911872)
-[01:27:43] [Render thread/INFO] (shots) SHOTS PASS delfin_vuelve_al_agua
-[01:27:43] [Render thread/INFO] (shots) SHOTS PASS silbato_une_delfin_y_red
-[01:27:54] [Render thread/INFO] (shots) SHOTS INFO silbato hits=1 crossY=-58.86865961347853 netTop=-59.0
-[01:27:54] [Render thread/INFO] (shots) SHOTS PASS delfin_pasa_la_red_por_encima
-[01:27:55] [Render thread/INFO] (shots) SHOTS PASS patron_playa_sale_en_resultado
-[01:27:55] [Render thread/INFO] (shots) SHOTS PASS patron_playa_con_franjas
-[01:27:55] [Render thread/INFO] (shots) SHOTS PASS peculiar_amarillo_es_huevo
-[01:27:55] [Render thread/INFO] (shots) SHOTS PASS peculiar_rechaza_dos_tintes
-[01:27:56] [Render thread/INFO] (shots) SHOTS PASS peculiar_verde_es_creeper
-[01:27:56] [Render thread/INFO] (shots) SHOTS PASS peculiar_rechaza_cero_tintes
-[01:27:57] [Render thread/INFO] (shots) SHOTS PASS patron_no_se_gasta
-[01:27:57] [Render thread/INFO] (shots) SHOTS PASS diseno_fijo_rechaza_patron
-[01:27:57] [Render thread/INFO] (shots) SHOTS PASS patron_ida_y_vuelta
-[01:28:01] [Render thread/INFO] (shots) SHOTS PASS racha_10_arde
-[01:28:01] [Render thread/INFO] (shots) SHOTS PASS racha_20_fuego_azul
-[01:28:03] [Render thread/INFO] (shots) SHOTS PASS racha_se_conserva_al_recoger
-[01:28:04] [Render thread/INFO] (shots) SHOTS PASS sin_encantar_no_arde
-[01:28:04] [Render thread/INFO] (shots) SHOTS PASS pelotas_portal_y_sculk_existen
-[01:28:04] [Render thread/INFO] (shots) SHOTS PASS pelotas_portal_y_sculk_vuelven_a_objeto
-[01:28:09] [Render thread/INFO] (shots) SHOTS PASS marcador_existe
-[01:28:10] [Render thread/INFO] (shots) SHOTS PASS marcador_suma_izquierda_y_derecha
-[01:28:10] [Render thread/INFO] (shots) SHOTS PASS marcador_shift_resta
-[01:28:11] [Render thread/INFO] (shots) SHOTS PASS marcador_anuncia_ganador
-[01:28:11] [Render thread/INFO] (shots) SHOTS PASS marcador_bloquea_tras_ganar
-[01:28:11] [Render thread/INFO] (shots) SHOTS PASS marcador_ganar_por_2_no_gana_con_1
-[01:28:12] [Render thread/INFO] (shots) SHOTS PASS marcador_ganar_por_2_gana_con_2
-[01:28:16] [Render thread/INFO] (shots) SHOTS PASS marcador_shift_centro_abre_ajustes
-[01:28:16] [Render thread/INFO] (shots) SHOTS PASS marcador_ajustes_reinician
-[01:28:18] [Render thread/INFO] (shots) SHOTS PASS marcador_rompe_las_dos_mitades
-[01:28:18] [Render thread/INFO] (shots) SHOTS PASS pegaso_genes_en_rango
-[01:28:18] [Render thread/INFO] (shots) SHOTS PASS formas_de_ala_especiales_no_salen_al_azar
-[01:28:29] [Render thread/INFO] (shots) SHOTS PASS alas_en_reposo_asoman_un_poco
-[01:28:29] [Render thread/INFO] (shots) SHOTS INFO tronco (px) x -5.0 5.0 y 3.0 13.0 z -12.0 10.0
-[01:28:29] [Render thread/INFO] (shots) SHOTS INFO ala 0 puntos dentro del tronco: 0
-[01:28:29] [Render thread/INFO] (shots) SHOTS INFO ala 1 puntos dentro del tronco: 0
-[01:28:29] [Render thread/INFO] (shots) SHOTS INFO ala 2 puntos dentro del tronco: 0
-[01:28:29] [Render thread/INFO] (shots) SHOTS INFO ala 3 puntos dentro del tronco: 0
-[01:28:29] [Render thread/INFO] (shots) SHOTS PASS alas_en_reposo_no_atraviesan_el_cuerpo
-[01:28:29] [Render thread/INFO] (shots) SHOTS PASS se_pudo_encabritar
-[01:28:29] [Render thread/INFO] (shots) SHOTS PASS pegaso_se_encabrita
-[01:28:32] [Render thread/INFO] (shots) SHOTS PASS despega_para_la_prueba_de_bajarse
-[01:28:34] [Render thread/INFO] (shots) SHOTS PASS sin_jinete_sigue_aleteando_y_baja_despacio
-[01:28:39] [Render thread/INFO] (shots) SHOTS PASS sin_jinete_aterriza_sin_hacerse_dano
-[01:28:39] [Render thread/INFO] (shots) SHOTS PASS pegaso_se_doma_con_zanahoria_dorada
-[01:28:39] [Render thread/INFO] (shots) SHOTS PASS pegaso_admite_silla_y_armadura
-[01:28:41] [Render thread/INFO] (shots) SHOTS PASS analizador_de_adn_lee_al_pegaso
-[01:28:41] [Render thread/INFO] (shots) SHOTS PASS analizador_abre_su_propia_pantalla
-[01:28:42] [Render thread/INFO] (shots) SHOTS PASS editor_de_genes_rechaza_supervivencia
-[01:28:43] [Render thread/INFO] (shots) SHOTS PASS editor_de_genes_abre_menu
-[01:28:43] [Render thread/INFO] (shots) SHOTS PASS editor_de_genes_cambia_colores_y_estadisticas
-[01:28:44] [Render thread/INFO] (shots) SHOTS PASS editor_selecciona_parte_y_fija_color
-[01:28:44] [Render thread/INFO] (shots) SHOTS PASS editor_marcas_validas_y_rechaza_fuera_de_rango
-[01:28:44] [Render thread/INFO] (shots) SHOTS PASS editor_fija_estadistica_directa_y_maximo
-[01:28:44] [Render thread/INFO] (shots) SHOTS PASS editor_aleatorio_funciona
-[01:28:44] [Render thread/INFO] (shots) SHOTS PASS editor_cambia_la_forma_de_las_alas
-[01:28:44] [Render thread/INFO] (shots) SHOTS PASS forma_de_alas_se_guarda_rechaza_fuera_de_rango_y_aleatorio_no_la_toca
-[01:28:44] [Render thread/INFO] (shots) SHOTS PASS editor_forma_alas_murcielago
-[01:28:44] [Render thread/INFO] (shots) SHOTS PASS editor_pantalla_abierta_en_cliente
-[01:28:46] [Render thread/INFO] (shots) SHOTS PASS pegasos_se_cruzan_entre_si
-[01:28:46] [Render thread/INFO] (shots) SHOTS PASS pegaso_no_se_cruza_con_caballo
-[01:28:46] [Render thread/INFO] (shots) SHOTS PASS cria_es_pegaso_y_hereda_estadisticas
-[01:28:47] [Render thread/INFO] (shots) SHOTS PASS caballo_se_sustituye_por_pegaso
-[01:28:47] [Render thread/INFO] (shots) SHOTS PASS vuelo_asciende_mirando_arriba
-[01:28:47] [Render thread/INFO] (shots) SHOTS PASS vuelo_se_frena_sin_teclas
-[01:28:48] [Render thread/INFO] (shots) SHOTS PASS jinete_monta_el_pegaso
-[01:28:49] [Server thread/INFO] (shots) SHOTS INFO sentado pegaso=0.8437500238418565 caballo=0.8437500238418565
-[01:28:49] [Render thread/INFO] (shots) SHOTS PASS jinete_igual_de_alto_que_en_caballo
-[01:28:49] [Render thread/INFO] (shots) SHOTS PASS jinete_vuelve_al_pegaso
-[01:28:50] [Render thread/INFO] (shots) SHOTS PASS media_barra_de_salto_no_despega
-[01:28:52] [Render thread/INFO] (shots) SHOTS PASS pegaso_vuelve_al_suelo_tras_el_salto
-[01:28:53] [Render thread/INFO] (shots) SHOTS PASS barra_llena_despega
-[01:28:55] [Render thread/INFO] (shots) SHOTS PASS pegaso_asciende_en_vuelo
-[01:28:56] [Render thread/INFO] (shots) SHOTS PASS en_vuelo_las_patas_no_andan
-[01:28:57] [Render thread/INFO] (shots) SHOTS PASS giro_del_vuelo_es_gradual
-[01:28:58] [Render thread/INFO] (shots) SHOTS PASS giro_alcanza_la_mirada
-[01:28:59] [Render thread/INFO] (shots) SHOTS PASS salto_en_vuelo_carga_carrera
-[01:28:59] [Render thread/INFO] (shots) SHOTS PASS carrera_gasta_estamina
-[01:28:59] [Render thread/INFO] (shots) SHOTS PASS estamina_se_sincroniza_al_cliente
-[01:28:59] [Render thread/INFO] (shots) SHOTS PASS el_aceleron_se_nota
-[01:29:01] [Render thread/INFO] (shots) SHOTS PASS jinete_dibujado_sobre_el_pegaso
-[01:29:01] [Render thread/INFO] (shots) SHOTS PASS barra_de_alas_cuenta_como_las_burbujas
-[01:29:01] [Render thread/INFO] (shots) SHOTS PASS no_se_despega_en_el_aire
-[01:29:05] [Render thread/INFO] (shots) SHOTS PASS pegaso_cae_y_no_vuela
-[01:29:08] [Render thread/INFO] (shots) SHOTS PASS vuelve_a_despegar_con_estamina
-[01:29:12] [Render thread/INFO] (shots) SHOTS PASS aterriza_al_tocar_el_suelo
-[01:29:12] [Render thread/INFO] (shots) SHOTS INFO pestana barras=27 total=90
-[01:29:13] [Render thread/INFO] (shots) SHOTS PASS pestana_secciones_con_barra_no_recogible
-[01:29:23] [Render thread/INFO] (shots) SHOTS PASS cuervo_es_mas_pequeno_que_un_bloque
-[01:29:29] [Render thread/INFO] (shots) SHOTS PASS cuervo_despega_y_vuela
-[01:29:39] [Render thread/INFO] (shots) SHOTS PASS cuervo_aterriza_donde_se_le_manda
-[01:29:41] [Render thread/INFO] (shots) SHOTS PASS cuervo_echa_a_volar_solo
-[01:30:31] [Render thread/INFO] (shots) SHOTS PASS cuervo_vuelve_a_posarse
-[01:30:31] [Render thread/INFO] (shots) SHOTS PASS cuervo_tiene_sonidos
-[01:31:05] [Render thread/INFO] (shots) SHOTS PASS cuervo_se_come_las_semillas
-[01:31:56] [Render thread/INFO] (shots) SHOTS INFO calabaza distancia_minima=14.715655924541164 volando=true
-[01:31:56] [Render thread/INFO] (shots) SHOTS PASS cuervo_no_se_acerca_a_la_calabaza
-[01:31:56] [Render thread/INFO] (shots) SHOTS PASS cuervo_deja_las_semillas_junto_a_la_calabaza
-[01:32:42] [Render thread/INFO] (shots) SHOTS INFO cuervo pos=(13.706885330648415, -57.634903874787156, 47.44676900038533) volando=true semillas=0
-[01:32:42] [Render thread/INFO] (shots) SHOTS PASS cuervo_vuelve_sin_calabaza
-[01:32:43] [Render thread/INFO] (shots) SHOTS INFO blancos por millon=970
-[01:32:43] [Render thread/INFO] (shots) SHOTS PASS cuervo_blanco_uno_de_cada_mil
-[01:32:43] [Render thread/INFO] (shots) SHOTS PASS cuervo_blanco_se_guarda
-[01:34:21] [Render thread/INFO] (shots) SHOTS INFO buitre altura=23 pos=(-8.463823836753834, -44.51721271723221, 46.54061984605382) volando=true
-[01:34:21] [Render thread/INFO] (shots) SHOTS PASS buitre_sube_alto
-[01:34:21] [Render thread/INFO] (shots) SHOTS PASS buitre_vuelve_a_posarse
-[01:34:23] [Render thread/INFO] (shots) SHOTS PASS cuervos_despegan_en_manada
-[01:35:24] [Render thread/INFO] (shots) SHOTS INFO manada separacion=3.210338503374167
-[01:35:24] [Render thread/INFO] (shots) SHOTS PASS cuervos_se_posan_juntos
-[01:35:55] [Render thread/INFO] (shots) SHOTS PASS buitres_no_se_juntan
-[01:36:06] [Render thread/INFO] (shots) SHOTS PASS buitre_ignora_al_sano
-[01:36:33] [Render thread/INFO] (shots) SHOTS PASS buitre_ataca_al_mob_herido
-[01:36:53] [Render thread/INFO] (shots) SHOTS PASS buitre_ataca_al_jugador_herido
-[01:36:55] [Render thread/INFO] (shots) SHOTS PASS tiza_norte_derecha
-[01:36:55] [Render thread/INFO] (shots) SHOTS PASS tiza_norte_izquierda
-[01:36:55] [Render thread/INFO] (shots) SHOTS PASS tiza_norte_medio
-[01:36:55] [Render thread/INFO] (shots) SHOTS PASS tiza_una_por_bloque
-[01:36:56] [Render thread/INFO] (shots) SHOTS PASS tiza_este_derecha
-[01:36:57] [Render thread/INFO] (shots) SHOTS PASS tiza_sur_derecha
-[01:36:59] [Render thread/INFO] (shots) SHOTS PASS tiza_sin_shift_no_borra
-[01:36:59] [Render thread/INFO] (shots) SHOTS PASS tiza_shift_borra
-[01:37:00] [Render thread/INFO] (shots) SHOTS PASS tiza_se_une
-[01:37:01] [Render thread/INFO] (shots) SHOTS PASS tiza_shift_separa
-[01:37:01] [Render thread/INFO] (shots) SHOTS PASS tiza_shift_vuelve_a_unir
-[01:37:02] [Render thread/INFO] (shots) SHOTS PASS tiza_al_borrar_se_quita_el_tramo
-[01:37:02] [Render thread/INFO] (shots) SHOTS PASS tiza_pintada_con_shift_no_se_une
-[01:37:03] [Render thread/INFO] (shots) SHOTS PASS tiza_sin_suelo_cae
-[01:37:07] [Render thread/INFO] (shots) SHOTS PASS tiza_runica_pinta_runas
-[01:37:09] [Render thread/INFO] (shots) SHOTS PASS cerco_abierto_no_transforma
-[01:37:13] [Render thread/INFO] (shots) SHOTS PASS caballo_rodeado_se_vuelve_pegaso
-[01:37:13] [Render thread/INFO] (shots) SHOTS PASS pegaso_conserva_doma_montura_y_nombre
-[01:37:13] [Render thread/INFO] (shots) SHOTS PASS pegaso_conserva_los_colores
-[01:37:13] [Render thread/INFO] (shots) SHOTS PASS las_runas_se_gastan
-[01:37:18] [Render thread/INFO] (shots) SHOTS INFO alas iguales=4994
-[01:37:18] [Render thread/INFO] (shots) SHOTS PASS alas_mitad_del_cuerpo
-[01:37:18] [Render thread/INFO] (shots) SHOTS PASS sonidos_de_las_aves
-[01:37:18] [Render thread/INFO] (shots) SHOTS INFO brillantes {minecraft:iron_nugget=5016, minecraft:diamond=410, minecraft:enchanted_book=215, minecraft:gold_nugget=4954, minecraft:emerald=1949, minecraft:gold_ingot=3029, minecraft:copper_ingot=4427}
-[01:37:18] [Render thread/INFO] (shots) SHOTS PASS brillantes_por_rareza
-[01:37:20] [Render thread/INFO] (shots) SHOTS PASS cuervo_no_huye_de_las_pipas
-[01:37:25] [Render thread/INFO] (shots) SHOTS PASS cuervo_se_domestica_con_pipas
-[01:37:40] [Render thread/INFO] (shots) SHOTS PASS cuervo_manso_te_sigue
-[01:37:41] [Render thread/INFO] (shots) SHOTS PASS cuervo_se_queda
-[01:37:46] [Render thread/INFO] (shots) SHOTS PASS cuervo_quieto_no_te_sigue
-[01:37:46] [Render thread/INFO] (shots) SHOTS PASS cuervo_manso_se_guarda
-[01:37:59] [Render thread/INFO] (shots) SHOTS PASS cuervo_suelta_el_brillante
-[01:38:12] [Render thread/INFO] (shots) SHOTS INFO pico 1 minecraft:diamond
-[01:38:12] [Render thread/INFO] (shots) SHOTS PASS cuervo_recoge_brillantes
-[01:38:15] [Render thread/INFO] (shots) SHOTS PASS cuervos_hombros_y_cabeza
-[01:38:16] [Render thread/INFO] (shots) SHOTS PASS cuervos_encima_te_acompanan
-[01:38:17] [Render thread/INFO] (shots) SHOTS INFO giros jugador 0.0 0.0, cuervos [0.0, 0.0, 0.0]
-[01:38:20] [Render thread/INFO] (shots) SHOTS PASS cuervo_baja_el_de_la_cabeza
-[01:38:27] [Render thread/INFO] (shots) SHOTS PASS buitre_vuela_antes_del_cebo
-[01:39:02] [Render thread/INFO] (shots) SHOTS PASS buitre_baja_por_carne_podrida
-[01:39:04] [Render thread/INFO] (shots) SHOTS PASS buitre_pide_32
-[01:39:05] [Render thread/INFO] (shots) SHOTS PASS buitre_se_domestica_con_32
-[01:39:07] [Render thread/INFO] (shots) SHOTS PASS buitre_al_brazo
-[01:39:08] [Render thread/INFO] (shots) SHOTS PASS buitre_en_el_brazo_te_acompana
-[01:39:13] [Render thread/INFO] (shots) SHOTS PASS buitre_sale_a_atacar
-[01:39:43] [Render thread/INFO] (shots) SHOTS PASS buitre_acaba_con_la_presa
-[01:40:03] [Render thread/INFO] (shots) SHOTS PASS buitre_vuelve_al_brazo
-[01:40:03] [Render thread/INFO] (shots) SHOTS INFO en la mano 0 minecraft:air, posado true
-[01:40:04] [Render thread/INFO] (shots) SHOTS PASS buitre_baja_del_brazo
-[01:40:05] [Render thread/INFO] (shots) SHOTS PASS buitre_manso_se_guarda
-[01:41:20] [Render thread/INFO] (shots) SHOTS PASS fenix_vuela_y_se_posa
-[01:41:21] [Render thread/INFO] (shots) SHOTS PASS fenix_queda_en_cenizas
-[01:41:22] [Render thread/INFO] (shots) SHOTS PASS fenix_suelta_plumas
-[01:41:22] [Render thread/INFO] (shots) SHOTS PASS fenix_cenizas_se_guardan
-[01:41:37] [Render thread/INFO] (shots) SHOTS PASS fenix_renace
-[01:41:40] [Render thread/INFO] (shots) SHOTS PASS fenix_mojado_muere
-[01:41:41] [Render thread/INFO] (shots) SHOTS PASS fenix_kill_lo_mata
-[01:41:43] [Render thread/INFO] (shots) SHOTS PASS fenix_se_enfada
-[01:41:58] [Render thread/INFO] (shots) SHOTS PASS fenix_escupe_fuego
-[01:42:12] [Render thread/INFO] (shots) SHOTS PASS fuego_de_fenix_no_se_apaga
-[01:42:13] [Render thread/INFO] (shots) SHOTS PASS el_agua_apaga_el_fuego
-[01:42:15] [Render thread/INFO] (shots) SHOTS PASS el_fuego_no_vuelve
-[01:42:21] [Render thread/INFO] (shots) SHOTS PASS fenix_se_domestica_con_blaze
-[01:42:22] [Render thread/INFO] (shots) SHOTS PASS fenix_se_monta
-[01:42:28] [Render thread/INFO] (shots) SHOTS PASS fenix_montado_escupe
-[01:42:28] [Render thread/INFO] (shots) SHOTS PASS fenix_montado_no_se_quema
-[01:42:29] [Render thread/INFO] (shots) SHOTS PASS fenix_sin_tecla_no_escupe
-[01:42:31] [Render thread/INFO] (shots) SHOTS PASS llamarada_posado_mirando_abajo
-[01:42:34] [Render thread/INFO] (shots) SHOTS PASS fenix_montado_anda
-[01:42:36] [Render thread/INFO] (shots) SHOTS PASS fenix_despega_con_jinete
-[01:42:39] [Render thread/INFO] (shots) SHOTS PASS fenix_vuela_rapido
-[01:42:39] [Render thread/INFO] (shots) SHOTS PASS fenix_gira_con_suavidad
-[01:42:41] [Render thread/INFO] (shots) SHOTS PASS fenix_termina_el_giro
-[01:42:43] [Render thread/INFO] (shots) SHOTS PASS fenix_aceleron
-[01:42:44] [Render thread/INFO] (shots) SHOTS PASS fenix_escupe_en_vuelo
-[01:42:48] [Render thread/INFO] (shots) SHOTS PASS fenix_en_picado_gana_velocidad
-[01:43:12] [Render thread/INFO] (shots) SHOTS PASS fenix_aterriza_sin_desmontar
-[01:43:13] [Render thread/INFO] (shots) SHOTS PASS fenix_desmontar_en_el_suelo
-[01:43:18] [Render thread/INFO] (shots) SHOTS PASS rescate_parte_del_brazo
-[01:43:28] [Render thread/INFO] (shots) SHOTS PASS buitre_te_agarra
-[01:43:30] [Render thread/INFO] (shots) SHOTS PASS buitre_te_devuelve_al_bloque
-[01:43:40] [Render thread/INFO] (shots) SHOTS PASS buitre_vuelve_al_brazo_tras_rescate
-[01:43:52] [Render thread/INFO] (shots) SHOTS PASS buitre_rescata_desde_lejos
-[01:43:52] [Render thread/INFO] (shots) SHOTS PASS sonidos_del_gorrion
-[01:44:04] [Render thread/INFO] (shots) SHOTS PASS gorrion_cae_despacio
-[01:44:19] [Render thread/INFO] (shots) SHOTS PASS gorrion_se_acerca_a_las_semillas
-[01:44:20] [Render thread/INFO] (shots) SHOTS PASS gorrion_se_domestica
-[01:44:36] [Render thread/INFO] (shots) SHOTS PASS gorrion_te_sigue
-[01:44:56] [Render thread/INFO] (shots) SHOTS PASS gorrion_te_alcanza_de_lejos
-[01:44:57] [Render thread/INFO] (shots) SHOTS PASS gorrion_se_duerme
-[01:44:59] [Render thread/INFO] (shots) SHOTS PASS gorrion_se_guarda
-[01:45:01] [Render thread/INFO] (shots) SHOTS PASS gorrion_cabeza_y_hombro
-[01:45:04] [Render thread/INFO] (shots) SHOTS PASS gorrion_baja_de_la_cabeza
-[01:45:05] [Render thread/INFO] (shots) SHOTS PASS gorrion_revolotea
-[01:45:20] [Render thread/INFO] (shots) SHOTS PASS gorrion_vuelve_a_posarse
-[01:45:25] [Render thread/INFO] (shots) SHOTS PASS las_aves_ponen_huevos
-[01:45:28] [Render thread/INFO] (shots) SHOTS PASS cria_es_mas_pequena
-[01:45:31] [Render thread/INFO] (shots) SHOTS PASS huevo_se_lanza
-[01:45:33] [Render thread/INFO] (shots) SHOTS PASS huevos_rotos_dan_crias
-[01:45:34] [Render thread/INFO] (shots) SHOTS PASS cada_huevo_su_cria
-[01:45:35] [Render thread/INFO] (shots) SHOTS PASS la_cria_crece
-[01:45:39] [Render thread/INFO] (shots) SHOTS PASS huevo_sale_del_dispensador
-[01:45:43] [Render thread/INFO] (shots) SHOTS PASS aves_encima
-[01:45:45] [Render thread/INFO] (shots) SHOTS PASS aves_dibujadas_en_el_jugador
-[01:45:48] [Render thread/INFO] (shots) SHOTS PASS aves_siguen_encima
-[01:45:52] [Render thread/INFO] (shots) SHOTS PASS cuervo_y_buitre_echados
-[01:45:55] [Render thread/INFO] (shots) SHOTS PASS el_cuervo_se_levanta
-[01:46:00] [Render thread/INFO] (shots) SHOTS PASS fenix_se_sienta
-[01:46:05] [Render thread/INFO] (shots) SHOTS PASS fenix_sentado_no_te_sigue
-[01:46:10] [Render thread/INFO] (shots) SHOTS PASS las_cenizas_no_te_miran
-[01:46:15] [Render thread/INFO] (shots) SHOTS PASS buitre_echado_antes_de_caer
-[01:46:25] [Render thread/INFO] (shots) SHOTS PASS buitre_echado_te_salva_en_creativo
-[01:46:28] [Render thread/INFO] (shots) SHOTS PASS buitre_te_deja_arriba
-[01:46:50] [Render thread/INFO] (shots) SHOTS PASS guia_en_espanol
-[01:46:50] [Render thread/INFO] (shots) SHOTS PASS guia_todas_las_fichas_tienen_texto
-[01:46:50] [Render thread/INFO] (shots) SHOTS PASS guia_se_abre
-[01:46:58] [Render thread/INFO] (shots) SHOTS PASS guia_clic_en_cuervo
-[01:46:59] [Render thread/INFO] (shots) SHOTS PASS guia_clic_en_pegaso
-[01:47:01] [Render thread/INFO] (shots) SHOTS PASS guia_clic_en_delfin
-[01:47:03] [Render thread/INFO] (shots) SHOTS PASS campanilla_se_asocia
-[01:47:03] [Render thread/INFO] (shots) SHOTS PASS silbato_une_delfin_y_pelota
-[01:47:06] [Render thread/INFO] (shots) SHOTS PASS delfin_ignora_las_demas_pelotas
-[01:47:07] [Render thread/INFO] (shots) SHOTS INFO delfin elegido hits=1 water=true pos=(600.1994332085345, -60.291401777436626, 611.9130442872688) ball=(600.5710239183094, -57.14575909068112, 610.0737209821737)
-[01:47:07] [Render thread/INFO] (shots) SHOTS INFO delfin elegido hits=1 water=false pos=(599.1362920423065, -58.70513670208391, 610.271561121536) ball=(600.7365797644264, -56.02157166506032, 604.4180955918299)
-[01:47:08] [Render thread/INFO] (shots) SHOTS INFO delfin elegido hits=1 water=true pos=(599.1689718519929, -60.640425261845735, 609.4499999880791) ball=(600.9252472473306, -59.26465526673634, 599.3338073538554)
-[01:47:08] [Render thread/INFO] (shots) SHOTS INFO delfin elegido hits=1 water=true pos=(600.9875188273031, -61.488056050958136, 609.4596542702034) ball=(601.832335124349, -58.3045061083423, 595.0053378209047)
-[01:47:09] [Render thread/INFO] (shots) SHOTS INFO delfin elegido hits=1 water=true pos=(602.3617560798258, -61.73651383074838, 609.4596542702034) ball=(602.643707081732, -60.0, 591.1336084257686)
-[01:47:09] [Render thread/INFO] (shots) SHOTS INFO delfin elegido hits=1 water=true pos=(603.1149103588948, -61.85646177222803, 609.5959621028236) ball=(603.3404372222944, -59.757622936717105, 587.8089303405249)
-[01:47:10] [Render thread/INFO] (shots) SHOTS INFO delfin elegido hits=1 water=true pos=(603.3671765041704, -61.9946000657925, 610.8063002148301) ball=(603.9453468805297, -60.0, 584.9224040268184)
-[01:47:10] [Render thread/INFO] (shots) SHOTS INFO delfin elegido hits=1 water=true pos=(602.0763846748982, -62.0, 611.4370236267838) ball=(604.4394854509934, -60.0, 582.5644585603455)
-[01:47:10] [Render thread/INFO] (shots) SHOTS PASS delfin_juega_con_su_pelota_recogida_y_sacada
-[01:47:13] [Render thread/INFO] (shots) SHOTS PASS gorrion_quieto_para_el_recado
-[01:47:14] [Render thread/INFO] (shots) SHOTS PASS silbato_de_tubo_asocia_gorrion_y_boton
-[01:47:19] [Render thread/INFO] (shots) SHOTS PASS gorrion_pulsa_el_boton
-[01:47:25] [Render thread/INFO] (shots) SHOTS INFO recado vuelta pos=(619.2386106916343, -60.0, 601.7375169661436) sat=true air=false
-[01:47:25] [Render thread/INFO] (shots) SHOTS PASS gorrion_vuelve_a_su_sitio
-[01:47:25] [Render thread/INFO] (shots) SHOTS PASS gorrion_en_la_cabeza_antes_del_recado
-[01:47:37] [Render thread/INFO] (shots) SHOTS INFO recado cabeza pressed=2 perched=true pos=(620.5662032561734, -58.13, 600.49626361638)
-[01:47:37] [Render thread/INFO] (shots) SHOTS PASS gorrion_pulsa_y_vuelve_a_la_cabeza
-[01:47:39] [Render thread/INFO] (shots) SHOTS PASS etiqueta_y_peculiar_dan_cabeza
-[01:47:44] [Render thread/INFO] (shots) SHOTS INFO perfil ResolvableProfile[name=Optional[Notch], id=Optional[069a79f4-44e9-4726-a5be-fca90e38aaf5], properties={textures=[Property[name=textures, value=ewogICJ0aW1lc3RhbXAiIDogMTc5ODc2ODA1OTY5OSwKICAicHJvZmlsZUlkIiA6ICIwNjlhNzlmNDQ0ZTk0NzI2YTViZWZjYTkwZTM4YWFmNSIsCiAgInByb2ZpbGVOYW1lIiA6ICJOb3RjaCIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR
-[01:47:45] [Render thread/INFO] (shots) SHOTS PASS la_etiqueta_se_gasta
-[01:47:45] [Render thread/INFO] (shots) SHOTS PASS cabeza_ida_y_vuelta
-[01:47:50] [Render thread/INFO] (shots) SHOTS PASS fenix_lleva_a_dos
-[01:47:52] [Render thread/INFO] (shots) SHOTS INFO boca offset=(0.0, 3.0784459710121155, 3.114973306655884) delante=3.114973306655884
-[01:47:52] [Render thread/INFO] (shots) SHOTS PASS llamarada_sale_de_la_boca
-[01:47:55] [Render thread/INFO] (shots) SHOTS INFO escalon t=0 z=600.50 y=-60.00 suelo=true jinete=0.84
-[01:47:55] [Render thread/INFO] (shots) SHOTS INFO escalon t=2 z=600.78 y=-60.00 suelo=true jinete=0.84
-[01:47:55] [Render thread/INFO] (shots) SHOTS INFO escalon t=4 z=601.20 y=-60.00 suelo=true jinete=0.84
-[01:47:55] [Render thread/INFO] (shots) SHOTS INFO escalon t=6 z=601.66 y=-60.00 suelo=true jinete=0.84
-[01:47:56] [Render thread/INFO] (shots) SHOTS INFO escalon t=8 z=602.13 y=-60.00 suelo=true jinete=0.84
-[01:47:56] [Render thread/INFO] (shots) SHOTS INFO escalon t=10 z=602.60 y=-60.00 suelo=true jinete=0.84
-[01:47:56] [Render thread/INFO] (shots) SHOTS INFO escalon t=12 z=603.07 y=-60.00 suelo=true jinete=0.84
-[01:47:56] [Render thread/INFO] (shots) SHOTS INFO escalon t=14 z=603.54 y=-60.00 suelo=true jinete=0.84
-[01:47:56] [Render thread/INFO] (shots) SHOTS INFO escalon t=16 z=604.02 y=-60.00 suelo=true jinete=0.84
-[01:47:56] [Render thread/INFO] (shots) SHOTS INFO escalon t=18 z=604.49 y=-60.00 suelo=true jinete=0.84
-[01:47:56] [Render thread/INFO] (shots) SHOTS INFO escalon t=20 z=604.97 y=-60.00 suelo=true jinete=0.84
-[01:47:56] [Render thread/INFO] (shots) SHOTS INFO escalon t=22 z=605.44 y=-59.00 suelo=true jinete=0.84
-[01:47:56] [Render thread/INFO] (shots) SHOTS INFO escalon t=24 z=605.91 y=-59.00 suelo=true jinete=0.84
-[01:47:56] [Render thread/INFO] (shots) SHOTS INFO escalon t=26 z=606.38 y=-59.00 suelo=true jinete=0.84
-[01:47:57] [Render thread/INFO] (shots) SHOTS INFO escalon t=28 z=606.86 y=-59.00 suelo=true jinete=0.84
-[01:47:57] [Render thread/INFO] (shots) SHOTS INFO escalon t=30 z=607.33 y=-59.00 suelo=true jinete=0.84
-[01:47:57] [Render thread/INFO] (shots) SHOTS INFO escalon t=32 z=607.80 y=-59.00 suelo=true jinete=0.84
-[01:47:57] [Render thread/INFO] (shots) SHOTS INFO escalon t=34 z=608.28 y=-59.00 suelo=true jinete=0.84
-[01:47:57] [Render thread/INFO] (shots) SHOTS INFO escalon t=36 z=608.75 y=-59.00 suelo=true jinete=0.84
-[01:47:57] [Render thread/INFO] (shots) SHOTS INFO escalon t=38 z=609.22 y=-59.00 suelo=true jinete=0.84
-[01:47:57] [Render thread/INFO] (shots) SHOTS INFO escalon t=40 z=609.70 y=-58.00 suelo=true jinete=0.84
-[01:47:57] [Render thread/INFO] (shots) SHOTS INFO escalon t=42 z=610.17 y=-58.00 suelo=true jinete=0.84
-[01:47:57] [Render thread/INFO] (shots) SHOTS INFO escalon t=44 z=610.64 y=-58.00 suelo=true jinete=0.84
-[01:47:57] [Render thread/INFO] (shots) SHOTS INFO escalon t=46 z=611.12 y=-58.00 suelo=true jinete=0.84
-[01:47:58] [Render thread/INFO] (shots) SHOTS INFO escalon t=48 z=611.59 y=-58.00 suelo=true jinete=0.84
-[01:47:58] [Render thread/INFO] (shots) SHOTS INFO escalon t=50 z=612.06 y=-58.00 suelo=true jinete=0.84
-[01:47:58] [Render thread/INFO] (shots) SHOTS INFO escalon t=52 z=612.54 y=-58.00 suelo=true jinete=0.84
-[01:47:58] [Render thread/INFO] (shots) SHOTS INFO escalon t=54 z=613.01 y=-58.00 suelo=true jinete=0.84
-[01:47:58] [Render thread/INFO] (shots) SHOTS INFO escalon t=56 z=613.49 y=-58.00 suelo=true jinete=0.84
-[01:47:58] [Render thread/INFO] (shots) SHOTS INFO escalon t=58 z=613.96 y=-58.00 suelo=true jinete=0.84
-[01:47:58] [Render thread/INFO] (shots) SHOTS PASS pegaso_sube_dos_escalones
-[01:47:58] [Render thread/INFO] (shots) SHOTS INFO escalon base=0.8437500238418565 error=0.0
-[01:47:58] [Render thread/INFO] (shots) SHOTS PASS jinete_no_se_adelanta_al_pegaso
-[01:47:59] [Render thread/INFO] (shots) SHOTS INFO salto t=0 z=617.28 y=-58.00 suelo=true vuela=false
-[01:47:59] [Render thread/INFO] (shots) SHOTS INFO salto t=2 z=618.01 y=-57.28 suelo=false vuela=false
-[01:47:59] [Render thread/INFO] (shots) SHOTS INFO salto t=4 z=618.49 y=-56.92 suelo=false vuela=false
-[01:47:59] [Render thread/INFO] (shots) SHOTS INFO salto t=6 z=618.90 y=-56.89 suelo=false vuela=false
-[01:47:59] [Render thread/INFO] (shots) SHOTS INFO salto t=8 z=619.28 y=-57.17 suelo=false vuela=false
-[01:47:59] [Render thread/INFO] (shots) SHOTS INFO salto t=10 z=619.30 y=-57.72 suelo=false vuela=false
-[01:47:59] [Render thread/INFO] (shots) SHOTS INFO salto t=12 z=619.30 y=-58.00 suelo=true vuela=false
-[01:47:59] [Render thread/INFO] (shots) SHOTS INFO salto t=14 z=619.30 y=-58.00 suelo=true vuela=false
-[01:48:00] [Render thread/INFO] (shots) SHOTS INFO salto t=16 z=619.30 y=-58.00 suelo=true vuela=false
-[01:48:00] [Render thread/INFO] (shots) SHOTS INFO salto t=18 z=619.30 y=-58.00 suelo=true vuela=false
-[01:48:00] [Render thread/INFO] (shots) SHOTS INFO salto t=20 z=619.30 y=-58.00 suelo=true vuela=false
-[01:48:00] [Render thread/INFO] (shots) SHOTS INFO salto t=22 z=619.30 y=-58.00 suelo=true vuela=false
-[01:48:00] [Render thread/INFO] (shots) SHOTS INFO salto t=24 z=619.30 y=-58.00 suelo=true vuela=false
-[01:48:00] [Render thread/INFO] (shots) SHOTS INFO salto t=26 z=619.30 y=-58.00 suelo=true vuela=false
-[01:48:00] [Render thread/INFO] (shots) SHOTS INFO salto t=28 z=619.30 y=-58.00 suelo=true vuela=false
-[01:48:33] [Render thread/INFO] (shots) SHOTS INFO rincon crow pos=(724.5581732658508, -60.0, 631.7887539754605) air=false desatascos=0
-[01:48:33] [Render thread/INFO] (shots) SHOTS INFO rincon crow pos=(722.9983725343604, -55.38590233727467, 595.0578013141072) air=true desatascos=0
-[01:48:33] [Render thread/INFO] (shots) SHOTS INFO rincon sparrow pos=(711.8048214211126, -60.0, 604.4173899308523) air=false desatascos=1
-[01:48:33] [Render thread/INFO] (shots) SHOTS INFO rincon vulture pos=(706.8808225649015, -36.970048911995356, 591.7085910414024) air=true desatascos=1
-[01:48:33] [Render thread/INFO] (shots) SHOTS INFO rincon peor=21
-[01:48:33] [Render thread/INFO] (shots) SHOTS PASS las_aves_no_se_clavan_en_el_rincon
-[01:48:37] [Render thread/INFO] (shots) SHOTS INFO silbato dolphin=8c6123eb-25d8-4067-9109-7531a314ad9e net=050d97d1-0972-4869-9479-bffe5405ec19 ball=bf649147-a3dc-4514-a822-c0bab9694af4 mark=bf649147-a3dc-4514-a822-c0bab9694af4
-[01:48:37] [Render thread/INFO] (shots) SHOTS PASS silbato_clic_delfin_red_y_pelota
-[01:48:37] [Render thread/INFO] (shots) SHOTS PASS silbato_dice_el_nombre
-[01:48:38] [Render thread/INFO] (shots) SHOTS PASS delfin_red_y_pelota_brillan
-[01:48:39] [Render thread/INFO] (shots) SHOTS PASS sin_silbato_no_brillan
-[01:48:43] [Render thread/INFO] (shots) SHOTS PASS silbato_de_tubo_asocia_palanca
-[01:48:44] [Render thread/INFO] (shots) SHOTS PASS gorrion_y_palanca_marcados
-[01:48:47] [Render thread/INFO] (shots) SHOTS PASS gorrion_sentado_lejos_no_va
-[01:48:53] [Render thread/INFO] (shots) SHOTS PASS gorrion_activa_la_palanca
-[01:49:00] [Render thread/INFO] (shots) SHOTS PASS gorrion_desactiva_la_palanca
-[01:49:05] [Render thread/INFO] (shots) SHOTS PASS fenix_baja_al_otro_al_irse_el_dueno
-[01:49:05] [Render thread/INFO] (shots) SHOTS PASS segundo_jinete_no_conduce
-[01:49:07] [Render thread/INFO] (shots) SHOTS PASS el_extrano_acaba_en_el_suelo
-[01:49:13] [Render thread/INFO] (shots) SHOTS PASS editor_cambia_la_skin
-[01:49:16] [Render thread/INFO] (shots) SHOTS PASS fuego_azul_quema
-[01:49:19] [Render thread/INFO] (shots) SHOTS PASS aliento_de_alma_marchita
-[01:49:36] [Render thread/INFO] (shots) SHOTS PASS editor_abre_las_skins_del_fenix
-[01:49:37] [Render thread/INFO] (shots) SHOTS PASS editor_cambia_la_skin_del_fenix
-[01:49:37] [Render thread/INFO] (shots) SHOTS PASS editor_pone_la_skin_del_vacio
-[01:49:41] [Render thread/INFO] (shots) SHOTS PASS fenix_azul_quema
-[01:49:45] [Render thread/INFO] (shots) SHOTS PASS fenix_condenado_marchita
-[01:49:48] [Render thread/INFO] (shots) SHOTS PASS fenix_escarcha_congela
-[01:49:52] [Render thread/INFO] (shots) SHOTS PASS fenix_vacio_hace_levitar
-[01:49:58] [Render thread/INFO] (shots) SHOTS PASS caseta_en_el_suelo_con_su_gorrion
-[01:49:59] [Render thread/INFO] (shots) SHOTS PASS caseta_en_la_pared_con_su_cuervo
-[01:50:01] [Render thread/INFO] (shots) SHOTS PASS caseta_del_buitre
-[01:50:17] [Render thread/INFO] (shots) SHOTS PASS de_noche_entran_en_su_caseta
-[01:50:20] [Render thread/INFO] (shots) SHOTS PASS de_dia_salen
-[01:50:32] [Render thread/INFO] (shots) SHOTS PASS sentado_cerca_va_a_su_caseta
-[01:50:33] [Render thread/INFO] (shots) SHOTS PASS clic_en_la_caseta_sale
-[01:50:33] [Render thread/INFO] (shots) SHOTS PASS caseta_rota_recuerda_al_cuervo
-[01:50:49] [Render thread/INFO] (shots) SHOTS PASS vuelven_a_entrar
-[01:50:49] [Render thread/INFO] (shots) SHOTS PASS rota_a_mano_el_gorrion_va_dentro
-[01:50:50] [Render thread/INFO] (shots) SHOTS PASS sin_pared_el_buitre_va_dentro
-[01:50:52] [Render thread/INFO] (shots) SHOTS PASS al_colocarla_el_gorrion_sigue_dentro
-[01:50:55] [Render thread/INFO] (shots) SHOTS PASS tablones_cambian_la_madera
-[01:50:55] [Render thread/INFO] (shots) SHOTS PASS rota_conserva_la_madera
-[01:50:59] [Server thread/INFO] (shots) SHOTS INFO marcador_suelta_uno_izquierda objetos=1
-[01:50:59] [Server thread/INFO] (shots) SHOTS PASS marcador_suelta_uno_izquierda
-[01:51:01] [Server thread/INFO] (shots) SHOTS INFO marcador_suelta_uno_derecha objetos=1
-[01:51:01] [Server thread/INFO] (shots) SHOTS PASS marcador_suelta_uno_derecha
-[01:51:02] [Server thread/INFO] (shots) SHOTS INFO marcador_creativo_izquierda_no_suelta objetos=0
-[01:51:02] [Server thread/INFO] (shots) SHOTS PASS marcador_creativo_izquierda_no_suelta
-[01:51:04] [Server thread/INFO] (shots) SHOTS INFO marcador_creativo_derecha_no_suelta objetos=0
-[01:51:04] [Server thread/INFO] (shots) SHOTS PASS marcador_creativo_derecha_no_suelta
-[01:51:14] [Render thread/INFO] (shots) SHOTS PASS tiburon_se_domestica_con_pepinos
-[01:51:15] [Render thread/INFO] (shots) SHOTS PASS tiburon_se_monta
-[01:51:16] [Render thread/INFO] (shots) SHOTS PASS tiburon_lleva_a_dos
-[01:51:18] [Render thread/INFO] (shots) SHOTS INFO tiburon avance=16.007472211995264 y=-58.0
-[01:51:18] [Render thread/INFO] (shots) SHOTS PASS tiburon_nada_con_w
-[01:51:20] [Render thread/INFO] (shots) SHOTS PASS tiburon_se_sumerge_mirando_abajo
-[01:51:23] [Render thread/INFO] (shots) SHOTS PASS tiburon_traga_lo_de_delante
-[01:51:23] [Render thread/INFO] (shots) SHOTS PASS tiburon_abre_la_boca_en_pantalla
-[01:51:25] [Render thread/INFO] (shots) SHOTS PASS tiburon_boca_se_saca
-[01:51:26] [Render thread/INFO] (shots) SHOTS PASS tiburon_boca_no_admite_meter
-[01:51:27] [Render thread/INFO] (shots) SHOTS PASS tiburon_boca_con_tecla_inventario
-[01:51:31] [Render thread/INFO] (shots) SHOTS PASS tiburon_boca_abierta_al_filtrar
-[01:26:22] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
-[01:26:22] [Render thread/INFO] (Minecraft) Setting user: Player350
-[01:26:22] [Render thread/ERROR] (Minecraft) No data fixer registered for net
-[01:26:22] [Render thread/ERROR] (Minecraft) No data fixer registered for ball
-[01:26:22] [Render thread/ERROR] (Minecraft) No data fixer registered for pegasus
-[01:26:22] [Render thread/ERROR] (Minecraft) No data fixer registered for crow
-[01:26:22] [Render thread/ERROR] (Minecraft) No data fixer registered for sparrow
-[01:26:22] [Render thread/ERROR] (Minecraft) No data fixer registered for vulture
-[01:26:22] [Render thread/ERROR] (Minecraft) No data fixer registered for bird_egg
-[01:26:22] [Render thread/ERROR] (Minecraft) No data fixer registered for basking_shark
-[01:26:22] [Render thread/ERROR] (Minecraft) No data fixer registered for phoenix
-[01:26:22] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
-[01:26:23] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
-[01:26:26] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+[01:53:55] [Render thread/INFO] (shots) SHOTS PASS una_seleccion_no_crea_red
+[01:53:56] [Render thread/INFO] (shots) SHOTS PASS red_creada
+[01:53:56] [Render thread/INFO] (shots) SHOTS PASS red_consume_item
+[01:53:57] [Server thread/INFO] (shots) SHOTS INFO red half=2.5 alongX=true box=AABB[0.3799999999999999, -60.0, 4.43] -> [5.62, -59.0, 4.57]
+[01:53:57] [Render thread/INFO] (shots) SHOTS PASS red_tiene_colision
+[01:53:57] [Render thread/INFO] (shots) SHOTS PASS no_alineadas_no_crea
+[01:53:58] [Render thread/INFO] (shots) SHOTS PASS red_se_tiñe
+[01:53:58] [Render thread/INFO] (shots) SHOTS PASS red_ignora_golpes
+[01:53:59] [Render thread/INFO] (shots) SHOTS PASS red_se_rompe
+[01:53:59] [Render thread/INFO] (shots) SHOTS PASS red_suelta_objeto
+[01:53:59] [Render thread/INFO] (shots) SHOTS PASS seleccion_guardada
+[01:54:01] [Render thread/INFO] (shots) SHOTS INFO pick=net.minecraft.world.phys.BlockHitResult@5bffdee7 yaw=-71.6 pitch=11.0 pos=(2.5, -60.0, 0.5)
+[01:54:01] [Render thread/INFO] (shots) SHOTS PASS apunta_a_valla_invalida
+[01:54:01] [Render thread/INFO] (shots) SHOTS PASS seleccion_cancelada
+[01:54:01] [Render thread/INFO] (shots) SHOTS PASS red_creada_por_codigo
+[01:54:03] [Render thread/INFO] (shots) SHOTS PASS red_cae_sin_valla
+[01:54:06] [Render thread/INFO] (shots) SHOTS PASS dieciseis_redes
+[01:54:08] [Render thread/INFO] (shots) SHOTS PASS pelotas_traen_ajustes_de_fabrica
+[01:54:10] [Render thread/INFO] (shots) SHOTS PASS tamanos_cambian_la_hitbox
+[01:54:11] [Render thread/INFO] (shots) SHOTS PASS inflador_llega_a_un_bloque
+[01:54:11] [Render thread/INFO] (shots) SHOTS PASS inflador_deshincha_con_shift
+[01:54:11] [Render thread/INFO] (shots) SHOTS PASS inflador_con_pelota_en_la_otra_mano
+[01:54:14] [Render thread/INFO] (shots) SHOTS PASS pelota_rebota
+[01:54:17] [Render thread/INFO] (shots) SHOTS PASS pelota_se_para
+[01:54:17] [Render thread/INFO] (shots) SHOTS PASS golpe_lanza_hacia_delante
+[01:54:20] [Render thread/INFO] (shots) SHOTS PASS shift_sube_a_la_cabeza
+[01:54:23] [Render thread/INFO] (shots) SHOTS PASS toque_de_dedos_sube
+[01:54:25] [Render thread/INFO] (shots) SHOTS PASS recoger_pelota
+[01:54:25] [Render thread/INFO] (shots) SHOTS PASS objeto_coloca_pelota
+[01:54:27] [Render thread/INFO] (shots) SHOTS PASS red_rebota_la_pelota
+[01:54:29] [Render thread/INFO] (shots) SHOTS PASS pelota_alta_cruza_la_red
+[01:54:30] [Render thread/INFO] (shots) SHOTS PASS mesa_franjas_personalizadas
+[01:54:30] [Render thread/INFO] (shots) SHOTS PASS mesa_guarda_ajustes
+[01:54:31] [Render thread/INFO] (shots) SHOTS PASS mesa_entrega_y_consume
+[01:54:31] [Render thread/INFO] (shots) SHOTS PASS mesa_un_tinte_una_franja
+[01:54:31] [Render thread/INFO] (shots) SHOTS PASS mesa_ajustes_normales_son_los_de_fabrica
+[01:54:31] [Render thread/INFO] (shots) SHOTS PASS mesa_sin_cambios_no_da_nada
+[01:54:31] [Render thread/INFO] (shots) SHOTS PASS mesa_carga_ajustes_de_la_pelota
+[01:54:32] [Render thread/INFO] (shots) SHOTS PASS mesa_no_tine_diseno_fijo
+[01:54:32] [Render thread/INFO] (shots) SHOTS PASS mesa_ajusta_diseno_fijo
+[01:54:33] [Render thread/INFO] (shots) SHOTS PASS mesa_devuelve_objetos
+[01:54:33] [Render thread/INFO] (shots) SHOTS PASS peso_ligera_cae_menos
+[01:54:35] [Render thread/INFO] (shots) SHOTS PASS suelo_resbala_mas
+[01:54:36] [Render thread/INFO] (shots) SHOTS PASS aire_frena
+[01:54:37] [Render thread/INFO] (shots) SHOTS PASS remate_y_saque_usan_su_perfil
+[01:54:37] [Render thread/INFO] (shots) SHOTS PASS pelota_conserva_ajustes_al_guardar
+[01:54:39] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-1.6781071503482579, -60.76402823646869, 11.961319504356451) water=true hits=0 balls=[(0.5, -56.14119380680979, 6.342307181023907) v=(0.0, 0.07578260183259626, 0.3216867887045172)]
+[01:54:40] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-0.5122557690200185, -59.759489672265445, 10.146898367366221) water=true hits=0 balls=[(0.5, -57.8109025143664, 9.414238792245705) v=(0.0, -0.3600730323510711, 0.2956639715057849)]
+[01:54:40] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(0.8049355202996682, -57.07900991143268, 9.616638185995319) water=false hits=1 balls=[(0.35750919777624796, -55.58537691296159, 5.805444643877572) v=(-0.01530338092885544, 0.10468883058498915, -0.4190684722583675)]
+[01:54:41] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(1.4359142817835815, -61.1133887876197, 9.758081081646198) water=true hits=1 balls=[(0.2113703407120826, -56.97904706070265, 1.8035716033922577) v=(-0.014065415620929882, -0.333505169777027, -0.38516797453743523)]
+[01:54:41] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(1.488739380599076, -61.8804318667641, 11.683943258735898) water=true hits=1 balls=[(-0.36135267752394057, -58.94157500811112, -1.595442107212442) v=(-0.12092752388964183, 0.3050895041606672, -0.2906132647392228)]
+[01:54:42] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(0.26728939986797895, -61.693359300647785, 12.840772017620226) water=true hits=1 balls=[(-1.5161439103233407, -58.421529126212135, -4.3706386833230315) v=(-0.11114510521727905, -0.14931588652907812, -0.267104136825418)]
+[01:54:42] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-0.1741300620328192, -61.6304063951553, 13.241903145754065) water=true hits=1 balls=[(-2.53328003539334, -59.2947009617773, -6.8150222321051315) v=(-0.09123397812291224, 0.10707448291036847, -0.21925367678612848)]
+[01:54:43] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-0.3280435114381709, -61.58040639515527, 13.381768921787327) water=true hits=1 balls=[(-3.386510773062481, -59.780676923829965, -8.865508029500376) v=(-0.07488983655969407, 0.08679391561066885, -0.1799754034347157)]
+[01:54:43] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-0.44871524642983623, -61.54760048970656, 13.436761798802488) water=true hits=1 balls=[(-4.057677639602977, -60.0, -10.47845757147669) v=(-0.05490226267294973, 0.0, -0.13194122631268868)]
+[01:54:44] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-1.5255430224646935, -61.762093667653566, 14.014628526229972) water=true hits=1 balls=[(-4.356572019291523, -60.0, -11.196761136286002) v=(-0.016291696913724906, 0.0, -0.039152238265957456)]
+[01:54:44] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-2.547464796979784, -61.698300482056496, 15.462244107131095) water=true hits=1 balls=[(-4.44526593473375, -60.0, -11.409910529410872) v=(-0.004834397990293494, 0.0, -0.011618034818029317)]
+[01:54:45] [Render thread/INFO] (shots) SHOTS INFO dolphin pos=(-2.302737919665239, -60.6569325696066, 15.550000011920929) water=true hits=1 balls=[(-4.449547277593954, -60.0, -11.42019946104572) v=(0.0, 0.0, 0.0)]
+[01:54:45] [Render thread/INFO] (shots) SHOTS PASS delfin_devuelve_la_pelota
+[01:54:45] [Render thread/INFO] (shots) SHOTS PASS delfin_envia_hacia_el_jugador
+[01:54:45] [Render thread/INFO] (shots) SHOTS PASS delfin_sigue_en_el_agua
+[01:54:46] [Render thread/INFO] (shots) SHOTS INFO tamano [(-2.5, -59.55394201222907, -9.443507982874296), (3.5, -59.55394201222907, -9.443507982874296)]
+[01:54:47] [Render thread/INFO] (shots) SHOTS INFO tamano [(-2.5, -59.975120583641456, -13.323839263161922), (3.5, -59.975120583641456, -13.323839263161922)]
+[01:54:48] [Render thread/INFO] (shots) SHOTS INFO tamano [(-2.5, -60.0, -14.529331916611243), (3.5, -60.0, -14.529331916611243)]
+[01:54:49] [Render thread/INFO] (shots) SHOTS INFO tamano small=(-2.5, -60.0, -14.564884147903927) big=(3.5, -60.0, -14.564884147903927)
+[01:54:49] [Render thread/INFO] (shots) SHOTS PASS pelota_grande_vuela_igual
+[01:54:50] [Render thread/INFO] (shots) SHOTS INFO varado pos=(0.4143078089648469, -59.81438023423905, 9.811034063686469) water=true ground=false target=null goals=(-0.003167975543186314, -0.46226650907609895, 0.04846793855859163)
+[01:54:50] [Render thread/INFO] (shots) SHOTS INFO varado pos=(0.4111398334216606, -62.0, 10.195922261871159) water=true ground=false target=null goals=(0.0, -0.005, 0.009979118740122327)
+[01:54:51] [Render thread/INFO] (shots) SHOTS INFO varado pos=(0.4111398334216606, -62.0, 10.267529470469764) water=true ground=false target=null goals=(0.0, -0.005, 0.0)
+[01:54:52] [Render thread/INFO] (shots) SHOTS INFO varado pos=(1.028681737541416, -61.86252115389797, 10.157677049571118) water=true ground=false target=null goals=(0.1070254649471444, 0.0306985462711076, 0.011438677042543866)
+[01:54:53] [Render thread/INFO] (shots) SHOTS INFO varado pos=(2.90988648658802, -60.58083927338477, 11.44933981312185) water=true ground=false target=null goals=(0.11040011679067338, 0.08798330626118786, 0.12051761288386345)
+[01:54:53] [Render thread/INFO] (shots) SHOTS INFO varado pos=(3.550000011920929, -59.48265730616619, 13.15065611171867) water=true ground=false target=null goals=(0.0, 0.026372416991629368, 0.05083501505219247)
+[01:54:54] [Render thread/INFO] (shots) SHOTS INFO varado pos=(3.550000011920929, -59.238677610953, 13.554341474249151) water=true ground=false target=null goals=(0.0, -4.999999999999996E-4, 0.010466478799144434)
+[01:54:55] [Render thread/INFO] (shots) SHOTS INFO varado pos=(3.550000011920929, -59.16367761095296, 13.629445834682288) water=true ground=false target=null goals=(0.0, -4.999999999999996E-4, 0.0)
+[01:54:56] [Render thread/INFO] (shots) SHOTS INFO varado pos=(3.550000011920929, -59.47251842106036, 13.629445834682288) water=true ground=false target=null goals=(0.0, -0.12668792365844728, 0.0)
+[01:54:56] [Render thread/INFO] (shots) SHOTS PASS delfin_vuelve_al_agua
+[01:54:56] [Render thread/INFO] (shots) SHOTS PASS silbato_une_delfin_y_red
+[01:55:07] [Render thread/INFO] (shots) SHOTS INFO silbato hits=1 crossY=-56.54654975826656 netTop=-59.0
+[01:55:07] [Render thread/INFO] (shots) SHOTS PASS delfin_pasa_la_red_por_encima
+[01:55:08] [Render thread/INFO] (shots) SHOTS PASS patron_playa_sale_en_resultado
+[01:55:08] [Render thread/INFO] (shots) SHOTS PASS patron_playa_con_franjas
+[01:55:08] [Render thread/INFO] (shots) SHOTS PASS peculiar_amarillo_es_huevo
+[01:55:09] [Render thread/INFO] (shots) SHOTS PASS peculiar_rechaza_dos_tintes
+[01:55:09] [Render thread/INFO] (shots) SHOTS PASS peculiar_verde_es_creeper
+[01:55:09] [Render thread/INFO] (shots) SHOTS PASS peculiar_rechaza_cero_tintes
+[01:55:10] [Render thread/INFO] (shots) SHOTS PASS patron_no_se_gasta
+[01:55:10] [Render thread/INFO] (shots) SHOTS PASS diseno_fijo_rechaza_patron
+[01:55:10] [Render thread/INFO] (shots) SHOTS PASS patron_ida_y_vuelta
+[01:55:14] [Render thread/INFO] (shots) SHOTS PASS racha_10_arde
+[01:55:14] [Render thread/INFO] (shots) SHOTS PASS racha_20_fuego_azul
+[01:55:16] [Render thread/INFO] (shots) SHOTS PASS racha_se_conserva_al_recoger
+[01:55:17] [Render thread/INFO] (shots) SHOTS PASS sin_encantar_no_arde
+[01:55:17] [Render thread/INFO] (shots) SHOTS PASS pelotas_portal_y_sculk_existen
+[01:55:17] [Render thread/INFO] (shots) SHOTS PASS pelotas_portal_y_sculk_vuelven_a_objeto
+[01:55:23] [Render thread/INFO] (shots) SHOTS PASS marcador_existe
+[01:55:23] [Render thread/INFO] (shots) SHOTS PASS marcador_suma_izquierda_y_derecha
+[01:55:23] [Render thread/INFO] (shots) SHOTS PASS marcador_shift_resta
+[01:55:24] [Render thread/INFO] (shots) SHOTS PASS marcador_anuncia_ganador
+[01:55:24] [Render thread/INFO] (shots) SHOTS PASS marcador_bloquea_tras_ganar
+[01:55:25] [Render thread/INFO] (shots) SHOTS PASS marcador_ganar_por_2_no_gana_con_1
+[01:55:25] [Render thread/INFO] (shots) SHOTS PASS marcador_ganar_por_2_gana_con_2
+[01:55:29] [Render thread/INFO] (shots) SHOTS PASS marcador_shift_centro_abre_ajustes
+[01:55:29] [Render thread/INFO] (shots) SHOTS PASS marcador_ajustes_reinician
+[01:55:31] [Render thread/INFO] (shots) SHOTS PASS marcador_rompe_las_dos_mitades
+[01:55:31] [Render thread/INFO] (shots) SHOTS PASS pegaso_genes_en_rango
+[01:55:31] [Render thread/INFO] (shots) SHOTS PASS formas_de_ala_especiales_no_salen_al_azar
+[01:55:42] [Render thread/INFO] (shots) SHOTS PASS alas_en_reposo_asoman_un_poco
+[01:55:42] [Render thread/INFO] (shots) SHOTS INFO tronco (px) x -5.0 5.0 y 3.0 13.0 z -12.0 10.0
+[01:55:42] [Render thread/INFO] (shots) SHOTS INFO ala 0 puntos dentro del tronco: 0
+[01:55:42] [Render thread/INFO] (shots) SHOTS INFO ala 1 puntos dentro del tronco: 0
+[01:55:42] [Render thread/INFO] (shots) SHOTS INFO ala 2 puntos dentro del tronco: 0
+[01:55:42] [Render thread/INFO] (shots) SHOTS INFO ala 3 puntos dentro del tronco: 0
+[01:55:42] [Render thread/INFO] (shots) SHOTS PASS alas_en_reposo_no_atraviesan_el_cuerpo
+[01:55:42] [Render thread/INFO] (shots) SHOTS PASS se_pudo_encabritar
+[01:55:43] [Render thread/INFO] (shots) SHOTS PASS pegaso_se_encabrita
+[01:55:46] [Render thread/INFO] (shots) SHOTS PASS despega_para_la_prueba_de_bajarse
+[01:55:47] [Render thread/INFO] (shots) SHOTS PASS sin_jinete_sigue_aleteando_y_baja_despacio
+[01:55:52] [Render thread/INFO] (shots) SHOTS PASS sin_jinete_aterriza_sin_hacerse_dano
+[01:55:52] [Render thread/INFO] (shots) SHOTS PASS pegaso_se_doma_con_zanahoria_dorada
+[01:55:52] [Render thread/INFO] (shots) SHOTS PASS pegaso_admite_silla_y_armadura
+[01:55:54] [Render thread/INFO] (shots) SHOTS PASS analizador_de_adn_lee_al_pegaso
+[01:55:54] [Render thread/INFO] (shots) SHOTS PASS analizador_abre_su_propia_pantalla
+[01:55:55] [Render thread/INFO] (shots) SHOTS PASS editor_de_genes_rechaza_supervivencia
+[01:55:56] [Render thread/INFO] (shots) SHOTS PASS editor_de_genes_abre_menu
+[01:55:57] [Render thread/INFO] (shots) SHOTS PASS editor_de_genes_cambia_colores_y_estadisticas
+[01:55:57] [Render thread/INFO] (shots) SHOTS PASS editor_selecciona_parte_y_fija_color
+[01:55:57] [Render thread/INFO] (shots) SHOTS PASS editor_marcas_validas_y_rechaza_fuera_de_rango
+[01:55:57] [Render thread/INFO] (shots) SHOTS PASS editor_fija_estadistica_directa_y_maximo
+[01:55:57] [Render thread/INFO] (shots) SHOTS PASS editor_aleatorio_funciona
+[01:55:57] [Render thread/INFO] (shots) SHOTS PASS editor_cambia_la_forma_de_las_alas
+[01:55:57] [Render thread/INFO] (shots) SHOTS PASS forma_de_alas_se_guarda_rechaza_fuera_de_rango_y_aleatorio_no_la_toca
+[01:55:57] [Render thread/INFO] (shots) SHOTS PASS editor_forma_alas_murcielago
+[01:55:58] [Render thread/INFO] (shots) SHOTS PASS editor_pantalla_abierta_en_cliente
+[01:56:00] [Render thread/INFO] (shots) SHOTS PASS pegasos_se_cruzan_entre_si
+[01:56:00] [Render thread/INFO] (shots) SHOTS PASS pegaso_no_se_cruza_con_caballo
+[01:56:00] [Render thread/INFO] (shots) SHOTS PASS cria_es_pegaso_y_hereda_estadisticas
+[01:56:00] [Render thread/INFO] (shots) SHOTS PASS caballo_se_sustituye_por_pegaso
+[01:56:00] [Render thread/INFO] (shots) SHOTS PASS vuelo_asciende_mirando_arriba
+[01:56:00] [Render thread/INFO] (shots) SHOTS PASS vuelo_se_frena_sin_teclas
+[01:56:01] [Render thread/INFO] (shots) SHOTS PASS jinete_monta_el_pegaso
+[01:56:02] [Server thread/INFO] (shots) SHOTS INFO sentado pegaso=0.8437500238418565 caballo=0.8437500238418565
+[01:56:02] [Render thread/INFO] (shots) SHOTS PASS jinete_igual_de_alto_que_en_caballo
+[01:56:02] [Render thread/INFO] (shots) SHOTS PASS jinete_vuelve_al_pegaso
+[01:56:03] [Render thread/INFO] (shots) SHOTS PASS media_barra_de_salto_no_despega
+[01:56:05] [Render thread/INFO] (shots) SHOTS PASS pegaso_vuelve_al_suelo_tras_el_salto
+[01:56:06] [Render thread/INFO] (shots) SHOTS PASS barra_llena_despega
+[01:56:08] [Render thread/INFO] (shots) SHOTS PASS pegaso_asciende_en_vuelo
+[01:56:10] [Render thread/INFO] (shots) SHOTS PASS en_vuelo_las_patas_no_andan
+[01:56:10] [Render thread/INFO] (shots) SHOTS PASS giro_del_vuelo_es_gradual
+[01:56:11] [Render thread/INFO] (shots) SHOTS PASS giro_alcanza_la_mirada
+[01:56:12] [Render thread/INFO] (shots) SHOTS PASS salto_en_vuelo_carga_carrera
+[01:56:12] [Render thread/INFO] (shots) SHOTS PASS carrera_gasta_estamina
+[01:56:12] [Render thread/INFO] (shots) SHOTS PASS estamina_se_sincroniza_al_cliente
+[01:56:12] [Render thread/INFO] (shots) SHOTS PASS el_aceleron_se_nota
+[01:56:14] [Render thread/INFO] (shots) SHOTS PASS jinete_dibujado_sobre_el_pegaso
+[01:56:14] [Render thread/INFO] (shots) SHOTS PASS barra_de_alas_cuenta_como_las_burbujas
+[01:56:14] [Render thread/INFO] (shots) SHOTS PASS no_se_despega_en_el_aire
+[01:56:18] [Render thread/INFO] (shots) SHOTS PASS pegaso_cae_y_no_vuela
+[01:56:21] [Render thread/INFO] (shots) SHOTS PASS vuelve_a_despegar_con_estamina
+[01:56:25] [Render thread/INFO] (shots) SHOTS PASS aterriza_al_tocar_el_suelo
+[01:56:26] [Render thread/INFO] (shots) SHOTS INFO pestana barras=27 total=90
+[01:56:26] [Render thread/INFO] (shots) SHOTS PASS pestana_secciones_con_barra_no_recogible
+[01:56:36] [Render thread/INFO] (shots) SHOTS PASS cuervo_es_mas_pequeno_que_un_bloque
+[01:56:42] [Render thread/INFO] (shots) SHOTS PASS cuervo_despega_y_vuela
+[01:56:53] [Render thread/INFO] (shots) SHOTS PASS cuervo_aterriza_donde_se_le_manda
+[01:56:54] [Render thread/INFO] (shots) SHOTS PASS cuervo_echa_a_volar_solo
+[01:57:44] [Render thread/INFO] (shots) SHOTS PASS cuervo_vuelve_a_posarse
+[01:57:44] [Render thread/INFO] (shots) SHOTS PASS cuervo_tiene_sonidos
+[01:58:18] [Render thread/INFO] (shots) SHOTS PASS cuervo_se_come_las_semillas
+[01:59:09] [Render thread/INFO] (shots) SHOTS INFO calabaza distancia_minima=18.7298288612216 volando=false
+[01:59:09] [Render thread/INFO] (shots) SHOTS PASS cuervo_no_se_acerca_a_la_calabaza
+[01:59:09] [Render thread/INFO] (shots) SHOTS PASS cuervo_deja_las_semillas_junto_a_la_calabaza
+[01:59:56] [Render thread/INFO] (shots) SHOTS INFO cuervo pos=(10.15003772934654, -52.92145665594043, 79.29148267180862) volando=true semillas=0
+[01:59:56] [Render thread/INFO] (shots) SHOTS PASS cuervo_vuelve_sin_calabaza
+[01:59:56] [Render thread/INFO] (shots) SHOTS INFO blancos por millon=970
+[01:59:56] [Render thread/INFO] (shots) SHOTS PASS cuervo_blanco_uno_de_cada_mil
+[01:59:56] [Render thread/INFO] (shots) SHOTS PASS cuervo_blanco_se_guarda
+[02:01:34] [Render thread/INFO] (shots) SHOTS INFO buitre altura=22 pos=(-2.499760683598936, -45.947042203885346, 42.463081951920266) volando=true
+[02:01:34] [Render thread/INFO] (shots) SHOTS PASS buitre_sube_alto
+[02:01:34] [Render thread/INFO] (shots) SHOTS PASS buitre_vuelve_a_posarse
+[02:01:36] [Render thread/INFO] (shots) SHOTS PASS cuervos_despegan_en_manada
+[02:02:37] [Render thread/INFO] (shots) SHOTS INFO manada separacion=5.715167340650431
+[02:02:37] [Render thread/INFO] (shots) SHOTS PASS cuervos_se_posan_juntos
+[02:03:08] [Render thread/INFO] (shots) SHOTS PASS buitres_no_se_juntan
+[02:03:19] [Render thread/INFO] (shots) SHOTS PASS buitre_ignora_al_sano
+[02:03:46] [Render thread/INFO] (shots) SHOTS PASS buitre_ataca_al_mob_herido
+[02:04:06] [Render thread/INFO] (shots) SHOTS PASS buitre_ataca_al_jugador_herido
+[02:04:08] [Render thread/INFO] (shots) SHOTS PASS tiza_norte_derecha
+[02:04:08] [Render thread/INFO] (shots) SHOTS PASS tiza_norte_izquierda
+[02:04:08] [Render thread/INFO] (shots) SHOTS PASS tiza_norte_medio
+[02:04:09] [Render thread/INFO] (shots) SHOTS PASS tiza_una_por_bloque
+[02:04:09] [Render thread/INFO] (shots) SHOTS PASS tiza_este_derecha
+[02:04:10] [Render thread/INFO] (shots) SHOTS PASS tiza_sur_derecha
+[02:04:12] [Render thread/INFO] (shots) SHOTS PASS tiza_sin_shift_no_borra
+[02:04:12] [Render thread/INFO] (shots) SHOTS PASS tiza_shift_borra
+[02:04:13] [Render thread/INFO] (shots) SHOTS PASS tiza_se_une
+[02:04:14] [Render thread/INFO] (shots) SHOTS PASS tiza_shift_separa
+[02:04:15] [Render thread/INFO] (shots) SHOTS PASS tiza_shift_vuelve_a_unir
+[02:04:15] [Render thread/INFO] (shots) SHOTS PASS tiza_al_borrar_se_quita_el_tramo
+[02:04:15] [Render thread/INFO] (shots) SHOTS PASS tiza_pintada_con_shift_no_se_une
+[02:04:16] [Render thread/INFO] (shots) SHOTS PASS tiza_sin_suelo_cae
+[02:04:20] [Render thread/INFO] (shots) SHOTS PASS tiza_runica_pinta_runas
+[02:04:22] [Render thread/INFO] (shots) SHOTS PASS cerco_abierto_no_transforma
+[02:04:26] [Render thread/INFO] (shots) SHOTS PASS caballo_rodeado_se_vuelve_pegaso
+[02:04:26] [Render thread/INFO] (shots) SHOTS PASS pegaso_conserva_doma_montura_y_nombre
+[02:04:26] [Render thread/INFO] (shots) SHOTS PASS pegaso_conserva_los_colores
+[02:04:26] [Render thread/INFO] (shots) SHOTS PASS las_runas_se_gastan
+[02:04:31] [Render thread/INFO] (shots) SHOTS INFO alas iguales=4994
+[02:04:31] [Render thread/INFO] (shots) SHOTS PASS alas_mitad_del_cuerpo
+[02:04:31] [Render thread/INFO] (shots) SHOTS PASS sonidos_de_las_aves
+[02:04:31] [Render thread/INFO] (shots) SHOTS INFO brillantes {minecraft:copper_ingot=4427, minecraft:emerald=1949, minecraft:enchanted_book=215, minecraft:iron_nugget=5016, minecraft:diamond=410, minecraft:gold_ingot=3029, minecraft:gold_nugget=4954}
+[02:04:31] [Render thread/INFO] (shots) SHOTS PASS brillantes_por_rareza
+[02:04:33] [Render thread/INFO] (shots) SHOTS PASS cuervo_no_huye_de_las_pipas
+[02:04:38] [Render thread/INFO] (shots) SHOTS PASS cuervo_se_domestica_con_pipas
+[02:04:54] [Render thread/INFO] (shots) SHOTS PASS cuervo_manso_te_sigue
+[02:04:54] [Render thread/INFO] (shots) SHOTS PASS cuervo_se_queda
+[02:05:00] [Render thread/INFO] (shots) SHOTS PASS cuervo_quieto_no_te_sigue
+[02:05:00] [Render thread/INFO] (shots) SHOTS PASS cuervo_manso_se_guarda
+[02:05:12] [Render thread/INFO] (shots) SHOTS PASS cuervo_suelta_el_brillante
+[02:05:25] [Render thread/INFO] (shots) SHOTS INFO pico 1 minecraft:diamond
+[02:05:25] [Render thread/INFO] (shots) SHOTS PASS cuervo_recoge_brillantes
+[02:05:28] [Render thread/INFO] (shots) SHOTS PASS cuervos_hombros_y_cabeza
+[02:05:30] [Render thread/INFO] (shots) SHOTS PASS cuervos_encima_te_acompanan
+[02:05:30] [Render thread/INFO] (shots) SHOTS INFO giros jugador 0.0 0.0, cuervos [0.0, 0.0, 0.0]
+[02:05:33] [Render thread/INFO] (shots) SHOTS PASS cuervo_baja_el_de_la_cabeza
+[02:05:40] [Render thread/INFO] (shots) SHOTS PASS buitre_vuela_antes_del_cebo
+[02:06:15] [Render thread/INFO] (shots) SHOTS PASS buitre_baja_por_carne_podrida
+[02:06:17] [Render thread/INFO] (shots) SHOTS PASS buitre_pide_32
+[02:06:18] [Render thread/INFO] (shots) SHOTS PASS buitre_se_domestica_con_32
+[02:06:20] [Render thread/INFO] (shots) SHOTS PASS buitre_al_brazo
+[02:06:21] [Render thread/INFO] (shots) SHOTS PASS buitre_en_el_brazo_te_acompana
+[02:06:26] [Render thread/INFO] (shots) SHOTS PASS buitre_sale_a_atacar
+[02:06:56] [Render thread/INFO] (shots) SHOTS PASS buitre_acaba_con_la_presa
+[02:07:16] [Render thread/INFO] (shots) SHOTS PASS buitre_vuelve_al_brazo
+[02:07:16] [Render thread/INFO] (shots) SHOTS INFO en la mano 0 minecraft:air, posado true
+[02:07:18] [Render thread/INFO] (shots) SHOTS PASS buitre_baja_del_brazo
+[02:07:18] [Render thread/INFO] (shots) SHOTS PASS buitre_manso_se_guarda
+[02:08:33] [Render thread/INFO] (shots) SHOTS PASS fenix_vuela_y_se_posa
+[02:08:34] [Render thread/INFO] (shots) SHOTS PASS fenix_queda_en_cenizas
+[02:08:35] [Render thread/INFO] (shots) SHOTS PASS fenix_suelta_plumas
+[02:08:35] [Render thread/INFO] (shots) SHOTS PASS fenix_cenizas_se_guardan
+[02:08:50] [Render thread/INFO] (shots) SHOTS PASS fenix_renace
+[02:08:53] [Render thread/INFO] (shots) SHOTS PASS fenix_mojado_muere
+[02:08:55] [Render thread/INFO] (shots) SHOTS PASS fenix_kill_lo_mata
+[02:08:56] [Render thread/INFO] (shots) SHOTS PASS fenix_se_enfada
+[02:09:12] [Render thread/INFO] (shots) SHOTS PASS fenix_escupe_fuego
+[02:09:25] [Render thread/INFO] (shots) SHOTS PASS fuego_de_fenix_no_se_apaga
+[02:09:26] [Render thread/INFO] (shots) SHOTS PASS el_agua_apaga_el_fuego
+[02:09:28] [Render thread/INFO] (shots) SHOTS PASS el_fuego_no_vuelve
+[02:09:34] [Render thread/INFO] (shots) SHOTS PASS fenix_se_domestica_con_blaze
+[02:09:35] [Render thread/INFO] (shots) SHOTS PASS fenix_se_monta
+[02:09:41] [Render thread/INFO] (shots) SHOTS PASS fenix_montado_escupe
+[02:09:41] [Render thread/INFO] (shots) SHOTS PASS fenix_montado_no_se_quema
+[02:09:42] [Render thread/INFO] (shots) SHOTS PASS fenix_sin_tecla_no_escupe
+[02:09:44] [Render thread/INFO] (shots) SHOTS PASS llamarada_posado_mirando_abajo
+[02:09:47] [Render thread/INFO] (shots) SHOTS PASS fenix_montado_anda
+[02:09:50] [Render thread/INFO] (shots) SHOTS PASS fenix_despega_con_jinete
+[02:09:52] [Render thread/INFO] (shots) SHOTS PASS fenix_vuela_rapido
+[02:09:52] [Render thread/INFO] (shots) SHOTS PASS fenix_gira_con_suavidad
+[02:09:54] [Render thread/INFO] (shots) SHOTS PASS fenix_termina_el_giro
+[02:09:56] [Render thread/INFO] (shots) SHOTS PASS fenix_aceleron
+[02:09:57] [Render thread/INFO] (shots) SHOTS PASS fenix_escupe_en_vuelo
+[02:10:01] [Render thread/INFO] (shots) SHOTS PASS fenix_en_picado_gana_velocidad
+[02:10:25] [Render thread/INFO] (shots) SHOTS PASS fenix_aterriza_sin_desmontar
+[02:10:26] [Render thread/INFO] (shots) SHOTS PASS fenix_desmontar_en_el_suelo
+[02:10:31] [Render thread/INFO] (shots) SHOTS PASS rescate_parte_del_brazo
+[02:10:41] [Render thread/INFO] (shots) SHOTS PASS buitre_te_agarra
+[02:10:43] [Render thread/INFO] (shots) SHOTS PASS buitre_te_devuelve_al_bloque
+[02:10:53] [Render thread/INFO] (shots) SHOTS PASS buitre_vuelve_al_brazo_tras_rescate
+[02:11:05] [Render thread/INFO] (shots) SHOTS PASS buitre_rescata_desde_lejos
+[02:11:05] [Render thread/INFO] (shots) SHOTS PASS sonidos_del_gorrion
+[02:11:17] [Render thread/INFO] (shots) SHOTS PASS gorrion_cae_despacio
+[02:11:33] [Render thread/INFO] (shots) SHOTS PASS gorrion_se_acerca_a_las_semillas
+[02:11:34] [Render thread/INFO] (shots) SHOTS PASS gorrion_se_domestica
+[02:11:49] [Render thread/INFO] (shots) SHOTS PASS gorrion_te_sigue
+[02:12:09] [Render thread/INFO] (shots) SHOTS PASS gorrion_te_alcanza_de_lejos
+[02:12:10] [Render thread/INFO] (shots) SHOTS PASS gorrion_se_duerme
+[02:12:12] [Render thread/INFO] (shots) SHOTS PASS gorrion_se_guarda
+[02:12:15] [Render thread/INFO] (shots) SHOTS PASS gorrion_cabeza_y_hombro
+[02:12:17] [Render thread/INFO] (shots) SHOTS PASS gorrion_baja_de_la_cabeza
+[02:12:18] [Render thread/INFO] (shots) SHOTS PASS gorrion_revolotea
+[02:12:33] [Render thread/INFO] (shots) SHOTS PASS gorrion_vuelve_a_posarse
+[02:12:39] [Render thread/INFO] (shots) SHOTS PASS las_aves_ponen_huevos
+[02:12:42] [Render thread/INFO] (shots) SHOTS PASS cria_es_mas_pequena
+[02:12:44] [Render thread/INFO] (shots) SHOTS PASS huevo_se_lanza
+[02:12:46] [Render thread/INFO] (shots) SHOTS PASS huevos_rotos_dan_crias
+[02:12:47] [Render thread/INFO] (shots) SHOTS PASS cada_huevo_su_cria
+[02:12:49] [Render thread/INFO] (shots) SHOTS PASS la_cria_crece
+[02:12:52] [Render thread/INFO] (shots) SHOTS PASS huevo_sale_del_dispensador
+[02:12:56] [Render thread/INFO] (shots) SHOTS PASS aves_encima
+[02:12:58] [Render thread/INFO] (shots) SHOTS PASS aves_dibujadas_en_el_jugador
+[02:13:01] [Render thread/INFO] (shots) SHOTS PASS aves_siguen_encima
+[02:13:05] [Render thread/INFO] (shots) SHOTS PASS cuervo_y_buitre_echados
+[02:13:08] [Render thread/INFO] (shots) SHOTS PASS el_cuervo_se_levanta
+[02:13:13] [Render thread/INFO] (shots) SHOTS PASS fenix_se_sienta
+[02:13:18] [Render thread/INFO] (shots) SHOTS PASS fenix_sentado_no_te_sigue
+[02:13:24] [Render thread/INFO] (shots) SHOTS PASS las_cenizas_no_te_miran
+[02:13:28] [Render thread/INFO] (shots) SHOTS PASS buitre_echado_antes_de_caer
+[02:13:39] [Render thread/INFO] (shots) SHOTS PASS buitre_echado_te_salva_en_creativo
+[02:13:42] [Render thread/INFO] (shots) SHOTS PASS buitre_te_deja_arriba
+[02:14:03] [Render thread/INFO] (shots) SHOTS PASS guia_en_espanol
+[02:14:03] [Render thread/INFO] (shots) SHOTS PASS guia_todas_las_fichas_tienen_texto
+[02:14:04] [Render thread/INFO] (shots) SHOTS PASS guia_se_abre
+[02:14:11] [Render thread/INFO] (shots) SHOTS PASS guia_clic_en_cuervo
+[02:14:13] [Render thread/INFO] (shots) SHOTS PASS guia_clic_en_pegaso
+[02:14:14] [Render thread/INFO] (shots) SHOTS PASS guia_clic_en_delfin
+[02:14:16] [Render thread/INFO] (shots) SHOTS PASS campanilla_se_asocia
+[02:14:16] [Render thread/INFO] (shots) SHOTS PASS silbato_une_delfin_y_pelota
+[02:14:19] [Render thread/INFO] (shots) SHOTS PASS delfin_ignora_las_demas_pelotas
+[02:14:20] [Render thread/INFO] (shots) SHOTS INFO delfin elegido hits=0 water=true pos=(602.6588954172321, -59.7035420274195, 611.8636001406865) ball=(600.5, -59.547357093127395, 612.5)
+[02:14:20] [Render thread/INFO] (shots) SHOTS INFO delfin elegido hits=1 water=false pos=(600.5136510360393, -57.48389509638108, 611.1462134680236) ball=(600.4283074845291, -57.3080956872304, 608.6127068128637)
+[02:14:21] [Render thread/INFO] (shots) SHOTS INFO delfin elegido hits=1 water=false pos=(599.5321678568598, -58.809134441602495, 610.8303846969052) ball=(600.3464296448044, -58.628970014325134, 604.173147586224)
+[02:14:21] [Render thread/INFO] (shots) SHOTS INFO delfin elegido hits=1 water=true pos=(598.2299186383042, -61.95949788695443, 609.7925820417256) ball=(600.2745794528412, -58.86784199147775, 600.2773049047499)
+[02:14:22] [Render thread/INFO] (shots) SHOTS INFO delfin elegido hits=1 water=true pos=(598.596463335795, -61.535435756883004, 609.4499999880791) ball=(599.3587761426387, -59.815482762845946, 597.194029355363)
+[02:14:22] [Render thread/INFO] (shots) SHOTS INFO delfin elegido hits=1 water=true pos=(600.257796099538, -61.20695697197278, 609.4499999880791) ball=(598.3575467962131, -59.88896089161928, 594.551949296965)
+[02:14:23] [Render thread/INFO] (shots) SHOTS INFO delfin elegido hits=1 water=true pos=(601.4617298761241, -60.945398728220454, 609.4499999880791) ball=(597.5265990076751, -60.0, 592.359214346173)
+[02:14:23] [Render thread/INFO] (shots) SHOTS INFO delfin elegido hits=1 water=true pos=(602.0791501433855, -60.833261735587385, 609.4499999880791) ball=(597.0158892320475, -60.0, 591.0115349971481)
+[02:14:23] [Render thread/INFO] (shots) SHOTS PASS delfin_juega_con_su_pelota_recogida_y_sacada
+[02:14:26] [Render thread/INFO] (shots) SHOTS PASS gorrion_quieto_para_el_recado
+[02:14:28] [Render thread/INFO] (shots) SHOTS PASS silbato_de_tubo_asocia_gorrion_y_boton
+[02:14:32] [Render thread/INFO] (shots) SHOTS PASS gorrion_pulsa_el_boton
+[02:14:38] [Render thread/INFO] (shots) SHOTS INFO recado vuelta pos=(619.2386106916343, -60.0, 601.7375169661436) sat=true air=false
+[02:14:38] [Render thread/INFO] (shots) SHOTS PASS gorrion_vuelve_a_su_sitio
+[02:14:39] [Render thread/INFO] (shots) SHOTS PASS gorrion_en_la_cabeza_antes_del_recado
+[02:14:50] [Render thread/INFO] (shots) SHOTS INFO recado cabeza pressed=2 perched=true pos=(620.5662032561734, -58.13, 600.49626361638)
+[02:14:50] [Render thread/INFO] (shots) SHOTS PASS gorrion_pulsa_y_vuelve_a_la_cabeza
+[02:14:52] [Render thread/INFO] (shots) SHOTS PASS etiqueta_y_peculiar_dan_cabeza
+[02:14:57] [Render thread/INFO] (shots) SHOTS INFO perfil ResolvableProfile[name=Optional[Notch], id=Optional[069a79f4-44e9-4726-a5be-fca90e38aaf5], properties={textures=[Property[name=textures, value=ewogICJ0aW1lc3RhbXAiIDogMTc5ODc2OTY5Mjk2MywKICAicHJvZmlsZUlkIiA6ICIwNjlhNzlmNDQ0ZTk0NzI2YTViZWZjYTkwZTM4YWFmNSIsCiAgInByb2ZpbGVOYW1lIiA6ICJOb3RjaCIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR
+[02:14:58] [Render thread/INFO] (shots) SHOTS PASS la_etiqueta_se_gasta
+[02:14:58] [Render thread/INFO] (shots) SHOTS PASS cabeza_ida_y_vuelta
+[02:15:03] [Render thread/INFO] (shots) SHOTS PASS fenix_lleva_a_dos
+[02:15:05] [Render thread/INFO] (shots) SHOTS INFO boca offset=(0.0, 3.078877717256546, 3.1148414611816406) delante=3.1148414611816406
+[02:15:05] [Render thread/INFO] (shots) SHOTS PASS llamarada_sale_de_la_boca
+[02:15:08] [Render thread/INFO] (shots) SHOTS INFO escalon t=0 z=600.50 y=-60.00 suelo=true jinete=0.84
+[02:15:08] [Render thread/INFO] (shots) SHOTS INFO escalon t=2 z=600.78 y=-60.00 suelo=true jinete=0.84
+[02:15:09] [Render thread/INFO] (shots) SHOTS INFO escalon t=4 z=601.20 y=-60.00 suelo=true jinete=0.84
+[02:15:09] [Render thread/INFO] (shots) SHOTS INFO escalon t=6 z=601.66 y=-60.00 suelo=true jinete=0.84
+[02:15:09] [Render thread/INFO] (shots) SHOTS INFO escalon t=8 z=602.13 y=-60.00 suelo=true jinete=0.84
+[02:15:09] [Render thread/INFO] (shots) SHOTS INFO escalon t=10 z=602.60 y=-60.00 suelo=true jinete=0.84
+[02:15:09] [Render thread/INFO] (shots) SHOTS INFO escalon t=12 z=603.07 y=-60.00 suelo=true jinete=0.84
+[02:15:09] [Render thread/INFO] (shots) SHOTS INFO escalon t=14 z=603.54 y=-60.00 suelo=true jinete=0.84
+[02:15:09] [Render thread/INFO] (shots) SHOTS INFO escalon t=16 z=604.02 y=-60.00 suelo=true jinete=0.84
+[02:15:09] [Render thread/INFO] (shots) SHOTS INFO escalon t=18 z=604.49 y=-60.00 suelo=true jinete=0.84
+[02:15:09] [Render thread/INFO] (shots) SHOTS INFO escalon t=20 z=604.97 y=-60.00 suelo=true jinete=0.84
+[02:15:09] [Render thread/INFO] (shots) SHOTS INFO escalon t=22 z=605.44 y=-59.00 suelo=true jinete=0.84
+[02:15:10] [Render thread/INFO] (shots) SHOTS INFO escalon t=24 z=605.91 y=-59.00 suelo=true jinete=0.84
+[02:15:10] [Render thread/INFO] (shots) SHOTS INFO escalon t=26 z=606.38 y=-59.00 suelo=true jinete=0.84
+[02:15:10] [Render thread/INFO] (shots) SHOTS INFO escalon t=28 z=606.86 y=-59.00 suelo=true jinete=0.84
+[02:15:10] [Render thread/INFO] (shots) SHOTS INFO escalon t=30 z=607.33 y=-59.00 suelo=true jinete=0.84
+[02:15:10] [Render thread/INFO] (shots) SHOTS INFO escalon t=32 z=607.80 y=-59.00 suelo=true jinete=0.84
+[02:15:10] [Render thread/INFO] (shots) SHOTS INFO escalon t=34 z=608.28 y=-59.00 suelo=true jinete=0.84
+[02:15:10] [Render thread/INFO] (shots) SHOTS INFO escalon t=36 z=608.75 y=-59.00 suelo=true jinete=0.84
+[02:15:10] [Render thread/INFO] (shots) SHOTS INFO escalon t=38 z=609.22 y=-59.00 suelo=true jinete=0.84
+[02:15:10] [Render thread/INFO] (shots) SHOTS INFO escalon t=40 z=609.70 y=-58.00 suelo=true jinete=0.84
+[02:15:10] [Render thread/INFO] (shots) SHOTS INFO escalon t=42 z=610.17 y=-58.00 suelo=true jinete=0.84
+[02:15:11] [Render thread/INFO] (shots) SHOTS INFO escalon t=44 z=610.64 y=-58.00 suelo=true jinete=0.84
+[02:15:11] [Render thread/INFO] (shots) SHOTS INFO escalon t=46 z=611.12 y=-58.00 suelo=true jinete=0.84
+[02:15:11] [Render thread/INFO] (shots) SHOTS INFO escalon t=48 z=611.59 y=-58.00 suelo=true jinete=0.84
+[02:15:11] [Render thread/INFO] (shots) SHOTS INFO escalon t=50 z=612.06 y=-58.00 suelo=true jinete=0.84
+[02:15:11] [Render thread/INFO] (shots) SHOTS INFO escalon t=52 z=612.54 y=-58.00 suelo=true jinete=0.84
+[02:15:11] [Render thread/INFO] (shots) SHOTS INFO escalon t=54 z=613.01 y=-58.00 suelo=true jinete=0.84
+[02:15:11] [Render thread/INFO] (shots) SHOTS INFO escalon t=56 z=613.49 y=-58.00 suelo=true jinete=0.84
+[02:15:11] [Render thread/INFO] (shots) SHOTS INFO escalon t=58 z=613.96 y=-58.00 suelo=true jinete=0.84
+[02:15:12] [Render thread/INFO] (shots) SHOTS PASS pegaso_sube_dos_escalones
+[02:15:12] [Render thread/INFO] (shots) SHOTS INFO escalon base=0.8437500238418565 error=0.0
+[02:15:12] [Render thread/INFO] (shots) SHOTS PASS jinete_no_se_adelanta_al_pegaso
+[02:15:12] [Render thread/INFO] (shots) SHOTS INFO salto t=0 z=617.28 y=-58.00 suelo=true vuela=false
+[02:15:12] [Render thread/INFO] (shots) SHOTS INFO salto t=2 z=618.01 y=-57.28 suelo=false vuela=false
+[02:15:12] [Render thread/INFO] (shots) SHOTS INFO salto t=4 z=618.49 y=-56.92 suelo=false vuela=false
+[02:15:12] [Render thread/INFO] (shots) SHOTS INFO salto t=6 z=618.90 y=-56.89 suelo=false vuela=false
+[02:15:12] [Render thread/INFO] (shots) SHOTS INFO salto t=8 z=619.28 y=-57.17 suelo=false vuela=false
+[02:15:12] [Render thread/INFO] (shots) SHOTS INFO salto t=10 z=619.30 y=-57.72 suelo=false vuela=false
+[02:15:13] [Render thread/INFO] (shots) SHOTS INFO salto t=12 z=619.30 y=-58.00 suelo=true vuela=false
+[02:15:13] [Render thread/INFO] (shots) SHOTS INFO salto t=14 z=619.30 y=-58.00 suelo=true vuela=false
+[02:15:13] [Render thread/INFO] (shots) SHOTS INFO salto t=16 z=619.30 y=-58.00 suelo=true vuela=false
+[02:15:13] [Render thread/INFO] (shots) SHOTS INFO salto t=18 z=619.30 y=-58.00 suelo=true vuela=false
+[02:15:13] [Render thread/INFO] (shots) SHOTS INFO salto t=20 z=619.30 y=-58.00 suelo=true vuela=false
+[02:15:13] [Render thread/INFO] (shots) SHOTS INFO salto t=22 z=619.30 y=-58.00 suelo=true vuela=false
+[02:15:13] [Render thread/INFO] (shots) SHOTS INFO salto t=24 z=619.30 y=-58.00 suelo=true vuela=false
+[02:15:13] [Render thread/INFO] (shots) SHOTS INFO salto t=26 z=619.30 y=-58.00 suelo=true vuela=false
+[02:15:13] [Render thread/INFO] (shots) SHOTS INFO salto t=28 z=619.30 y=-58.00 suelo=true vuela=false
+[02:15:46] [Render thread/INFO] (shots) SHOTS INFO rincon crow pos=(712.8284554334426, -53.14064950488133, 622.5083030373963) air=true desatascos=0
+[02:15:46] [Render thread/INFO] (shots) SHOTS INFO rincon crow pos=(714.8969929383306, -51.77248708209978, 623.4087100743338) air=true desatascos=0
+[02:15:46] [Render thread/INFO] (shots) SHOTS INFO rincon sparrow pos=(704.1572204148414, -60.0, 600.5201101894025) air=false desatascos=1
+[02:15:46] [Render thread/INFO] (shots) SHOTS INFO rincon vulture pos=(717.6836203178639, -41.290954021680605, 616.2318145182678) air=true desatascos=0
+[02:15:46] [Render thread/INFO] (shots) SHOTS INFO rincon peor=29
+[02:15:46] [Render thread/INFO] (shots) SHOTS PASS las_aves_no_se_clavan_en_el_rincon
+[02:15:50] [Render thread/INFO] (shots) SHOTS INFO silbato dolphin=7a3d773f-d906-4dcd-89a7-0a0eff20e4e6 net=10a8f39a-d012-4339-9c7c-c0f6b61028ee ball=7806d96f-870e-4a9a-aba8-a19ed88595de mark=7806d96f-870e-4a9a-aba8-a19ed88595de
+[02:15:50] [Render thread/INFO] (shots) SHOTS PASS silbato_clic_delfin_red_y_pelota
+[02:15:50] [Render thread/INFO] (shots) SHOTS PASS silbato_dice_el_nombre
+[02:15:51] [Render thread/INFO] (shots) SHOTS PASS delfin_red_y_pelota_brillan
+[02:15:52] [Render thread/INFO] (shots) SHOTS PASS sin_silbato_no_brillan
+[02:15:57] [Render thread/INFO] (shots) SHOTS PASS silbato_de_tubo_asocia_palanca
+[02:15:57] [Render thread/INFO] (shots) SHOTS PASS gorrion_y_palanca_marcados
+[02:16:01] [Render thread/INFO] (shots) SHOTS PASS gorrion_sentado_lejos_no_va
+[02:16:06] [Render thread/INFO] (shots) SHOTS PASS gorrion_activa_la_palanca
+[02:16:13] [Render thread/INFO] (shots) SHOTS PASS gorrion_desactiva_la_palanca
+[02:16:18] [Render thread/INFO] (shots) SHOTS PASS fenix_baja_al_otro_al_irse_el_dueno
+[02:16:19] [Render thread/INFO] (shots) SHOTS PASS segundo_jinete_no_conduce
+[02:16:20] [Render thread/INFO] (shots) SHOTS PASS el_extrano_acaba_en_el_suelo
+[02:16:26] [Render thread/INFO] (shots) SHOTS PASS editor_cambia_la_skin
+[02:16:29] [Render thread/INFO] (shots) SHOTS PASS fuego_azul_quema
+[02:16:32] [Render thread/INFO] (shots) SHOTS PASS aliento_de_alma_marchita
+[02:16:49] [Render thread/INFO] (shots) SHOTS PASS editor_abre_las_skins_del_fenix
+[02:16:50] [Render thread/INFO] (shots) SHOTS PASS editor_cambia_la_skin_del_fenix
+[02:16:51] [Render thread/INFO] (shots) SHOTS PASS editor_pone_la_skin_del_vacio
+[02:16:54] [Render thread/INFO] (shots) SHOTS PASS fenix_azul_quema
+[02:16:58] [Render thread/INFO] (shots) SHOTS PASS fenix_condenado_marchita
+[02:17:02] [Render thread/INFO] (shots) SHOTS PASS fenix_escarcha_congela
+[02:17:05] [Render thread/INFO] (shots) SHOTS PASS fenix_vacio_hace_levitar
+[02:17:11] [Render thread/INFO] (shots) SHOTS PASS caseta_en_el_suelo_con_su_gorrion
+[02:17:13] [Render thread/INFO] (shots) SHOTS PASS caseta_en_la_pared_con_su_cuervo
+[02:17:14] [Render thread/INFO] (shots) SHOTS PASS caseta_del_buitre
+[02:17:30] [Render thread/INFO] (shots) SHOTS PASS de_noche_entran_en_su_caseta
+[02:17:33] [Render thread/INFO] (shots) SHOTS PASS de_dia_salen
+[02:17:45] [Render thread/INFO] (shots) SHOTS PASS sentado_cerca_va_a_su_caseta
+[02:17:46] [Render thread/INFO] (shots) SHOTS PASS clic_en_la_caseta_sale
+[02:17:47] [Render thread/INFO] (shots) SHOTS PASS caseta_rota_recuerda_al_cuervo
+[02:18:02] [Render thread/INFO] (shots) SHOTS PASS vuelven_a_entrar
+[02:18:03] [Render thread/INFO] (shots) SHOTS PASS rota_a_mano_el_gorrion_va_dentro
+[02:18:03] [Render thread/INFO] (shots) SHOTS PASS sin_pared_el_buitre_va_dentro
+[02:18:05] [Render thread/INFO] (shots) SHOTS PASS al_colocarla_el_gorrion_sigue_dentro
+[02:18:08] [Render thread/INFO] (shots) SHOTS PASS tablones_cambian_la_madera
+[02:18:09] [Render thread/INFO] (shots) SHOTS PASS rota_conserva_la_madera
+[02:18:13] [Server thread/INFO] (shots) SHOTS INFO marcador_suelta_uno_izquierda objetos=1
+[02:18:13] [Server thread/INFO] (shots) SHOTS PASS marcador_suelta_uno_izquierda
+[02:18:14] [Server thread/INFO] (shots) SHOTS INFO marcador_suelta_uno_derecha objetos=1
+[02:18:14] [Server thread/INFO] (shots) SHOTS PASS marcador_suelta_uno_derecha
+[02:18:16] [Server thread/INFO] (shots) SHOTS INFO marcador_creativo_izquierda_no_suelta objetos=0
+[02:18:16] [Server thread/INFO] (shots) SHOTS PASS marcador_creativo_izquierda_no_suelta
+[02:18:17] [Server thread/INFO] (shots) SHOTS INFO marcador_creativo_derecha_no_suelta objetos=0
+[02:18:17] [Server thread/INFO] (shots) SHOTS PASS marcador_creativo_derecha_no_suelta
+[02:18:27] [Render thread/INFO] (shots) SHOTS FAIL tiburon_se_domestica_con_pepinos
+[02:18:28] [Render thread/INFO] (shots) SHOTS FAIL tiburon_se_monta
+[02:18:29] [Render thread/INFO] (shots) SHOTS FAIL tiburon_lleva_a_dos
+[02:18:31] [Render thread/INFO] (shots) SHOTS INFO tiburon avance=1.5446214489584236 y=-58.0
+[02:18:31] [Render thread/INFO] (shots) SHOTS FAIL tiburon_nada_con_w
+[02:18:33] [Render thread/INFO] (shots) SHOTS FAIL tiburon_se_sumerge_mirando_abajo
+[02:18:36] [Render thread/INFO] (shots) SHOTS FAIL tiburon_traga_lo_de_delante
+[02:18:37] [Render thread/INFO] (shots) SHOTS FAIL tiburon_abre_la_boca_en_pantalla
+[02:18:38] [Render thread/INFO] (shots) SHOTS FAIL tiburon_boca_se_saca
+[02:18:39] [Render thread/ERROR] (shots) SHOTS FAIL excepcion
+[02:18:39] [Render thread/INFO] (shots) SHOTS PASS tiburon_boca_no_admite_meter
+[02:18:40] [Render thread/INFO] (shots) SHOTS FAIL tiburon_boca_con_tecla_inventario
+[02:18:45] [Render thread/INFO] (shots) SHOTS PASS tiburon_boca_abierta_al_filtrar
+[01:53:33] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[01:53:33] [Render thread/INFO] (Minecraft) Setting user: Player591
+[01:53:33] [Render thread/ERROR] (Minecraft) No data fixer registered for net
+[01:53:33] [Render thread/ERROR] (Minecraft) No data fixer registered for ball
+[01:53:33] [Render thread/ERROR] (Minecraft) No data fixer registered for pegasus
+[01:53:33] [Render thread/ERROR] (Minecraft) No data fixer registered for crow
+[01:53:33] [Render thread/ERROR] (Minecraft) No data fixer registered for sparrow
+[01:53:33] [Render thread/ERROR] (Minecraft) No data fixer registered for vulture
+[01:53:33] [Render thread/ERROR] (Minecraft) No data fixer registered for bird_egg
+[01:53:33] [Render thread/ERROR] (Minecraft) No data fixer registered for basking_shark
+[01:53:33] [Render thread/ERROR] (Minecraft) No data fixer registered for phoenix
+[01:53:33] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
+[01:53:34] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
+[01:53:40] [Render thread/ERROR] (Minecraft) Error while loading the narrator
 com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
 	at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar:?]
 	at knot/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
@@ -488,7 +489,7 @@ libflite.so: cannot open shared object file: No such file or directory
 --
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
 ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-ALSA lib confmisc.c:855:(parse_card) [01:26:28] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+[01:53:41] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
 java.lang.IllegalStateException: Failed to open OpenAL device
 	at knot/com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:302) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
 	at knot/com.mojang.blaze3d.audio.Library.init(Library.java:154) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
@@ -505,7 +506,7 @@ java.lang.IllegalStateException: Failed to open OpenAL device
 --
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
 ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-[01:46:31] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+[02:13:44] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
 java.lang.IllegalStateException: Failed to open OpenAL device
 	at knot/com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:302) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
 	at knot/com.mojang.blaze3d.audio.Library.init(Library.java:154) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
@@ -519,3 +520,52 @@ java.lang.IllegalStateException: Failed to open OpenAL device
 	at knot/net.minecraft.server.packs.resources.SimpleReloadInstance.method_18365(SimpleReloadInstance.java:69) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
 	at knot/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:162) [minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
 	at knot/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) [minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+--
+[02:18:03] [Server thread/INFO] (Minecraft) El bloque en 902, -59, 904 ha cambiado
+[02:18:03] [Render thread/INFO] (shots) SHOTS PASS sin_pared_el_buitre_va_dentro
+[02:18:03] [Server thread/ERROR] (Minecraft) Error executing task on Server
+java.lang.NullPointerException: Cannot invoke "net.minecraft.world.item.ItemStack.copy()" because the return value of "com.voley.test.Shots.storedIn(net.minecraft.world.entity.Entity)" is null
+	at knot/com.voley.test.Shots.lambda$birdHouseScript$408(Shots.java:1822) ~[testmod/:?]
+	at knot/net.minecraft.server.TickTask.run(TickTask.java:18) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:162) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.server.MinecraftServer.doRunTask(MinecraftServer.java:864) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.server.MinecraftServer.doRunTask(MinecraftServer.java:173) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:136) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.server.MinecraftServer.pollTaskInternal(MinecraftServer.java:846) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.server.MinecraftServer.pollTask(MinecraftServer.java:840) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:145) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.server.MinecraftServer.managedBlock(MinecraftServer.java:810) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.server.MinecraftServer.waitUntilNextTick(MinecraftServer.java:815) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+--
+[02:18:37] [Render thread/INFO] (shots) SHOTS FAIL tiburon_abre_la_boca_en_pantalla
+[02:18:38] [Render thread/INFO] (shots) SHOTS FAIL tiburon_boca_se_saca
+[02:18:39] [Render thread/ERROR] (shots) SHOTS FAIL excepcion
+net.minecraft.ReportedException: Container click
+	at knot/net.minecraft.world.inventory.AbstractContainerMenu.clicked(AbstractContainerMenu.java:304) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.client.multiplayer.MultiPlayerGameMode.handleInventoryMouseClick(MultiPlayerGameMode.java:448) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/com.voley.test.Shots.lambda$sharkScript$1032(Shots.java:4271) ~[testmod/:?]
+	at knot/com.voley.test.Shots.tick(Shots.java:99) ~[testmod/:?]
+	at knot/net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.lambda$static$2(ClientTickEvents.java:43) ~[fabric-lifecycle-events-v1-2.6.0+0865547519.jar:?]
+	at knot/net.minecraft.client.Minecraft.handler$zdm000$fabric-lifecycle-events-v1$onEndTick(Minecraft.java:4185) [minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.client.Minecraft.tick(Minecraft.java:2012) [minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.client.Minecraft.runTick(Minecraft.java:1246) [minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.client.Minecraft.run(Minecraft.java:882) [minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.client.main.Main.main(Main.java:256) [minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:480) [fabric-loader-0.16.14.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:74) [fabric-loader-0.16.14.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.16.14.jar:?]
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86) [dev-launch-injector-0.2.1+build.8.jar:?]
+Caused by: java.lang.IndexOutOfBoundsException: Index 54 out of bounds for length 46
+	at java.base/jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:100) ~[?:?]
+	at java.base/jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Preconditions.java:106) ~[?:?]
+	at java.base/jdk.internal.util.Preconditions.checkIndex(Preconditions.java:302) ~[?:?]
+	at java.base/java.util.Objects.checkIndex(Objects.java:385) ~[?:?]
+	at java.base/java.util.ArrayList.get(ArrayList.java:427) ~[?:?]
+	at knot/net.minecraft.core.NonNullList.get(NonNullList.java:47) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.world.inventory.AbstractContainerMenu.doClick(AbstractContainerMenu.java:389) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.world.inventory.AbstractContainerMenu.clicked(AbstractContainerMenu.java:294) ~[minecraft-merged-8bc85877dd-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	... 13 more
+[02:18:39] [Render thread/INFO] (shots) SHOTS PASS tiburon_boca_no_admite_meter
+[02:18:40] [Render thread/INFO] (shots) SHOTS FAIL tiburon_boca_con_tecla_inventario
+[02:18:41] [Server thread/INFO] (Minecraft) Bloques rellenados con éxito: 192
