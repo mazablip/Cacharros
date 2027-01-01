@@ -4230,6 +4230,9 @@ public class Shots implements ClientModInitializer {
         // Los dos jinetes, de costado.
         then(1, () -> sideCamera(mc, mc.player.getX() + 7, mc.player.getY() - 1.2, mc.player.getZ()));
         shot(1, "227_tiburon_dos_jinetes");
+        // De frente, donde se ve también al primero.
+        then(1, () -> ownCamera(mc, net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+        shot(1, "228_tiburon_jinetes_de_frente");
         then(1, () -> ownCamera(mc, net.minecraft.client.CameraType.FIRST_PERSON));
         check(1, "tiburon_nada_con_w", () -> {
             LOG.info("SHOTS INFO tiburon avance={} y={}", mc.player.getZ() - SHARK_Z, SHARK.getY());

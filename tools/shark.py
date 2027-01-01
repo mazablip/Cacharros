@@ -156,7 +156,8 @@ def cheek(o):
         k = (-32 - z) / 20  # 0 atrás, 1 delante
         if (j + 0.5) / fh > k + 0.2:
             return None
-        return mix(skin(11, 15, z), (120, 78, 82), 0.75 if j % 3 == 0 else 0.4)
+        # Por fuera es piel, con pliegues.
+        return mix(skin(11, 13, z), (40, 36, 42), 0.35 if j % 4 == 0 else 0.0)
     return paint
 
 
