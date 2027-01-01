@@ -4191,10 +4191,14 @@ public class Shots implements ClientModInitializer {
                 "fill 889 -55 589 911 -55 659 minecraft:air", "fill 889 -60 589 911 -56 659 minecraft:water",
                 "fillbiome 888 -61 588 912 -50 660 minecraft:ocean", "gamemode survival @a", "tp @a 900.5 -55 595.5 0 20",
                 "effect give @a minecraft:water_breathing 600 0 true");
-        server(40, () -> SHARK = spawnShark(900.5, -58, 600.5, 0));
+        // Quieto desde que nace, y el jugador a su lado: así no depende de por dónde nade ni de cuánto se hunda.
+        server(40, () -> {
+            SHARK = spawnShark(900.5, -58, 600.5, 0);
+            SHARK.setNoAi(true);
+        });
         cmd(3, "give @a minecraft:sea_pickle 10");
-        server(5, () -> SHARK.setNoAi(true));
-        then(10, () -> interact(mc, SHARK));
+        server(10, () -> serverPlayer().teleportTo(SHARK.getX() + 2.2, SHARK.getY() + 0.5, SHARK.getZ()));
+        then(5, () -> interact(mc, SHARK));
         check(10, "tiburon_se_domestica_con_pepinos", () -> SHARK.isTamed() && serverPlayer().getUUID().equals(SHARK.owner())
                 && serverPlayer().getMainHandItem().getCount() == 2);
         cmd(2, "clear @a");
