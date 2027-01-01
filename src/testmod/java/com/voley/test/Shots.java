@@ -3766,7 +3766,7 @@ public class Shots implements ClientModInitializer {
                         bars++;
                     }
                 }
-                ok &= bars == 9 * com.voley.TabSections.SECTIONS.size() && items.get(items.size() - 1).is(Voley.BIRDHOUSE_ITEM);
+                ok &= bars == 9 * com.voley.TabSections.SECTIONS.size() && items.get(items.size() - 1).is(Voley.SHARK_EGG);
                 var click = screen.getClass().getDeclaredMethod("slotClicked", net.minecraft.world.inventory.Slot.class,
                         int.class, int.class, ClickType.class);
                 click.setAccessible(true);
@@ -4198,9 +4198,11 @@ public class Shots implements ClientModInitializer {
         check(10, "tiburon_se_domestica_con_pepinos", () -> SHARK.isTamed() && serverPlayer().getUUID().equals(SHARK.owner())
                 && serverPlayer().getMainHandItem().getCount() == 2);
         cmd(2, "clear @a");
-        server(2, () -> SHARK.setNoAi(false));
-        then(10, () -> interact(mc, SHARK));
+        // El jugador se hunde mientras tanto: se le pone a su lado antes de montar.
+        server(2, () -> serverPlayer().teleportTo(SHARK.getX() + 2.2, SHARK.getY() + 0.5, SHARK.getZ()));
+        then(5, () -> interact(mc, SHARK));
         check(10, "tiburon_se_monta", () -> serverPlayer().getVehicle() == SHARK);
+        server(1, () -> SHARK.setNoAi(false));
         server(2, () -> {
             SECOND = net.minecraft.world.entity.EntityType.PIG.create(serverPlayer().serverLevel());
             SECOND.moveTo(SHARK.getX(), SHARK.getY(), SHARK.getZ(), 0, 0);
@@ -4291,6 +4293,11 @@ public class Shots implements ClientModInitializer {
         for (int i = 0; i < 70; i++) server(1, () -> SHARK.setPos(900.5, -58.5, SHARK.getZ() + 0.025));
         shot(0, "225_tiburon_boca_abierta");
         check(1, "tiburon_boca_abierta_al_filtrar", () -> SHARK.isFeeding());
+        // De costado, para ver los laterales de la boca.
+        camera(mc, 907.5, -58.0, 613.5, 900.5, -58.0, 613.5);
+        for (int i = 0; i < 70; i++) server(1, () -> SHARK.setPos(900.5, -58.5, SHARK.getZ() + 0.004));
+        server(1, () -> SHARK.setPos(900.5, -58.5, 610.8));
+        shot(1, "226_tiburon_boca_costado");
         then(1, () -> {
             mc.options.hideGui = false;
             mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
