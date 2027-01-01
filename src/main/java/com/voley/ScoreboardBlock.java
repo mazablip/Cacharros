@@ -101,6 +101,22 @@ public class ScoreboardBlock extends BaseEntityBlock {
         return super.updateShape(state, direction, neighbor, level, pos, neighborPos);
     }
 
+    /**
+     * El objeto solo sale de la mitad izquierda (tabla de botín). En creativo, al romper la derecha hay que quitar
+     * la izquierda sin que suelte nada.
+     */
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide && player.isCreative() && state.getValue(PART) == Part.RIGHT) {
+            BlockPos left = partner(state, pos);
+            if (level.getBlockState(left).is(this)) {
+                level.setBlock(left, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+                        net.minecraft.world.level.block.Block.UPDATE_ALL | net.minecraft.world.level.block.Block.UPDATE_SUPPRESS_DROPS);
+            }
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return state.getValue(FACING).getAxis() == Direction.Axis.Z ? NS : EW;
